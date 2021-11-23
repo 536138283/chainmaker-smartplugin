@@ -8,5 +8,12 @@ export default function Popup() {
     chrome.runtime.sendMessage({ popupMounted: true });
   }, []);
 
-  return <div className="popupContainer"><LoginPage/></div>;
+  return <div className="popupContainer">
+    <header>
+      Chainmaker Smartplug
+    </header>
+    <div className={'content'}>
+      <LoginPage/>
+    </div>
+  </div>;
 }

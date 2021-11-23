@@ -5,10 +5,10 @@ function LoginPage() {
   return <div>
     <Form>
       <Form.Item label={'登录密码'}>
-        <Input/>
+        <Input.Password rules={false}/>
       </Form.Item>
       <Form.Item label={'确认登录密码'}>
-        <Input/>
+        <Input.Password rules={false}/>
       </Form.Item>
       <Button type={'primary'}>确定</Button>
     </Form>
