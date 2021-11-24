@@ -2,19 +2,17 @@
  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
    SPDX-License-Identifier: Apache-2.0
  */
-const UserContractMgr = require('./userContractMgr');
-const CallUserContract = require('./callUserContract');
-const CallSystemContract = require('./callSystemContract');
-const ChainConfig = require('./chainConfig');
-const UserInfo = require('./userInfo');
-const CertMgr = require('./certMgr');
-const Subscribe = require('./subscribe');
-const CertCompression = require('./certCompression');
-const easyCodec = require('./easycodec');
-const Archive = require('./archive');
-const Node = require('../node');
-
-process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
+import UserContractMgr from "./userContractMgr";
+import CallUserContract from "./callUserContract";
+import CallSystemContract from "./callSystemContract";
+import ChainConfig from "./chainConfig";
+import UserInfo from "./userInfo";
+import CertMgr from "./certMgr";
+import Subscribe from "./subscribe";
+import CertCompression from "./certCompression";
+import easyCodec from "./easycodec";
+import Archive from "./archive";
+import Node from "../node";
 
 class Sdk {
   // 后续要加参数校验
@@ -27,7 +25,7 @@ class Sdk {
     timeout,
     archiveConfig = {},
   ) {
-    if (typeof(chainID) !== 'string') throw new Error(`[chainID] must be string: ${chainID}`);
+    if (typeof (chainID) !== 'string') throw new Error(`[chainID] must be string: ${chainID}`);
     this.chainID = chainID;
 
     /* nodeList 是node类的数组 */
@@ -64,4 +62,4 @@ class Sdk {
   }
 }
 
-module.exports = Sdk;
+export default Sdk;

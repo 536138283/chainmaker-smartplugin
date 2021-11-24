@@ -2,8 +2,9 @@
  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
    SPDX-License-Identifier: Apache-2.0
  */
-const utils  = require('../../utils');
-const cv = require('../../utils/constValue');
+import utils from "../../utils";
+
+import * as cv from "../../utils/constValue";
 
 class CertMgr {
   constructor(chainConfig, callSystemContract, chainID, userInfo, node) {

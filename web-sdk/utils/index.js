@@ -3,86 +3,109 @@
  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
    SPDX-License-Identifier: Apache-2.0
  */
-const crypto = require('crypto');
-const winston = require('winston');
-const { v4: uuidv4 } = require('uuid');
-const fs = require('fs');
-const { PAYLOAD_KEY_METHOD, PAYLOAD_KEY } = require('./constValue');
+import crypto from "crypto-js";
+
+import winston from "winston";
+
+import {v4 as uuidv4} from "uuid";
+
+import fs from "fs";
+
+import {PAYLOAD_KEY, PAYLOAD_KEY_METHOD} from "./constValue";
+
+import chainmaker from "../../chainmaker/common/block_pb";
+
+import chainmaker0 from "../../chainmaker/common/contract_pb";
+
+import chainmaker01 from "../../chainmaker/common/request_pb";
+
+import chainmaker012 from "../../chainmaker/common/result_pb";
+
+import chainmaker0123 from "../../chainmaker/common/rwset_pb";
+
+import chainmaker01234 from "../../chainmaker/common/transaction_pb";
+
+import chainmaker012345 from "../../chainmaker/syscontract/chain_config_pb";
+
+import chainmaker0123456 from "../../chainmaker/syscontract/system_contract_pb";
+
+import chainmaker01234567 from "../../chainmaker/syscontract/chain_query_pb";
+
+import chainmaker012345678 from "../../chainmaker/syscontract/contract_manage_pb";
+
+import chainmaker0123456789 from "../../chainmaker/syscontract/cert_manage_pb";
+
+import chainmaker012345678910 from "../../chainmaker/syscontract/subscribe_pb";
+
+import chainmaker01234567891011 from "../../chainmaker/syscontract/archive_pb";
+
+import chainmaker0123456789101112 from "../../chainmaker/accesscontrol/member_pb";
+
+import chainmaker012345678910111213 from "../../chainmaker/accesscontrol/policy_pb";
+
+import chainmaker01234567891011121314 from "../../chainmaker/api/rpc_node_grpc_pb";
+
+import chainmaker0123456789101112131415 from "../../chainmaker/config/chain_config_pb";
+
+import chainmaker012345678910111213141516 from "../../chainmaker/config/chainmaker_server_pb";
+
+import chainmaker01234567891011121314151617 from "../../chainmaker/config/local_config_pb";
+
+import chainmaker0123456789101112131415161718 from "../../chainmaker/config/log_config_pb";
+
+import chainmaker012345678910111213141516171819 from "../../chainmaker/discovery/discovery_pb";
+
+import chainmaker01234567891011121314151617181920 from "../../chainmaker/store/store_pb";
 
 const createLogger = (service) => {
-  let level = 'info';
-  if (process.env.LOG_LEVEL === 'DEBUG') level = 'debug';
-  const logger = winston.createLogger({
-    level,
-    format: winston.format.json(),
-    defaultMeta: { service },
-    transports: [
-      //
-      // - Write all logs with level `error` and below to `error.log`
-      // - Write all logs with level `info` and below to `combined.log`
-      //
-      // new winston.transports.File({ filename: 'error.log', level: 'error' }),
-      // new winston.transports.File({ filename: 'combined.log' }),
-      new winston.transports.Console({
-        level,
-        format: winston.format.combine(
-          winston.format.colorize(),
-          winston.format.simple(),
-        ),
-      }),
-    ],
-  });
-  logger.add(new winston.transports.Console({
-    format: winston.format.simple(),
-  }));
-
-  return logger;
+  console.log(service);
+  return console;
 };
 
 const logger = createLogger('util');
 
 const common = {
-  ...require('../../chainmaker/common/block_pb'),
-  ...require('../../chainmaker/common/contract_pb'),
+  ...(chainmaker),
+  ...(chainmaker0),
   // ...require('../../chainmaker/common/multi_sign_pb'),
-  ...require('../../chainmaker/common/request_pb'),
-  ...require('../../chainmaker/common/result_pb'),
-  ...require('../../chainmaker/common/rwset_pb'),
-  ...require('../../chainmaker/common/transaction_pb'),
+  ...(chainmaker01),
+  ...(chainmaker012),
+  ...(chainmaker0123),
+  ...(chainmaker01234),
 };
 
 const sysContract = {
-  ...require('../../chainmaker/syscontract/chain_config_pb'),
-  ...require('../../chainmaker/syscontract/system_contract_pb'),
-  ...require('../../chainmaker/syscontract/chain_query_pb'),
-  ...require('../../chainmaker/syscontract/contract_manage_pb'),
-  ...require('../../chainmaker/syscontract/cert_manage_pb'),
-  ...require('../../chainmaker/syscontract/subscribe_pb'),
-  ...require('../../chainmaker/syscontract/archive_pb'),
+  ...(chainmaker012345),
+  ...(chainmaker0123456),
+  ...(chainmaker01234567),
+  ...(chainmaker012345678),
+  ...(chainmaker0123456789),
+  ...(chainmaker012345678910),
+  ...(chainmaker01234567891011),
 };
 
 const accesscontrol = {
-  ...require('../../chainmaker/accesscontrol/member_pb'),
-  ...require('../../chainmaker/accesscontrol/policy_pb'),
+  ...(chainmaker0123456789101112),
+  ...(chainmaker012345678910111213),
 };
 
 const api = {
-  ...require('../../chainmaker/api/rpc_node_grpc_pb'),
+  ...(chainmaker01234567891011121314),
 };
 
 const config = {
-  ...require('../../chainmaker/config/chain_config_pb'),
-  ...require('../../chainmaker/config/chainmaker_server_pb'),
-  ...require('../../chainmaker/config/local_config_pb'),
-  ...require('../../chainmaker/config/log_config_pb'),
+  ...(chainmaker0123456789101112131415),
+  ...(chainmaker012345678910111213141516),
+  ...(chainmaker01234567891011121314151617),
+  ...(chainmaker0123456789101112131415161718),
 };
 
 const discovery = {
-  ...require('../../chainmaker/discovery/discovery_pb'),
+  ...(chainmaker012345678910111213141516171819),
 };
 
 const store = {
-  ...require('../../chainmaker/store/store_pb'),
+  ...(chainmaker01234567891011121314151617181920),
 };
 
 const newTxID = () => {
@@ -116,7 +139,6 @@ const newTxID = () => {
 // };
 
 const signDataSha256 = (data, privateKey) => {
-  // var dataHash = crypto.createHash('sha256').update(data);
   const sign = crypto.createSign('sha256');
   sign.update(data);
   return sign.sign(privateKey);
@@ -306,7 +328,7 @@ const uint64ToBuffer = (value) => {
   return buf;
 };
 
-module.exports = {
+const main = {
   common,
   sysContract,
   accesscontrol,
@@ -331,3 +353,5 @@ module.exports = {
   newEndorsement,
   uint64ToBuffer,
 };
+
+export default main;

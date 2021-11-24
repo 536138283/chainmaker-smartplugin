@@ -2,8 +2,9 @@
  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
    SPDX-License-Identifier: Apache-2.0
  */
-const utils  = require('../../utils');
-const cv = require('../../utils/constValue');
+import utils from "../../utils";
+
+import cv from "../../utils/constValue";
 
 class MultiSign {
   constructor(chainConfig, chainID, userInfo, node) {
@@ -88,5 +89,3 @@ class MultiSign {
     return { txId, result };
   }
 }
-
-module.exports = MultiSign;

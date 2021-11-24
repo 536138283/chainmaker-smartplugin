@@ -2,12 +2,17 @@
  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
    SPDX-License-Identifier: Apache-2.0
  */
-const Sdk = require('./sdk');
-const User = require('./sdk/userInfo');
-const Utils = require('./utils');
-const LoadFromYaml = require('./sdk/loadFromYaml');
+import LoadFromYaml from "./sdk/loadFromYaml";
 
+import Sdk from "./sdk";
+
+import User from "./sdk/userInfo";
+
+import Utils from "./utils";
 
 export default {
-  Sdk, User, Utils, LoadFromYaml
+  Sdk,
+  User,
+  Utils,
+  LoadFromYaml
 }

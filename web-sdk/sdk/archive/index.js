@@ -2,16 +2,18 @@
  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
    SPDX-License-Identifier: Apache-2.0
  */
-const utils = require('../../utils');
-const MysqlTool = require('../../utils/mysql');
-const cv = require('../../utils/constValue');
+import utils from "../../utils";
+
+import MysqlTool from "../../utils/mysql";
+
+import cv from "../../utils/constValue";
 
 const mysqlDBNamePrefix = 'cm_archived_chain';
-const	mysqlTableNamePrefix = 't_block_info';
-const	rowsPerBlockInfoTable = 100000;
+const mysqlTableNamePrefix = 't_block_info';
+const rowsPerBlockInfoTable = 100000;
 
 class Archive extends MysqlTool {
-  constructor(chainID, userInfo, node, callSystemContract, { type = 'mysql', dbHost, dbPort, dbUsername, dbPassword }) {
+  constructor(chainID, userInfo, node, callSystemContract, {type = 'mysql', dbHost, dbPort, dbUsername, dbPassword}) {
     const mysqlConfig = {
       host: dbHost,
       port: dbPort,
@@ -98,7 +100,7 @@ class Archive extends MysqlTool {
 
   async getArchivedBlockByHeight(blockHeight, withRWSet) {
     const fullBlock = await this.getArchivedBlock(blockHeight);
-    const blockInfo  = {
+    const blockInfo = {
       Block: fullBlock.block,
     };
     if (withRWSet) {
@@ -139,4 +141,4 @@ class Archive extends MysqlTool {
   }
 }
 
-module.exports = Archive;
+export default Archive;

@@ -2,10 +2,11 @@
  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
    SPDX-License-Identifier: Apache-2.0
  */
-const utils = require('../../utils');
-const cv = require('../../utils/constValue');
+import utils from "../../utils";
 
-class Subscribe {
+import cv from "../../utils/constValue";
+
+export default class Subscribe {
   constructor(chainID, userInfo, node) {
     this.node = node;
     this.userInfo = userInfo;
@@ -129,5 +130,3 @@ class Subscribe {
     return this.node.subscribe(request);
   }
 }
-
-module.exports = Subscribe;

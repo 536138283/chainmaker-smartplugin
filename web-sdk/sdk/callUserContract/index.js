@@ -2,7 +2,7 @@
  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
    SPDX-License-Identifier: Apache-2.0
  */
-const utils = require('../../utils');
+import utils from "../../utils";
 
 class CallUserContract {
   constructor(chainID, userInfo, node, callSystemContract) {
@@ -16,7 +16,7 @@ class CallUserContract {
   }
 
   // return promise
-  invokeUserContract({ contractName, method, params, withSyncResult = false }) {
+  invokeUserContract({contractName, method, params, withSyncResult = false}) {
     const payload = utils.buildPayload({
       contractName,
       method,
@@ -28,7 +28,7 @@ class CallUserContract {
   }
 
   // return promise
-  queryContract({ contractName, method, params }) {
+  queryContract({contractName, method, params}) {
     const payload = utils.buildPayload({
       contractName,
       method,
@@ -41,7 +41,7 @@ class CallUserContract {
 
   // return promise
   async sendContractRequest(payload, endorsers = [], withSyncResult = false) {
-    const result =  await this.node.sendPayload(
+    const result = await this.node.sendPayload(
       this.userInfo,
       payload,
       false,
@@ -71,7 +71,7 @@ class CallUserContract {
       this.userInfo.userSignKeyBytes,
       endorsers,
     );
-    return { request, txId: payload.getTxId() };
+    return {request, txId: payload.getTxId()};
   }
 
   async sendTxRequest(request, txId, withSyncResult = false) {
@@ -85,4 +85,4 @@ class CallUserContract {
   }
 }
 
-module.exports = CallUserContract;
+export default CallUserContract;

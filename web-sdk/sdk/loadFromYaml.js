@@ -2,11 +2,11 @@
  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
    SPDX-License-Identifier: Apache-2.0
  */
-const Sdk = require('./');
-const fs = require('fs');
-const YAML = require('yamljs');
+import fs from "fs";
+import YAML from "yamljs";
+import Sdk from "./index";
 
-class LoadFromYaml extends Sdk {
+export default class LoadFromYaml extends Sdk {
   constructor(configPath) {
     const yamlString = fs.readFileSync(configPath).toString();
     // To be compatible with other SDKs
@@ -56,5 +56,3 @@ class LoadFromYaml extends Sdk {
     );
   }
 }
-
-module.exports = LoadFromYaml;

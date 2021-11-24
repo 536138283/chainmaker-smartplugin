@@ -2,8 +2,9 @@
  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
    SPDX-License-Identifier: Apache-2.0
  */
-const utils = require('../../utils');
-const cv = require('../../utils/constValue');
+import utils from "../../utils";
+
+import * as cv from "../../utils/constValue";
 
 class CallSystemContract {
   constructor(chainID, userInfo, node) {
@@ -130,15 +131,15 @@ class CallSystemContract {
   }
 
   getBlockHeightByTxId(txId) {
-    return this.getBlockHeight({ txId });
+    return this.getBlockHeight({txId});
   }
 
   getBlockHeightByHash(blockHash) {
     const convertBlockHash = Buffer.from(blockHash, 'base64').toString('hex');
-    return this.getBlockHeight({ blockHash: convertBlockHash });
+    return this.getBlockHeight({blockHash: convertBlockHash});
   }
 
-  async getBlockHeight({ txId, blockHash }) {
+  async getBlockHeight({txId, blockHash}) {
     let method;
     const parameters = {};
     if (txId) {
@@ -249,13 +250,14 @@ class CallSystemContract {
 
   getSyncResult(txId) {
     return new Promise(async (resolve) => {
-      const { requestTimeout } = this.node;
+      const {requestTimeout} = this.node;
       let count = requestTimeout / 100;
       const interval = setInterval(async () => {
         let tx;
         try {
           tx = await this.getTxByTxId(txId);
-        } catch {}
+        } catch {
+        }
         if (tx
           && tx.transaction
           && tx.transaction.result
@@ -273,4 +275,4 @@ class CallSystemContract {
   }
 }
 
-module.exports = CallSystemContract;
+export default CallSystemContract;

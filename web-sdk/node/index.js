@@ -3,19 +3,20 @@
  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
    SPDX-License-Identifier: Apache-2.0
  */
-const { api } = require('../utils');
-const grpc = require('@grpc/grpc-js');
-const utils = require('../utils');
+import {api} from "../utils";
+import grpc from "grpc-web";
+import utils from "../utils";
+
 const logger = utils.createLogger('node');
 
-class Node {
+export default class Node {
   constructor(nodeConfigArray, requestTimeout) {
     logger.debug(`Create node pool: ${JSON.stringify(nodeConfigArray, null, 4)}`);
     if (!requestTimeout) this.requestTimeout = 30000;
     else this.requestTimeout = requestTimeout;
     this.client = {};
     nodeConfigArray.forEach((config) => {
-      const { nodeAddr, tlsEnable, options } = config;
+      const {nodeAddr, tlsEnable, options} = config;
       if (typeof nodeAddr !== 'string') throw new Error('[nodeAddr] must be a string');
 
       const grpcOption = {
@@ -25,7 +26,7 @@ class Node {
       };
       let creds;
       if (tlsEnable) {
-        const { pem, clientKey, clientCert, ['hostName']: sslTargetNameOverride } = options;
+        const {pem, clientKey, clientCert, ['hostName']: sslTargetNameOverride} = options;
 
         if (!pem) throw new Error(`[tlsEnable] is ${tlsEnable}, [pem] is required`);
         if (!Buffer.isBuffer(pem)) throw new Error('[options.pem] must be a buffer');
@@ -126,5 +127,3 @@ class Node {
     });
   }
 }
-
-module.exports = Node;

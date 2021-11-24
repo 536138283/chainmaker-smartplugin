@@ -2,13 +2,23 @@
   "name": "chrome-extension-react-typescript-boilerplate",
   "version": "1.1.0",
   "description": "A boilerplate project to quickly build a Chrome extension using TypeScript and React (built using webpack).",
+  "license": "MIT",
+  "author": "Joe Martella",
   "scripts": {
     "build": "webpack --config webpack.prod.js",
     "dev": "webpack --config webpack.dev.js",
     "watch": "webpack -w --config webpack.dev.js"
   },
-  "author": "Joe Martella",
-  "license": "MIT",
+  "dependencies": {
+    "crypto-js": "^4.1.1",
+    "google-protobuf": "^3.19.1",
+    "grpc-web": "^1.3.0",
+    "lodash": "^4.17.21",
+    "react": "^16.13.1",
+    "react-dom": "^16.13.1",
+    "tea-component": "^2.6.22",
+    "uuid": "^3.4.0"
+  },
   "devDependencies": {
     "@types/chrome": "^0.0.60",
     "@types/react": "^16.9.32",
@@ -24,11 +34,5 @@
     "webpack": "^4.42.1",
     "webpack-cli": "^3.3.11",
     "webpack-merge": "^4.2.2"
-  },
-  "dependencies": {
-    "ethers": "^5.5.1",
-    "react": "^16.13.1",
-    "react-dom": "^16.13.1",
-    "tea-component": "^2.6.22"
   }
 }

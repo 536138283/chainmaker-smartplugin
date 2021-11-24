@@ -13,7 +13,7 @@
 // UNFREEZE_CONTRACT = 3;
 // Revocation of contract
 // REVOKE_CONTRACT = 4;
-const userContractMgrMethod = [0, 1, 2, 3, 4];
+export const userContractMgrMethod = [0, 1, 2, 3, 4];
 
 // INVALID = 0;
 // native implement in chainmaker-go
@@ -30,7 +30,7 @@ const userContractMgrMethod = [0, 1, 2, 3, 4];
 // DOCKER_GO = 6;
 // vm-docker, language-java
 // DOCKER_JAVA = 7;
-const runtimeType = [
+export const runtimeType = [
   'INVALID',
   'NATIVE',
   'WASMER',
@@ -41,13 +41,13 @@ const runtimeType = [
   'DOCKER_JAVA',
 ];
 
-const SUCCESS = 0;
+export const SUCCESS = 0;
 
-const NEED_SRC_RESPONSE = true;
+export const NEED_SRC_RESPONSE = true;
 
-const DEFAULT_SEQUENCE = 0;
+export const DEFAULT_SEQUENCE = 0;
 
-const PAYLOAD_KEY_METHOD = {
+export const PAYLOAD_KEY_METHOD = {
   chainId: 'setChainId',
   txType: 'setTxType',
   txId: 'setTxId',
@@ -60,9 +60,9 @@ const PAYLOAD_KEY_METHOD = {
   limit: 'setLimit',
 };
 
-const PAYLOAD_KEY = Object.keys(PAYLOAD_KEY_METHOD);
+export const PAYLOAD_KEY = Object.keys(PAYLOAD_KEY_METHOD);
 
-const keys = {
+export const keys = {
 // System Block Contract keys
   KeyBlockContractWithRWSet: 'withRWSet',
   KeyBlockContractBlockHash: 'blockHash',
@@ -137,8 +137,3 @@ const keys = {
   KeyDeployReq: 'deploy_req',
   KeyPrivateReq: 'private_req',
 };
-
-export default {
-  userContractMgrMethod, runtimeType, NEED_SRC_RESPONSE, DEFAULT_SEQUENCE, PAYLOAD_KEY_METHOD, PAYLOAD_KEY,
-  keys, SUCCESS,
-}

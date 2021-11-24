@@ -2,9 +2,9 @@
  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
    SPDX-License-Identifier: Apache-2.0
  */
-const utils = require('../../utils');
-const cv = require('../../utils/constValue');
-const fs = require('fs');
+import fs from "fs";
+import utils from "../../utils";
+import * as cv from "../../utils/constValue";
 
 class UserContract {
   constructor(chainID, userInfo, node, callSystemContract) {
@@ -35,7 +35,7 @@ class UserContract {
           throw new Error(`method: Unsupported value: ${method}`);
         }
         break;
-	    case utils.sysContract.ContractManageFunction.FREEZE_CONTRACT:
+      case utils.sysContract.ContractManageFunction.FREEZE_CONTRACT:
       case utils.sysContract.ContractManageFunction.UNFREEZE_CONTRACT:
       case utils.sysContract.ContractManageFunction.REVOKE_CONTRACT:
         // 先做个简单的验证，后续再进行更加严格的验证
@@ -48,7 +48,7 @@ class UserContract {
     }
   }
 
-  createContractCreatePayload({ contractName, contractVersion, runtimeType, contractFilePath, params }) {
+  createContractCreatePayload({contractName, contractVersion, runtimeType, contractFilePath, params}) {
     const method = utils.sysContract.ContractManageFunction.INIT_CONTRACT;
     this.checkParam(method, contractName, contractVersion, runtimeType, contractFilePath, params);
     return this.createUserContractPayload({
@@ -56,6 +56,7 @@ class UserContract {
       runtimeType, contractFilePath, params,
     });
   }
+
   // return promise
   createUserContract({
     contractName,
@@ -64,7 +65,8 @@ class UserContract {
     contractFilePath,
     params,
     userInfoList,
-    withSyncResult = false }) {
+    withSyncResult = false
+  }) {
     const payload = this.createContractCreatePayload({
       contractName, contractVersion,
       runtimeType, contractFilePath, params,
@@ -73,7 +75,7 @@ class UserContract {
     return this.sendContractManageRequest(payload, endorsers, withSyncResult);
   }
 
-  createContractUpgradePayload({ contractName, contractVersion, runtimeType, contractFilePath, params }) {
+  createContractUpgradePayload({contractName, contractVersion, runtimeType, contractFilePath, params}) {
     const method = utils.sysContract.ContractManageFunction.UPGRADE_CONTRACT;
     this.checkParam(method, contractName, contractVersion, runtimeType, contractFilePath, params);
     return this.createUserContractPayload({
@@ -81,6 +83,7 @@ class UserContract {
       runtimeType, contractFilePath, params,
     });
   }
+
   // return promise
   upgradeUserContract({
     contractName,
@@ -99,15 +102,16 @@ class UserContract {
     return this.sendContractManageRequest(payload, endorsers, withSyncResult);
   }
 
-  createContractFreezePayload({ contractName }) {
+  createContractFreezePayload({contractName}) {
     const method = utils.sysContract.ContractManageFunction.FREEZE_CONTRACT;
     this.checkParam(method, contractName);
     return this.createUserContractPayload({
       method, contractName,
     });
   }
+
   // return promise
-  freezeUserContract({ contractName, userInfoList, withSyncResult = false }) {
+  freezeUserContract({contractName, userInfoList, withSyncResult = false}) {
     const payload = this.createContractFreezePayload({
       contractName,
     });
@@ -115,15 +119,16 @@ class UserContract {
     return this.sendContractManageRequest(payload, endorsers, withSyncResult);
   }
 
-  createContractUnfreezePayload({ contractName }) {
+  createContractUnfreezePayload({contractName}) {
     const method = utils.sysContract.ContractManageFunction.UNFREEZE_CONTRACT;
     this.checkParam(method, contractName);
     return this.createUserContractPayload({
       method, contractName,
     });
   }
+
   // return promise
-  unFreezeUserContract({ contractName, userInfoList, withSyncResult = false }) {
+  unFreezeUserContract({contractName, userInfoList, withSyncResult = false}) {
     const payload = this.createContractUnfreezePayload({
       contractName,
     });
@@ -131,15 +136,16 @@ class UserContract {
     return this.sendContractManageRequest(payload, endorsers, withSyncResult);
   }
 
-  createContractRevokePayload({ contractName }) {
+  createContractRevokePayload({contractName}) {
     const method = utils.sysContract.ContractManageFunction.REVOKE_CONTRACT;
     this.checkParam(method, contractName);
     return this.createUserContractPayload({
       method, contractName,
     });
   }
+
   // return promise
-  revokeUserContract({ contractName, userInfoList, withSyncResult = false }) {
+  revokeUserContract({contractName, userInfoList, withSyncResult = false}) {
     const payload = this.createContractRevokePayload({
       contractName,
     });
@@ -150,7 +156,7 @@ class UserContract {
   /* user contract ...
    * params: k-v
    */
-  createUserContractPayload({ method, contractName, contractVersion, runtimeType, contractFilePath, params }) {
+  createUserContractPayload({method, contractName, contractVersion, runtimeType, contractFilePath, params}) {
     this.checkParam(method, contractName, contractVersion, runtimeType, contractFilePath, params);
 
     // ContractMgmtPayload
@@ -166,7 +172,7 @@ class UserContract {
         parameters[cv.keys.KeyInitContractRuntimeType] = runtimeType;
         parameters[cv.keys.KeyInitContractBytecode] = contractBytesRaw;
         break;
-	    case utils.sysContract.ContractManageFunction.FREEZE_CONTRACT:
+      case utils.sysContract.ContractManageFunction.FREEZE_CONTRACT:
       case utils.sysContract.ContractManageFunction.UNFREEZE_CONTRACT:
       case utils.sysContract.ContractManageFunction.REVOKE_CONTRACT:
         // Do nothing
@@ -211,7 +217,7 @@ class UserContract {
   }
 
   async sendContractManageRequest(payload, endorsers, withSyncResult = false) {
-    const result =  await this.node.sendPayload(
+    const result = await this.node.sendPayload(
       this.userInfo,
       payload,
       false,
@@ -225,5 +231,3 @@ class UserContract {
     return result;
   }
 }
-
-module.exports = UserContract;

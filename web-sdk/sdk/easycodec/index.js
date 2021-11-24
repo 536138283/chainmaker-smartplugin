@@ -28,11 +28,11 @@ function getBytesLength() {
   let charCode;
   for (let i = 0; i < this.length; i++) {
     charCode = this.charCodeAt(i);
-    if (charCode < 0x007f)  {
+    if (charCode < 0x007f) {
       totalLength += 1;
-    } else if ((0x0080 <= charCode) && (charCode <= 0x07ff))  {
+    } else if ((0x0080 <= charCode) && (charCode <= 0x07ff)) {
       totalLength += 2;
-    } else if ((0x0800 <= charCode) && (charCode <= 0xffff))  {
+    } else if ((0x0800 <= charCode) && (charCode <= 0xffff)) {
       totalLength += 3;
     } else {
       totalLength += 4;
@@ -44,9 +44,11 @@ function getBytesLength() {
 class EasycodecStrItem {
   constructor(keyType, key, valueType, value) {
     this.keyType = keyType;
-    this.key = String(Buffer.from(key), 'utf8');;
+    this.key = String(Buffer.from(key), 'utf8');
+    ;
     this.keyLen = getBytesLength(String(key, 'utf8'));
-    this.value = String(Buffer.from(value), 'utf8');;
+    this.value = String(Buffer.from(value), 'utf8');
+    ;
     this.valueType = valueType;
     this.valueLen = getBytesLength(String(value, 'utf8'));
   }
@@ -172,4 +174,4 @@ class EasyCodec {
   }
 }
 
-module.exports = EasyCodec;
+export default EasyCodec;
