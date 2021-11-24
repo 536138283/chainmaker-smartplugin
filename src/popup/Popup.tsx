@@ -10,7 +10,7 @@ export default function Popup() {
 
   return <div className="popupContainer">
     <header>
-      Chainmaker Smartplug
+      Chainmaker SmartPlug
     </header>
     <div className={'content'}>
       <LoginPage/>
