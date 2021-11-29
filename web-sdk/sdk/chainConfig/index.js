@@ -106,6 +106,7 @@ class ChainConfig {
       sequence: await this.getChainConfigSequence() + 1,
     });
   }
+
   // return promise
   async chainConfigBlockUpdate({
     txTimestampVerify, txTimeout = -1, blockTxCapacity = -1, blockSize = -1, blockInterval = -1, userInfoList,
@@ -141,9 +142,10 @@ class ChainConfig {
       sequence: await this.getChainConfigSequence() + 1,
     });
   }
+
   // return Promise
   async chainConfigCoreUpdate({
-    txSchedulerTimeout = -1, txSchedulerValidateTimeout = -1,  userInfoList,
+    txSchedulerTimeout = -1, txSchedulerValidateTimeout = -1, userInfoList,
   }) {
     const payload = await this.ceateChainConfigCoreUpdatePayload({
       txSchedulerTimeout, txSchedulerValidateTimeout,
@@ -152,7 +154,7 @@ class ChainConfig {
     return response;
   }
 
-  async createChainConfigTrustRootAddPayload({ orgId, roots }) {
+  async createChainConfigTrustRootAddPayload({orgId, roots}) {
     const parameters = {};
     parameters[cv.keys.KeyChainConfigContractRoot] = roots.join(',');
     parameters[cv.keys.KeyChainConfigContractOrgId] = orgId;
@@ -179,7 +181,7 @@ class ChainConfig {
     return response;
   }
 
-  async createChainConfigTrustRootUpdatePayload({ orgId, roots }) {
+  async createChainConfigTrustRootUpdatePayload({orgId, roots}) {
     const parameters = {};
     parameters[cv.keys.KeyChainConfigContractRoot] = roots.join(',');
     parameters[cv.keys.KeyChainConfigContractOrgId] = orgId;
@@ -273,7 +275,7 @@ class ChainConfig {
     return response;
   }
 
-  async createChainConfigTrustRootDeletePayload({ orgId }) {
+  async createChainConfigTrustRootDeletePayload({orgId}) {
     const parameters = {};
     parameters[cv.keys.KeyChainConfigContractOrgId] = orgId;
 
@@ -289,7 +291,7 @@ class ChainConfig {
     });
   }
 
-  async chainConfigTrustRootDelete({ orgId, userInfoList }) {
+  async chainConfigTrustRootDelete({orgId, userInfoList}) {
     const payload = await this.createChainConfigTrustRootDeletePayload({
       orgId,
     });
@@ -298,7 +300,7 @@ class ChainConfig {
   }
 
   // policyConfig: {rule: "", orgList: [""], roleList: [""]}
-  async createChainConfigPermissionAddPayload({ permissionResourceName, rule,  orgList = [], roleList = [] }) {
+  async createChainConfigPermissionAddPayload({permissionResourceName, rule, orgList = [], roleList = []}) {
     const policy = new utils.accesscontrol.Policy();
     policy.setRule(rule);
     if (orgList.length) policy.setOrgListList(orgList);
@@ -318,16 +320,16 @@ class ChainConfig {
     });
   }
 
-  async chainConfigPermissionAdd({ permissionResourceName, rule,  orgList, roleList, userInfoList }) {
+  async chainConfigPermissionAdd({permissionResourceName, rule, orgList, roleList, userInfoList}) {
     const payload = await this.createChainConfigPermissionAddPayload({
-      permissionResourceName, rule,  orgList, roleList,
+      permissionResourceName, rule, orgList, roleList,
     });
     const response = this.signAndSendRequest(payload, userInfoList);
     return response;
   }
 
   // policyConfig: {rule: "", orgList: [""], roleList: [""]}
-  async createChainConfigPermissionUpdatePayload({ permissionResourceName, rule,  orgList, roleList }) {
+  async createChainConfigPermissionUpdatePayload({permissionResourceName, rule, orgList, roleList}) {
     const policy = new utils.accesscontrol.Policy();
     policy.setRule(rule);
     if (orgList.length) policy.setOrgListList(orgList);
@@ -347,15 +349,15 @@ class ChainConfig {
     });
   }
 
-  async chainConfigPermissionUpdate({ permissionResourceName, rule,  orgList, roleList, userInfoList }) {
+  async chainConfigPermissionUpdate({permissionResourceName, rule, orgList, roleList, userInfoList}) {
     const payload = await this.createChainConfigPermissionUpdatePayload({
-      permissionResourceName, rule,  orgList, roleList,
+      permissionResourceName, rule, orgList, roleList,
     });
     const response = this.signAndSendRequest(payload, userInfoList);
     return response;
   }
 
-  async createChainConfigPermissionDeletePayload({ permissionResourceName }) {
+  async createChainConfigPermissionDeletePayload({permissionResourceName}) {
     const policy = new utils.accesscontrol.Policy();
     const parameters = {};
     parameters[permissionResourceName] = Buffer(policy.serializeBinary());
@@ -372,7 +374,7 @@ class ChainConfig {
     });
   }
 
-  async chainConfigPermissionDelete({ permissionResourceName, userInfoList }) {
+  async chainConfigPermissionDelete({permissionResourceName, userInfoList}) {
     const payload = await this.createChainConfigPermissionDeletePayload({
       permissionResourceName,
     });
@@ -627,4 +629,4 @@ class ChainConfig {
   }
 }
 
-module.exports = ChainConfig;
+export default ChainConfig;

@@ -198,4 +198,4 @@ class CertMgr {
   }
 }
 
-module.exports = CertMgr;
+export default CertMgr;

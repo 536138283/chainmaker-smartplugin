@@ -6,7 +6,7 @@ import utils from "../utils";
 
 import fs from "fs";
 
-class UserInfo {
+export default class UserInfo {
   constructor(orgID, userSignKeyPath, userSignCertPath) {
     if (typeof (orgID) !== 'string') throw new Error(`[orgID] must be a string: ${orgID}`);
     if (typeof (userSignKeyPath) !== 'string') throw new Error(`[userSignKeyPath] must be a string: ${userSignKeyPath}`);
@@ -21,5 +21,3 @@ class UserInfo {
     this.certHash = null;
   }
 }
-
-module.exports = UserInfo;

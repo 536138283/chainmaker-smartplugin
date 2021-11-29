@@ -2,7 +2,7 @@
  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
    SPDX-License-Identifier: Apache-2.0
  */
-import _ from "loadsh";
+import _ from "lodash";
 
 class CertCompression {
   constructor(userInfo, certMgr) {
@@ -64,4 +64,4 @@ class CertCompression {
   }
 }
 
-module.exports = CertCompression;
+export default CertCompression;
