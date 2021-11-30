@@ -1,6 +1,6 @@
 # ChainMaker钱包插件
 
-> 基于链2.0.0
+> 基于链2.0.0+
 
 ## 可行性介绍
 
@@ -14,3 +14,6 @@
 
 - 参考产品[metamask](https://metamask.io/download.html)
 - [原型设计](https://modao.cc/app/631f0aea6145369ab194517765cad7dbcaab873e)
+- https://grpc.io/
+- https://tea-design.github.io/component
+- https://github.com/nuysoft/Mock/wiki/Getting-Started
