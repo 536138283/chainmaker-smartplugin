@@ -1,16 +1,16 @@
-# Chrome Extension (built with TypeScript + React)
+# ChainMaker钱包插件
 
-> This project is a boilerplate project to allow you to quickly build chrome extensions using TypeScript and React.
+> 基于链2.0.0
 
-## Building
+## 可行性介绍
 
-1.  Clone repo
-2.  `npm i`
-3.  `npm run dev` to compile once or `npm run watch` to run the dev task in watch mode
-4.  `npm run build` to build a production (minified) version
+1. 基于[NodeJS SDK](https://git.chainmaker.org.cn/chainmaker/sdk-nodejs)版进行的重写，封装为WebSDK
+2. 对于GRPC的支持，相关包是`@grpc/grpc-js，google-protobuf，grpc-web`
+   - grpc-web为客户端提供协议支持
+   - @grpc/grpc-js，google-protobuf为JS版提供格式支持
+   
 
-## Installation
+## 相关文档
 
-1.  Complete the steps to build the project above
-2.  Go to [_chrome://extensions_](chrome://extensions) in Google Chrome
-3.  With the developer mode checkbox ticked, click **Load unpacked extension...** and select the _dist_ folder from this repo
+- 参考产品[metamask](https://metamask.io/download.html)
+- [原型设计](https://modao.cc/app/631f0aea6145369ab194517765cad7dbcaab873e)
