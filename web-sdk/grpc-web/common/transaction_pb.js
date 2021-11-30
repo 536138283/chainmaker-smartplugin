@@ -411,7 +411,8 @@ proto.common.TransactionInfo.toObject = function(includeInstance, msg) {
     transaction: (f = msg.getTransaction()) && proto.common.Transaction.toObject(includeInstance, f),
     blockHeight: jspb.Message.getFieldWithDefault(msg, 2, 0),
     blockHash: msg.getBlockHash_asB64(),
-    txIndex: jspb.Message.getFieldWithDefault(msg, 4, 0)
+    txIndex: jspb.Message.getFieldWithDefault(msg, 4, 0),
+    blockTimestamp: jspb.Message.getFieldWithDefault(msg, 5, 0)
   };
 
   if (includeInstance) {
@@ -464,6 +465,10 @@ proto.common.TransactionInfo.deserializeBinaryFromReader = function(msg, reader)
     case 4:
       var value = /** @type {number} */ (reader.readUint32());
       msg.setTxIndex(value);
+      break;
+    case 5:
+      var value = /** @type {number} */ (reader.readInt64());
+      msg.setBlockTimestamp(value);
       break;
     default:
       reader.skipField();
@@ -520,6 +525,13 @@ proto.common.TransactionInfo.serializeBinaryToWriter = function(message, writer)
   if (f !== 0) {
     writer.writeUint32(
       4,
+      f
+    );
+  }
+  f = message.getBlockTimestamp();
+  if (f !== 0) {
+    writer.writeInt64(
+      5,
       f
     );
   }
@@ -638,6 +650,24 @@ proto.common.TransactionInfo.prototype.getTxIndex = function() {
  */
 proto.common.TransactionInfo.prototype.setTxIndex = function(value) {
   return jspb.Message.setProto3IntField(this, 4, value);
+};
+
+
+/**
+ * optional int64 block_timestamp = 5;
+ * @return {number}
+ */
+proto.common.TransactionInfo.prototype.getBlockTimestamp = function() {
+  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 5, 0));
+};
+
+
+/**
+ * @param {number} value
+ * @return {!proto.common.TransactionInfo} returns this
+ */
+proto.common.TransactionInfo.prototype.setBlockTimestamp = function(value) {
+  return jspb.Message.setProto3IntField(this, 5, value);
 };
 
 

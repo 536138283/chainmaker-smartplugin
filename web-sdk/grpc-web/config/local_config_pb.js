@@ -15,8 +15,8 @@ var jspb = require('google-protobuf');
 var goog = jspb;
 var global = Function('return this')();
 
-var common_request_pb = require('../common/request_pb.js');
-goog.object.extend(proto, common_request_pb);
+var config_chain_config_pb = require('../config/chain_config_pb.js');
+goog.object.extend(proto, config_chain_config_pb);
 goog.exportSymbol('proto.config.CheckNewBlockChainConfigRequest', null, global);
 goog.exportSymbol('proto.config.CheckNewBlockChainConfigResponse', null, global);
 goog.exportSymbol('proto.config.DebugConfigRequest', null, global);
@@ -145,7 +145,7 @@ proto.config.DebugConfigRequest.prototype.toObject = function(opt_includeInstanc
 proto.config.DebugConfigRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
     pairsList: jspb.Message.toObjectList(msg.getPairsList(),
-    common_request_pb.KeyValuePair.toObject, includeInstance)
+    config_chain_config_pb.ConfigKeyValue.toObject, includeInstance)
   };
 
   if (includeInstance) {
@@ -183,8 +183,8 @@ proto.config.DebugConfigRequest.deserializeBinaryFromReader = function(msg, read
     var field = reader.getFieldNumber();
     switch (field) {
     case 1:
-      var value = new common_request_pb.KeyValuePair;
-      reader.readMessage(value,common_request_pb.KeyValuePair.deserializeBinaryFromReader);
+      var value = new config_chain_config_pb.ConfigKeyValue;
+      reader.readMessage(value,config_chain_config_pb.ConfigKeyValue.deserializeBinaryFromReader);
       msg.addPairs(value);
       break;
     default:
@@ -221,24 +221,24 @@ proto.config.DebugConfigRequest.serializeBinaryToWriter = function(message, writ
     writer.writeRepeatedMessage(
       1,
       f,
-      common_request_pb.KeyValuePair.serializeBinaryToWriter
+      config_chain_config_pb.ConfigKeyValue.serializeBinaryToWriter
     );
   }
 };
 
 
 /**
- * repeated common.KeyValuePair pairs = 1;
- * @return {!Array<!proto.common.KeyValuePair>}
+ * repeated ConfigKeyValue pairs = 1;
+ * @return {!Array<!proto.config.ConfigKeyValue>}
  */
 proto.config.DebugConfigRequest.prototype.getPairsList = function() {
-  return /** @type{!Array<!proto.common.KeyValuePair>} */ (
-    jspb.Message.getRepeatedWrapperField(this, common_request_pb.KeyValuePair, 1));
+  return /** @type{!Array<!proto.config.ConfigKeyValue>} */ (
+    jspb.Message.getRepeatedWrapperField(this, config_chain_config_pb.ConfigKeyValue, 1));
 };
 
 
 /**
- * @param {!Array<!proto.common.KeyValuePair>} value
+ * @param {!Array<!proto.config.ConfigKeyValue>} value
  * @return {!proto.config.DebugConfigRequest} returns this
 */
 proto.config.DebugConfigRequest.prototype.setPairsList = function(value) {
@@ -247,12 +247,12 @@ proto.config.DebugConfigRequest.prototype.setPairsList = function(value) {
 
 
 /**
- * @param {!proto.common.KeyValuePair=} opt_value
+ * @param {!proto.config.ConfigKeyValue=} opt_value
  * @param {number=} opt_index
- * @return {!proto.common.KeyValuePair}
+ * @return {!proto.config.ConfigKeyValue}
  */
 proto.config.DebugConfigRequest.prototype.addPairs = function(opt_value, opt_index) {
-  return jspb.Message.addToRepeatedWrapperField(this, 1, opt_value, proto.common.KeyValuePair, opt_index);
+  return jspb.Message.addToRepeatedWrapperField(this, 1, opt_value, proto.config.ConfigKeyValue, opt_index);
 };
 
 

@@ -116,7 +116,8 @@ proto.store.KeyModification.toObject = function(includeInstance, msg) {
     txId: jspb.Message.getFieldWithDefault(msg, 1, ""),
     value: msg.getValue_asB64(),
     timestamp: jspb.Message.getFieldWithDefault(msg, 3, 0),
-    isDelete: jspb.Message.getBooleanFieldWithDefault(msg, 4, false)
+    isDelete: jspb.Message.getBooleanFieldWithDefault(msg, 4, false),
+    blockHeight: jspb.Message.getFieldWithDefault(msg, 5, 0)
   };
 
   if (includeInstance) {
@@ -168,6 +169,10 @@ proto.store.KeyModification.deserializeBinaryFromReader = function(msg, reader) 
     case 4:
       var value = /** @type {boolean} */ (reader.readBool());
       msg.setIsDelete(value);
+      break;
+    case 5:
+      var value = /** @type {number} */ (reader.readUint64());
+      msg.setBlockHeight(value);
       break;
     default:
       reader.skipField();
@@ -223,6 +228,13 @@ proto.store.KeyModification.serializeBinaryToWriter = function(message, writer) 
   if (f) {
     writer.writeBool(
       4,
+      f
+    );
+  }
+  f = message.getBlockHeight();
+  if (f !== 0) {
+    writer.writeUint64(
+      5,
       f
     );
   }
@@ -322,6 +334,24 @@ proto.store.KeyModification.prototype.getIsDelete = function() {
  */
 proto.store.KeyModification.prototype.setIsDelete = function(value) {
   return jspb.Message.setProto3BooleanField(this, 4, value);
+};
+
+
+/**
+ * optional uint64 block_height = 5;
+ * @return {number}
+ */
+proto.store.KeyModification.prototype.getBlockHeight = function() {
+  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 5, 0));
+};
+
+
+/**
+ * @param {number} value
+ * @return {!proto.store.KeyModification} returns this
+ */
+proto.store.KeyModification.prototype.setBlockHeight = function(value) {
+  return jspb.Message.setProto3IntField(this, 5, value);
 };
 
 

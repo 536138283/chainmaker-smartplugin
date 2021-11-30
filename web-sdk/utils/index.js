@@ -16,47 +16,46 @@ const createLogger = (service) => {
 const logger = createLogger('util');
 
 const common = {
-  ...require('../../chainmaker/common/block_pb'),
-  ...require('../../chainmaker/common/contract_pb'),
-  // ...require('../../chainmaker/common/multi_sign_pb'),
-  ...require('../../chainmaker/common/request_pb'),
-  ...require('../../chainmaker/common/result_pb'),
-  ...require('../../chainmaker/common/rwset_pb'),
-  ...require('../../chainmaker/common/transaction_pb'),
+  ...require('../grpc-web/common/block_pb'),
+  ...require('../grpc-web/common/contract_pb'),
+  ...require('../grpc-web/common/request_pb'),
+  ...require('../grpc-web/common/result_pb'),
+  ...require('../grpc-web/common/rwset_pb'),
+  ...require('../grpc-web/common/transaction_pb'),
 };
 
 const sysContract = {
-  ...require('../../chainmaker/syscontract/chain_config_pb'),
-  ...require('../../chainmaker/syscontract/system_contract_pb'),
-  ...require('../../chainmaker/syscontract/chain_query_pb'),
-  ...require('../../chainmaker/syscontract/contract_manage_pb'),
-  ...require('../../chainmaker/syscontract/cert_manage_pb'),
-  ...require('../../chainmaker/syscontract/subscribe_pb'),
-  ...require('../../chainmaker/syscontract/archive_pb'),
+  ...require('../grpc-web/syscontract/chain_config_pb'),
+  ...require('../grpc-web/syscontract/system_contract_pb'),
+  ...require('../grpc-web/syscontract/chain_query_pb'),
+  ...require('../grpc-web/syscontract/contract_manage_pb'),
+  ...require('../grpc-web/syscontract/cert_manage_pb'),
+  ...require('../grpc-web/syscontract/subscribe_pb'),
+  ...require('../grpc-web/syscontract/archive_pb'),
 };
 
 const accesscontrol = {
-  ...require('../../chainmaker/accesscontrol/member_pb'),
-  ...require('../../chainmaker/accesscontrol/policy_pb'),
+  ...require('../grpc-web/accesscontrol/member_pb'),
+  ...require('../grpc-web/accesscontrol/policy_pb'),
 };
 
 const api = {
-  ...require('../../chainmaker/api/rpc_node_grpc_pb'),
+  ...require('../grpc-web/api/rpc_node_grpc_pb'),
 };
 
 const config = {
-  ...require('../../chainmaker/config/chain_config_pb'),
-  ...require('../../chainmaker/config/chainmaker_server_pb'),
-  ...require('../../chainmaker/config/local_config_pb'),
-  ...require('../../chainmaker/config/log_config_pb'),
+  ...require('../grpc-web/config/chain_config_pb'),
+  ...require('../grpc-web/config/chainmaker_server_pb'),
+  ...require('../grpc-web/config/local_config_pb'),
+  ...require('../grpc-web/config/log_config_pb'),
 };
 
 const discovery = {
-  ...require('../../chainmaker/discovery/discovery_pb'),
+  ...require('../grpc-web/discovery/discovery_pb'),
 };
 
 const store = {
-  ...require('../../chainmaker/store/store_pb'),
+  ...require('../grpc-web/store/store_pb'),
 };
 
 const newTxID = () => {
@@ -65,32 +64,7 @@ const newTxID = () => {
   return id.replace(/-/g, '');
 };
 
-// const getRequestUnsignedRaw = (request) => {
-//   const headerBytes = request.getHeader().serializeBinary();
-//   return Buffer.concat([headerBytes, request.getPayload()]);
-// };
-
-// const signTx = (request, privateKey) => {
-//   const rawData = getRequestUnsignedRaw(request);
-//   const signedData = signDataSha256(rawData, privateKey);
-//   request.setSignature(signedData);
-// };
-
-// const newRequestHeader = (txId, chainID, txType, orgID, userCertBytes, isFullCert) => {
-//   const header = new common.TxHeader();
-//   header.setChainId(chainID);
-//   header.setTxType(txType);
-//   header.setTxId(txId);
-//   header.setTimestamp(Date.now() / 1000 | 0);
-//   header.setExpirationTime(0);
-
-//   header.setSender(newSender(orgID, userCertBytes, isFullCert));
-
-//   return header;
-// };
-
 const signDataSha256 = (data, privateKey) => {
-  // var dataHash = crypto.createHash('sha256').update(data);
   const sign = crypto.createSign('sha256');
   sign.update(data);
   return sign.sign(privateKey);

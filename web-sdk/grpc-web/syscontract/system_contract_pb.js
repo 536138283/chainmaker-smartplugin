@@ -31,7 +31,8 @@ proto.syscontract.SystemContract = {
   DPOS_STAKE: 8,
   SUBSCRIBE_MANAGE: 9,
   ARCHIVE_MANAGE: 10,
-  CROSS_TRANSACTION: 11
+  CROSS_TRANSACTION: 11,
+  PUBKEY_MANAGE: 12
 };
 
 goog.object.extend(exports, proto.syscontract);

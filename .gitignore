@@ -2,3 +2,4 @@ dist/js
 dist/css
 node_modules
 .idea
+web-sdk/chainmaker-pb-files
