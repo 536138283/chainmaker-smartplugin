@@ -12,7 +12,7 @@
 
 ## 相关文档
 
-- 参考产品[metamask](https://metamask.io/download.html)
+- 参考产品为[metamask](https://metamask.io/download.html)
 - [原型设计](https://modao.cc/app/631f0aea6145369ab194517765cad7dbcaab873e)
 - https://grpc.io/
 - https://tea-design.github.io/component
