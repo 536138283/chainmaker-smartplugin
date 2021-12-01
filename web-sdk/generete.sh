@@ -7,7 +7,6 @@ src_path=chainmaker-pb-files
 out_path=grpc-web
 
 function gen_protoc_js() {
-  echo ${out_file}
     protoc \
         --proto_path=${src_path} \
         --js_out=import_style=commonjs,binary:${out_path} $@
