@@ -1,19 +1,36 @@
 import React, { useEffect } from 'react';
 import './Popup.less';
+import ChainsPage from './chains-page';
+import { MemoryRouter as Router, Route, Routes } from 'react-router-dom';
 import LoginPage from './login-page';
+import ChainNewPage from './chain-new-page';
 
 export default function Popup() {
   useEffect(() => {
-    // Example of how to send a message to eventPage.ts.
     chrome.runtime.sendMessage({ popupMounted: true });
   }, []);
 
   return <div className="popupContainer">
     <header>
-      Chainmaker SmartPlug
+      ChainMaker SmartPlug
     </header>
     <div className={'content'}>
-      <LoginPage/>
+      <Router>
+        <CustomRoutes/>
+      </Router>
     </div>
   </div>;
+}
+
+function CustomRoutes() {
+  useEffect(() => {
+  }, []);
+
+  return <Routes>
+    <Route index element={<LoginPage/>}/>
+    <Route path={'chains'}>
+      <Route index element={<ChainsPage/>}/>
+      <Route path={'new'} element={<ChainNewPage/>}/>
+    </Route>
+  </Routes>;
 }
