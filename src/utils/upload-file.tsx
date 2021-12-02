@@ -27,8 +27,8 @@ function UploadContainer(
 
   const handleStart = (file: File) => {
     setFile(file);
-    setStatus('validating');
-    onSuccess(null);
+    setStatus('success');
+    onSuccess(file);
   };
 
   const handleDelete = useCallback(() => {
@@ -38,10 +38,6 @@ function UploadContainer(
   }, []);
 
   const handleSuccess = () => {
-    if (file) {
-      setStatus('success');
-      onSuccess(file);
-    }
   };
   const handleError = () => {
     setStatus('error');
@@ -85,7 +81,7 @@ function UploadContainer(
       {({ open, isDragging }) => (
         <Upload.Dragger
           filename={file?.name}
-          description={file && <p>文件大小：{Math.floor(file.size / 1024)}K</p>}
+          description={file && <p>文件大小：{Math.floor(file.size)}bytes</p>}
           button={
             status === 'validating' ? (
               <Button type="link" onClick={handleAbort}>
