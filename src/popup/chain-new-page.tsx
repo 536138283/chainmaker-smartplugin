@@ -2,6 +2,8 @@ import React from 'react';
 import { Form, Input, Button } from 'tea-component';
 import { Controller, useForm } from 'react-hook-form';
 import formUtils from '../utils/form-utils';
+import { UploadFile } from '../utils/upload-file';
+
 
 function ChainNewPage() {
   const {
@@ -22,7 +24,7 @@ function ChainNewPage() {
         rules={{
           required: '请输入',
         }}
-        name="ContractId"
+        name="chainName"
         render={({ field, fieldState }) => (
           <Form.Item
             status={formUtils.getStatus({
@@ -44,7 +46,7 @@ function ChainNewPage() {
         rules={{
           required: '请输入',
         }}
-        name="ContractId"
+        name="chainId"
         render={({ field, fieldState }) => (
           <Form.Item
             status={formUtils.getStatus({
@@ -66,7 +68,7 @@ function ChainNewPage() {
         rules={{
           required: '请输入',
         }}
-        name="ContractId"
+        name="orgId"
         render={({ field, fieldState }) => (
           <Form.Item
             status={formUtils.getStatus({
@@ -88,7 +90,59 @@ function ChainNewPage() {
         rules={{
           required: '请输入',
         }}
-        name="ContractId"
+        name="userKeyFile"
+        render={({ field, fieldState }) => (
+          <Form.Item
+            status={formUtils.getStatus({
+              fieldState,
+              isValidating,
+              isSubmitted,
+            })}
+            label="用户私钥文件">
+            <UploadFile
+              {...field}
+              accept=".crt"
+              onSuccess={(key: string | null) => {
+                setValue(field.name, key, {
+                  shouldValidate: true,
+                });
+              }}
+            />
+          </Form.Item>
+        )}
+      />
+      <Controller
+        control={control}
+        rules={{
+          required: '请输入',
+        }}
+        name="userCrtFile"
+        render={({ field, fieldState }) => (
+          <Form.Item
+            status={formUtils.getStatus({
+              fieldState,
+              isValidating,
+              isSubmitted,
+            })}
+            label="用户证书文件">
+            <UploadFile
+              {...field}
+              accept=".crt"
+              onSuccess={(key: string | null) => {
+                setValue(field.name, key, {
+                  shouldValidate: true,
+                });
+              }}
+            />
+          </Form.Item>
+        )}
+      />
+      <Controller
+        control={control}
+        rules={{
+          required: '请输入',
+        }}
+        name="nodeIp"
         render={({ field, fieldState }) => (
           <Form.Item
             status={formUtils.getStatus({
@@ -101,6 +155,110 @@ function ChainNewPage() {
           >
             <Input
               {...field}
+            />
+          </Form.Item>
+        )}
+      />
+      <Controller
+        control={control}
+        rules={{
+          required: '请输入',
+        }}
+        name="nodeTrustRootCrtFile"
+        render={({ field, fieldState }) => (
+          <Form.Item
+            status={formUtils.getStatus({
+              fieldState,
+              isValidating,
+              isSubmitted,
+            })}
+            label="节点根证书文件">
+            <UploadFile
+              {...field}
+              accept=".crt"
+              onSuccess={(key: string | null) => {
+                setValue(field.name, key, {
+                  shouldValidate: true,
+                });
+              }}
+            />
+          </Form.Item>
+        )}
+      />
+      <Controller
+        control={control}
+        rules={{
+          required: '请输入',
+        }}
+        name="nodeKeyFile"
+        render={({ field, fieldState }) => (
+          <Form.Item
+            status={formUtils.getStatus({
+              fieldState,
+              isValidating,
+              isSubmitted,
+            })}
+            label="节点私钥文件">
+            <UploadFile
+              {...field}
+              accept=".crt"
+              onSuccess={(key: string | null) => {
+                setValue(field.name, key, {
+                  shouldValidate: true,
+                });
+              }}
+            />
+          </Form.Item>
+        )}
+      />
+      <Controller
+        control={control}
+        rules={{
+          required: '请输入',
+        }}
+        name="nodeCrtFile"
+        render={({ field, fieldState }) => (
+          <Form.Item
+            status={formUtils.getStatus({
+              fieldState,
+              isValidating,
+              isSubmitted,
+            })}
+            label="节点证书文件">
+            <UploadFile
+              {...field}
+              accept=".crt"
+              onSuccess={(key: string | null) => {
+                setValue(field.name, key, {
+                  shouldValidate: true,
+                });
+              }}
+            />
+          </Form.Item>
+        )}
+      />
+      <Controller
+        control={control}
+        rules={{
+          required: '请输入',
+        }}
+        name="nodeTlsHostName"
+        render={({ field, fieldState }) => (
+          <Form.Item
+            status={formUtils.getStatus({
+              fieldState,
+              isValidating,
+              isSubmitted,
+            })}
+            label="TLS Hostname">
+            <UploadFile
+              {...field}
+              accept=".crt"
+              onSuccess={(key: string | null) => {
+                setValue(field.name, key, {
+                  shouldValidate: true,
+                });
+              }}
             />
           </Form.Item>
         )}
