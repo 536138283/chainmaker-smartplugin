@@ -14,6 +14,7 @@ const chainStore = localforage.createInstance({
 async function addChain(chain: Chain) {
   const chains = (await chainStore.getItem('chain_list') as Chain[]) ?? [];
   chains.push(chain);
+  await chainStore.setItem('chain_list', chains);
 }
 
 /**

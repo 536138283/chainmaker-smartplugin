@@ -11,11 +11,9 @@ import { Chain } from '../utils/interface';
 function ChainNewPage() {
   const {
     control,
-    reset,
     formState: { isValidating, isSubmitted, isValid },
     getValues,
     setValue,
-    trigger,
   } = useForm({
     mode: 'onBlur',
   });
