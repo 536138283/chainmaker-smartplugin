@@ -251,14 +251,8 @@ function ChainNewPage() {
               isSubmitted,
             })}
             label="TLS Hostname">
-            <UploadFile
+            <Input
               {...field}
-              accept=".crt"
-              onSuccess={(key: string | null) => {
-                setValue(field.name, key, {
-                  shouldValidate: true,
-                });
-              }}
             />
           </Form.Item>
         )}
