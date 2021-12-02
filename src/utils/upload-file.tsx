@@ -16,7 +16,7 @@ export type TextTheme = 'text' | 'label' | 'weak' | 'strong' | 'primary' | 'succ
  */
 function UploadContainer(
   props: {
-    onSuccess: (fileKey: string | null) => void;
+    onSuccess: (content: File | null) => void;
   } & Omit<UploadProps & React.RefAttributes<HTMLSpanElement>, 'onSuccess' | 'children'>,
   parentRef: Ref<any>,
 ) {
@@ -25,11 +25,10 @@ function UploadContainer(
   const [status, setStatus] = useState<FormControlProps['status'] | null>(null);
   const [file, setFile] = useState<File | null>(null);
 
-  const handleStart = (file: File, { xhr }: { xhr: XMLHttpRequest }) => {
+  const handleStart = (file: File) => {
     setFile(file);
     setStatus('validating');
     onSuccess(null);
-    xhrRef.current = xhr;
   };
 
   const handleDelete = useCallback(() => {
@@ -38,16 +37,12 @@ function UploadContainer(
     onSuccess(null);
   }, []);
 
-  const handleSuccess = (result: any) => {
-    if (result.Response.Data) {
+  const handleSuccess = () => {
+    if (file) {
       setStatus('success');
-      onSuccess(result.Response.Data.FileKey);
-    } else if (result.Response.Error) {
-      setStatus('error');
-      onSuccess(null);
+      onSuccess(file);
     }
   };
-
   const handleError = () => {
     setStatus('error');
   };
@@ -85,18 +80,12 @@ function UploadContainer(
       onError={handleError}
       beforeUpload={handleBeforeUpload}
       ref={parentRef}
-      send={(file, formData) => {
-        formData.delete('file');
-        formData.set('File', file);
-        formData.set('FileName', file.name);
-        return formData;
-      }}
       {...rest}
     >
       {({ open, isDragging }) => (
         <Upload.Dragger
           filename={file?.name}
-          description={file && file.size > 0 && <p>文件大小：{Math.floor(file.size / 1024)}K</p>}
+          description={file && <p>文件大小：{Math.floor(file.size / 1024)}K</p>}
           button={
             status === 'validating' ? (
               <Button type="link" onClick={handleAbort}>

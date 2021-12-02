@@ -11,7 +11,6 @@ import CertMgr from "./certMgr";
 import Subscribe from "./subscribe";
 import CertCompression from "./certCompression";
 import easyCodec from "./easycodec";
-import Archive from "./archive";
 import Node from "../node";
 
 class Sdk {
@@ -48,8 +47,6 @@ class Sdk {
     this.certCompression = new CertCompression(this.userInfo, this.certMgr);
 
     this.easyCodec = easyCodec;
-
-    this.archive = new Archive(chainID, this.userInfo, this.node, this.callSystemContract, archiveConfig);
   }
 
   getChainMakerServerVersion() {
@@ -57,7 +54,6 @@ class Sdk {
   }
 
   stop() {
-    this.archive.disconnect();
     this.node.close();
   }
 }

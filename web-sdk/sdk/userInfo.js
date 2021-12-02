@@ -4,7 +4,7 @@
  */
 import utils from "../utils";
 
-import fs from "fs";
+import fs from "../glue";
 
 export default class UserInfo {
   constructor(orgID, userSignKeyPath, userSignCertPath) {

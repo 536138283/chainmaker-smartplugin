@@ -2,7 +2,7 @@
  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
    SPDX-License-Identifier: Apache-2.0
  */
-import fs from "fs";
+import fs from "../../glue";
 import utils from "../../utils";
 import * as cv from "../../utils/constValue";
 

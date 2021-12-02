@@ -1,8 +1,11 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { Form, Input, Button } from 'tea-component';
 import { Controller, useForm } from 'react-hook-form';
 import formUtils from '../utils/form-utils';
 import { UploadFile } from '../utils/upload-file';
+import { useNavigate } from 'react-router-dom';
+import storageUtils from '../utils/storage';
+import { Chain } from '../utils/interface';
 
 
 function ChainNewPage() {
@@ -16,6 +19,13 @@ function ChainNewPage() {
   } = useForm({
     mode: 'onBlur',
   });
+
+  const navigate = useNavigate();
+  const handleClick = useCallback(async () => {
+    await storageUtils.addChain(getValues() as Chain);
+    navigate('/chains');
+  }, []);
+
   return <div>
     <Form.Title>添加区块链网络</Form.Title>
     <Form layout={'vertical'}>
@@ -101,8 +111,8 @@ function ChainNewPage() {
             label="用户私钥文件">
             <UploadFile
               {...field}
-              accept=".crt"
-              onSuccess={(key: string | null) => {
+              accept=".key"
+              onSuccess={(key: File | null) => {
                 setValue(field.name, key, {
                   shouldValidate: true,
                 });
@@ -128,7 +138,7 @@ function ChainNewPage() {
             <UploadFile
               {...field}
               accept=".crt"
-              onSuccess={(key: string | null) => {
+              onSuccess={(key: File | null) => {
                 setValue(field.name, key, {
                   shouldValidate: true,
                 });
@@ -176,7 +186,7 @@ function ChainNewPage() {
             <UploadFile
               {...field}
               accept=".crt"
-              onSuccess={(key: string | null) => {
+              onSuccess={(key: File | null) => {
                 setValue(field.name, key, {
                   shouldValidate: true,
                 });
@@ -201,8 +211,8 @@ function ChainNewPage() {
             label="节点私钥文件">
             <UploadFile
               {...field}
-              accept=".crt"
-              onSuccess={(key: string | null) => {
+              accept=".key"
+              onSuccess={(key: File | null) => {
                 setValue(field.name, key, {
                   shouldValidate: true,
                 });
@@ -228,7 +238,7 @@ function ChainNewPage() {
             <UploadFile
               {...field}
               accept=".crt"
-              onSuccess={(key: string | null) => {
+              onSuccess={(key: File | null) => {
                 setValue(field.name, key, {
                   shouldValidate: true,
                 });
@@ -258,7 +268,7 @@ function ChainNewPage() {
         )}
       />
     </Form>
-    <Button type={'primary'}>
+    <Button type={'primary'} disabled={!isValid} onClick={handleClick}>
       完成
     </Button>
   </div>;
