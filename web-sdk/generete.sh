@@ -6,6 +6,7 @@ git checkout tags/v2.1.0
 src_path=chainmaker-pb-files
 out_path=grpc-web
 
+# 根据proto文件生成JS/TS
 function gen_protoc_js() {
     protoc \
         --proto_path=${src_path} \

@@ -18,3 +18,11 @@
 - https://tea-design.github.io/component
 - https://github.com/nuysoft/Mock/wiki/Getting-Started
 - https://reactrouter.com/docs/en/v6/getting-started
+
+## 项目介绍
+
+```
+├── chainmaker-pb-files # 数据格式PB源文件
+├── grpc-web # PB文件生成的JS
+├── sdk # 长安链Web SDK
+```
