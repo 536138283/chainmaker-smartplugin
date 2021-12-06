@@ -24,12 +24,23 @@ function ChainsPage() {
     });
   }, []);
 
+  const handleDeleteChain = useCallback((index: number) => {
+    storageUtils.deleteChain(index).then(res => {
+      setChains(res);
+    });
+  }, []);
+
   return <div>
     <List>
       {
-        chains.map(item => {
-          return <List.Item onClick={() => gotoDetail(item)}>
-            {item.chainName}({item.chainId})
+        chains.map((item, index) => {
+          return <List.Item>
+            <div onClick={() => gotoDetail(item)}>
+              {item.chainName}({item.chainId})
+            </div>
+            <Button type={'link'} onClick={() => handleDeleteChain(index)}>
+              删除
+            </Button>
           </List.Item>;
         })
       }

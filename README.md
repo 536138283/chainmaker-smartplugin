@@ -4,7 +4,7 @@
 
 ## 可行性介绍
 
-1. 基于[NodeJS SDK](https://git.chainmaker.org.cn/chainmaker/sdk-nodejs)版进行的重写，封装为WebSDK
+1. 基于[NodeJS SDK](https://git.chainmaker.org.cn/chainmaker/sdk-nodejs) 版进行的重写，封装为WebSDK
 2. 对于GRPC的支持，相关包是`@grpc/grpc-js，google-protobuf，grpc-web`
    - grpc-web为客户端提供协议支持
    - @grpc/grpc-js，google-protobuf为JS版提供格式支持

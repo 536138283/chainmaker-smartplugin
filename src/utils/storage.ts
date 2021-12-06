@@ -24,9 +24,17 @@ async function getChains() {
   return (await chainStore.getItem('chain_list') as Chain[]) ?? [];
 }
 
+async function deleteChain(index: number) {
+  const chains = (await chainStore.getItem('chain_list') as Chain[]) ?? [];
+  chains.splice(index, 1);
+  await chainStore.setItem('chain_list', chains);
+  return chains;
+}
+
 const storageUtils = {
   addChain,
   getChains,
+  deleteChain
 };
 
 export default storageUtils;
