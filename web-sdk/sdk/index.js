@@ -22,7 +22,6 @@ class Sdk {
     userSignCertPath,
     nodeConfigArray,
     timeout,
-    archiveConfig = {},
   ) {
     if (typeof (chainID) !== 'string') throw new Error(`[chainID] must be string: ${chainID}`);
     this.chainID = chainID;

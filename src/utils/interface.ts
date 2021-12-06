@@ -6,16 +6,16 @@ export interface Chain {
   // 组织ID
   orgId: string;
   // 用户私钥文件
-  userKeyFile: string;
+  userKeyFile: File;
   // 用户证书文件
-  userCrtFile: string;
+  userCrtFile: File;
 
   // 节点IP包含端口信息
   nodeIp: string;
-  nodeTrustRootCrtFile: string;
+  nodeTrustRootCrtFile: File;
   // 节点私钥文件
-  nodeKeyFile: string;
+  nodeKeyFile: File;
   // 节点证书文件
-  nodeCrtFile: string;
+  nodeCrtFile: File;
   nodeTlsHostName: string;
 }
