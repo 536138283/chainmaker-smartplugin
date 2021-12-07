@@ -68,4 +68,8 @@ export default class storageUtils {
   static async getLogin(): Promise<string | null> {
     return chainStore.getItem('login_token');
   }
+
+  static async logoutLogin() {
+    return chainStore.removeItem('login_token');
+  }
 };
