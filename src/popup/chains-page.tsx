@@ -35,9 +35,12 @@ function ChainsPage() {
       {
         chains.map((item, index) => {
           return <List.Item>
-            <div onClick={() => gotoDetail(item)}>
+            <div>
               {item.chainName}({item.chainId})
             </div>
+            <Button type={'link'} onClick={() => gotoDetail(item)} className={'tea-mr-1n'}>
+              详情
+            </Button>
             <Button type={'link'} onClick={() => handleDeleteChain(index)}>
               删除
             </Button>
