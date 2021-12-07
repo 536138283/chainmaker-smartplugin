@@ -1,7 +1,6 @@
 import { default as localforage } from 'localforage';
-import { Chain } from './interface';
+import { Chain, ChainFile } from './interface';
 import { v4 as uuidv4 } from 'uuid';
-import { readFileSync } from '../../web-sdk/glue';
 import md5 from 'md5';
 
 const chainStore = localforage.createInstance({
@@ -48,12 +47,16 @@ export default class storageUtils {
 
   static async uploadFile(item: File): Promise<string> {
     const id = uuidv4();
-    await chainStore.setItem(`file_${id}`, readFileSync(item));
+    const value: ChainFile = {
+      filename: item.name,
+      file: URL.createObjectURL(item),
+    };
+    await chainStore.setItem(`file_${id}`, value);
     return id;
   }
 
-  static async getUploadFile(id: string): Promise<File | null> {
-    return await chainStore.getItem(`file_${id}`);
+  static async getUploadFile(id: string): Promise<ChainFile | null> {
+    return await (chainStore.getItem(`file_${id}`) as Promise<ChainFile>);
   }
 
   static async deleteUploadFile(id: string): Promise<void> {

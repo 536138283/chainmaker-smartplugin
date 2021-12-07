@@ -22,3 +22,9 @@ export interface Chain {
   nodeCrtFile: string;
   nodeTlsHostName: string;
 }
+
+
+export interface ChainFile {
+  filename: string;
+  file: string;
+}
