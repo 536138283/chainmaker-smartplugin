@@ -8,6 +8,7 @@ import React, { forwardRef, Ref, useCallback, useImperativeHandle, useRef, useSt
 import { Button, Text, Upload } from 'tea-component';
 import { UploadProps } from 'tea-component/lib/upload/Upload';
 import { FormControlProps } from 'tea-component/lib/form/FormControl';
+import storageUtils from './storage';
 
 export type TextTheme = 'text' | 'label' | 'weak' | 'strong' | 'primary' | 'success' | 'warning' | 'danger' | 'cost';
 
@@ -16,7 +17,7 @@ export type TextTheme = 'text' | 'label' | 'weak' | 'strong' | 'primary' | 'succ
  */
 function UploadContainer(
   props: {
-    onSuccess: (content: File | null) => void;
+    onSuccess: (content: string | null) => void;
   } & Omit<UploadProps & React.RefAttributes<HTMLSpanElement>, 'onSuccess' | 'children'>,
   parentRef: Ref<any>,
 ) {
@@ -28,7 +29,9 @@ function UploadContainer(
   const handleStart = (file: File) => {
     setFile(file);
     setStatus('success');
-    onSuccess(file);
+    storageUtils.uploadFile(file).then(res => {
+      onSuccess(res);
+    });
   };
 
   const handleDelete = useCallback(() => {

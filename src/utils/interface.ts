@@ -1,3 +1,6 @@
+/**
+ * 区块链网络
+ */
 export interface Chain {
   // 区块链网络名称
   chainName: string;
@@ -6,16 +9,16 @@ export interface Chain {
   // 组织ID
   orgId: string;
   // 用户私钥文件
-  userKeyFile: File;
+  userKeyFile: string;
   // 用户证书文件
-  userCrtFile: File;
+  userCrtFile: string;
 
   // 节点IP包含端口信息
   nodeIp: string;
-  nodeTrustRootCrtFile: File;
+  nodeTrustRootCrtFile: string;
   // 节点私钥文件
-  nodeKeyFile: File;
+  nodeKeyFile: string;
   // 节点证书文件
-  nodeCrtFile: File;
+  nodeCrtFile: string;
   nodeTlsHostName: string;
 }

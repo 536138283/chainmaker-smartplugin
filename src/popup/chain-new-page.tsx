@@ -110,7 +110,7 @@ function ChainNewPage() {
             <UploadFile
               {...field}
               accept=".key"
-              onSuccess={(key: File | null) => {
+              onSuccess={(key: string | null) => {
                 setValue(field.name, key, {
                   shouldValidate: true,
                 });
@@ -136,7 +136,7 @@ function ChainNewPage() {
             <UploadFile
               {...field}
               accept=".crt"
-              onSuccess={(key: File | null) => {
+              onSuccess={(key: string | null) => {
                 setValue(field.name, key, {
                   shouldValidate: true,
                 });
@@ -184,7 +184,7 @@ function ChainNewPage() {
             <UploadFile
               {...field}
               accept=".crt"
-              onSuccess={(key: File | null) => {
+              onSuccess={(key: string | null) => {
                 setValue(field.name, key, {
                   shouldValidate: true,
                 });
@@ -210,7 +210,7 @@ function ChainNewPage() {
             <UploadFile
               {...field}
               accept=".key"
-              onSuccess={(key: File | null) => {
+              onSuccess={(key: string | null) => {
                 setValue(field.name, key, {
                   shouldValidate: true,
                 });
@@ -236,7 +236,7 @@ function ChainNewPage() {
             <UploadFile
               {...field}
               accept=".crt"
-              onSuccess={(key: File | null) => {
+              onSuccess={(key: string | null) => {
                 setValue(field.name, key, {
                   shouldValidate: true,
                 });
