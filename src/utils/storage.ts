@@ -6,7 +6,7 @@ import md5 from 'md5';
 const chainStore = localforage.createInstance({
   name: 'chain',
   version: 1.0,
-  driver: localforage.WEBSQL,
+  driver: localforage.INDEXEDDB,
   storeName: 'chain',
 });
 
