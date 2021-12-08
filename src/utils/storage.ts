@@ -47,16 +47,12 @@ export default class storageUtils {
 
   static async uploadFile(item: File): Promise<string> {
     const id = uuidv4();
-    const value: ChainFile = {
-      filename: item.name,
-      file: URL.createObjectURL(item),
-    };
-    await chainStore.setItem(`file_${id}`, value);
+    await chainStore.setItem(`file_${id}`, item);
     return id;
   }
 
-  static async getUploadFile(id: string): Promise<ChainFile | null> {
-    return await (chainStore.getItem(`file_${id}`) as Promise<ChainFile>);
+  static async getUploadFile(id: string): Promise<File | null> {
+    return await (chainStore.getItem(`file_${id}`));
   }
 
   static async deleteUploadFile(id: string): Promise<void> {
