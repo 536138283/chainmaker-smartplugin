@@ -1,5 +1,5 @@
 import { default as localforage } from 'localforage';
-import { Chain, ChainFile } from './interface';
+import { Account, Chain } from './interface';
 import { v4 as uuidv4 } from 'uuid';
 import md5 from 'md5';
 
@@ -35,8 +35,7 @@ export default class storageUtils {
     await chainStore.setItem('chain_list', chains);
     chainsDeleted.forEach(item => {
       Promise.all([
-        storageUtils.deleteUploadFile(item.userKeyFile),
-        storageUtils.deleteUploadFile(item.userCrtFile),
+        storageUtils.emptyChainAccount(item.chainId),
         storageUtils.deleteUploadFile(item.nodeKeyFile),
         storageUtils.deleteUploadFile(item.nodeCrtFile),
         storageUtils.deleteUploadFile(item.nodeTrustRootCrtFile),
@@ -71,4 +70,24 @@ export default class storageUtils {
   static async logoutLogin() {
     return chainStore.removeItem('login_token');
   }
+
+  static async addChainAccount(chainId: string, account: Account) {
+    await chainStore.setItem(`chain_account_${chainId}`, account);
+  }
+
+  static async emptyChainAccount(chainId: string) {
+    await chainStore.removeItem(`chain_account_${chainId}`);
+  }
+
+  static async deleteChainAccount(chainId: string, index: number) {
+    const accounts = (await chainStore.getItem(`chain_account_${chainId}`)) as Account[];
+    accounts.splice(index, 1);
+    chainStore.setItem(`chain_account_${chainId}`, accounts);
+    return accounts;
+  }
+
+  static async getChainAccounts(chainId: string) {
+    return (await chainStore.getItem(`chain_account_${chainId}`) as Account[]) ?? [];
+  }
+
 };

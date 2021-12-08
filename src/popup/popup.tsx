@@ -8,6 +8,7 @@ import ChainDetailPage from './chain-detail-page';
 import storageUtils from '../utils/storage';
 import { Dropdown, Icon, List } from 'tea-component';
 import AccountsPage from './accounts-page';
+import AccountNewPage from './account-new-page';
 
 export default function Popup() {
   return <div className="popupContainer">
@@ -92,7 +93,10 @@ function CustomRoutes() {
           <Route path={'new'} element={<ChainNewPage/>}/>
           <Route path={':id'} element={<ChainDetailPage/>}/>
         </Route>
-        <Route path={'accounts'} element={<AccountsPage/>}/>
+        <Route path={'accounts'}>
+          <Route index element={<AccountsPage/>}/>
+          <Route path={'new'} element={<AccountNewPage/>}/>
+        </Route>
       </Routes>
     </div>
   </>;

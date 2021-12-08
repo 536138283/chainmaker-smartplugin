@@ -5,8 +5,9 @@ import formUtils from '../utils/form-utils';
 import { UploadFile } from '../utils/upload-file';
 import { useNavigate } from 'react-router-dom';
 import storageUtils from '../utils/storage';
-import { Chain } from '../utils/interface';
+import { Account, Chain } from '../utils/interface';
 import { Page } from '../utils/common';
+import { omit, pick } from '../utils/utils';
 
 
 function ChainNewPage() {
@@ -18,10 +19,12 @@ function ChainNewPage() {
   } = useForm({
     mode: 'onBlur',
   });
-
   const navigate = useNavigate();
   const handleClick = useCallback(async () => {
-    await storageUtils.addChain(getValues() as Chain);
+    const values = getValues() as (Chain & Account);
+    const chain: Chain = omit(values, ['type', 'userKeyFile', 'userCrtFile']);
+    const account: Account = pick(values, ['type', 'userKeyFile', 'userCrtFile']);
+    await Promise.all([storageUtils.addChain(chain), storageUtils.addChainAccount(chain.chainId, account)]);
     navigate('/chains');
   }, []);
 
