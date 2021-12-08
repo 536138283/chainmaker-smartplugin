@@ -6,6 +6,7 @@ import { UploadFile } from '../utils/upload-file';
 import { useNavigate } from 'react-router-dom';
 import storageUtils from '../utils/storage';
 import { Chain } from '../utils/interface';
+import { Page } from '../utils/common';
 
 
 function ChainNewPage() {
@@ -24,7 +25,7 @@ function ChainNewPage() {
     navigate('/chains');
   }, []);
 
-  return <div>
+  return <Page title={'添加区块链网络'} backUrl={'/chains'} showBack>
     <Form.Title>添加区块链网络</Form.Title>
     <Form layout={'vertical'}>
       <Controller
@@ -269,7 +270,7 @@ function ChainNewPage() {
     <Button type={'primary'} disabled={!isValid} onClick={handleClick}>
       完成
     </Button>
-  </div>;
+  </Page>;
 }
 
 export default ChainNewPage;
