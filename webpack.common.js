@@ -22,7 +22,10 @@ module.exports = {
         test: /\.less$/,
         use: [
           {
-            loader: "style-loader" // Creates style nodes from JS strings
+            loader: "style-loader", // Creates style nodes from JS strings
+            options: {
+              insertAt: 'bottom'
+            },
           },
           {
             loader: "css-loader" // Translates CSS into CommonJS
