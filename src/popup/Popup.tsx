@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import './Popup.less';
 import ChainsPage from './chains-page';
 import { MemoryRouter as Router, Route, Routes, useNavigate } from 'react-router-dom';
@@ -33,7 +33,7 @@ function CustomRoutes() {
     });
   }, []);
 
-  const onClick = useCallback((e) => {
+  const onClick = useCallback((e, close) => {
     const id = e.target.dataset.id;
     if (id === 'logout') {
       storageUtils.logoutLogin().then(res => {
@@ -43,6 +43,27 @@ function CustomRoutes() {
     } else {
       navigate(`/${id}`);
     }
+    close();
+  }, []);
+
+  const menus = useMemo<{ id: string; title: string }[]>(() => {
+    return [{
+      id: 'chains',
+      title: '区块链管理',
+    },
+      {
+        id: 'account',
+        title: '链账户管理',
+      },
+      {
+        id: 'account',
+        title: '签名记录',
+      },
+      {
+        id: 'logout',
+        title: '退出',
+      },
+    ];
   }, []);
   return <>
     <header>
@@ -50,18 +71,13 @@ function CustomRoutes() {
       token && <Dropdown button={<Icon type="more" className={'menu-icon'}/>} appearance="pure" clickClose={false}>
         {close => (
           <List type="option">
-            <List.Item data-id="chains" onClick={onClick}>
-              区块链管理
-            </List.Item>
-            <List.Item data-id="account" onClick={onClick}>
-              链账户管理
-            </List.Item>
-            <List.Item data-id="account" onClick={onClick}>
-              签名记录
-            </List.Item>
-            <List.Item data-id={'logout'} onClick={onClick}>
-              退出
-            </List.Item>
+            {
+              menus.map(m => (
+                <List.Item data-id={m.id} onClick={(e) => onClick(e, close)}>
+                  {m.title}
+                </List.Item>
+              ))
+            }
           </List>
         )}
       </Dropdown>
