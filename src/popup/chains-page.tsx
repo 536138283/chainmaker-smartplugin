@@ -34,7 +34,7 @@ function ChainsPage() {
     <List>
       {
         chains.map((item, index) => {
-          return <List.Item>
+          return <List.Item key={item.chainId}>
             <div>
               {item.chainName}({item.chainId})
             </div>

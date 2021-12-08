@@ -73,7 +73,7 @@ function CustomRoutes() {
           <List type="option">
             {
               menus.map(m => (
-                <List.Item data-id={m.id} onClick={(e) => onClick(e, close)}>
+                <List.Item data-id={m.id} onClick={(e) => onClick(e, close)} key={m.title}>
                   {m.title}
                 </List.Item>
               ))
