@@ -16,7 +16,6 @@ export interface Chain {
   nodeKeyFile: string;
   // 节点证书文件
   nodeCrtFile: string;
-  nodeTlsHostName: string;
 }
 
 export interface ChainFile {

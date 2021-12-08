@@ -249,26 +249,6 @@ function ChainNewPage() {
           </Form.Item>
         )}
       />
-      <Controller
-        control={control}
-        rules={{
-          required: '请输入',
-        }}
-        name="nodeTlsHostName"
-        render={({ field, fieldState }) => (
-          <Form.Item
-            status={formUtils.getStatus({
-              fieldState,
-              isValidating,
-              isSubmitted,
-            })}
-            label="TLS Hostname">
-            <Input
-              {...field}
-            />
-          </Form.Item>
-        )}
-      />
     </Form>
     <Button type={'primary'} disabled={!isValid} onClick={handleClick}>
       完成

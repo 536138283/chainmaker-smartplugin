@@ -43,13 +43,6 @@ function ChainDetailPage() {
           }
         </Form.Text>
       </Form.Item>
-      <Form.Item label={'TLS Hostname'}>
-        <Form.Text>
-          {
-            chain.nodeTlsHostName
-          }
-        </Form.Text>
-      </Form.Item>
     </Form>
 
   </Page>;
