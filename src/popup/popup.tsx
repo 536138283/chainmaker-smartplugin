@@ -7,6 +7,7 @@ import ChainNewPage from './chain-new-page';
 import ChainDetailPage from './chain-detail-page';
 import storageUtils from '../utils/storage';
 import { Dropdown, Icon, List } from 'tea-component';
+import AccountsPage from './accounts-page';
 
 export default function Popup() {
   return <div className="popupContainer">
@@ -52,7 +53,7 @@ function CustomRoutes() {
       title: '区块链管理',
     },
       {
-        id: 'account',
+        id: 'accounts',
         title: '链账户管理',
       },
       {
@@ -91,7 +92,9 @@ function CustomRoutes() {
           <Route path={'new'} element={<ChainNewPage/>}/>
           <Route path={':id'} element={<ChainDetailPage/>}/>
         </Route>
+        <Route path={'accounts'} element={<AccountsPage/>}/>
       </Routes>
     </div>
   </>;
+  ;
 }

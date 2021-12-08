@@ -2,11 +2,21 @@ import React, { useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Icon } from 'tea-component';
 
-export function Page(props: { showBack: boolean; backUrl: string; title: React.ReactNode; children: React.ReactNode }) {
+type Page = ({
+  showBack: false;
+} | {
+  showBack: true;
+  backUrl: string;
+}) & {
+  title: React.ReactNode;
+  children: React.ReactNode;
+};
+
+export function Page(props: Page) {
   const navigate = useNavigate();
 
   const onClick = useCallback(() => {
-    navigate(props.backUrl);
+    props.showBack && navigate(props.backUrl);
   }, []);
 
   return <div>
