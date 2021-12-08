@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import './Popup.less';
+import './popup.less';
 import ChainsPage from './chains-page';
 import { MemoryRouter as Router, Route, Routes, useNavigate } from 'react-router-dom';
 import LoginPage from './login-page';
