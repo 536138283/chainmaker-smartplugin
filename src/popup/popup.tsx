@@ -9,6 +9,7 @@ import storageUtils from '../utils/storage';
 import { Dropdown, Icon, List } from 'tea-component';
 import AccountsPage from './accounts-page';
 import AccountNewPage from './account-new-page';
+import ContractNewPage from './contract-new-page';
 
 export default function Popup() {
   return <div className="popupContainer">
@@ -65,6 +66,10 @@ function CustomRoutes() {
         id: 'logout',
         title: '退出',
       },
+      {
+        id: 'contract/new',
+        title: '创建合约',
+      },
     ];
   }, []);
   return <>
@@ -97,6 +102,7 @@ function CustomRoutes() {
           <Route index element={<AccountsPage/>}/>
           <Route path={'new'} element={<AccountNewPage/>}/>
         </Route>
+        <Route path={'contract/new'} element={<ContractNewPage/>}/>
       </Routes>
     </div>
   </>;

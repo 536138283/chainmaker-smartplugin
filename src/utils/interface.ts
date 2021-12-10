@@ -28,7 +28,7 @@ export interface ChainFile {
 
 export interface Account {
   /**
-   * CA模式下，需要上传CA文件，私钥文件
+   * CA模式下，需要上传CA文件，私钥文件，当前只支持CA模式
    * 公钥账户模式下，需要上传私钥，
    */
   type: 'CA' | 'PRIVATE';
@@ -49,3 +49,18 @@ export type AccountForm = Omit<Account, 'userKeyFile' | 'userCrtFile'> & {
   userKeyFile: File;
   userCrtFile: File;
 };
+
+/**
+ * 用户合约
+ */
+export interface UserContract {
+  contractName: string;
+  contractVersion: string;
+  contract: File;
+  runtimeType: string;
+  params: {
+    [index: string]: string;
+  };
+}
+
+
