@@ -11,6 +11,9 @@ export interface Chain {
 
   // 节点IP包含端口信息
   nodeIp: string;
+  /**
+   * 是用户所属组织的组织证书
+   */
   nodeTrustRootCrtFile: string;
   // 节点私钥文件
   nodeKeyFile: string;
@@ -24,6 +27,10 @@ export interface ChainFile {
 }
 
 export interface Account {
+  /**
+   * CA模式下，需要上传CA文件，私钥文件
+   * 公钥账户模式下，需要上传私钥，
+   */
   type: 'CA' | 'PRIVATE';
   // 用户私钥文件
   userKeyFile: string;
