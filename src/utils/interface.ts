@@ -37,3 +37,15 @@ export interface Account {
   // 用户证书文件
   userCrtFile: string;
 }
+
+
+export type ChainForm = Omit<Chain, 'nodeTrustRootCrtFile' | 'nodeKeyFile' | 'nodeCrtFile'> & {
+  nodeTrustRootCrtFile: File;
+  nodeKeyFile: File;
+  nodeCrtFile: File;
+};
+
+export type AccountForm = Omit<Account, 'userKeyFile' | 'userCrtFile'> & {
+  userKeyFile: File;
+  userCrtFile: File;
+};

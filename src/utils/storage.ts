@@ -49,6 +49,11 @@ export default class storageUtils {
     return id;
   }
 
+  static async uploadFiles(items: File[]): Promise<string[]> {
+    const ids = await Promise.all(items.map((item) => storageUtils.uploadFile(item)));
+    return ids;
+  }
+
   static async getUploadFile(id: string): Promise<File | null> {
     return await (chainStore.getItem(`file_${id}`));
   }

@@ -1,13 +1,13 @@
 import React, { useCallback } from 'react';
-import { Form, Input, Button } from 'tea-component';
+import { Button, Form, Input } from 'tea-component';
 import { Controller, useForm } from 'react-hook-form';
 import formUtils from '../utils/form-utils';
 import { UploadFile } from '../utils/upload-file';
 import { useNavigate } from 'react-router-dom';
 import storageUtils from '../utils/storage';
-import { Account, Chain } from '../utils/interface';
+import { Account, AccountForm, Chain, ChainForm } from '../utils/interface';
 import { Page } from '../utils/common';
-import { omit, pick } from '../utils/utils';
+import { pick } from '../utils/utils';
 
 
 function ChainNewPage() {
@@ -21,10 +21,28 @@ function ChainNewPage() {
   });
   const navigate = useNavigate();
   const handleClick = useCallback(async () => {
-    const values = getValues() as (Chain & Account);
-    const chain: Chain = omit(values, ['type', 'userKeyFile', 'userCrtFile']);
-    const account: Account = pick(values, ['type', 'userKeyFile', 'userCrtFile']);
-    await Promise.all([storageUtils.addChain(chain), storageUtils.addChainAccount(chain.chainId, account)]);
+    const values = getValues() as (ChainForm & AccountForm);
+    const [userKeyFile,
+      userCrtFile,
+      nodeKeyFile,
+      nodeCrtFile,
+      nodeTrustRootCrtFile,
+    ] = await storageUtils.uploadFiles([values.userKeyFile, values.userCrtFile, values.nodeKeyFile, values.nodeCrtFile,
+      values.nodeTrustRootCrtFile]);
+    const chain: Chain = {
+      ...pick(values, ['chainId', 'chainName', 'nodeIp', 'orgId']),
+      nodeCrtFile,
+      nodeKeyFile,
+      nodeTrustRootCrtFile,
+    };
+    const account: Account = {
+      type: 'PRIVATE',
+      userCrtFile,
+      userKeyFile,
+    };
+    await Promise.all([
+      storageUtils.addChain(chain),
+      storageUtils.addChainAccount(chain.chainId, account)]);
     navigate('/chains');
   }, []);
 
@@ -114,7 +132,7 @@ function ChainNewPage() {
             <UploadFile
               {...field}
               accept=".key"
-              onSuccess={(key: string | null) => {
+              onSuccess={(key: File | null) => {
                 setValue(field.name, key, {
                   shouldValidate: true,
                 });
@@ -139,8 +157,8 @@ function ChainNewPage() {
             label="用户证书文件">
             <UploadFile
               {...field}
-              accept=".crt"
-              onSuccess={(key: string | null) => {
+              accept=".cer"
+              onSuccess={(key: File | null) => {
                 setValue(field.name, key, {
                   shouldValidate: true,
                 });
@@ -187,8 +205,8 @@ function ChainNewPage() {
             label="节点根证书文件">
             <UploadFile
               {...field}
-              accept=".crt"
-              onSuccess={(key: string | null) => {
+              accept=".cer"
+              onSuccess={(key: File | null) => {
                 setValue(field.name, key, {
                   shouldValidate: true,
                 });
@@ -214,7 +232,7 @@ function ChainNewPage() {
             <UploadFile
               {...field}
               accept=".key"
-              onSuccess={(key: string | null) => {
+              onSuccess={(key: File | null) => {
                 setValue(field.name, key, {
                   shouldValidate: true,
                 });
@@ -239,8 +257,8 @@ function ChainNewPage() {
             label="节点证书文件">
             <UploadFile
               {...field}
-              accept=".crt"
-              onSuccess={(key: string | null) => {
+              accept=".cer"
+              onSuccess={(key: File | null) => {
                 setValue(field.name, key, {
                   shouldValidate: true,
                 });
