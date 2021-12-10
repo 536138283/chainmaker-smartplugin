@@ -1,20 +1,22 @@
 import { useNavigate } from 'react-router-dom';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Account, Chain } from '../utils/interface';
 import storageUtils from '../utils/storage';
-import { Button, List } from 'tea-component';
+import { Button, List, Select } from 'tea-component';
 import { Page } from '../utils/common';
 
 function AccountsPage() {
   const navigate = useNavigate();
-  const gotoClick = useCallback(() => {
-    navigate('/accounts/new');
-  }, []);
-
   const [accounts, setAccounts] = useState<Account[]>([]);
 
   const [chains, setChains] = useState<Chain[]>([]);
+
   const [chainSelected, setChainSelected] = useState<Chain>();
+  const gotoClick = useCallback(() => {
+    navigate(`/accounts/new`, {
+      state: chainSelected.chainId,
+    });
+  }, [chainSelected]);
 
   useEffect(() => {
     storageUtils.getChains().then(res => {
@@ -41,7 +43,22 @@ function AccountsPage() {
     });
   }, []);
 
+
+  const options = useMemo(() => {
+    return chains.map(item => ({
+      value: item.chainId,
+      text: item.chainName,
+    }));
+  }, [chains]);
+
   return <Page showBack={false} title={'账户管理'}>
+    <Select
+      appearance="button"
+      options={options}
+      value={chainSelected?.chainId}
+      onChange={value => setChainSelected(chains.find(item => item.chainId === value))}
+      placeholder="请选择区块链网络"
+    />
     <List>
       {
         accounts.map((item, index) => {

@@ -1,15 +1,98 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { Page } from '../utils/common';
-import { Form } from 'tea-component';
+import { Button, Form } from 'tea-component';
+import { Controller, useForm } from 'react-hook-form';
+import formUtils from '../utils/form-utils';
+import { UploadFile } from '../utils/upload-file';
+import { Account, AccountForm, Chain } from '../utils/interface';
+import storageUtils from '../utils/storage';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 function AccountNewPage() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const chainId: Chain['chainId'] = location.state;
+  const {
+    control,
+    formState: { isValidating, isSubmitted, isValid },
+    getValues,
+    setValue,
+  } = useForm({
+    mode: 'onBlur',
+  });
+  const handleClick = useCallback(async () => {
+    const values = getValues() as AccountForm;
+    const [userKeyFile,
+      userCrtFile,
+    ] = await storageUtils.uploadFiles([values.userKeyFile, values.userCrtFile]);
+    const account: Account = {
+      type: 'PRIVATE',
+      userCrtFile,
+      userKeyFile,
+    };
+    await storageUtils.addChainAccount(chainId, account);
+    navigate('/accounts');
+  }, [chainId]);
+
   return <Page showBack={true} backUrl={'/accounts'} title={'导入CA账户'}>
     <Form layout={'vertical'}>
-      <Form.Item label={'区块链网络'}>
-        <Form.Text>
-        </Form.Text>
-      </Form.Item>
+
+      <Controller
+        control={control}
+        rules={{
+          required: '请输入',
+        }}
+        name="userKeyFile"
+        render={({ field, fieldState }) => (
+          <Form.Item
+            status={formUtils.getStatus({
+              fieldState,
+              isValidating,
+              isSubmitted,
+            })}
+            label="用户私钥文件">
+            <UploadFile
+              {...field}
+              accept=".key"
+              onSuccess={(key: File | null) => {
+                setValue(field.name, key, {
+                  shouldValidate: true,
+                });
+              }}
+            />
+          </Form.Item>
+        )}
+      />
+      <Controller
+        control={control}
+        rules={{
+          required: '请输入',
+        }}
+        name="userCrtFile"
+        render={({ field, fieldState }) => (
+          <Form.Item
+            status={formUtils.getStatus({
+              fieldState,
+              isValidating,
+              isSubmitted,
+            })}
+            label="用户证书文件">
+            <UploadFile
+              {...field}
+              accept=".cer"
+              onSuccess={(key: File | null) => {
+                setValue(field.name, key, {
+                  shouldValidate: true,
+                });
+              }}
+            />
+          </Form.Item>
+        )}
+      />
     </Form>
+    <Button type={'primary'} disabled={!isValid} onClick={handleClick}>
+      完成
+    </Button>
   </Page>;
 }
 
