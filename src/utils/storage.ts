@@ -7,7 +7,6 @@ const chainStore = localforage.createInstance({
   name: 'chain',
   version: 1.0,
   driver: localforage.INDEXEDDB,
-  storeName: 'chain',
 });
 
 export default class storageUtils {
