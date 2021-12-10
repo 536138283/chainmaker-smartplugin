@@ -76,7 +76,9 @@ export default class storageUtils {
   }
 
   static async addChainAccount(chainId: string, account: Account) {
-    await chainStore.setItem(`chain_account_${chainId}`, account);
+    const accounts = await storageUtils.getChainAccounts(chainId);
+    accounts.push(account);
+    await chainStore.setItem(`chain_account_${chainId}`, accounts);
   }
 
   static async emptyChainAccount(chainId: string) {
