@@ -2,23 +2,23 @@
 
 chain_client:
   # 链ID
-  chain_id: "chain1"
+  chain_id: chain1
   # 组织ID
-  org_id: "wx-org1.chainmaker.org"
+  org_id: wx-org1.chainmaker.org
   # 客户端用户私钥路径
-  user_key_file_path: "admin1.sign.key"
+  user_key_file_path: admin1.sign.key
   # 客户端用户证书路径
-  user_crt_file_path: "admin1.sign.crt"
+  user_crt_file_path: admin1.sign.crt
   nodes:
     - # 节点地址，格式为：IP:端口:连接数
-      node_addr: "192.168.1.203:12301"
+      node_addr: 192.168.1.203:12301
       # 信任证书池路径
       trust_root_paths:
         - "ca.crt"
       #客户端私钥
-      tls_client_key: "consensus1.tls.key"
+      tls_client_key: consensus1.tls.key
       #客户端证书
-      tls_client_cert: "consensus1.tls.crt"
+      tls_client_cert: consensus1.tls.crt
 
 userContract:
   contractName:
