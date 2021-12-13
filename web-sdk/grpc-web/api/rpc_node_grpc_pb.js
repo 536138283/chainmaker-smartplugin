@@ -212,3 +212,6 @@ checkNewBlockChainConfig: {
   },
 };
 
+// 手动导入部分
+const grpc = require('@grpc/grpc-js');
+exports.RpcNodeClient = grpc.makeGenericClientConstructor(RpcNodeService);
