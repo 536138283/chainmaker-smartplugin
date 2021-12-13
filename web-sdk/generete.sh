@@ -5,18 +5,31 @@ git checkout tags/v2.0.0
 
 src_path=chainmaker-pb-files
 out_path=grpc-web
+import_style=import_style=commonjs,binary:
+grpc_if=${src_path}/api/rpc_node.proto
 
 # 根据proto文件生成JS/TS
 function gen_protoc_js() {
     protoc \
         --proto_path=${src_path} \
-        --js_out=import_style=commonjs,binary:${out_path} $@
+        --js_out=${import_style}${out_path} $@
 }
 
-    function gen_proto_js_all() {
+function gen_proto_js_all() {
         find ${src_path} -type f -name "*.proto" | while IFS= read -r fname; do
             gen_protoc_js $fname
         done
-    }
+}
+
+# 生成PD生成rpc client
+function gen_grpc_js() {
+    ../node_modules/.bin/grpc_tools_node_protoc \
+        -I=${src_path} \
+        --js_out=${import_style}${out_path} \
+        --grpc_out=generate_package_definition:${out_path} \
+        ${grpc_if}
+}
+
 mkdir $out_path
 gen_proto_js_all
+gen_grpc_js

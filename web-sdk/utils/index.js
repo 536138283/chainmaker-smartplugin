@@ -5,7 +5,7 @@
  */
 const crypto = require('crypto');
 const {v4: uuidv4} = require('uuid');
-const fs = require('fs');
+const fs = require('../glue');
 const {PAYLOAD_KEY_METHOD, PAYLOAD_KEY} = require('./constValue');
 
 const createLogger = (service) => {
