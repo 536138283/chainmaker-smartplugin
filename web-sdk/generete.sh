@@ -1,7 +1,7 @@
 # 拉取指定版本的PB文件，生成grpc-web代码
 
 git clone git@git.chainmaker.org.cn:chainmaker/pb.git chainmaker-pb-files
-git checkout tags/v2.0.0
+git checkout tags/v2.1.0
 
 src_path=chainmaker-pb-files
 out_path=grpc-web
@@ -29,7 +29,8 @@ function gen_grpc_js() {
         --grpc_out=generate_package_definition:${out_path} \
         ${grpc_if}
 }
-
+rm -rf $out_path?
+rm -rf $src_path?
 mkdir $out_path
 gen_proto_js_all
 gen_grpc_js
