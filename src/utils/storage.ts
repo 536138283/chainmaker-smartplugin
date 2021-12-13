@@ -28,6 +28,13 @@ export default class storageUtils {
     return (await chainStore.getItem('chain_list') as Chain[]) ?? [];
   }
 
+  static async getChain(chainId: Chain['chainId']): Promise<Chain | undefined> {
+    let chains = (await chainStore.getItem('chain_list') as Chain[]) ?? [];
+    if (chains.length) {
+      return chains.find(item => item.chainId === chainId);
+    }
+  }
+
   static async deleteChain(index: number) {
     const chains = (await chainStore.getItem('chain_list') as Chain[]) ?? [];
     const chainsDeleted = chains.splice(index, 1);

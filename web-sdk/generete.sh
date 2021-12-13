@@ -15,7 +15,8 @@ grpc_if=${src_path}/api/rpc_node.proto
 function gen_protoc_js() {
     protoc \
         --proto_path=${src_path} \
-        --js_out=${import_style}${out_path} $@
+        --js_out=${import_style}${out_path} \
+        --grpc-web_out=import_style=commonjs,mode=grpcwebtext:${out_path} $@
 }
 
 function gen_proto_js_all() {
@@ -24,16 +25,7 @@ function gen_proto_js_all() {
         done
 }
 
-# 生成PD生成rpc client
-function gen_grpc_js() {
-    ../node_modules/.bin/grpc_tools_node_protoc \
-        -I=${src_path} \
-        --js_out=${import_style}${out_path} \
-        --grpc_out=generate_package_definition:${out_path} \
-        ${grpc_if}
-}
 rm -rf $out_path?
 rm -rf $src_path?
 mkdir $out_path
 gen_proto_js_all
-gen_grpc_js

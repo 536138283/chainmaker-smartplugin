@@ -15,9 +15,13 @@ export interface Chain {
    * 是用户所属组织的组织证书
    */
   nodeTrustRootCrtFile: string;
-  // 节点私钥文件
+  /**
+   * 节点私钥文件
+   */
   nodeKeyFile: string;
-  // 节点证书文件
+  /**
+   * 节点证书文件
+   */
   nodeCrtFile: string;
 }
 
@@ -54,10 +58,24 @@ export type AccountForm = Omit<Account, 'userKeyFile' | 'userCrtFile'> & {
  * 用户合约
  */
 export interface UserContract {
+  /**
+   * 合约名称
+   */
   contractName: string;
+  /**
+   * 合约版本号
+   */
   contractVersion: string;
-  contract: File;
+  /**
+   * 合约文件
+   */
+  contractFile: File;
+
   runtimeType: string;
+
+  /**
+   * 合约参数
+   */
   params: {
     [index: string]: string;
   };

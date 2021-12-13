@@ -1,13 +1,19 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Account, Chain } from '../utils/interface';
 import storageUtils from '../utils/storage';
 import { Page } from '../utils/common';
-import { Form, Input, Select } from 'tea-component';
+import { Button, Form, Input, Select } from 'tea-component';
 import { useAccounts, useChains } from '../utils/hooks';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import formUtils from '../utils/form-utils';
 import { UploadFile } from '../utils/upload-file';
+import { SDK } from '../../web-sdk';
+
+async function createContract(chainId: Chain['chainId']) {
+  let chain = await storageUtils.getChain(chainId);
+  new SDK();
+}
 
 /**
  * 创建合约
@@ -43,6 +49,11 @@ function ContractNewPage() {
       text: item.userCrtFile,
     }));
   }, [accounts]);
+
+
+  const handleClick = useCallback(() => {
+    createContract(selectedChainId);
+  }, [selectedChainId]);
 
   return <Page showBack={true} backUrl={'/chains'} title={'创建合约'}>
     <Form layout={'vertical'}>
@@ -121,6 +132,9 @@ function ContractNewPage() {
           </Form.Item>
         )}
       />
+      <Button type={'primary'} disabled={!isValid} onClick={handleClick}>
+        创建合约
+      </Button>
     </Form>
   </Page>;
 }
