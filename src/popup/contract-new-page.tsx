@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Chain } from '../utils/interface';
+import { Account, Chain, UserContract } from '../utils/interface';
 import storageUtils from '../utils/storage';
 import { Page } from '../utils/common';
 import { Button, Form, Select } from 'tea-component';
@@ -10,9 +10,50 @@ import formUtils from '../utils/form-utils';
 import { UploadFile } from '../utils/upload-file';
 import { Sdk } from '../../web-sdk';
 
-async function createContract(chainId: Chain['chainId']) {
+/*
+  发起创建合约
+ */
+async function createContract(chainId: Chain['chainId'],
+  account: Account,
+  userContract: UserContract) {
   let chain = await storageUtils.getChain(chainId);
-  new Sdk();
+  const [userKeyFile, userCrtFile, nodeTrustRootCrtFile, nodeKeyFile,
+    nodeCrtFile,
+  ] = await storageUtils.getUploadFiles([
+    account.userKeyFile,
+    account.userCrtFile,
+    chain.nodeTrustRootCrtFile,
+    chain.nodeKeyFile,
+    chain.nodeCrtFile,
+  ]);
+  const chainClient = new Sdk(chain.chainId,
+    chain.orgId,
+    userKeyFile,
+    userCrtFile,
+    [
+      {
+        nodeAddr: chain.nodeIp,
+        tlsEnable: true,
+        options: {
+          pem: nodeTrustRootCrtFile,
+          clientKey: nodeKeyFile,
+          clientCert: nodeCrtFile,
+          hostName: 'chainmaker.org',
+        },
+      },
+    ],
+    30000,
+  );
+  chainClient.userContractMgr.createUserContract({
+    ...userContract,
+    contractName: 'chainmaker-chrome',
+    contractVersion: 'v0.0.1',
+    contractFilePath: userContract.contractFile,
+    runtimeType: 'GASM',
+    params: {},
+    userInfoList: [chainClient.userInfo],
+    withSyncResult: true,
+  });
 }
 
 /**
@@ -37,9 +78,8 @@ function ContractNewPage() {
     }));
   }, [chains]);
 
-  const selectedChainId = useWatch({ name: 'chainId', control });
-
-  const [accountSelected, setAccountSelected] = useState<number>();
+  const selectedChainId: Chain['chainId'] = useWatch({ name: 'chainId', control });
+  const selectedAccountId = useWatch({ name: 'accountId', control });
 
   const accounts = useAccounts(selectedChainId);
 
@@ -52,8 +92,8 @@ function ContractNewPage() {
 
 
   const handleClick = useCallback(() => {
-    createContract(selectedChainId);
-  }, [selectedChainId]);
+    createContract(selectedChainId, accounts[+selectedAccountId], getValues() as UserContract);
+  }, [selectedChainId, selectedAccountId]);
 
   return <Page showBack={true} backUrl={'/chains'} title={'创建合约'}>
     <Form layout={'vertical'}>
@@ -111,7 +151,7 @@ function ContractNewPage() {
         rules={{
           required: '请输入',
         }}
-        name="contract"
+        name="contractFile"
         render={({ field, fieldState }) => (
           <Form.Item
             status={formUtils.getStatus({

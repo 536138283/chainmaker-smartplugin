@@ -63,12 +63,12 @@ function CustomRoutes() {
         title: '签名记录',
       },
       {
-        id: 'logout',
-        title: '退出',
-      },
-      {
         id: 'contract/new',
         title: '创建合约',
+      },
+      {
+        id: 'logout',
+        title: '退出',
       },
     ];
   }, []);
