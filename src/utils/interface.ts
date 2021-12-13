@@ -36,6 +36,10 @@ export interface Account {
    * 公钥账户模式下，需要上传私钥，
    */
   type: 'CA' | 'PRIVATE';
+  /**
+   * 账户名称，默认为
+   */
+  name: string;
   // 用户私钥文件
   userKeyFile: string;
   // 用户证书文件
@@ -52,6 +56,7 @@ export type ChainForm = Omit<Chain, 'nodeTrustRootCrtFile' | 'nodeKeyFile' | 'no
 export type AccountForm = Omit<Account, 'userKeyFile' | 'userCrtFile'> & {
   userKeyFile: File;
   userCrtFile: File;
+  name: string;
 };
 
 /**

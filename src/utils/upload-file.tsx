@@ -116,3 +116,16 @@ function UploadContainer(
 }
 
 export const UploadFile = forwardRef(UploadContainer);
+
+export function file2Buffer(file) {
+  return new Promise(function (resolve) {
+    const reader = new FileReader();
+    const readFile = function () {
+      const buffer = reader.result;
+      resolve(buffer);
+    };
+
+    reader.addEventListener('load', readFile);
+    reader.readAsArrayBuffer(file);
+  });
+}

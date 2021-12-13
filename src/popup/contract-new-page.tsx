@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Account, Chain, UserContract } from '../utils/interface';
 import storageUtils from '../utils/storage';
@@ -7,7 +7,7 @@ import { Button, Form, Select } from 'tea-component';
 import { useAccounts, useChains } from '../utils/hooks';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import formUtils from '../utils/form-utils';
-import { UploadFile } from '../utils/upload-file';
+import { file2Buffer, UploadFile } from '../utils/upload-file';
 import { Sdk } from '../../web-sdk';
 
 /*
@@ -26,7 +26,8 @@ async function createContract(chainId: Chain['chainId'],
     chain.nodeKeyFile,
     chain.nodeCrtFile,
   ]);
-  const chainClient = new Sdk(chain.chainId,
+  const pemBuffer = await file2Buffer(nodeTrustRootCrtFile);
+  const chainClient = new Sdk.default(chain.chainId,
     chain.orgId,
     userKeyFile,
     userCrtFile,
@@ -35,7 +36,7 @@ async function createContract(chainId: Chain['chainId'],
         nodeAddr: chain.nodeIp,
         tlsEnable: true,
         options: {
-          pem: nodeTrustRootCrtFile,
+          pem: pemBuffer,
           clientKey: nodeKeyFile,
           clientCert: nodeCrtFile,
           hostName: 'chainmaker.org',
@@ -162,7 +163,7 @@ function ContractNewPage() {
             label="合约文件">
             <UploadFile
               {...field}
-              accept=".key"
+              accept=".wasm,.bin"
               onSuccess={(key: File | null) => {
                 setValue(field.name, key, {
                   shouldValidate: true,

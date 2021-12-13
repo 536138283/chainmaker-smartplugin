@@ -1,6 +1,6 @@
 import React, { useCallback } from 'react';
 import { Page } from '../utils/common';
-import { Button, Form } from 'tea-component';
+import { Button, Form, Input } from 'tea-component';
 import { Controller, useForm } from 'react-hook-form';
 import formUtils from '../utils/form-utils';
 import { UploadFile } from '../utils/upload-file';
@@ -27,6 +27,7 @@ function AccountNewPage() {
     ] = await storageUtils.uploadFiles([values.userKeyFile, values.userCrtFile]);
     const account: Account = {
       type: 'PRIVATE',
+      name: values.name || values.userCrtFile.name,
       userCrtFile,
       userKeyFile,
     };
@@ -36,7 +37,23 @@ function AccountNewPage() {
 
   return <Page showBack={true} backUrl={'/accounts'} title={'导入CA账户'}>
     <Form layout={'vertical'}>
-
+      <Controller
+        control={control}
+        name="name"
+        render={({ field, fieldState }) => (
+          <Form.Item
+            status={formUtils.getStatus({
+              fieldState,
+              isValidating,
+              isSubmitted,
+            })}
+            label="账户名称">
+            <Input
+              {...field}
+            />
+          </Form.Item>
+        )}
+      />
       <Controller
         control={control}
         rules={{

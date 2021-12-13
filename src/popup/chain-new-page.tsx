@@ -39,6 +39,7 @@ function ChainNewPage() {
       type: 'PRIVATE',
       userCrtFile,
       userKeyFile,
+      name: values.userCrtFile.name,
     };
     await Promise.all([
       storageUtils.addChain(chain),
