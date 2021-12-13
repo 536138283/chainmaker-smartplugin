@@ -40,7 +40,7 @@ const accesscontrol = {
 };
 
 const api = {
-  ...require('../grpc-web/api/rpc_node_grpc_pb'),
+  ...require('../grpc-web/api/rpc_node_grpc_web_pb'),
 };
 
 const config = {

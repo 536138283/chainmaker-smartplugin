@@ -1,18 +1,18 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Account, Chain } from '../utils/interface';
+import { Chain } from '../utils/interface';
 import storageUtils from '../utils/storage';
 import { Page } from '../utils/common';
-import { Button, Form, Input, Select } from 'tea-component';
+import { Button, Form, Select } from 'tea-component';
 import { useAccounts, useChains } from '../utils/hooks';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import formUtils from '../utils/form-utils';
 import { UploadFile } from '../utils/upload-file';
-import { SDK } from '../../web-sdk';
+import { Sdk } from '../../web-sdk';
 
 async function createContract(chainId: Chain['chainId']) {
   let chain = await storageUtils.getChain(chainId);
-  new SDK();
+  new Sdk();
 }
 
 /**
