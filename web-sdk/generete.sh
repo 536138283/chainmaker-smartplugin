@@ -3,8 +3,11 @@
 git clone git@git.chainmaker.org.cn:chainmaker/pb.git chainmaker-pb-files
 git checkout tags/v2.1.0
 
+# 只读文件夹
 src_path=chainmaker-pb-files
+# 只读文件夹
 out_path=grpc-web
+
 import_style=import_style=commonjs,binary:
 grpc_if=${src_path}/api/rpc_node.proto
 
