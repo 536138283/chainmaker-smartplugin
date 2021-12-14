@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "content_security_policy": "script-src 'self' 'unsafe-eval'; object-src 'self'",
-  "name": "Chainmaker Smartplug",
+  "name": "ChainMaker SmartPlugin",
   "description": "长安链插件钱包",
   "version": "0.0.1",
   "browser_action": {
