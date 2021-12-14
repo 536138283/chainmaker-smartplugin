@@ -41,8 +41,7 @@ function AccountsPage() {
     storageUtils.deleteChainAccount(chainSelected.chainId, index).then(res => {
       setAccounts(res);
     });
-  }, []);
-
+  }, [chainSelected]);
 
   const options = useMemo(() => {
     return chains.map(item => ({
@@ -64,7 +63,7 @@ function AccountsPage() {
         accounts.map((item, index) => {
           return <List.Item key={item.userKeyFile}>
             <div>
-              {item.userKeyFile}
+              {item.name}
             </div>
             <Button type={'link'} onClick={() => handleDeleteChain(index)}>
               删除
