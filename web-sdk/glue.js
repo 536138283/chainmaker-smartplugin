@@ -3,10 +3,10 @@
  */
 
 function readFileSync(file) {
-  return file2Buffer(file);
+  return file2ArrayBuffer(file);
 }
 
-function file2Buffer(file) {
+function file2ArrayBuffer(file) {
   return new Promise(function (resolve) {
     const reader = new FileReader();
     const readFile = function () {

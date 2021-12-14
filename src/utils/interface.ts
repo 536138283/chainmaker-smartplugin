@@ -37,7 +37,7 @@ export interface Account {
    */
   type: 'CA' | 'PRIVATE';
   /**
-   * 账户名称，默认为
+   * 账户名称，默认为userCrtFile文件名
    */
   name: string;
   // 用户私钥文件
