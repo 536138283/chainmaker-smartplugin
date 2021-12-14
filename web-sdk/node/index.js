@@ -5,7 +5,7 @@
  */
 import {api} from "../utils";
 import grpc from "grpc-web";
-import utils from "../utilss";
+import utils from "../utils";
 
 const logger = utils.createLogger('node');
 
@@ -44,7 +44,8 @@ export default class Node {
           creds = grpc.credentials.createSsl(pembuf);
         }
       } else {
-        creds = grpc.credentials.createInsecure();
+        // creds = grpc.credentials.createInsecure();
+        creds = null;
       }
       this.client[nodeAddr] = new api.RpcNodeClient(
         nodeAddr,

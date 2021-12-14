@@ -20,4 +20,4 @@ function file2ArrayBuffer(file) {
 }
 
 const fs = {readFileSync}
-export default fs;
+module.exports = fs;
