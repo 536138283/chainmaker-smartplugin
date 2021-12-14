@@ -16,7 +16,7 @@ function gen_protoc_js() {
     protoc \
         --proto_path=${src_path} \
         --js_out=${import_style}${out_path} \
-        --grpc-web_out=import_style=commonjs,mode=grpcwebtext:${out_path} $@
+        --grpc-web_out=import_style=commonjs+dts,mode=grpcwebtext:${out_path} $@
 }
 
 function gen_proto_js_all() {

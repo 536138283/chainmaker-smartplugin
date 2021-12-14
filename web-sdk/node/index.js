@@ -5,7 +5,7 @@
  */
 import {api} from "../utils";
 import grpc from "grpc-web";
-import utils from "../utils";
+import utils from "../utilss";
 
 const logger = utils.createLogger('node');
 
