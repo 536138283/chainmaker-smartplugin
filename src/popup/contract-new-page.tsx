@@ -8,7 +8,7 @@ import { useAccounts, useChains } from '../utils/hooks';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import formUtils from '../utils/form-utils';
 import { file2Buffer, UploadFile } from '../utils/upload-file';
-import { Sdk } from '../../web-sdk';
+import * as Sdk from '../../web-sdk';
 
 /*
   发起创建合约
@@ -27,7 +27,7 @@ async function createContract(chainId: Chain['chainId'],
     chain.nodeCrtFile,
   ]);
   const pemBuffer = await file2Buffer(nodeTrustRootCrtFile);
-  const chainClient = new Sdk.default(chain.chainId,
+  const chainClient = new Sdk.default.Sdk(chain.chainId,
     chain.orgId,
     userKeyFile,
     userCrtFile,
@@ -56,6 +56,7 @@ async function createContract(chainId: Chain['chainId'],
     withSyncResult: true,
   });
 }
+
 
 /**
  * 创建合约

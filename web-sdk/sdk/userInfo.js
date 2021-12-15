@@ -11,7 +11,7 @@ export default class UserInfo {
     if (typeof (orgID) !== 'string') throw new Error(`[orgID] must be a string: ${orgID}`);
     // if (typeof (userSignKeyPath) !== 'string') throw new Error(`[userSignKeyPath] must be a string: ${userSignKeyPath}`);
     // if (typeof (userSignCertPath) !== 'string') throw new Error(`[userSignCertPath] must be a string: ${userSignCertPath}`);
-    const userSignKeyBytes = utils.loadPrivateKey(userSignKeyPath);
+    const userSignKeyBytes = fs.readFileSync(userSignKeyPath);
     const userSignCertBytes = fs.readFileSync(userSignCertPath);
     this.orgID = orgID;
     this.userSignCertBytes = userSignCertBytes;

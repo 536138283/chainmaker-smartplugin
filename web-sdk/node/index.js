@@ -3,7 +3,6 @@
  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
    SPDX-License-Identifier: Apache-2.0
  */
-import {api} from "../utils";
 import grpc from "grpc-web";
 import utils from "../utils";
 
@@ -47,7 +46,7 @@ export default class Node {
         // creds = grpc.credentials.createInsecure();
         creds = null;
       }
-      this.client[nodeAddr] = new api.RpcNodeClient(
+      this.client[nodeAddr] = new utils.api.RpcNodeClient(
         nodeAddr,
         creds,
         grpcOption,
