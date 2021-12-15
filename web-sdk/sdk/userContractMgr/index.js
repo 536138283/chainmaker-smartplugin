@@ -6,7 +6,7 @@ import fs from "../../glue";
 import utils from "../../utils";
 import * as cv from "../../utils/constValue";
 
-class UserContract {
+export default class UserContract {
   constructor(chainID, userInfo, node, callSystemContract) {
     this.chainID = chainID;
     this.userInfo = userInfo;

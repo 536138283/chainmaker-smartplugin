@@ -3,8 +3,7 @@
    SPDX-License-Identifier: Apache-2.0
  */
 import utils from "../../utils";
-
-import cv from "../../utils/constValue";
+import * as cv from "../../utils/constValue";
 
 export default class Subscribe {
   constructor(chainID, userInfo, node) {

@@ -45,10 +45,8 @@ class EasycodecStrItem {
   constructor(keyType, key, valueType, value) {
     this.keyType = keyType;
     this.key = String(Buffer.from(key), 'utf8');
-    ;
     this.keyLen = getBytesLength(String(key, 'utf8'));
     this.value = String(Buffer.from(value), 'utf8');
-    ;
     this.valueType = valueType;
     this.valueLen = getBytesLength(String(value, 'utf8'));
   }
