@@ -34,7 +34,7 @@ async function createContract(chainId: Chain['chainId'],
     [
       {
         nodeAddr: chain.nodeIp,
-        tlsEnable: true,
+        tlsEnable: false,
         options: {
           pem: pemBuffer,
           clientKey: nodeKeyFile,
@@ -87,7 +87,7 @@ function ContractNewPage() {
   const accountOptions = useMemo(() => {
     return accounts.map((item, index) => ({
       value: String(index),
-      text: item.userCrtFile,
+      text: item.name,
     }));
   }, [accounts]);
 

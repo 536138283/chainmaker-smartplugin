@@ -158,7 +158,7 @@ function ChainNewPage() {
             label="用户证书文件">
             <UploadFile
               {...field}
-              accept=".cer"
+              accept=".crt"
               onSuccess={(key: File | null) => {
                 setValue(field.name, key, {
                   shouldValidate: true,
@@ -206,7 +206,7 @@ function ChainNewPage() {
             label="节点根证书文件">
             <UploadFile
               {...field}
-              accept=".cer"
+              accept=".crt"
               onSuccess={(key: File | null) => {
                 setValue(field.name, key, {
                   shouldValidate: true,
@@ -258,7 +258,7 @@ function ChainNewPage() {
             label="节点证书文件">
             <UploadFile
               {...field}
-              accept=".cer"
+              accept=".crt"
               onSuccess={(key: File | null) => {
                 setValue(field.name, key, {
                   shouldValidate: true,

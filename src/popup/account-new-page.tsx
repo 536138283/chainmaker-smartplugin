@@ -96,7 +96,7 @@ function AccountNewPage() {
             label="用户证书文件">
             <UploadFile
               {...field}
-              accept=".cer"
+              accept=".crt"
               onSuccess={(key: File | null) => {
                 setValue(field.name, key, {
                   shouldValidate: true,
