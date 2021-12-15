@@ -3,7 +3,7 @@
  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
    SPDX-License-Identifier: Apache-2.0
  */
-const crypto = require('crypto');
+const crypto = require('crypto-browserify');
 const {v4: uuidv4} = require('uuid');
 const fs = require('../glue');
 const {PAYLOAD_KEY_METHOD, PAYLOAD_KEY} = require('./constValue');
@@ -16,27 +16,15 @@ const createLogger = (service) => {
 const logger = createLogger('util');
 
 const common = {
-  ...require('../grpc-web/common/block_pb'),
-  ...require('../grpc-web/common/contract_pb'),
-  ...require('../grpc-web/common/request_pb'),
-  ...require('../grpc-web/common/result_pb'),
-  ...require('../grpc-web/common/rwset_pb'),
-  ...require('../grpc-web/common/transaction_pb'),
+  ...require('../grpc-web/common/block_pb'), ...require('../grpc-web/common/contract_pb'), ...require('../grpc-web/common/request_pb'), ...require('../grpc-web/common/result_pb'), ...require('../grpc-web/common/rwset_pb'), ...require('../grpc-web/common/transaction_pb'),
 };
 
 const sysContract = {
-  ...require('../grpc-web/syscontract/chain_config_pb'),
-  ...require('../grpc-web/syscontract/system_contract_pb'),
-  ...require('../grpc-web/syscontract/chain_query_pb'),
-  ...require('../grpc-web/syscontract/contract_manage_pb'),
-  ...require('../grpc-web/syscontract/cert_manage_pb'),
-  ...require('../grpc-web/syscontract/subscribe_pb'),
-  ...require('../grpc-web/syscontract/archive_pb'),
+  ...require('../grpc-web/syscontract/chain_config_pb'), ...require('../grpc-web/syscontract/system_contract_pb'), ...require('../grpc-web/syscontract/chain_query_pb'), ...require('../grpc-web/syscontract/contract_manage_pb'), ...require('../grpc-web/syscontract/cert_manage_pb'), ...require('../grpc-web/syscontract/subscribe_pb'), ...require('../grpc-web/syscontract/archive_pb'),
 };
 
 const accesscontrol = {
-  ...require('../grpc-web/accesscontrol/member_pb'),
-  ...require('../grpc-web/accesscontrol/policy_pb'),
+  ...require('../grpc-web/accesscontrol/member_pb'), ...require('../grpc-web/accesscontrol/policy_pb'),
 };
 
 const api = {
@@ -44,10 +32,7 @@ const api = {
 };
 
 const config = {
-  ...require('../grpc-web/config/chain_config_pb'),
-  ...require('../grpc-web/config/chainmaker_server_pb'),
-  ...require('../grpc-web/config/local_config_pb'),
-  ...require('../grpc-web/config/log_config_pb'),
+  ...require('../grpc-web/config/chain_config_pb'), ...require('../grpc-web/config/chainmaker_server_pb'), ...require('../grpc-web/config/local_config_pb'), ...require('../grpc-web/config/log_config_pb'),
 };
 
 const discovery = {
@@ -65,6 +50,7 @@ const newTxID = () => {
 };
 
 const signDataSha256 = (data, privateKey) => {
+  debugger;
   const sign = crypto.createSign('sha256');
   sign.update(data);
   return sign.sign(privateKey);
@@ -91,37 +77,6 @@ const newEndorsement = (orgID, isFullCert, userCertBytes, payload, userPrivateKe
   return entry;
 };
 
-const mergeContractMgmtPayload = (payloadByteList, enumType) => {
-  const mergedPayload = enumType.deserializeBinary(payloadByteList[0]);
-  const endorsementList = mergedPayload.getEndorsementList();
-  mergedPayload.setEndorsementList(null);
-  const baseContent = mergedPayload.serializeBinary();
-
-  for (const payload of payloadByteList.slice(1)) {
-    const tmpPayload = new enumType.deserializeBinary(payload);
-
-    const tmpEndorsementList = tmpPayload.getEndorsementList();
-    tmpPayload.setEndorsementList(null);
-    const tmpContent = tmpPayload.serializeBinary();
-    if (0 !== Buffer.compare(baseContent, tmpContent)) {
-      logger.error(
-        'payload content not match! base:\n',
-        JSON.stringify(mergedPayload.toObject, null, 4),
-        ', target:\n',
-        JSON.stringify(tmpPayload.toObject, null, 4),
-      );
-      return null;
-    }
-    for (const endorsement of tmpEndorsementList) {
-      endorsementList.push(endorsement);
-    }
-  }
-
-  mergedPayload.setEndorsementList(endorsementList);
-
-  return mergedPayload;
-};
-
 const newRequest = (orgID, userCertBytes, isFullCert, payload, userPrivateKey, endorsements = []) => {
   const request = new common.TxRequest();
   request.setPayload(payload);
@@ -138,8 +93,8 @@ const newRequest = (orgID, userCertBytes, isFullCert, payload, userPrivateKey, e
 
 const loadPrivateKey = (keyPathFile) => {
   const keyBytes = fs.readFileSync(keyPathFile);
-  const privateKey = crypto.createPrivateKey(keyBytes);
-  return privateKey;
+  // const privateKey = crypto.createPrivateKey(keyBytes);
+  return keyBytes;
 };
 
 const signPayload = (payload, userSignKeyBytes, userSignCertBytes, orgID, isFullCert) => {
@@ -171,6 +126,11 @@ const enum2str = (enumType, enumValue) => {
   return result;
 };
 
+/**
+ *
+ * @param certbytes
+ * @returns {Buffer}
+ */
 const pemDecode = (certbytes) => {
   let certStr = certbytes.toString();
   const tmpArr = certStr.split('\n');
@@ -254,7 +214,7 @@ const uint64ToBuffer = (value) => {
   return buf;
 };
 
-module.exports = {
+export default {
   common,
   sysContract,
   accesscontrol,
@@ -265,7 +225,6 @@ module.exports = {
   createLogger,
   signDataSha256,
   newSender,
-  mergeContractMgmtPayload,
   newRequest,
   loadPrivateKey,
   signPayload,
@@ -278,4 +237,4 @@ module.exports = {
   buildKeyValuePair,
   newEndorsement,
   uint64ToBuffer,
-};
+}
