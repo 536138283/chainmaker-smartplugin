@@ -167,7 +167,7 @@ export default class UserContract {
     switch (method) {
       case utils.sysContract.ContractManageFunction.INIT_CONTRACT:
       case utils.sysContract.ContractManageFunction.UPGRADE_CONTRACT:
-        contractBytesRaw = fs.readFileSync(contractFilePath);
+        contractBytesRaw = contractFilePath;
         parameters[cv.keys.KeyInitContractVersion] = contractVersion;
         parameters[cv.keys.KeyInitContractRuntimeType] = runtimeType;
         parameters[cv.keys.KeyInitContractBytecode] = contractBytesRaw;

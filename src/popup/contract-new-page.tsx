@@ -7,8 +7,9 @@ import { Button, Form, Select } from 'tea-component';
 import { useAccounts, useChains } from '../utils/hooks';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import formUtils from '../utils/form-utils';
-import { file2Buffer, UploadFile } from '../utils/upload-file';
+import { UploadFile } from '../utils/upload-file';
 import * as Sdk from '../../web-sdk';
+import { file2Txt } from '../../web-sdk/glue';
 
 /*
   发起创建合约
@@ -26,19 +27,18 @@ async function createContract(chainId: Chain['chainId'],
     chain.nodeKeyFile,
     chain.nodeCrtFile,
   ]);
-  const pemBuffer = await file2Buffer(nodeTrustRootCrtFile);
   const chainClient = new Sdk.default.Sdk(chain.chainId,
     chain.orgId,
-    userKeyFile,
-    userCrtFile,
+    await file2Txt(userKeyFile),
+    await file2Txt(userCrtFile),
     [
       {
         nodeAddr: chain.nodeIp,
         tlsEnable: false,
         options: {
-          pem: pemBuffer,
-          clientKey: nodeKeyFile,
-          clientCert: nodeCrtFile,
+          pem: nodeTrustRootCrtFile,
+          clientKey: await file2Txt(nodeKeyFile),
+          clientCert: await file2Txt(nodeCrtFile),
           hostName: 'chainmaker.org',
         },
       },

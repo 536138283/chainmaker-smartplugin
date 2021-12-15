@@ -2,20 +2,15 @@
  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
    SPDX-License-Identifier: Apache-2.0
  */
-import utils from "../utils";
-
-import fs from "../glue";
 
 export default class UserInfo {
   constructor(orgID, userSignKeyPath, userSignCertPath) {
     if (typeof (orgID) !== 'string') throw new Error(`[orgID] must be a string: ${orgID}`);
-    // if (typeof (userSignKeyPath) !== 'string') throw new Error(`[userSignKeyPath] must be a string: ${userSignKeyPath}`);
-    // if (typeof (userSignCertPath) !== 'string') throw new Error(`[userSignCertPath] must be a string: ${userSignCertPath}`);
-    const userSignKeyBytes = fs.readFileSync(userSignKeyPath);
-    const userSignCertBytes = fs.readFileSync(userSignCertPath);
+    if (typeof (userSignKeyPath) !== 'string') throw new Error(`[userSignKeyPath] must be a string: ${userSignKeyPath}`);
+    if (typeof (userSignCertPath) !== 'string') throw new Error(`[userSignCertPath] must be a string: ${userSignCertPath}`);
     this.orgID = orgID;
-    this.userSignCertBytes = userSignCertBytes;
-    this.userSignKeyBytes = userSignKeyBytes;
+    this.userSignCertBytes = userSignCertPath;
+    this.userSignKeyBytes = userSignKeyPath;
     this.isFullCert = true;
     this.tmpUserSignCertBytes = '';
     this.certHash = null;
