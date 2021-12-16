@@ -13,6 +13,7 @@
 
 - 参考产品为[metamask](https://metamask.io/download.html)
 - [原型设计](https://modao.cc/app/631f0aea6145369ab194517765cad7dbcaab873e)
+- [UI-蓝狐设计](https://lanhuapp.com/url/p6dDn-UVPtl)
 - https://grpc.io/
 - https://tea-design.github.io/component
 - https://github.com/nuysoft/Mock/wiki/Getting-Started
