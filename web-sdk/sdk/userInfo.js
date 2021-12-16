@@ -6,8 +6,8 @@
 export default class UserInfo {
   constructor(orgID, userSignKeyPath, userSignCertPath) {
     if (typeof (orgID) !== 'string') throw new Error(`[orgID] must be a string: ${orgID}`);
-    if (typeof (userSignKeyPath) !== 'string') throw new Error(`[userSignKeyPath] must be a string: ${userSignKeyPath}`);
-    if (typeof (userSignCertPath) !== 'string') throw new Error(`[userSignCertPath] must be a string: ${userSignCertPath}`);
+    // if (typeof (userSignKeyPath) !== 'string') throw new Error(`[userSignKeyPath] must be a string: ${userSignKeyPath}`);
+    // if (typeof (userSignCertPath) !== 'string') throw new Error(`[userSignCertPath] must be a string: ${userSignCertPath}`);
     this.orgID = orgID;
     this.userSignCertBytes = userSignCertPath;
     this.userSignKeyBytes = userSignKeyPath;

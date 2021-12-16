@@ -9,7 +9,7 @@ import { Controller, useForm, useWatch } from 'react-hook-form';
 import formUtils from '../utils/form-utils';
 import { UploadFile } from '../utils/upload-file';
 import * as Sdk from '../../web-sdk';
-import { file2Txt } from '../../web-sdk/glue';
+import { file2Uint8Array } from '../../web-sdk/glue';
 
 /*
   发起创建合约
@@ -29,16 +29,16 @@ async function createContract(chainId: Chain['chainId'],
   ]);
   const chainClient = new Sdk.default.Sdk(chain.chainId,
     chain.orgId,
-    await file2Txt(userKeyFile),
-    await file2Txt(userCrtFile),
+    await file2Uint8Array(userKeyFile),
+    await file2Uint8Array(userCrtFile),
     [
       {
         nodeAddr: chain.nodeIp,
         tlsEnable: false,
         options: {
-          pem: nodeTrustRootCrtFile,
-          clientKey: await file2Txt(nodeKeyFile),
-          clientCert: await file2Txt(nodeCrtFile),
+          pem: await file2Uint8Array(nodeTrustRootCrtFile),
+          clientKey: await file2Uint8Array(nodeKeyFile),
+          clientCert: await file2Uint8Array(nodeCrtFile),
           hostName: 'chainmaker.org',
         },
       },

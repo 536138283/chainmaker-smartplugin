@@ -15,3 +15,17 @@ export function file2Txt(file) {
     reader.readAsText(file);
   });
 }
+
+
+export function file2Uint8Array(file) {
+  return new Promise(function (resolve) {
+    const reader = new FileReader();
+    const readFile = function () {
+      const buffer = reader.result;
+      resolve(new Uint8Array(buffer));
+    };
+
+    reader.addEventListener('load', readFile);
+    reader.readAsArrayBuffer(file);
+  });
+}
