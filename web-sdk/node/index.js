@@ -3,7 +3,6 @@
  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
    SPDX-License-Identifier: Apache-2.0
  */
-import grpc from "grpc-web";
 import utils from "../utils";
 
 const logger = utils.createLogger('node');
@@ -38,9 +37,9 @@ export default class Node {
         if (clientKey && clientCert) {
           if (!Buffer.isBuffer(clientKey)) throw new Error('[options.clientKey] must be a buffer');
           if (!Buffer.isBuffer(clientCert)) throw new Error('[options.clientCert] must be a buffer');
-          creds = grpc.credentials.createSsl(pembuf, clientKey, clientCert);
+          // creds = grpc.credentials.createSsl(pembuf, clientKey, clientCert);
         } else {
-          creds = grpc.credentials.createSsl(pembuf);
+          // creds = grpc.credentials.createSsl(pembuf);
         }
       } else {
         // creds = grpc.credentials.createInsecure();
