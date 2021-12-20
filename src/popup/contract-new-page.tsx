@@ -27,7 +27,8 @@ async function createContract(chainId: Chain['chainId'],
     chain.nodeKeyFile,
     chain.nodeCrtFile,
   ]);
-  const chainClient = new Sdk.default.Sdk(chain.chainId,
+  const chainClient = new Sdk.default.Sdk(
+    chain.chainId,
     chain.orgId,
     await file2Txt(userKeyFile),
     await file2Uint8Array(userCrtFile),

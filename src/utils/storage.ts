@@ -1,7 +1,6 @@
 import { default as localforage } from 'localforage';
 import { Account, Chain } from './interface';
 import { v4 as uuidv4 } from 'uuid';
-import md5 from 'md5';
 
 const chainStore = localforage.createInstance({
   name: 'chain',
@@ -74,7 +73,7 @@ export default class storageUtils {
   }
 
   static async setLogin(password): Promise<void> {
-    chainStore.setItem('login_token', md5(password));
+    chainStore.setItem('login_token', password);
     return;
   }
 
