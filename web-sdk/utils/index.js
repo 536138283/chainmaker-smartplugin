@@ -196,10 +196,10 @@ const buildKeyValuePair = (payload, kv) => {
     const param = new common.KeyValuePair();
     param.setKey(key);
     if (kv[key] !== '') {
-      if (Buffer.isBuffer(kv[key])) {
+      if (kv[key].constructor === Uint8Array) {
         param.setValue(kv[key]);
       } else {
-        param.setValue(Buffer.from(`${kv[key]}`));
+        param.setValue(Uint8Array.from(`${kv[key]}`));
       }
     }
     payload.addParameters(param);
