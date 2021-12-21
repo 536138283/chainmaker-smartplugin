@@ -53,6 +53,9 @@ function LoginPage({ onSuccess }: { onSuccess: () => void }) {
                   }/>
       <Button type={'primary'} className={'next-btn tea-mt-5n'} onClick={onClick} disabled={!isValid}>下一步</Button>
     </Form>
+    <footer>
+      产品使用说明
+    </footer>
   </div>;
 }
 
