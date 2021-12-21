@@ -21,8 +21,10 @@ function LoginPage({ onSuccess }: { onSuccess: () => void }) {
     mode: 'onBlur',
   });
 
-  return <div>
-    <Form layout={'vertical'}>
+  return <div className={'login'}>
+    <img src={'./logo.png'}/>
+    <div className={'tip'}>欢迎使用ChainMaker SmartPlug</div>
+    <Form layout={'vertical'} className={'tea-mt-5n'}>
       <Controller control={control} rules={{
         required: '请输入',
       }}
@@ -49,7 +51,7 @@ function LoginPage({ onSuccess }: { onSuccess: () => void }) {
                       <Input.Password rules={false}  {...field}/>
                     </Form.Item>
                   }/>
-      <Button type={'primary'} onClick={onClick} disabled={!isValid}>下一步</Button>
+      <Button type={'primary'} className={'next-btn tea-mt-5n'} onClick={onClick} disabled={!isValid}>下一步</Button>
     </Form>
   </div>;
 }

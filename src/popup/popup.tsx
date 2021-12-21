@@ -78,7 +78,7 @@ function CustomRoutes() {
   }, []);
   return <>
     <header>
-      ChainMaker SmartPlug {
+      {
       token && <Dropdown button={<Icon type="more" className={'menu-icon'}/>} appearance="pure" clickClose={false}>
         {close => (
           <List type="option">

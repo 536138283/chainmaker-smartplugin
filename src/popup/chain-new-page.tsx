@@ -48,7 +48,6 @@ function ChainNewPage() {
   }, []);
 
   return <Page title={'添加区块链网络'} backUrl={'/chains'} showBack>
-    <Form.Title>添加区块链网络</Form.Title>
     <Form layout={'vertical'}>
       <Controller
         control={control}
