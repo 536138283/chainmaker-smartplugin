@@ -23,7 +23,7 @@ chain_client:
 userContract:
   contractName:
   contractVersion:
-  contractFile:
-  runtimeType:
+  contractFile: counter-go.wasm
+  runtimeType: GASM
   # 键值对
   params:
