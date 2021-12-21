@@ -4,11 +4,12 @@ import { useNavigate } from 'react-router-dom';
 import { Controller, useForm } from 'react-hook-form';
 import storageUtils from '../utils/storage';
 
-function LoginPage() {
+function LoginPage({ onSuccess }: { onSuccess: () => void }) {
   const navigate = useNavigate();
   const onClick = useCallback(() => {
     storageUtils.setLogin(getValues()['password']).then(() => {
       navigate('/chains');
+      onSuccess();
     });
   }, []);
 
@@ -21,7 +22,7 @@ function LoginPage() {
   });
 
   return <div>
-    <Form>
+    <Form layout={'vertical'}>
       <Controller control={control} rules={{
         required: '请输入',
       }}
@@ -32,15 +33,23 @@ function LoginPage() {
                     </Form.Item>
                   }/>
       <Controller control={control} rules={{
-        required: '请输入',
+        validate: (value) => {
+          if (value !== getValues('password')) {
+            return '两次密码输入不一致';
+          }
+          if (!value) {
+            return '请输入';
+          }
+          return;
+        },
       }}
                   name="confirmPassword"
                   render={({ field, fieldState }) =>
-                    <Form.Item label={'确认登录密码'}>
+                    <Form.Item label={'确认密码'}>
                       <Input.Password rules={false}  {...field}/>
                     </Form.Item>
                   }/>
-      <Button type={'primary'} onClick={onClick} disabled={!isValid}>确定</Button>
+      <Button type={'primary'} onClick={onClick} disabled={!isValid}>下一步</Button>
     </Form>
   </div>;
 }

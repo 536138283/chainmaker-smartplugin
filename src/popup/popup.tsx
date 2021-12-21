@@ -23,6 +23,12 @@ function CustomRoutes() {
   const navigate = useNavigate();
   const [token, setToken] = useState<string>();
 
+  const refreshLogin = useCallback(() => {
+    storageUtils.getLogin().then(res => {
+      setToken(res);
+    });
+  }, []);
+
   useEffect(() => {
     storageUtils.getLogin().then(res => {
       res && navigate('/chains');
@@ -31,9 +37,7 @@ function CustomRoutes() {
 
   useEffect(() => {
     chrome.runtime.sendMessage({ popupMounted: true });
-    storageUtils.getLogin().then(res => {
-      setToken(res);
-    });
+    refreshLogin();
   }, []);
 
   const onClick = useCallback((e, close) => {
@@ -92,7 +96,7 @@ function CustomRoutes() {
     </header>
     <div className={'content'}>
       <Routes>
-        <Route index element={<LoginPage/>}/>
+        <Route index element={<LoginPage onSuccess={refreshLogin}/>}/>
         <Route path={'chains'}>
           <Route index element={<ChainsPage/>}/>
           <Route path={'new'} element={<ChainNewPage/>}/>
