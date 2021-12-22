@@ -18,7 +18,7 @@ class CertCompression {
       await this.checkChainCertHashReady(this.userInfo.certHash);
     }
     this.userInfo.tmpUserSignCertBytes = _.cloneDeep(this.userInfo.userSignCertBytes);
-    this.userInfo.userSignCertBytes = Buffer.from(_.cloneDeep(this.userInfo.certHash), 'hex');
+    this.userInfo.userSignCertBytes = Uint8Array.from(_.cloneDeep(this.userInfo.certHash));
     this.userInfo.isFullCert = false;
     return true;
   }

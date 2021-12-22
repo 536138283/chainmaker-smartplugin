@@ -74,7 +74,7 @@ class CallSystemContract {
   // return promise
   async getBlockByHash(blockHash, withRWSet) {
     const parameters = {};
-    parameters[cv.keys.KeyBlockContractBlockHash] = Buffer.from(blockHash, 'base64').toString('hex');
+    parameters[cv.keys.KeyBlockContractBlockHash] = Uint8Array.from(blockHash).toString('hex');
     parameters[cv.keys.KeyBlockContractWithRWSet] = withRWSet;
     const payload = utils.buildPayload({
       parameters,
@@ -135,7 +135,7 @@ class CallSystemContract {
   }
 
   getBlockHeightByHash(blockHash) {
-    const convertBlockHash = Buffer.from(blockHash, 'base64').toString('hex');
+    const convertBlockHash = Uint8Array.from(blockHash).toString('hex');
     return this.getBlockHeight({blockHash: convertBlockHash});
   }
 

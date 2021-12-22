@@ -181,7 +181,6 @@ export default class UserContract {
         // Do nothing
         break;
     }
-
     // console.log(JSON.stringify(payload.toObject(), 4, null));
     const payload = utils.buildPayload({
       parameters,

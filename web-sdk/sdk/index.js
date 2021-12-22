@@ -8,9 +8,7 @@ import CallSystemContract from "./callSystemContract";
 import ChainConfig from "./chainConfig";
 import UserInfo from "./userInfo";
 import CertMgr from "./certMgr";
-import Subscribe from "./subscribe";
 import CertCompression from "./certCompression";
-import easyCodec from "./easycodec";
 import Node from "../node";
 
 class Sdk {
@@ -37,7 +35,7 @@ class Sdk {
 
     this.certMgr = new CertMgr(this.chainConfig, this.callSystemContract, chainID, this.userInfo, this.node);
 
-    this.subscribe = new Subscribe(chainID, this.userInfo, this.node);
+    // this.subscribe = new Subscribe(chainID, this.userInfo, this.node);
 
     this.userContractMgr = new UserContractMgr(chainID, this.userInfo, this.node, this.callSystemContract);
 
@@ -45,7 +43,7 @@ class Sdk {
 
     this.certCompression = new CertCompression(this.userInfo, this.certMgr);
 
-    this.easyCodec = easyCodec;
+    // this.easyCodec = easyCodec;
   }
 
   getChainMakerServerVersion() {

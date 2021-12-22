@@ -7,8 +7,7 @@ export function file2Txt(file) {
   return new Promise(function (resolve) {
     const reader = new FileReader();
     const readFile = function () {
-      const buffer = reader.result;
-      resolve(buffer);
+      resolve(reader.result);
     };
 
     reader.addEventListener('load', readFile);
@@ -21,8 +20,7 @@ export function file2Uint8Array(file) {
   return new Promise(function (resolve) {
     const reader = new FileReader();
     const readFile = function () {
-      const buffer = reader.result;
-      resolve(new Uint8Array(buffer));
+      resolve(new Uint8Array(reader.result));
     };
 
     reader.addEventListener('load', readFile);

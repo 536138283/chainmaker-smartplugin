@@ -3,9 +3,11 @@
  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
    SPDX-License-Identifier: Apache-2.0
  */
-import grpc_web from "../grpc-web/common/block_pb";
+const elliptic = require('elliptic');
+const ECDSA = require('node-forge/lib/ecdsa');
 
-import {JSEncrypt} from "jsencrypt";
+import forge from 'node-forge'
+import grpc_web from "../grpc-web/common/block_pb";
 
 import {v4 as uuidv4} from "uuid";
 
@@ -53,8 +55,6 @@ import grpc_web012345678910111213141516171819 from "../grpc-web/discovery/discov
 
 import grpc_web01234567891011121314151617181920 from "../grpc-web/store/store_pb";
 
-import sha256 from 'crypto-js/sha256';
-
 const createLogger = (service) => {
   console.log(service);
   return console;
@@ -67,8 +67,7 @@ const common = {
 };
 
 const sysContract = {
-  ...(grpc_web0123456), ...(grpc_web012345), ...(grpc_web01234567), ...(grpc_web012345678), ...(grpc_web0123456789),
-  ...(grpc_web012345678910), ...(grpc_web01234567891011),
+  ...(grpc_web0123456), ...(grpc_web012345), ...(grpc_web01234567), ...(grpc_web012345678), ...(grpc_web0123456789), ...(grpc_web012345678910), ...(grpc_web01234567891011),
 };
 
 const accesscontrol = {
@@ -97,10 +96,18 @@ const newTxID = () => {
   return id.replace(/-/g, '');
 };
 
+/**
+ * 将Uint8Array数据进行私钥签名
+ * @param data
+ * @param privateKey 私钥字符串
+ * @returns {string | false}
+ * TODO 需要私钥签名
+ */
 const signDataSha256 = (data, privateKey) => {
-  const sign = new JSEncrypt();
-  sign.setPrivateKey(privateKey);
-  return sign.sign(data, sha256, "sha256");
+  const ec = new elliptic.ec({curve: elliptic.curves['secp256k1']});
+  const pk = new ECDSA.ECPrivateKey(ec, privateKey)
+  const sign = pk.sign(data);
+  return data;
 };
 
 const newEndorsement = (orgID, isFullCert, userCertBytes, payload, userPrivateKey) => {
@@ -139,29 +146,9 @@ const enum2str = (enumType, enumValue) => {
   return result;
 };
 
-/**
- *
- * @param certbytes
- * @returns {Buffer}
- */
-const pemDecode = (certbytes) => {
-  let certStr = certbytes.toString();
-  const tmpArr = certStr.split('\n');
-  for (let i = tmpArr.length - 1; i >= 0; i--) {
-    if (tmpArr[i].indexOf('---') === -1) {
-      tmpArr.pop();
-    } else {
-      break;
-    }
-  }
-  tmpArr.pop();
-  tmpArr.shift();
-  certStr = tmpArr.join('');
-  return Buffer.from(certStr, 'base64');
-};
-
+// TODO 需要调整
 const getCertHash = (certbytes, hashType) => {
-  return sha256(certbytes).toString('hex');
+  return certbytes.toString('hex');
 };
 
 const sleep = second => new Promise((resolve) => {
@@ -207,23 +194,6 @@ const buildKeyValuePair = (payload, kv) => {
   return payload;
 };
 
-// writeUIntLE这个方法目前只支持48位无符号整数
-// 虽然使用writeUInt32LE两次写入可以做到写入64位无符号整数
-// 但是用户依旧无法输入64位无符号整数，所以暂时只能这样做，看看是不是可以让用户自己拼一个64位无符号整数buffer出来
-const uint64ToBuffer = (value) => {
-  const buf = Buffer(8);
-  buf.fill(0);
-  // 小端对齐
-  if (value === -1) {
-    // -1是这样的[255, 255, 255, 255, 255, 255, 255, 255]
-    buf.writeUInt32LE(0xFFFFFFFF, 0);
-    buf.writeUInt32LE(0xFFFFFFFF, 4);
-  } else {
-    buf.writeUIntLE(value, 0, 2);
-  }
-  return buf;
-};
-
 export default {
   common,
   sysContract,
@@ -237,11 +207,9 @@ export default {
   newRequest,
   enum2str,
   newTxID,
-  pemDecode,
   getCertHash,
   sleep,
   buildPayload,
   buildKeyValuePair,
   newEndorsement,
-  uint64ToBuffer,
 }

@@ -29,15 +29,10 @@ class CertMgr {
 
   async addCert(withSyncResult) {
     const certHash = await this.getCertHash();
-    const payload = await this.createCertManagePayload(
-      utils.sysContract.CertManageFunction.CERT_ADD,
-      {},
-    );
+    const payload = await this.createCertManagePayload(utils.sysContract.CertManageFunction.CERT_ADD, {},);
     const response = await this.sendPayload(payload, false, withSyncResult);
     response.ContractResult = {
-      Code: cv.SUCCESS,
-      Message: `${cv.SUCCESS}`,
-      Result: certHash,
+      Code: cv.SUCCESS, Message: `${cv.SUCCESS}`, Result: certHash,
     };
     return response;
   }
@@ -47,13 +42,9 @@ class CertMgr {
     const parameters = {};
     parameters[cv.keys.KeyCertHashes] = certHashes.join(',');
     const payload = utils.buildPayload({
-      parameters,
-      ...this.commonObj,
+      parameters, ...this.commonObj,
       txType: utils.common.TxType.QUERY_CONTRACT,
-      method: utils.enum2str(
-        utils.sysContract.CertManageFunction,
-        utils.sysContract.CertManageFunction.CERTS_QUERY,
-      ),
+      method: utils.enum2str(utils.sysContract.CertManageFunction, utils.sysContract.CertManageFunction.CERTS_QUERY,),
     });
     let response = await this.sendPayload(payload, true);
     response = utils.common.CertInfos.deserializeBinary(response).toObject();
@@ -64,59 +55,38 @@ class CertMgr {
     if (!Array.isArray(certHashes)) throw new Error('[certHashes] mast be array');
     const parameters = {};
     parameters[cv.keys.KeyCertHashes] = certHashes.join(',');
-    const payload = await this.createCertManagePayload(
-      utils.sysContract.CertManageFunction.CERTS_DELETE,
-      parameters,
-    );
+    const payload = await this.createCertManagePayload(utils.sysContract.CertManageFunction.CERTS_DELETE, parameters,);
     const endorsers = [];
     userInfoList.forEach((userInfo) => {
-      endorsers.push(utils.newEndorsement(
-        userInfo.orgID,
-        userInfo.isFullCert,
-        userInfo.userSignCertBytes,
-        payload, userInfo.userSignKeyBytes,
-      ));
+      endorsers.push(utils.newEndorsement(userInfo.orgID, userInfo.isFullCert, userInfo.userSignCertBytes, payload, userInfo.userSignKeyBytes,));
     });
     const response = await this.sendPayload(payload, false, withSyncResult, endorsers);
 
     response.ContractResult = {
-      Code: cv.SUCCESS,
-      Message: `${cv.SUCCESS}`,
+      Code: cv.SUCCESS, Message: `${cv.SUCCESS}`,
     };
     return response;
   }
 
   async createCertManagePayload(method, parameters) {
     return utils.buildPayload({
-      parameters,
-      ...this.commonObj,
+      parameters, ...this.commonObj,
       txType: utils.common.TxType.INVOKE_CONTRACT,
-      method: utils.enum2str(
-        utils.sysContract.CertManageFunction,
-        method,
-      ),
+      method: utils.enum2str(utils.sysContract.CertManageFunction, method,),
     });
   }
 
   createCertManageFrozenPayload(certs) {
     const param = {};
     param[cv.keys.KeyCerts] = certs.join(',');
-    return this.createCertManagePayload(
-      utils.sysContract.CertManageFunction.CERTS_FREEZE,
-      param,
-    );
+    return this.createCertManagePayload(utils.sysContract.CertManageFunction.CERTS_FREEZE, param,);
   }
 
   async certManageFrozen(certs, userInfoList, withSyncResult = false) {
     const payload = await this.createCertManageFrozenPayload(certs);
     const endorsers = [];
     userInfoList.forEach((userInfo) => {
-      endorsers.push(utils.newEndorsement(
-        userInfo.orgID,
-        userInfo.isFullCert,
-        userInfo.userSignCertBytes,
-        payload, userInfo.userSignKeyBytes,
-      ));
+      endorsers.push(utils.newEndorsement(userInfo.orgID, userInfo.isFullCert, userInfo.userSignCertBytes, payload, userInfo.userSignKeyBytes,));
     });
     return this.sendCertManageRequest(payload, false, withSyncResult, endorsers);
   }
@@ -124,22 +94,14 @@ class CertMgr {
   createCertManageUnfrozenPayload(certs) {
     const param = {};
     param[cv.keys.KeyCerts] = certs.join(',');
-    return this.createCertManagePayload(
-      utils.sysContract.CertManageFunction.CERTS_UNFREEZE,
-      param,
-    );
+    return this.createCertManagePayload(utils.sysContract.CertManageFunction.CERTS_UNFREEZE, param,);
   }
 
   async certManageUnfrozen(certs, userInfoList, withSyncResult = false) {
     const payload = await this.createCertManageUnfrozenPayload(certs);
     const endorsers = [];
     userInfoList.forEach((userInfo) => {
-      endorsers.push(utils.newEndorsement(
-        userInfo.orgID,
-        userInfo.isFullCert,
-        userInfo.userSignCertBytes,
-        payload, userInfo.userSignKeyBytes,
-      ));
+      endorsers.push(utils.newEndorsement(userInfo.orgID, userInfo.isFullCert, userInfo.userSignCertBytes, payload, userInfo.userSignKeyBytes,));
     });
     return this.sendCertManageRequest(payload, false, withSyncResult, endorsers);
   }
@@ -147,34 +109,21 @@ class CertMgr {
   createCertManageRevocationPayload(certCrl) {
     const param = {};
     param[cv.keys.KeyCertCrl] = certCrl;
-    return this.createCertManagePayload(
-      utils.sysContract.CertManageFunction.CERTS_REVOKE,
-      param,
-    );
+    return this.createCertManagePayload(utils.sysContract.CertManageFunction.CERTS_REVOKE, param,);
   }
 
   async certManageRevoke(certCrl, userInfoList, withSyncResult = false) {
     const payload = await this.createCertManageRevocationPayload(certCrl);
     const endorsers = [];
     userInfoList.forEach((userInfo) => {
-      endorsers.push(utils.newEndorsement(
-        userInfo.orgID,
-        userInfo.isFullCert,
-        userInfo.userSignCertBytes,
-        payload, userInfo.userSignKeyBytes,
-      ));
+      endorsers.push(utils.newEndorsement(userInfo.orgID, userInfo.isFullCert, userInfo.userSignCertBytes, payload, userInfo.userSignKeyBytes,));
     });
     return this.sendCertManageRequest(payload, false, withSyncResult, endorsers);
   }
 
   // userInfoList: class orgInfo list
   signCertManagePayload(payload) {
-    return utils.newEndorsement(
-      this.userInfo.orgID,
-      this.userInfo.isFullCert,
-      this.userInfo.userSignCertBytes,
-      payload, this.userInfo.userSignKeyBytes,
-    );
+    return utils.newEndorsement(this.userInfo.orgID, this.userInfo.isFullCert, this.userInfo.userSignCertBytes, payload, this.userInfo.userSignKeyBytes,);
   }
 
   sendCertManageRequest(payload, srcRes = false, withSyncResult = false, endorsers = []) {
@@ -183,12 +132,7 @@ class CertMgr {
 
   // return promise
   async sendPayload(payload, srcRes = false, withSyncResult = false, endorsers = []) {
-    const result = await this.node.sendPayload(
-      this.userInfo,
-      payload,
-      srcRes,
-      endorsers,
-    );
+    const result = await this.node.sendPayload(this.userInfo, payload, srcRes, endorsers,);
     if (withSyncResult) {
       const res = await this.callSystemContract.getSyncResult(result.txId);
       result.contractResult = res;

@@ -306,7 +306,7 @@ class ChainConfig {
     if (orgList.length) policy.setOrgListList(orgList);
     if (roleList.length) policy.setRoleListList(roleList);
     const parameters = {};
-    parameters[permissionResourceName] = Buffer(policy.serializeBinary());
+    parameters[permissionResourceName] = policy.serializeBinary();
 
     return utils.buildPayload({
       parameters,
@@ -335,7 +335,7 @@ class ChainConfig {
     if (orgList.length) policy.setOrgListList(orgList);
     if (roleList.length) policy.setRoleListList(roleList);
     const parameters = {};
-    parameters[permissionResourceName] = Buffer(policy.serializeBinary());
+    parameters[permissionResourceName] = policy.serializeBinary();
 
     return utils.buildPayload({
       parameters,
@@ -360,7 +360,7 @@ class ChainConfig {
   async createChainConfigPermissionDeletePayload({permissionResourceName}) {
     const policy = new utils.accesscontrol.Policy();
     const parameters = {};
-    parameters[permissionResourceName] = Buffer(policy.serializeBinary());
+    parameters[permissionResourceName] = policy.serializeBinary();
 
     return utils.buildPayload({
       parameters,
