@@ -27,3 +27,10 @@
 ├── grpc-web # PB文件生成的JS-只读文件
 ├── sdk # 长安链Web SDK
 ```
+
+## 开发
+
+```shell
+$ docker rm -f smartplug-proxy
+$ docker run --name "smartplug-proxy" -p 9080:9080 -d -v $(pwd)/deploy/nginx/conf.d:/etc/nginx/conf.d nginx
+```

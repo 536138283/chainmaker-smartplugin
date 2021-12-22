@@ -34,7 +34,7 @@ async function createContract(chainId: Chain['chainId'],
     await file2Uint8Array(userCrtFile),
     [
       {
-        nodeAddr: chain.nodeIp,
+        nodeAddr: 'http://127.0.0.1:9080',
         tlsEnable: false,
         options: {
           pem: await file2Uint8Array(nodeTrustRootCrtFile),
