@@ -3,10 +3,7 @@
  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
    SPDX-License-Identifier: Apache-2.0
  */
-const elliptic = require('elliptic');
-const ECDSA = require('node-forge/lib/ecdsa');
-
-import forge from 'node-forge'
+import {convertPemToBinary} from "../glue";
 import grpc_web from "../grpc-web/common/block_pb";
 
 import {v4 as uuidv4} from "uuid";
@@ -101,18 +98,25 @@ const newTxID = () => {
  * @param data
  * @param privateKey 私钥字符串
  * @returns {string | false}
- * TODO 需要私钥签名
  */
-const signDataSha256 = (data, privateKey) => {
-  const ec = new elliptic.ec({curve: elliptic.curves['secp256k1']});
-  const pk = new ECDSA.ECPrivateKey(ec, privateKey)
-  const sign = pk.sign(data);
-  return data;
+const signDataSha256 = async (data, privateKey) => {
+  const keypair = await crypto.subtle.importKey('pkcs8', convertPemToBinary(privateKey), {
+    name: 'ECDSA', namedCurve: 'P-256'
+  }, false, ['sign']).catch(e => {
+    console.log(e);
+  });
+  return await crypto.subtle.sign({
+    name: 'ECDSA', hash: {
+      name: 'SHA-256'
+    }
+  }, keypair.privateKey, data).catch(e => {
+    console.log(e);
+  });
 };
 
-const newEndorsement = (orgID, isFullCert, userCertBytes, payload, userPrivateKey) => {
+const newEndorsement = async (orgID, isFullCert, userCertBytes, payload, userPrivateKey) => {
   const payloadBytes = payload.serializeBinary();
-  const signedData = signDataSha256(payloadBytes, userPrivateKey);
+  const signedData = await signDataSha256(payloadBytes, userPrivateKey);
   const member = new accesscontrol.Member();
   member.setOrgId(orgID);
   member.setMemberType(isFullCert ? accesscontrol.MemberType.CERT : accesscontrol.MemberType.CERT_HASH);
@@ -123,7 +127,7 @@ const newEndorsement = (orgID, isFullCert, userCertBytes, payload, userPrivateKe
   return entry;
 };
 
-const newRequest = (orgID, userCertBytes, isFullCert, payload, userPrivateKey, endorsements = []) => {
+const newRequest = async (orgID, userCertBytes, isFullCert, payload, userPrivateKey, endorsements = []) => {
   const request = new common.TxRequest();
   request.setPayload(payload);
   if (endorsements.length) {
@@ -132,7 +136,7 @@ const newRequest = (orgID, userCertBytes, isFullCert, payload, userPrivateKey, e
     });
     // require.setEndorsementList(endorsements);
   }
-  request.setSender(newEndorsement(orgID, isFullCert, userCertBytes, payload, userPrivateKey));
+  request.setSender(await newEndorsement(orgID, isFullCert, userCertBytes, payload, userPrivateKey));
 
   return request;
 };

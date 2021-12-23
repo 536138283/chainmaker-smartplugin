@@ -14,7 +14,6 @@
     "grpc-web": "^1.3.0",
     "localforage": "^1.10.0",
     "lodash": "~4.17.15",
-    "node-forge": "github:osstech-jp/forge#ecdsa",
     "react": "^16.13.1",
     "react-dom": "^16.13.1",
     "react-hook-form": "^7.11.0",

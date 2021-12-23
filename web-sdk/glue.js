@@ -27,3 +27,23 @@ export function file2Uint8Array(file) {
     reader.readAsArrayBuffer(file);
   });
 }
+
+export function convertPemToBinary(pem) {
+  const lines = pem.split('\n');
+  let encoded = '';
+  for (let i = 0; i < lines.length; i++) {
+    if (lines[i].trim().length > 0 && !/-----BEGIN .*-----/.test(lines[i]) && !/-----END .*-----/.test(lines[i])) {
+      encoded += lines[i].trim()
+    }
+  }
+  return base64StringToArrayBuffer(encoded)
+}
+
+function base64StringToArrayBuffer(b64str) {
+  const byteStr = atob(b64str);
+  const bytes = new Uint8Array(byteStr.length);
+  for (let i = 0; i < byteStr.length; i++) {
+    bytes[i] = byteStr.charCodeAt(i)
+  }
+  return bytes.buffer
+}

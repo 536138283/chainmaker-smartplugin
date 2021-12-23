@@ -2,7 +2,6 @@
  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
    SPDX-License-Identifier: Apache-2.0
  */
-import fs from "../../glue";
 import utils from "../../utils";
 import * as cv from "../../utils/constValue";
 
@@ -24,8 +23,7 @@ export default class UserContract {
       case utils.sysContract.ContractManageFunction.INIT_CONTRACT:
       case utils.sysContract.ContractManageFunction.UPGRADE_CONTRACT:
         // 先做个简单的验证，后续再进行更加严格的验证
-        if (method === undefined || !contractName || !contractVersion || runtimeType === undefined
-          || !contractFilePath || params === undefined) {
+        if (method === undefined || !contractName || !contractVersion || runtimeType === undefined || !contractFilePath || params === undefined) {
           throw new Error('createUserContract: Parameter error');
         }
         if (!cv.runtimeType.includes(runtimeType)) {
@@ -52,26 +50,18 @@ export default class UserContract {
     const method = utils.sysContract.ContractManageFunction.INIT_CONTRACT;
     this.checkParam(method, contractName, contractVersion, runtimeType, contractFilePath, params);
     return this.createUserContractPayload({
-      method, contractName, contractVersion,
-      runtimeType, contractFilePath, params,
+      method, contractName, contractVersion, runtimeType, contractFilePath, params,
     });
   }
 
   // return promise
-  createUserContract({
-    contractName,
-    contractVersion,
-    runtimeType,
-    contractFilePath,
-    params,
-    userInfoList,
-    withSyncResult = false
+  async createUserContract({
+    contractName, contractVersion, runtimeType, contractFilePath, params, userInfoList, withSyncResult = false
   }) {
     const payload = this.createContractCreatePayload({
-      contractName, contractVersion,
-      runtimeType, contractFilePath, params,
+      contractName, contractVersion, runtimeType, contractFilePath, params,
     });
-    const endorsers = this.getEndorsements(payload, userInfoList);
+    const endorsers = await this.getEndorsements(payload, userInfoList);
     return this.sendContractManageRequest(payload, endorsers, withSyncResult);
   }
 
@@ -79,24 +69,16 @@ export default class UserContract {
     const method = utils.sysContract.ContractManageFunction.UPGRADE_CONTRACT;
     this.checkParam(method, contractName, contractVersion, runtimeType, contractFilePath, params);
     return this.createUserContractPayload({
-      method, contractName, contractVersion,
-      runtimeType, contractFilePath, params,
+      method, contractName, contractVersion, runtimeType, contractFilePath, params,
     });
   }
 
   // return promise
   upgradeUserContract({
-    contractName,
-    contractVersion,
-    runtimeType,
-    contractFilePath,
-    params,
-    userInfoList,
-    withSyncResult = false,
+    contractName, contractVersion, runtimeType, contractFilePath, params, userInfoList, withSyncResult = false,
   }) {
     const payload = this.createContractUpgradePayload({
-      contractName, contractVersion,
-      runtimeType, contractFilePath, params,
+      contractName, contractVersion, runtimeType, contractFilePath, params,
     });
     const endorsers = this.getEndorsements(payload, userInfoList);
     return this.sendContractManageRequest(payload, endorsers, withSyncResult);
@@ -183,45 +165,21 @@ export default class UserContract {
     }
     // console.log(JSON.stringify(payload.toObject(), 4, null));
     const payload = utils.buildPayload({
-      parameters,
-      ...this.commonObj,
-      method: utils.enum2str(
-        utils.sysContract.ContractManageFunction,
-        method,
-      ),
+      parameters, ...this.commonObj, method: utils.enum2str(utils.sysContract.ContractManageFunction, method,),
     });
     return payload;
   }
 
   signContractManagePayload(payload) {
-    utils.newEndorsement(
-      this.userInfo.orgID,
-      this.userInfo.isFullCert,
-      this.userInfo.userSignCertBytes,
-      payload, this.userInfo.userSignKeyBytes,
-    );
+    utils.newEndorsement(this.userInfo.orgID, this.userInfo.isFullCert, this.userInfo.userSignCertBytes, payload, this.userInfo.userSignKeyBytes,);
   }
 
-  getEndorsements(payload, userInfoList) {
-    const endorsers = [];
-    userInfoList.forEach((userInfo) => {
-      endorsers.push(utils.newEndorsement(
-        userInfo.orgID,
-        userInfo.isFullCert,
-        userInfo.userSignCertBytes,
-        payload, userInfo.userSignKeyBytes,
-      ));
-    });
-    return endorsers;
+  async getEndorsements(payload, userInfoList) {
+    return Promise.all(userInfoList.map(userInfo => utils.newEndorsement(userInfo.orgID, userInfo.isFullCert, userInfo.userSignCertBytes, payload, userInfo.userSignKeyBytes,)));
   }
 
   async sendContractManageRequest(payload, endorsers, withSyncResult = false) {
-    const result = await this.node.sendPayload(
-      this.userInfo,
-      payload,
-      false,
-      endorsers,
-    );
+    const result = await this.node.sendPayload(this.userInfo, payload, false, endorsers,);
     if (withSyncResult) {
       const res = await this.callSystemContract.getSyncResult(result.txId);
       result.contractResult = res;
