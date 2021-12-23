@@ -10,8 +10,7 @@ const logger = utils.createLogger('node');
 export default class Node {
   constructor(nodeConfigArray, requestTimeout) {
     logger.debug(`Create node pool: ${JSON.stringify(nodeConfigArray, null, 4)}`);
-    if (!requestTimeout) this.requestTimeout = 30000;
-    else this.requestTimeout = requestTimeout;
+    if (!requestTimeout) this.requestTimeout = 30000; else this.requestTimeout = requestTimeout;
     this.client = {};
     nodeConfigArray.forEach((config) => {
       const {nodeAddr, tlsEnable, options} = config;
@@ -45,11 +44,7 @@ export default class Node {
         // creds = grpc.credentials.createInsecure();
         creds = null;
       }
-      this.client[nodeAddr] = new utils.api.RpcNodeClient(
-        nodeAddr,
-        creds,
-        grpcOption,
-      );
+      this.client[nodeAddr] = new utils.api.RpcNodeClient(nodeAddr, creds, grpcOption,);
     });
     this.clientArray = Object.values(this.client);
     this.addrArray = Object.keys(this.client);
@@ -61,8 +56,7 @@ export default class Node {
   getClient(nodeAddr) {
     if (nodeAddr) return this.client[nodeAddr];
     const client = this.clientArray[this.clientIndex];
-    if (this.clientIndex + 1 >= this.clientNum) this.clientIndex = 0;
-    else this.clientIndex += 1;
+    if (this.clientIndex + 1 >= this.clientNum) this.clientIndex = 0; else this.clientIndex += 1;
     return client;
   }
 
@@ -102,14 +96,9 @@ export default class Node {
   }
 
   async sendPayload(userInfo, payload, srcRes = false, endorsements = [], nodeAddr) {
-    const request = utils.newRequest(
-      userInfo.orgID,
-      userInfo.userSignCertBytes,
-      userInfo.isFullCert,
-      payload,
+    const request = await utils.newRequest(userInfo.orgID, userInfo.userSignCertBytes, userInfo.isFullCert, payload,
       userInfo.userSignKeyBytes,
-      endorsements,
-    );
+      endorsements,);
     // console.log(JSON.stringify(request.toObject(), null, 4));
     return this.sendRequest(request, srcRes, nodeAddr);
   }

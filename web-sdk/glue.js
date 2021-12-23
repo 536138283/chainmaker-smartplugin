@@ -29,13 +29,7 @@ export function file2Uint8Array(file) {
 }
 
 export function convertPemToBinary(pem) {
-  const lines = pem.split('\n');
-  let encoded = '';
-  for (let i = 0; i < lines.length; i++) {
-    if (lines[i].trim().length > 0 && !/-----BEGIN .*-----/.test(lines[i]) && !/-----END .*-----/.test(lines[i])) {
-      encoded += lines[i].trim()
-    }
-  }
+  const encoded = pem.replace(/\n?-----.+KEY-----\n?/g, '');
   const binaryDerString = window.atob(encoded);
   return str2ab(binaryDerString)
 }
@@ -49,11 +43,6 @@ function str2ab(str) {
   return buf;
 }
 
-function arrayBufferToBase64(buffer) {
-  let binary = '';
-  const bytes = new Uint8Array(buffer);
-  for (let i = 0; i < bytes.byteLength; i++) {
-    binary += String.fromCharCode(bytes[i]);
-  }
-  return btoa(binary);
+export function arrayBufferToUint8Array(arrayBuffer) {
+  return new Uint8Array(arrayBuffer);
 }

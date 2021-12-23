@@ -3,7 +3,7 @@
  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
    SPDX-License-Identifier: Apache-2.0
  */
-import {convertPemToBinary} from "../glue";
+import {arrayBufferToUint8Array, convertPemToBinary} from "../glue";
 import grpc_web from "../grpc-web/common/block_pb";
 
 import {v4 as uuidv4} from "uuid";
@@ -94,25 +94,33 @@ const newTxID = () => {
 };
 
 /**
+ * 签名配置
+ */
+function signConfig() {
+  const format = 'pkcs8';
+  const algorithm = {
+    name: "RSA-PSS", hash: "SHA-256",
+  };
+  return {format, algorithm};
+}
+
+/**
  * 将Uint8Array数据进行私钥签名
  * @param data
  * @param privateKey 私钥字符串
  * @returns {string | false}
  */
 const signDataSha256 = async (data, privateKey) => {
-  let keyData = convertPemToBinary(privateKey);
-  const keypair = await crypto.subtle.importKey('pkcs8', keyData, {
-    name: 'ECDSA', namedCurve: 'P-256',
-  }, true, ['sign']).catch(e => {
+  const binaryDer = convertPemToBinary(privateKey);
+  const {format, algorithm} = signConfig();
+  const keypair = await window.crypto.subtle.importKey(format, binaryDer, algorithm, true, ['sign']).catch(e => {
     console.error(e);
   });
   return await crypto.subtle.sign({
-    name: 'ECDSA', hash: {
-      name: 'SHA-256'
-    }
-  }, keypair.privateKey, data).catch(e => {
+    name: 'RSA-PSS', saltLength: 32
+  }, keypair, data).catch(e => {
     console.error(e);
-  });
+  }).then(arrayBufferToUint8Array);
 };
 
 const newEndorsement = async (orgID, isFullCert, userCertBytes, payload, userPrivateKey) => {
