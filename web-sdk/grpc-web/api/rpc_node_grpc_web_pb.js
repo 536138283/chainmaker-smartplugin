@@ -39,7 +39,7 @@ proto.api = require('./rpc_node_pb.js');
 proto.api.RpcNodeClient =
     function(hostname, credentials, options) {
   if (!options) options = {};
-  options.format = 'text';
+  options.format = 'binary';
 
   /**
    * @private @const {!grpc.web.GrpcWebClientBase} The client
@@ -65,7 +65,7 @@ proto.api.RpcNodeClient =
 proto.api.RpcNodePromiseClient =
     function(hostname, credentials, options) {
   if (!options) options = {};
-  options.format = 'text';
+  options.format = 'binary';
 
   /**
    * @private @const {!grpc.web.GrpcWebClientBase} The client

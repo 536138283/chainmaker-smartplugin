@@ -31,7 +31,7 @@ proto.tee = require('./enclave_outcall_pb.js');
 proto.tee.EnclaveOutCallServerClient =
     function(hostname, credentials, options) {
   if (!options) options = {};
-  options.format = 'text';
+  options.format = 'binary';
 
   /**
    * @private @const {!grpc.web.GrpcWebClientBase} The client
@@ -57,7 +57,7 @@ proto.tee.EnclaveOutCallServerClient =
 proto.tee.EnclaveOutCallServerPromiseClient =
     function(hostname, credentials, options) {
   if (!options) options = {};
-  options.format = 'text';
+  options.format = 'binary';
 
   /**
    * @private @const {!grpc.web.GrpcWebClientBase} The client
