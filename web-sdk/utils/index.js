@@ -100,17 +100,18 @@ const newTxID = () => {
  * @returns {string | false}
  */
 const signDataSha256 = async (data, privateKey) => {
-  const keypair = await crypto.subtle.importKey('pkcs8', convertPemToBinary(privateKey), {
-    name: 'ECDSA', namedCurve: 'P-256'
-  }, false, ['sign']).catch(e => {
-    console.log(e);
+  let keyData = convertPemToBinary(privateKey);
+  const keypair = await crypto.subtle.importKey('pkcs8', keyData, {
+    name: 'ECDSA', namedCurve: 'P-256',
+  }, true, ['sign']).catch(e => {
+    console.error(e);
   });
   return await crypto.subtle.sign({
     name: 'ECDSA', hash: {
       name: 'SHA-256'
     }
   }, keypair.privateKey, data).catch(e => {
-    console.log(e);
+    console.error(e);
   });
 };
 

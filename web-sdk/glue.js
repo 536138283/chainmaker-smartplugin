@@ -36,14 +36,24 @@ export function convertPemToBinary(pem) {
       encoded += lines[i].trim()
     }
   }
-  return base64StringToArrayBuffer(encoded)
+  const binaryDerString = window.atob(encoded);
+  return str2ab(binaryDerString)
 }
 
-function base64StringToArrayBuffer(b64str) {
-  const byteStr = atob(b64str);
-  const bytes = new Uint8Array(byteStr.length);
-  for (let i = 0; i < byteStr.length; i++) {
-    bytes[i] = byteStr.charCodeAt(i)
+function str2ab(str) {
+  const buf = new ArrayBuffer(str.length);
+  const bufView = new Uint8Array(buf);
+  for (let i = 0, strLen = str.length; i < strLen; i++) {
+    bufView[i] = str.charCodeAt(i);
   }
-  return bytes.buffer
+  return buf;
+}
+
+function arrayBufferToBase64(buffer) {
+  let binary = '';
+  const bytes = new Uint8Array(buffer);
+  for (let i = 0; i < bytes.byteLength; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary);
 }
