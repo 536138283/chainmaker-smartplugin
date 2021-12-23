@@ -96,12 +96,22 @@ const newTxID = () => {
 /**
  * 签名配置
  */
-function signConfig() {
-  const format = 'pkcs8';
-  const algorithm = {
-    name: "RSA-PSS", hash: "SHA-256",
-  };
-  return {format, algorithm};
+function signConfig(privateKey) {
+  if (privateKey.match(/BEGIN\sPRIVATE\sKEY/)) {
+    return {
+      format: 'pkcs8', algorithm: {
+        name: "RSA-PSS", hash: "SHA-256",
+      }
+    }
+  }
+  if (privateKey.match(/BEGIN\sPEC\sPRIVATE\sPKEY/)) {
+    return {
+      format: 'pkcs8', algorithm: {
+        name: "ECDSA", namedCurve: 'P-256', hash: "SHA-256"
+      }
+    }
+  }
+  throw new Error('不支持该签名算法')
 }
 
 /**
@@ -112,7 +122,7 @@ function signConfig() {
  */
 const signDataSha256 = async (data, privateKey) => {
   const binaryDer = convertPemToBinary(privateKey);
-  const {format, algorithm} = signConfig();
+  const {format, algorithm} = signConfig(privateKey);
   const keypair = await window.crypto.subtle.importKey(format, binaryDer, algorithm, true, ['sign']).catch(e => {
     console.error(e);
   });
