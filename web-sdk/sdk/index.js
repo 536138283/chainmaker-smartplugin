@@ -10,6 +10,7 @@ import UserInfo from "./userInfo";
 import CertMgr from "./certMgr";
 import CertCompression from "./certCompression";
 import Node from "../node";
+import Subscribe from "./subscribe";
 
 class Sdk {
   // 后续要加参数校验
@@ -35,7 +36,7 @@ class Sdk {
 
     this.certMgr = new CertMgr(this.chainConfig, this.callSystemContract, chainID, this.userInfo, this.node);
 
-    // this.subscribe = new Subscribe(chainID, this.userInfo, this.node);
+    this.subscribe = new Subscribe(chainID, this.userInfo, this.node);
 
     this.userContractMgr = new UserContractMgr(chainID, this.userInfo, this.node, this.callSystemContract);
 
