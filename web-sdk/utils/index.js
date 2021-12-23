@@ -104,10 +104,12 @@ function signConfig(privateKey) {
       }
     }
   }
-  if (privateKey.match(/BEGIN\sPEC\sPRIVATE\sPKEY/)) {
+  if (privateKey.match(/BEGIN\sEC\sPRIVATE\sKEY/)) {
     return {
       format: 'pkcs8', algorithm: {
-        name: "ECDSA", namedCurve: 'P-256', hash: "SHA-256"
+        name: "ECDSA",
+        namedCurve: 'P-256',
+        hash: "SHA-256"
       }
     }
   }
