@@ -278,7 +278,7 @@ function ChainNewPage() {
         )}
       />
     </Form>
-    <Button type={'primary'} disabled={!isValid} onClick={handleClick}>
+    <Button type={'primary'} disabled={!isValid} onClick={handleClick} className={'mt-2n'}>
       完成
     </Button>
   </Page>;
