@@ -1,0 +1,29 @@
+# web版启动需要的参数如下
+
+chain_client:
+  # 链ID
+  chain_id: "chain1"
+  # 组织ID
+  org_id: wx-org.chainmaker.org
+  # 客户端用户私钥路径/root/management_test/rastest/chainmaker-go/build/crypto-config/wx-org.chainmaker.org/user/admin1/admin1.sign.key
+  user_key_file_path: "crypto-config/wx-org.chainmaker.org/user/admin1/admin1.sign.key"
+  # 客户端用户证书路径crypto-config\wx-org1.chainmaker.org\user\admin1\admin1.sign.crt
+  user_crt_file_path: "crypto-config/wx-org.chainmaker.org/user/admin1/admin1.sign.crt"
+  nodes:
+    - # 节点地址，格式为：IP:端口:连接数
+      node_addr: 192.168.1.203:15401
+      # 信任证书池路径crypto-config\wx-org1.chainmaker.org\ca\ca.crt
+      trust_root_paths:
+        - "crypto-config/wx-org.chainmaker.org/ca/ca.crt"
+      #客户端私钥C:\Users\18738\Desktop\crypto-config\wx-org1.chainmaker.org\node\consensus1\consensus1.tls.key
+      tls_client_key: "crypto-config/wx-org.chainmaker.org/node/consensus1/consensus1.tls.key"
+      #客户端证书crypto-config\wx-org1.chainmaker.org\node\consensus1\consensus1.tls.crt
+      tls_client_cert: "crypto-config/wx-org.chainmaker.org/node/consensus1/consensus1.tls.crt"
+
+userContract:
+  contractName:
+  contractVersion:
+  contractFile: counter-go.wasm
+  runtimeType:  GASM
+  # 键值对
+  params:
