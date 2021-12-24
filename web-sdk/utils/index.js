@@ -97,7 +97,7 @@ const newTxID = () => {
  * 签名配置
  */
 function signConfig(privateKey) {
-  if (privateKey.match(/BEGIN\sPRIVATE\sKEY/)) {
+  if (privateKey.match(/BEGIN\s(RSA\s)?PRIVATE\sKEY/)) {
     return {
       format: 'pkcs8', algorithm: {
         name: "RSA-PSS", hash: "SHA-256",
