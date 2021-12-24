@@ -130,9 +130,10 @@ const signDataSha256 = async (data, privateKey) => {
   const keypair = await window.crypto.subtle.importKey(format, binaryDer, algorithm, true, ['sign']).catch(e => {
     console.error(e);
   });
-  return await crypto.subtle.sign(sign, keypair, data).catch(e => {
+  const signature = await crypto.subtle.sign(sign, keypair, data).catch(e => {
     console.error(e);
   }).then(arrayBufferToUint8Array);
+  return signature;
 };
 
 const newEndorsement = async (orgID, isFullCert, userCertBytes, payload, userPrivateKey) => {
@@ -155,10 +156,8 @@ const newRequest = async (orgID, userCertBytes, isFullCert, payload, userPrivate
     endorsements.forEach((endorsememt) => {
       request.addEndorsers(endorsememt);
     });
-    // require.setEndorsementList(endorsements);
   }
-  request.setSender(await newEndorsement(orgID, isFullCert, userCertBytes, payload, userPrivateKey));
-
+  request.setSender(endorsements[0]);
   return request;
 };
 
