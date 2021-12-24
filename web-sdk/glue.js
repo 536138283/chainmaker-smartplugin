@@ -30,8 +30,11 @@ export function file2Uint8Array(file) {
 
 export function convertPemToBinary(pem) {
   const encoded = pem.replace(/\n?-----.+KEY-----\n?/g, '');
-  const binaryDerString = window.atob(encoded);
-  return str2ab(binaryDerString)
+  return str2ab(encoded)
+}
+
+export function convertPemToBase64(pem) {
+  return pem.replace(/\n?-----.+KEY-----\n?/g, '')
 }
 
 function str2ab(str) {
@@ -41,6 +44,11 @@ function str2ab(str) {
     bufView[i] = str.charCodeAt(i);
   }
   return buf;
+}
+
+
+export function str2Binary(str) {
+  return new TextEncoder().encode(str)
 }
 
 export function arrayBufferToUint8Array(arrayBuffer) {
