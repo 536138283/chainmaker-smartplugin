@@ -107,9 +107,7 @@ function signConfig(privateKey) {
   if (privateKey.match(/BEGIN\sEC\sPRIVATE\sKEY/)) {
     return {
       format: 'pkcs8', algorithm: {
-        name: "ECDSA",
-        namedCurve: 'P-256',
-        hash: "SHA-256"
+        name: "ECDSA", namedCurve: 'P-256', hash: "SHA-256"
       }
     }
   }
@@ -129,7 +127,7 @@ const signDataSha256 = async (data, privateKey) => {
     console.error(e);
   });
   return await crypto.subtle.sign({
-    name: 'RSA-PSS', saltLength: 32
+    name: algorithm.name
   }, keypair, data).catch(e => {
     console.error(e);
   }).then(arrayBufferToUint8Array);
