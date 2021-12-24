@@ -49,7 +49,7 @@ function LoginPage() {
       }}
                   name="confirmPassword"
                   render={({ field, fieldState }) =>
-                    <Form.Item label={'确认密码'}>
+                    <Form.Item label={'确认密码'} message={fieldState.error?.message}>
                       <Input.Password rules={false}  {...field}/>
                     </Form.Item>
                   }/>
