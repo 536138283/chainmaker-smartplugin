@@ -101,13 +101,17 @@ function signConfig(privateKey) {
     return {
       format: 'pkcs8', algorithm: {
         name: "RSA-PSS", hash: "SHA-256",
+      }, sign: {
+        name: 'RSA-PSS', hash: {name: 'SHA-256'}
       }
     }
   }
   if (privateKey.match(/BEGIN\sEC\sPRIVATE\sKEY/)) {
     return {
       format: 'pkcs8', algorithm: {
-        name: "ECDSA", namedCurve: 'P-256', hash: "SHA-256"
+        name: "ECDSA", namedCurve: 'P-256'
+      }, sign: {
+        name: 'ECDSA', hash: {name: 'SHA-256'}
       }
     }
   }
@@ -122,13 +126,11 @@ function signConfig(privateKey) {
  */
 const signDataSha256 = async (data, privateKey) => {
   const binaryDer = convertPemToBinary(privateKey);
-  const {format, algorithm} = signConfig(privateKey);
+  const {format, algorithm, sign} = signConfig(privateKey);
   const keypair = await window.crypto.subtle.importKey(format, binaryDer, algorithm, true, ['sign']).catch(e => {
     console.error(e);
   });
-  return await crypto.subtle.sign({
-    name: algorithm.name
-  }, keypair, data).catch(e => {
+  return await crypto.subtle.sign(sign, keypair, data).catch(e => {
     console.error(e);
   }).then(arrayBufferToUint8Array);
 };
