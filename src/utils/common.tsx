@@ -69,7 +69,7 @@ export function Page(props: Page) {
       <div>
         <Dropdown button={<Icon type="more" className={'menu-icon'}/>} appearance="pure" clickClose={false}>
           {close => (
-            <List type="option">
+            <List type="option" className={'menu-list'}>
               {
                 menus.map(m => (
                   <List.Item data-id={m.id} onClick={(e) => onMenuClick(e, close)} key={m.title}>

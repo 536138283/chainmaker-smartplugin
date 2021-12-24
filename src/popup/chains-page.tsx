@@ -37,10 +37,10 @@ function ChainsPage() {
         chains.map((item, index) => {
           return <List.Item key={item.chainId}>
             <div className={'chains-item'}>
-              <div onClick={() => gotoDetail(item)}>
-                {item.chainName}({item.chainId})
+              <div className={'cursor'} onClick={() => gotoDetail(item)}>
+                {item.chainName}
               </div>
-              <Icon type="delete" onClick={() => handleDeleteChain(index)}/>
+              <Icon type="delete" onClick={() => handleDeleteChain(index)} title={'删除'}/>
             </div>
           </List.Item>;
         })

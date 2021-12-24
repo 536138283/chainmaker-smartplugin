@@ -21,6 +21,17 @@
   }
 }
 
+.tea-form .tea-form__label label {
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.tea-form__text {
+  font-size: 14px;
+  background-color: #F5F5F5;
+  padding: 15px 8px;
+}
+
 /**
   自定义样式
  */
@@ -153,10 +164,41 @@ main {
   }
 }
 
+.menu-list {
+  max-height: none;
+  background: #666666;
+  border-radius: 4px;
+
+  > li {
+    color: #FFFFFF;
+    border-bottom: inherit;
+  }
+
+  > li:hover {
+    background: #777777;
+  }
+}
+
 .chains {
   flex-grow: 1;
 }
 
-.chains-item{
+.chains-item {
   .flex;
+
+  > div {
+    flex-grow: 1;
+  }
+
+  i {
+    display: none;
+    width: 30px;
+  }
+
+  &:hover {
+    i {
+      display: block;
+      .cursor;
+    }
+  }
 }
