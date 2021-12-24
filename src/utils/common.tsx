@@ -1,6 +1,7 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Icon } from 'tea-component';
+import { Dropdown, Icon, List } from 'tea-component';
+import storageUtils from './storage';
 
 type Page = ({
   showBack: false;
@@ -14,24 +15,78 @@ type Page = ({
 
 export function Page(props: Page) {
   const navigate = useNavigate();
+  const menus = useMemo<{ id: string; title: string }[]>(() => {
+    return [{
+      id: 'chains',
+      title: '区块链管理',
+    },
+      {
+        id: 'accounts',
+        title: '链账户管理',
+      },
+      {
+        id: 'account',
+        title: '签名记录',
+      },
+      {
+        id: 'contract/new',
+        title: '创建合约',
+      },
+      {
+        id: 'logout',
+        title: '退出',
+      },
+    ];
+  }, []);
+  const onMenuClick = useCallback((e, close) => {
+    const id = e.target.dataset.id;
+    if (id === 'logout') {
+      storageUtils.logoutLogin().then(res => {
+        navigate('/');
+      });
+    } else {
+      navigate(`/${id}`);
+    }
+    close();
+  }, []);
 
   const onClick = useCallback(() => {
     props.showBack && navigate(props.backUrl);
   }, []);
 
-  return <div>
-    <div>
-      {
-        props.showBack && <Icon type="btnback" onClick={onClick} className={'cursor'}/>
-      }
-      {
-        props.title
-      }
+  return <>
+    <div className={'toolbar'}>
+      <div>
+        {
+          props.showBack && <Icon type="btnback" onClick={onClick} className={'cursor'}/>
+        }
+      </div>
+      <div>
+        {
+          props.title
+        }
+      </div>
+      <div>
+        <Dropdown button={<Icon type="more" className={'menu-icon'}/>} appearance="pure" clickClose={false}>
+          {close => (
+            <List type="option">
+              {
+                menus.map(m => (
+                  <List.Item data-id={m.id} onClick={(e) => onMenuClick(e, close)} key={m.title}>
+                    {m.title}
+                  </List.Item>
+                ))
+              }
+            </List>
+          )}
+        </Dropdown>
+
+      </div>
     </div>
     <main>
       {
         props.children
       }
     </main>
-  </div>;
+  </>;
 }

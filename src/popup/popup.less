@@ -11,6 +11,16 @@
   border-color: #EEEEEE;
 }
 
+.tea-list > li {
+  border-bottom: 1px solid #DDDDDD;
+  margin-bottom: 0;
+  padding-bottom: 16px;
+
+  &:hover {
+    background-color: #F5F5F5;
+  }
+}
+
 /**
   自定义样式
  */
@@ -33,6 +43,15 @@
 body {
   margin: 0;
 }
+
+.flex {
+  display: flex;
+}
+
+.btn-lg {
+  width: 100%;
+}
+
 
 header {
   display: flex;
@@ -78,6 +97,11 @@ header {
   border-radius: 4px;
 }
 
+main {
+  height: 90%;
+  display: flex;
+  flex-direction: column;
+}
 
 .login {
   display: flex;
@@ -108,4 +132,31 @@ header {
       font-weight: 300;
     }
   }
+}
+
+.toolbar {
+  display: flex;
+  color: #333333;
+  border-bottom: 1px solid #C6C6C6;
+
+  > div:first-child {
+    width: 20px;
+  }
+
+  > div:nth-child(2) {
+    flex-grow: 1;
+    text-align: center;
+  }
+
+  > div:last-child {
+    width: 20px;
+  }
+}
+
+.chains {
+  flex-grow: 1;
+}
+
+.chains-item{
+  .flex;
 }

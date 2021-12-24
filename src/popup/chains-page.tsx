@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Button, List, Text } from 'tea-component';
+import { Button, Icon, List, Text } from 'tea-component';
 import { useNavigate } from 'react-router-dom';
 import storageUtils from '../utils/storage';
 import { Chain } from '../utils/interface';
+import { Page } from '../utils/common';
 
 function ChainsPage() {
   const navigate = useNavigate();
@@ -30,26 +31,25 @@ function ChainsPage() {
     });
   }, []);
 
-  return <div>
-    <List>
+  return <Page title={'区块链网络管理'} showBack={false}>
+    <List className={'chains'}>
       {
         chains.map((item, index) => {
           return <List.Item key={item.chainId}>
-            <div>
-              {item.chainName}({item.chainId})
+            <div className={'chains-item'}>
+              <div onClick={() => gotoDetail(item)}>
+                {item.chainName}({item.chainId})
+              </div>
+              <Icon type="delete" onClick={() => handleDeleteChain(index)}/>
             </div>
-            <Button type={'link'} onClick={() => gotoDetail(item)} className={'tea-mr-1n'}>
-              详情
-            </Button>
-            <Button type={'link'} onClick={() => handleDeleteChain(index)}>
-              删除
-            </Button>
           </List.Item>;
         })
       }
     </List>
-    <Button onClick={gotoClick}>添加区块链网络</Button>
-  </div>;
+    <footer>
+      <Button onClick={gotoClick} className={'btn-lg'} type={'primary'}>添加区块链网络</Button>
+    </footer>
+  </Page>;
 }
 
 export default ChainsPage;

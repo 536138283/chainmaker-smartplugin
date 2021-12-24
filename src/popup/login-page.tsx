@@ -4,12 +4,11 @@ import { useNavigate } from 'react-router-dom';
 import { Controller, useForm } from 'react-hook-form';
 import storageUtils from '../utils/storage';
 
-function LoginPage({ onSuccess }: { onSuccess: () => void }) {
+function LoginPage() {
   const navigate = useNavigate();
   const onClick = useCallback(() => {
     storageUtils.setLogin(getValues()['password']).then(() => {
       navigate('/chains');
-      onSuccess();
     });
   }, []);
 
