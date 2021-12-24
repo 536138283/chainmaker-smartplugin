@@ -49,6 +49,7 @@ function AccountNewPage() {
             })}
             label="账户名称">
             <Input
+              size={'full'}
               {...field}
             />
           </Form.Item>
@@ -107,7 +108,7 @@ function AccountNewPage() {
         )}
       />
     </Form>
-    <Button type={'primary'} disabled={!isValid} onClick={handleClick}>
+    <Button type={'primary'} className={'btn-lg'} disabled={!isValid} onClick={handleClick}>
       完成
     </Button>
   </Page>;

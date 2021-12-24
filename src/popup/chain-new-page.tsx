@@ -69,6 +69,7 @@ function ChainNewPage() {
 
           >
             <Input
+              size={'full'}
               {...field}
             />
           </Form.Item>
@@ -78,7 +79,7 @@ function ChainNewPage() {
         control={control}
         rules={{
           validate: (value) => {
-            if (chains.some(item => item.chainId === value)){
+            if (chains.some(item => item.chainId === value)) {
               return '已经添加过该链';
             }
             if (!value?.trim()) {
@@ -98,6 +99,7 @@ function ChainNewPage() {
             message={fieldState.error?.message}
           >
             <Input
+              size={'full'}
               {...field}
             />
           </Form.Item>
@@ -120,6 +122,7 @@ function ChainNewPage() {
 
           >
             <Input
+              size={'full'}
               {...field}
             />
           </Form.Item>
@@ -194,6 +197,7 @@ function ChainNewPage() {
 
           >
             <Input
+              size={'full'}
               {...field}
             />
           </Form.Item>

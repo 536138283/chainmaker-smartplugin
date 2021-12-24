@@ -72,7 +72,7 @@ function AccountsPage() {
         })
       }
     </List>
-    <Button onClick={gotoClick}>添加链账户</Button>
+    <Button onClick={gotoClick} type={'primary'} className={'btn-lg'}>添加链账户</Button>
   </Page>;
 }
 
