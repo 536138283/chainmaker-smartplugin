@@ -22,16 +22,19 @@ function LoginPage({ onSuccess }: { onSuccess: () => void }) {
   });
 
   return <div className={'login'}>
-    <img src={'./logo.png'}/>
-    <div className={'tip'}>欢迎使用ChainMaker SmartPlug</div>
+    <img src={'./logo.png'} alt={''}/>
+    <div className={'tip mt-1n'}>欢迎使用ChainMaker SmartPlug</div>
     <Form layout={'vertical'} className={'tea-mt-5n'}>
-      <Controller control={control} rules={{
-        required: '请输入',
-      }}
+      <Controller control={control}
+                  rules={{
+                    required: '请输入',
+                  }}
                   name="password"
                   render={({ field, fieldState }) =>
                     <Form.Item label={'登录密码'}>
-                      <Input.Password rules={false}  {...field}/>
+                      <Input.Password rules={false}
+
+                                      {...field}/>
                     </Form.Item>
                   }/>
       <Controller control={control} rules={{
@@ -51,10 +54,12 @@ function LoginPage({ onSuccess }: { onSuccess: () => void }) {
                       <Input.Password rules={false}  {...field}/>
                     </Form.Item>
                   }/>
-      <Button type={'primary'} className={'next-btn tea-mt-5n'} onClick={onClick} disabled={!isValid}>下一步</Button>
     </Form>
     <footer>
-      产品使用说明
+      <Button type={'primary'} className={'next-btn'} onClick={onClick} disabled={!isValid}>下一步</Button>
+      <div className={'mt-4n'}>
+        产品使用说明
+      </div>
     </footer>
   </div>;
 }
