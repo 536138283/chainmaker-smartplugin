@@ -8,6 +8,7 @@ import storageUtils from '../utils/storage';
 import { Account, AccountForm, Chain, ChainForm } from '../utils/interface';
 import { Page } from '../utils/common';
 import { pick } from '../utils/utils';
+import { useChains } from '../utils/hooks';
 
 
 function ChainNewPage() {
@@ -20,6 +21,8 @@ function ChainNewPage() {
     mode: 'onBlur',
   });
   const navigate = useNavigate();
+
+  const chains = useChains();
   const handleClick = useCallback(async () => {
     const values = getValues() as (ChainForm & AccountForm);
     const [userKeyFile,
@@ -74,7 +77,14 @@ function ChainNewPage() {
       <Controller
         control={control}
         rules={{
-          required: '请输入',
+          validate: (value) => {
+            if (chains.some(item => item.chainId === value)){
+              return '已经添加过该链';
+            }
+            if (!value?.trim()) {
+              return '请输入';
+            }
+          },
         }}
         name="chainId"
         render={({ field, fieldState }) => (
@@ -85,7 +95,7 @@ function ChainNewPage() {
               isSubmitted,
             })}
             label="链ID"
-
+            message={fieldState.error?.message}
           >
             <Input
               {...field}
