@@ -1,5 +1,4 @@
-import React, { useCallback, useMemo } from 'react';
-import { useLocation } from 'react-router-dom';
+import React, { useCallback, useEffect, useMemo } from 'react';
 import { Account, Chain, UserContract } from '../utils/interface';
 import storageUtils from '../utils/storage';
 import { Page } from '../utils/common';
@@ -9,7 +8,7 @@ import { Controller, useForm, useWatch } from 'react-hook-form';
 import formUtils from '../utils/form-utils';
 import { UploadFile } from '../utils/upload-file';
 import * as Sdk from '../../web-sdk';
-import { file2Uint8Array, file2Txt } from '../../web-sdk/glue';
+import { file2Txt, file2Uint8Array } from '../../web-sdk/glue';
 
 /*
   发起创建合约
@@ -71,8 +70,6 @@ function ContractNewPage() {
   } = useForm({
     mode: 'onBlur',
   });
-
-  const location = useLocation();
   const chains: Chain[] = useChains();
   const options = useMemo(() => {
     return chains.map(item => ({
@@ -92,7 +89,11 @@ function ContractNewPage() {
       text: item.name,
     }));
   }, [accounts]);
-
+  useEffect(() => {
+    setValue('accountId', null, {
+      shouldValidate: true,
+    });
+  }, [selectedChainId]);
 
   const handleClick = useCallback(() => {
     createContract(selectedChainId, accounts[+selectedAccountId], getValues() as UserContract);
