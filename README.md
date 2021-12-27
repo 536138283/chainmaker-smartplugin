@@ -32,9 +32,23 @@
 ## 开发
 
 ```shell
+# 安装包
+$ npm install
+# 构建打包插件
+$ npm run build
+
 $ docker rm -f smartplug-proxy
 $ docker run --name "smartplug-proxy" -p 9080:9080 -d -v $(pwd)/deploy/nginx/conf.d:/etc/nginx/conf.d nginx
 ```
+
+### 插件开发版安装
+
+1. 浏览器开发者模式打开
+   ![](./deploy/doc/screenshot1.png)
+   ![](./deploy/doc/screenshot2.png)
+2. 加载插件文件夹`/dist`
+   ![](./deploy/doc/screenshot3.png)
+   ![](./deploy/doc/screenshot4.png)
 
 ## IDE接入
 
