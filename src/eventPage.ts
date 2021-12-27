@@ -26,10 +26,24 @@ interface CreateUserContractRequest {
   };
 }
 
+/**
+ * @description 调用用户合约
+ */
+interface InvokeUserContractRequest {
+  operation: 'invokeUserContract';
+  body?: {
+    contractName: string;
+    method: string;
+    params: {
+      [index: string]: string;
+    };
+  };
+}
+
 chrome.runtime.onMessageExternal.addListener(
   function (request: {
     operation?: 'installCheck'
-  } | CreateUserContractRequest, sender, sendResponse) {
+  } | CreateUserContractRequest | InvokeUserContractRequest, sender, sendResponse) {
     if (request) {
       if (request.operation === 'installCheck') {
         const manifestData = chrome.runtime.getManifest();
