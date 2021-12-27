@@ -84,3 +84,5 @@ export function stringToUint8Array(str) {
   const tmpUint8Array = new Uint8Array(arr);
   return tmpUint8Array
 }
+
+export const hexStringToUint8Array = hexString => new Uint8Array(hexString.match(/.{1,2}/g).map(byte => parseInt(byte, 16)));

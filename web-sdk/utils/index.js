@@ -4,10 +4,7 @@
    SPDX-License-Identifier: Apache-2.0
  */
 
-import {isEC, isRSA, str2Binary, Uint8ArrayToString} from "../glue";
-
-const {KJUR, RSAKey, hextob64} = require('jsrsasign');
-
+import {hexStringToUint8Array, isEC, isRSA, Uint8ArrayToString} from "../glue";
 import grpc_web from "../grpc-web/common/block_pb";
 
 import {v4 as uuidv4} from "uuid";
@@ -56,8 +53,9 @@ import grpc_web012345678910111213141516171819 from "../grpc-web/discovery/discov
 
 import grpc_web01234567891011121314151617181920 from "../grpc-web/store/store_pb";
 
+const {KJUR, RSAKey} = require('jsrsasign');
+
 const createLogger = (service) => {
-  console.log(service);
   return console;
 };
 
@@ -124,14 +122,14 @@ const signDataSha256 = async (data, privateKey) => {
 const newEndorsement = async (orgID, isFullCert, userCertBytes, payload, userPrivateKey) => {
   const payloadBytes = payload.serializeBinary();
   const signedData = await signDataSha256(payloadBytes, userPrivateKey);
-  debugger;
+  console.log(signedData);
   const member = new accesscontrol.Member();
   member.setOrgId(orgID);
   member.setMemberType(isFullCert ? accesscontrol.MemberType.CERT : accesscontrol.MemberType.CERT_HASH);
   member.setMemberInfo(userCertBytes);
   const entry = new common.EndorsementEntry();
   entry.setSigner(member);
-  entry.setSignature(signedData);
+  entry.setSignature(hexStringToUint8Array(signedData));
   return entry;
 };
 
