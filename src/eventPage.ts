@@ -10,14 +10,40 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   return isResponseAsync;
 });
 
+/**
+ * @description 创建用户合约
+ */
+interface CreateUserContractRequest {
+  operation: 'createUserContract';
+  body?: {
+    contractName: string;
+    contractVersion: string;
+    contractFilePath: File;
+    runtimeType: string;
+    params: {
+      [index: string]: string;
+    };
+  };
+}
+
 chrome.runtime.onMessageExternal.addListener(
-  function (request, sender, sendResponse) {
+  function (request: {
+    operation?: 'installCheck'
+  } | CreateUserContractRequest, sender, sendResponse) {
     if (request) {
-      if (request.message) {
-        if (request.message == 'version') {
-          const manifestData = chrome.runtime.getManifest();
-          sendResponse({ version: manifestData.version });
-        }
+      if (request.operation === 'installCheck') {
+        const manifestData = chrome.runtime.getManifest();
+        sendResponse({ data: { version: manifestData.version } });
+      } else if (request.operation == 'createUserContract') {
+        chrome.windows.create({
+          url: 'popup.html',
+          type: 'popup',
+          height: 600,
+          width: 357,
+          left: 100,
+          top: 100,
+        }, function (window) {
+        });
       }
     }
     return true;

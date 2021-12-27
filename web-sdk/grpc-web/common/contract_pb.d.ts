@@ -3,7 +3,8 @@ import * as jspb from 'google-protobuf'
 import * as accesscontrol_member_pb from '../accesscontrol/member_pb';
 
 
-export class Contract extends jspb.Message {
+export class
+Contract extends jspb.Message {
   getName(): string;
   setName(value: string): Contract;
 
@@ -39,7 +40,7 @@ export namespace Contract {
   }
 }
 
-export enum RuntimeType { 
+export enum RuntimeType {
   INVALID = 0,
   NATIVE = 1,
   WASMER = 2,
@@ -49,7 +50,7 @@ export enum RuntimeType {
   DOCKER_GO = 6,
   DOCKER_JAVA = 7,
 }
-export enum ContractStatus { 
+export enum ContractStatus {
   NORMAL = 0,
   FROZEN = 1,
   REVOKED = 2,
