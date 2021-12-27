@@ -21,7 +21,7 @@ function LoginPage() {
   });
 
   return <div className={'login'}>
-    <img src={'./logo.png'} alt={''}/>
+    <img className={'login-img'} src={'./logo.png'} alt={''}/>
     <div className={'tip mt-1n'}>欢迎使用ChainMaker SmartPlug</div>
     <Form layout={'vertical'} className={'tea-mt-5n'}>
       <Controller control={control}

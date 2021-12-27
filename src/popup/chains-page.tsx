@@ -31,7 +31,7 @@ function ChainsPage() {
     });
   }, []);
 
-  return <Page title={'区块链网络管理'} showBack={false}>
+  return <Page title={'区块链网络管理'} showBack={true} backUrl={'/signature'}>
     <List className={'chains'}>
       {
         chains.map((item, index) => {

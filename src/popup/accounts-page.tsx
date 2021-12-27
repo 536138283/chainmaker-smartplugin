@@ -50,7 +50,7 @@ function AccountsPage() {
     }));
   }, [chains]);
 
-  return <Page showBack={false} title={'账户管理'}>
+  return <Page showBack={true} title={'账户管理'} backUrl={'/signature'}>
     <Select
       appearance="button"
       options={options}

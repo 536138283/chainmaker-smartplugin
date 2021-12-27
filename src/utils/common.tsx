@@ -9,11 +9,16 @@ type Page = ({
   showBack: true;
   backUrl: string;
 }) & {
-  title: React.ReactNode;
+  title?: React.ReactNode;
   children: React.ReactNode;
+  /**
+   * @description 底部边框
+   */
+  bordered?: boolean;
+  className?: string;
 };
 
-export function Page(props: Page) {
+export function Page({ bordered = true, ...props }: Page) {
   const navigate = useNavigate();
   const menus = useMemo<{ id: string; title: string }[]>(() => {
     return [{
@@ -25,7 +30,7 @@ export function Page(props: Page) {
         title: '链账户管理',
       },
       {
-        id: 'account',
+        id: 'signature-logs',
         title: '签名记录',
       },
       {
@@ -55,7 +60,7 @@ export function Page(props: Page) {
   }, []);
 
   return <>
-    <div className={'toolbar'}>
+    <div className={`toolbar ${bordered ? '' : 'no-border'}`}>
       <div>
         {
           props.showBack && <Icon type="btnback" onClick={onClick} className={'cursor'}/>
@@ -83,7 +88,7 @@ export function Page(props: Page) {
 
       </div>
     </div>
-    <main>
+    <main className={props.className}>
       {
         props.children
       }

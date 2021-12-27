@@ -54,3 +54,33 @@ export function str2Binary(str) {
 export function arrayBufferToUint8Array(arrayBuffer) {
   return new Uint8Array(arrayBuffer);
 }
+
+
+export function isRSA(privateKey) {
+  return Boolean(privateKey.match(/BEGIN\s(RSA\s)?PRIVATE\sKEY/))
+}
+
+export function isEC(privateKey) {
+  return Boolean(privateKey.match(/BEGIN\sEC\sPRIVATE\sKEY/))
+}
+
+
+export function Uint8ArrayToString(fileData) {
+  let dataString = "";
+  for (let i = 0; i < fileData.length; i++) {
+    dataString += String.fromCharCode(fileData[i]);
+  }
+
+  return dataString
+}
+
+
+export function stringToUint8Array(str) {
+  const arr = [];
+  for (let i = 0, j = str.length; i < j; ++i) {
+    arr.push(str.charCodeAt(i));
+  }
+
+  const tmpUint8Array = new Uint8Array(arr);
+  return tmpUint8Array
+}

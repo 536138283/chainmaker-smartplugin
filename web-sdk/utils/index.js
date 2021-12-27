@@ -4,7 +4,9 @@
    SPDX-License-Identifier: Apache-2.0
  */
 
-const {KJUR, hextob64} = require('jsrsasign');
+import {isEC, isRSA, str2Binary, Uint8ArrayToString} from "../glue";
+
+const {KJUR, RSAKey, hextob64} = require('jsrsasign');
 
 import grpc_web from "../grpc-web/common/block_pb";
 
@@ -95,30 +97,6 @@ const newTxID = () => {
   return id.replace(/-/g, '');
 };
 
-/**
- * 签名配置
- */
-function signConfig(privateKey) {
-  if (privateKey.match(/BEGIN\s(RSA\s)?PRIVATE\sKEY/)) {
-    return {
-      format: 'pkcs8', algorithm: {
-        name: "RSA-PSS", hash: "SHA-256",
-      }, sign: {
-        name: 'RSA-PSS', hash: {name: 'SHA-256'}
-      }
-    }
-  }
-  if (privateKey.match(/BEGIN\sEC\sPRIVATE\sKEY/)) {
-    return {
-      format: 'pkcs8', algorithm: {
-        name: "ECDSA", namedCurve: 'P-256'
-      }, sign: {
-        name: 'ECDSA', hash: {name: 'SHA-256'}
-      }
-    }
-  }
-  throw new Error('不支持该签名算法')
-}
 
 /**
  * 将Uint8Array数据进行私钥签名
@@ -127,19 +105,26 @@ function signConfig(privateKey) {
  * @returns {string | false}
  */
 const signDataSha256 = async (data, privateKey) => {
-  let signature = new KJUR.crypto.Signature({alg: "SHA256withECDSA"});
-  signature.init({
-    d: privateKey, curve: 'secp256r1'
-  });
-  signature.updateString(data);
-  let a = signature.sign();
-  let sign = hextob64(a);
-  return sign;
+  if (isRSA(privateKey)) {
+    const rsa = new RSAKey();
+    rsa.readPrivateKeyFromPEMString(privateKey);
+    return rsa.sign(Uint8ArrayToString(data), 'sha256');
+  }
+  if (isEC(privateKey)) {
+    let signature = new KJUR.crypto.Signature({alg: "SHA256withECDSA"});
+    signature.init({
+      d: privateKey, curve: 'secp256r1'
+    });
+    signature.updateString(Uint8ArrayToString(data));
+    return signature.sign();
+  }
+  throw new Error('不支持该算法')
 };
 
 const newEndorsement = async (orgID, isFullCert, userCertBytes, payload, userPrivateKey) => {
   const payloadBytes = payload.serializeBinary();
   const signedData = await signDataSha256(payloadBytes, userPrivateKey);
+  debugger;
   const member = new accesscontrol.Member();
   member.setOrgId(orgID);
   member.setMemberType(isFullCert ? accesscontrol.MemberType.CERT : accesscontrol.MemberType.CERT_HASH);

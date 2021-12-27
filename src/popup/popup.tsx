@@ -9,6 +9,8 @@ import storageUtils from '../utils/storage';
 import AccountsPage from './accounts-page';
 import AccountNewPage from './account-new-page';
 import ContractNewPage from './contract-new-page';
+import SignaturePage from './signature-page';
+import SignatureLogsPage from './signature-logs-page';
 
 export default function Popup() {
   return <div className="popupContainer">
@@ -36,6 +38,8 @@ function CustomRoutes() {
     <div className={'content'}>
       <Routes>
         <Route index element={<LoginPage/>}/>
+        <Route path={'signature'} element={<SignaturePage/>}/>
+        <Route path={'signature-logs'} element={<SignatureLogsPage/>}/>
         <Route path={'chains'}>
           <Route index element={<ChainsPage/>}/>
           <Route path={'new'} element={<ChainNewPage/>}/>

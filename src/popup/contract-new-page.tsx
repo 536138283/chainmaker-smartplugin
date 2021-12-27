@@ -60,7 +60,7 @@ async function createContract(chainId: Chain['chainId'],
 
 
 /**
- * 创建合约
+ * 创建合约-测试页面
  */
 function ContractNewPage() {
   const {
