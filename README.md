@@ -39,7 +39,9 @@ $ docker run --name "smartplug-proxy" -p 9080:9080 -d -v $(pwd)/deploy/nginx/con
 ## IDE接入
 
 ### 判断插件是否安装
+
 > 根据hasExtension来确定是否安装插件
+
 ```shell
 var hasExtension = false;
 const extensionId='dnpddkcnamknmmhdpcnhkobilogjfojj';
@@ -55,5 +57,5 @@ chrome.runtime.sendMessage(extensionId, { operation: "installCheck" },
 ```
 
 ### 发送消息给插件
-方式如上，具体字段参数见`eventPage.ts`
 
+方式如上，具体字段参数见`src/eventPage.ts`
