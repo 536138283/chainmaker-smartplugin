@@ -3,7 +3,9 @@
  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
    SPDX-License-Identifier: Apache-2.0
  */
-import {arrayBufferToUint8Array, convertPemToBinary} from "../glue";
+
+const {KJUR, hextob64} = require('jsrsasign');
+
 import grpc_web from "../grpc-web/common/block_pb";
 
 import {v4 as uuidv4} from "uuid";
@@ -125,15 +127,14 @@ function signConfig(privateKey) {
  * @returns {string | false}
  */
 const signDataSha256 = async (data, privateKey) => {
-  const binaryDer = convertPemToBinary(privateKey);
-  const {format, algorithm, sign} = signConfig(privateKey);
-  const keypair = await window.crypto.subtle.importKey(format, binaryDer, algorithm, true, ['sign']).catch(e => {
-    console.error(e);
+  let signature = new KJUR.crypto.Signature({alg: "SHA256withECDSA"});
+  signature.init({
+    d: privateKey, curve: 'secp256r1'
   });
-  const signature = await crypto.subtle.sign(sign, keypair, data).catch(e => {
-    console.error(e);
-  }).then(arrayBufferToUint8Array);
-  return signature;
+  signature.updateString(data);
+  let a = signature.sign();
+  let sign = hextob64(a);
+  return sign;
 };
 
 const newEndorsement = async (orgID, isFullCert, userCertBytes, payload, userPrivateKey) => {
