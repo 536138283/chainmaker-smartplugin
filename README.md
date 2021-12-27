@@ -35,3 +35,22 @@
 $ docker rm -f smartplug-proxy
 $ docker run --name "smartplug-proxy" -p 9080:9080 -d -v $(pwd)/deploy/nginx/conf.d:/etc/nginx/conf.d nginx
 ```
+
+## IDE接入
+
+```shell
+var hasExtension = false;
+const extensionId='dnpddkcnamknmmhdpcnhkobilogjfojj';
+chrome.runtime.sendMessage(extensionId, { message: "version" },
+    function (reply) {
+        if (reply&&reply.version) {
+          hasExtension = true;
+        }
+        else {
+          hasExtension = false;
+        }
+    });
+```
+
+根据hasExtension来确定是否安装插件
+
