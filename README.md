@@ -45,10 +45,10 @@ $ docker run --name "smartplug-proxy" -p 9080:9080 -d -v $(pwd)/deploy/nginx/con
 
 1. 浏览器开发者模式打开
    ![](./deploy/doc/screenshot1.png)
-   ![](./deploy/doc/screenshot2.png)
+   ![](./deploy/doc/screenshot2.jpeg)
 2. 加载插件文件夹`/dist`
-   ![](./deploy/doc/screenshot3.png)
-   ![](./deploy/doc/screenshot4.png)
+   ![](./deploy/doc/screenshot3.jpeg)
+   ![](./deploy/doc/screenshot4.jpeg)
 
 ## IDE接入
 
