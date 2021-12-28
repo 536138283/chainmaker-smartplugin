@@ -106,7 +106,7 @@ const signDataSha256 = async (data, privateKey) => {
   if (isRSA(privateKey)) {
     const rsa = new RSAKey();
     rsa.readPrivateKeyFromPEMString(privateKey);
-    return rsa.sign(Uint8ArrayToString(data), 'sha256');
+    return hexStringToUint8Array(rsa.sign(Uint8ArrayToString(data), 'sha256'));
   }
   if (isEC(privateKey)) {
     let signature = new KJUR.crypto.Signature({alg: "SHA256withECDSA"});
@@ -114,7 +114,7 @@ const signDataSha256 = async (data, privateKey) => {
       d: privateKey, curve: 'secp256r1'
     });
     signature.updateString(Uint8ArrayToString(data));
-    return signature.sign();
+    return hexStringToUint8Array(signature.sign());
   }
   throw new Error('不支持该算法')
 };
@@ -128,7 +128,7 @@ const newEndorsement = async (orgID, isFullCert, userCertBytes, payload, userPri
   member.setMemberInfo(userCertBytes);
   const entry = new common.EndorsementEntry();
   entry.setSigner(member);
-  entry.setSignature(hexStringToUint8Array(signedData));
+  entry.setSignature(signedData);
   return entry;
 };
 

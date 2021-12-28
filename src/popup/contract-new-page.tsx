@@ -11,7 +11,7 @@ import * as Sdk from '../../web-sdk';
 import { file2Txt, file2Uint8Array } from '../../web-sdk/glue';
 
 /*
-  发起创建合约
+  发起创建合约-测试
  */
 async function createContract(chainId: Chain['chainId'],
   account: Account,
