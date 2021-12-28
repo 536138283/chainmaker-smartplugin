@@ -122,7 +122,6 @@ const signDataSha256 = async (data, privateKey) => {
 const newEndorsement = async (orgID, isFullCert, userCertBytes, payload, userPrivateKey) => {
   const payloadBytes = payload.serializeBinary();
   const signedData = await signDataSha256(payloadBytes, userPrivateKey);
-  console.log(signedData);
   const member = new accesscontrol.Member();
   member.setOrgId(orgID);
   member.setMemberType(isFullCert ? accesscontrol.MemberType.CERT : accesscontrol.MemberType.CERT_HASH);
