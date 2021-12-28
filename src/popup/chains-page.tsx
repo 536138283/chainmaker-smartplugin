@@ -1,9 +1,9 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { Button, Icon, List, Text } from 'tea-component';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Button, Icon, List } from 'tea-component';
 import { useNavigate } from 'react-router-dom';
 import storageUtils from '../utils/storage';
 import { Chain } from '../utils/interface';
-import { Page } from '../utils/common';
+import { ConfirmModal, Page } from '../utils/common';
 
 function ChainsPage() {
   const navigate = useNavigate();
@@ -12,6 +12,7 @@ function ChainsPage() {
   }, []);
 
   const [chains, setChains] = useState<Chain[]>([]);
+  const deleteConfirmRef = useRef<typeof ConfirmModal>();
 
   useEffect(() => {
     storageUtils.getChains().then(res => {
@@ -26,10 +27,13 @@ function ChainsPage() {
   }, []);
 
   const handleDeleteChain = useCallback((index: number) => {
-    storageUtils.deleteChain(index).then(res => {
-      setChains(res);
+    // @ts-ignore
+    deleteConfirmRef.current.show({
+      confirm: () => storageUtils.deleteChain(index).then(res => {
+        setChains(res);
+      }),
     });
-  }, []);
+  }, [deleteConfirmRef]);
 
   return <Page title={'区块链网络管理'} showBack={true} backUrl={'/signature'}>
     <List className={'chains'}>
@@ -49,7 +53,12 @@ function ChainsPage() {
     <footer>
       <Button onClick={gotoClick} className={'btn-lg'} type={'primary'}>添加区块链网络</Button>
     </footer>
+    <ConfirmModal title={'删除确认'}
+                  description={'删除区块链网络后，将同步删除该区块链对应的链账户信息，请确定是否要删除该网络。'}
+                  ref={deleteConfirmRef}
+    />
   </Page>;
 }
 
 export default ChainsPage;
+

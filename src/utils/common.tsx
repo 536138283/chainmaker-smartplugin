@@ -1,6 +1,6 @@
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useImperativeHandle, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Dropdown, Icon, List } from 'tea-component';
+import { Button, Dropdown, Icon, List, Modal } from 'tea-component';
 import storageUtils from './storage';
 
 type Page = ({
@@ -63,7 +63,7 @@ export function Page({ bordered = true, ...props }: Page) {
     <div className={`toolbar ${bordered ? '' : 'no-border'}`}>
       <div>
         {
-          props.showBack && <Icon type="btnback" onClick={onClick} className={'cursor'}/>
+          props.showBack && <Icon type="btnback" onClick={onClick} className={'arrow-icon'}/>
         }
       </div>
       <div>
@@ -95,3 +95,47 @@ export function Page({ bordered = true, ...props }: Page) {
     </main>
   </>;
 }
+
+function ConfirmModalComponent({ title, description }: {
+  title: string;
+  description: string;
+}, ref) {
+  const [visible, setVisible] = useState(false);
+  const [conf, setConf] = useState<{
+    close?: () => void;
+    confirm?: () => void;
+  }>({});
+  useImperativeHandle(ref, () => ({
+    show: (p: {
+      close?: () => void;
+      confirm?: () => void;
+    }) => {
+      setConf(p);
+      setVisible(true);
+    },
+  }));
+
+  const onConfirm = useCallback(() => {
+    conf.confirm?.();
+    setVisible(false);
+  }, [conf]);
+
+  const onCancel = useCallback(() => {
+    conf.close?.();
+    setVisible(false);
+  }, [conf]);
+
+  return <Modal visible={visible} caption={title} onClose={onCancel} disableCloseIcon>
+    <Modal.Body>{description} </Modal.Body>
+    <Modal.Footer>
+      <Button type="primary" onClick={onConfirm}>
+        确定
+      </Button>
+      <Button type="weak" onClick={onCancel}>
+        我再想想
+      </Button>
+    </Modal.Footer>
+  </Modal>;
+}
+
+export const ConfirmModal = React.forwardRef(ConfirmModalComponent)
