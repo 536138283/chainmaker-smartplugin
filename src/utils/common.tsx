@@ -35,7 +35,7 @@ export function Page({ bordered = true, ...props }: Page) {
       },
       {
         id: 'contract/new',
-        title: '创建合约',
+        title: '创建合约-测试',
       },
       {
         id: 'logout',

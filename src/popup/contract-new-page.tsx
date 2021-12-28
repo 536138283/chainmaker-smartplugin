@@ -35,12 +35,12 @@ async function createContract(chainId: Chain['chainId'],
       {
         nodeAddr: 'http://127.0.0.1:9080',
         tlsEnable: false,
-        options: {
-          pem: await file2Uint8Array(nodeTrustRootCrtFile),
-          clientKey: await file2Uint8Array(nodeKeyFile),
-          clientCert: await file2Uint8Array(nodeCrtFile),
-          hostName: 'chainmaker.org',
-        },
+        // options: {
+        //   pem: await file2Uint8Array(nodeTrustRootCrtFile),
+        //   clientKey: await file2Uint8Array(nodeKeyFile),
+        //   clientCert: await file2Uint8Array(nodeCrtFile),
+        //   hostName: 'chainmaker.org',
+        // },
       },
     ],
     30000,

@@ -30,8 +30,8 @@ function ChainNewPage() {
       nodeKeyFile,
       nodeCrtFile,
       nodeTrustRootCrtFile,
-    ] = await storageUtils.uploadFiles([values.userKeyFile, values.userCrtFile, values.nodeKeyFile, values.nodeCrtFile,
-      values.nodeTrustRootCrtFile]);
+    ] = await storageUtils.uploadFiles([values.userKeyFile, values.userCrtFile,
+      values.nodeKeyFile, values.nodeCrtFile, values.nodeTrustRootCrtFile]);
     const chain: Chain = {
       ...pick(values, ['chainId', 'chainName', 'nodeIp', 'orgId']),
       nodeCrtFile,
@@ -206,7 +206,7 @@ function ChainNewPage() {
       <Controller
         control={control}
         rules={{
-          required: '请输入',
+          required: false,
         }}
         name="nodeTrustRootCrtFile"
         render={({ field, fieldState }) => (
@@ -232,7 +232,7 @@ function ChainNewPage() {
       <Controller
         control={control}
         rules={{
-          required: '请输入',
+          required: false,
         }}
         name="nodeKeyFile"
         render={({ field, fieldState }) => (
@@ -258,7 +258,7 @@ function ChainNewPage() {
       <Controller
         control={control}
         rules={{
-          required: '请输入',
+          required: false,
         }}
         name="nodeCrtFile"
         render={({ field, fieldState }) => (

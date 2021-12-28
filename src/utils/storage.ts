@@ -50,6 +50,9 @@ export default class storageUtils {
   }
 
   static async uploadFile(item: File): Promise<string> {
+    if (!(item instanceof File)) {
+      return null;
+    }
     const id = uuidv4();
     await chainStore.setItem(`file_${id}`, item);
     return id;

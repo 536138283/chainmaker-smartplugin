@@ -14,15 +14,15 @@ export interface Chain {
   /**
    * 是用户所属组织的组织证书
    */
-  nodeTrustRootCrtFile: string;
+  nodeTrustRootCrtFile?: string;
   /**
    * 节点私钥文件
    */
-  nodeKeyFile: string;
+  nodeKeyFile?: string;
   /**
    * 节点证书文件
    */
-  nodeCrtFile: string;
+  nodeCrtFile?: string;
 }
 
 export interface ChainFile {
