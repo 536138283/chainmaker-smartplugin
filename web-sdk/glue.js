@@ -28,15 +28,6 @@ export function file2Uint8Array(file) {
   });
 }
 
-export function convertPemToBinary(pem) {
-  const encoded = pem.replace(/\n?-----.+KEY-----\n?/g, '');
-  return str2ab(encoded)
-}
-
-export function convertPemToBase64(pem) {
-  return pem.replace(/\n?-----.+KEY-----\n?/g, '')
-}
-
 function str2ab(str) {
   const buf = new ArrayBuffer(str.length);
   const bufView = new Uint8Array(buf);
@@ -86,3 +77,12 @@ export function stringToUint8Array(str) {
 }
 
 export const hexStringToUint8Array = hexString => new Uint8Array(hexString.match(/.{1,2}/g).map(byte => parseInt(byte, 16)));
+
+
+export function toHex(str) {
+  let result = '';
+  for (let i = 0; i < str.length; i++) {
+    result += str.charCodeAt(i).toString(16);
+  }
+  return result;
+}

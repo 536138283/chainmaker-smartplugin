@@ -53,7 +53,7 @@ import grpc_web012345678910111213141516171819 from "../grpc-web/discovery/discov
 
 import grpc_web01234567891011121314151617181920 from "../grpc-web/store/store_pb";
 
-const {KJUR, RSAKey} = require('jsrsasign');
+const {KJUR, KEYUTIL, RSAKey} = require('jsrsasign');
 
 const createLogger = (service) => {
   return console;
@@ -106,15 +106,20 @@ const signDataSha256 = async (data, privateKey) => {
   if (isRSA(privateKey)) {
     const rsa = new RSAKey();
     rsa.readPrivateKeyFromPEMString(privateKey);
-    return hexStringToUint8Array(rsa.sign(Uint8ArrayToString(data), 'sha256'));
+    let hexString1 = rsa.sign(Uint8ArrayToString(data), 'sha256');
+    console.log(hexString);
+    return hexStringToUint8Array(hexString1);
   }
   if (isEC(privateKey)) {
-    let signature = new KJUR.crypto.Signature({alg: "SHA256withECDSA"});
-    signature.init({
-      d: privateKey, curve: 'secp256r1'
+    const privateKeyObj = KEYUTIL.getKey(privateKey);
+    const signature = new KJUR.crypto.Signature({
+      alg: 'SHA256withECDSA'
     });
+    signature.init(privateKeyObj);
     signature.updateString(Uint8ArrayToString(data));
-    return hexStringToUint8Array(signature.sign());
+    const hexString = signature.sign();
+    console.log(hexString);
+    return hexStringToUint8Array(hexString);
   }
   throw new Error('不支持该算法')
 };
