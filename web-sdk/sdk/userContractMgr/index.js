@@ -175,7 +175,7 @@ export default class UserContract {
   }
 
   async getEndorsements(payload, userInfoList) {
-    return Promise.all(userInfoList.map(userInfo => utils.newEndorsement(userInfo.orgID, userInfo.isFullCert, userInfo.userSignCertBytes, payload, userInfo.userSignKeyBytes,)));
+    return Promise.all(userInfoList.map(userInfo => utils.newEndorsement(userInfo.orgID, userInfo.isFullCert, userInfo.userSignCertBytes, payload, userInfo.userSignKeyBytes)));
   }
 
   async sendContractManageRequest(payload, endorsers, withSyncResult = false) {
