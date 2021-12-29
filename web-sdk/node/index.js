@@ -99,7 +99,6 @@ export default class Node {
     const request = await utils.newRequest(userInfo.orgID, userInfo.userSignCertBytes, userInfo.isFullCert, payload,
       userInfo.userSignKeyBytes,
       endorsements,);
-    // console.log(JSON.stringify(request.toObject(), null, 4));
     return this.sendRequest(request, srcRes, nodeAddr);
   }
 

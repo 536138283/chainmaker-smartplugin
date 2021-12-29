@@ -48,7 +48,7 @@ export default class UserContract {
 
   createContractCreatePayload({contractName, contractVersion, runtimeType, contractFilePath, params}) {
     const method = utils.sysContract.ContractManageFunction.INIT_CONTRACT;
-    this.checkParam(method, contractName, contractVersion, runtimeType, contractFilePath, params);
+    // this.checkParam(method, contractName, contractVersion, runtimeType, contractFilePath, params);
     return this.createUserContractPayload({
       method, contractName, contractVersion, runtimeType, contractFilePath, params,
     });
@@ -139,7 +139,7 @@ export default class UserContract {
    * params: k-v
    */
   createUserContractPayload({method, contractName, contractVersion, runtimeType, contractFilePath, params}) {
-    this.checkParam(method, contractName, contractVersion, runtimeType, contractFilePath, params);
+    // this.checkParam(method, contractName, contractVersion, runtimeType, contractFilePath, params);
 
     // ContractMgmtPayload
     let contractBytesRaw;
