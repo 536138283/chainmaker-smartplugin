@@ -86,3 +86,10 @@ export function toHex(str) {
   }
   return result;
 }
+
+
+export function uint8Array2hex(arr) {
+  return [...arr]
+    .map(x => x.toString(16).padStart(2, '0'))
+    .join('');
+}

@@ -4,7 +4,7 @@
    SPDX-License-Identifier: Apache-2.0
  */
 
-import {hexStringToUint8Array, isEC, isRSA, stringToUint8Array, Uint8ArrayToString} from "../glue";
+import {hexStringToUint8Array, isEC, isRSA, stringToUint8Array, uint8Array2hex, Uint8ArrayToString} from "../glue";
 import grpc_web from "../grpc-web/common/block_pb";
 
 import {v4 as uuidv4} from "uuid";
@@ -116,8 +116,10 @@ const signDataSha256 = async (data, privateKey) => {
       alg: 'SHA256withECDSA'
     });
     signature.init(privateKeyObj);
-    signature.updateString(Uint8ArrayToString(data));
+    signature.updateHex(uint8Array2hex(data));
     const hexString = signature.sign();
+    console.log(hexString);
+    debugger;
     return hexStringToUint8Array(hexString);
   }
   throw new Error('不支持该算法')
