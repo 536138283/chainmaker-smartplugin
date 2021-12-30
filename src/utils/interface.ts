@@ -95,6 +95,7 @@ export interface TxLog {
   accountName: Account['name'];
   // 交易时间
   txDate: string;
+  code: number;
 }
 
 

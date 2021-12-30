@@ -30,7 +30,7 @@ export function Page({ bordered = true, ...props }: Page) {
         title: '链账户管理',
       },
       {
-        id: 'signature-logs',
+        id: 'tx-logs',
         title: '签名记录',
       },
       {

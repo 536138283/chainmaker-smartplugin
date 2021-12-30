@@ -9,6 +9,7 @@ import formUtils from '../utils/form-utils';
 import { UploadFile } from '../utils/upload-file';
 import * as Sdk from '../../web-sdk';
 import { file2Txt, file2Uint8Array } from '../../web-sdk/glue';
+import { useNavigate } from 'react-router-dom';
 
 /*
   发起创建合约-测试
@@ -45,7 +46,7 @@ async function createContract(chainId: Chain['chainId'],
     ],
     30000,
   );
-  await chainClient.userContractMgr.createUserContract({
+  const result = await chainClient.userContractMgr.createUserContract({
     ...userContract,
     contractName: 'chainmakerchrome6',
     contractVersion: 'v0.0.1',
@@ -54,10 +55,19 @@ async function createContract(chainId: Chain['chainId'],
     params: {},
     userInfoList: [chainClient.userInfo],
     withSyncResult: true,
+  }) as {
+    code: number;
+    contractResult: string;
+    txId: string;
+  };
+  await storageUtils.addTxLog({
+    txId: result.txId,
+    chainName: chain.chainName,
+    accountName: account.name,
+    txDate: '',
+    code: result.code,
   });
-  alert('发起创建合约成功!');
 }
-
 
 /**
  * 创建合约-测试页面
@@ -90,14 +100,17 @@ function ContractNewPage() {
       text: item.name,
     }));
   }, [accounts]);
+  const navigate = useNavigate();
+
   useEffect(() => {
     setValue('accountId', null, {
       shouldValidate: true,
     });
   }, [selectedChainId]);
 
-  const handleClick = useCallback(() => {
-    createContract(selectedChainId, accounts[+selectedAccountId], getValues() as UserContract);
+  const handleClick = useCallback(async () => {
+    await createContract(selectedChainId, accounts[+selectedAccountId], getValues() as UserContract);
+    navigate('/tx-logs');
   }, [selectedChainId, selectedAccountId]);
 
   return <Page showBack={true} backUrl={'/chains'} title={'创建合约'}>
