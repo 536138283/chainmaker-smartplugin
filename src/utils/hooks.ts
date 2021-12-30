@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Account, Chain } from './interface';
+import { Account, Chain, TxLog } from './interface';
 import storageUtils from './storage';
 
 /**
@@ -25,5 +25,18 @@ export function useAccounts(chainId: Chain['chainId']) {
     });
   }, [chainId]);
   return accounts;
+}
+
+
+export function useTxLogs() {
+  const [logs, setLogs] = useState<TxLog[]>([]);
+
+  useEffect(() => {
+    storageUtils.getTxLogs().then(res => {
+      setLogs(res);
+    });
+  }, []);
+
+  return logs;
 }
 

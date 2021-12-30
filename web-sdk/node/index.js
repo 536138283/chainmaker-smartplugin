@@ -44,7 +44,7 @@ export default class Node {
         // creds = grpc.credentials.createInsecure();
         creds = null;
       }
-      this.client[nodeAddr] = new utils.api.RpcNodeClient(nodeAddr, creds, grpcOption,);
+      this.client[nodeAddr] = new utils.api.RpcNodePromiseClient(nodeAddr, creds, grpcOption,);
     });
     this.clientArray = Object.values(this.client);
     this.addrArray = Object.keys(this.client);
@@ -60,45 +60,22 @@ export default class Node {
     return client;
   }
 
+  /**
+   * code为0代表成功
+   */
   sendRequest(request, srcRes = false, nodeAddr) {
     logger.debug(`sendRequest: ${request}`);
-    return new Promise((resolve, reject) => {
-      const sendTimeout = setTimeout(() => {
-        clearTimeout(sendTimeout);
-        return reject(new Error('REQUEST_TIMEOUT'));
-      }, this.requestTimeout);
-      this.getClient(nodeAddr).sendRequest(request, (err, response) => {
-        clearTimeout(sendTimeout);
-        if (err) {
-          const errorInfo = `call sendRequest error: ${err}`;
-          // console.error(errorInfo);
-          reject(errorInfo);
-        } else {
-          const res = response.toObject();
-          // console.log('get sendRequest response:', res);
-
-          if (response.getCode() !== 0) {
-            // console.log('response failed:', response.getMessage());
-            reject(response);
-          }
-          if (srcRes) {
-            if (response.getContractResult() && response.getContractResult().getResult()) {
-              resolve(response.getContractResult().getResult());
-            } else {
-              resolve(res);
-            }
-          } else {
-            resolve(res);
-          }
-        }
-      });
+    return this.getClient(nodeAddr).sendRequest(request).then((response) => {
+      const res = response.toObject();
+      console.log('get sendRequest response:', res);
+      // if (res.code !== 0) {
+      // }
+      return res;
     });
   }
 
   async sendPayload(userInfo, payload, srcRes = false, endorsements = [], nodeAddr) {
-    const request = await utils.newRequest(userInfo.orgID, userInfo.userSignCertBytes, userInfo.isFullCert, payload,
-      userInfo.userSignKeyBytes,
-      endorsements,);
+    const request = await utils.newRequest(userInfo.orgID, userInfo.userSignCertBytes, userInfo.isFullCert, payload, userInfo.userSignKeyBytes, endorsements,);
     return this.sendRequest(request, srcRes, nodeAddr);
   }
 

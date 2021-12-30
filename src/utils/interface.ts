@@ -86,4 +86,16 @@ export interface UserContract {
   };
 }
 
+/**
+ * 交易记录
+ */
+export interface TxLog {
+  txId: string;
+  chainName: Chain['chainName'];
+  accountName: Account['name'];
+  // 交易时间
+  txDate: string;
+}
+
+
 

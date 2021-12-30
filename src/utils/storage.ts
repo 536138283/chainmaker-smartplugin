@@ -1,5 +1,5 @@
 import { default as localforage } from 'localforage';
-import { Account, Chain } from './interface';
+import { Account, Chain, TxLog } from './interface';
 import { v4 as uuidv4 } from 'uuid';
 
 const chainStore = localforage.createInstance({
@@ -107,6 +107,15 @@ export default class storageUtils {
 
   static async getChainAccounts(chainId: string) {
     return (await chainStore.getItem(`chain_account_${chainId}`) as Account[]) ?? [];
+  }
+
+  static async getTxLogs() {
+    return (await chainStore.getItem(`tx_logs`) as TxLog[]) ?? [];
+  }
+
+  static async addTxLog(log: TxLog) {
+    const logs = await storageUtils.getTxLogs();
+    await chainStore.setItem(`tx_logs`, [log, ...logs]);
   }
 
 };

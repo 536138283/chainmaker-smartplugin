@@ -256,6 +256,7 @@ class CallSystemContract {
         let tx;
         try {
           tx = await this.getTxByTxId(txId);
+          debugger;
         } catch {
         }
         if (tx

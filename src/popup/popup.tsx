@@ -10,7 +10,7 @@ import AccountsPage from './accounts-page';
 import AccountNewPage from './account-new-page';
 import ContractNewPage from './contract-new-page';
 import SignaturePage from './signature-page';
-import SignatureLogsPage from './signature-logs-page';
+import TxLogsPage from './tx-logs-page';
 
 export default function Popup() {
   return <div className="popupContainer">
@@ -39,7 +39,7 @@ function CustomRoutes() {
       <Routes>
         <Route index element={<LoginPage/>}/>
         <Route path={'signature'} element={<SignaturePage/>}/>
-        <Route path={'signature-logs'} element={<SignatureLogsPage/>}/>
+        <Route path={'tx-logs'} element={<TxLogsPage/>}/>
         <Route path={'chains'}>
           <Route index element={<ChainsPage/>}/>
           <Route path={'new'} element={<ChainNewPage/>}/>
