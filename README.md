@@ -21,7 +21,7 @@
 - [长安链NodeSDK](https://docs.chainmaker.org.cn/v2.0.0/html/dev/SDK.html#nodejs-sdk)
 - https://github.com/kjur/jsrsasign
 
-## 项目介绍r
+## 项目介绍
 
 ```
 ├── chainmaker-pb-files # 数据格式PB源文件-只读文件
@@ -38,7 +38,7 @@ $ npm install
 $ npm run build
 
 $ docker rm -f smartplug-proxy
-$ docker run --name "smartplug-proxy" -p 9080:9080 -d -v $(pwd)/deploy/nginx/conf.d:/etc/nginx/conf.d nginx
+$ docker run --name "smartplug-proxy" -p 9080:9080 -d -v $(pwd)/deploy/nginx/conf.d:/etc/nginx/conf.d -v $(pwd)/deploy/nginx/log:/var/log/nginx nginx
 ```
 
 ### 插件开发版安装
