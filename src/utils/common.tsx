@@ -1,7 +1,8 @@
-import React, { useCallback, useImperativeHandle, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useImperativeHandle, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, Dropdown, Icon, List, Modal } from 'tea-component';
+import { Button, Dropdown, Icon, List, Modal, Select } from 'tea-component';
 import storageUtils from './storage';
+import { Chain } from './interface';
 
 type Page = ({
   showBack: false;
@@ -138,4 +139,43 @@ function ConfirmModalComponent({ title, description }: {
   </Modal>;
 }
 
-export const ConfirmModal = React.forwardRef(ConfirmModalComponent)
+export const ConfirmModal = React.forwardRef(ConfirmModalComponent);
+
+export function ChainSelector({ onChange }: {
+  onChange: (chain: Chain) => void;
+}) {
+  const [chains, setChains] = useState<Chain[]>([]);
+  const [chainSelected, setChainSelected] = useState<Chain>();
+  const options = useMemo(() => {
+    return chains.map(item => ({
+      value: item.chainId,
+      text: item.chainName,
+    }));
+  }, [chains]);
+
+  useEffect(() => {
+    storageUtils.getChains().then(res => {
+      setChains(res);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (chains.length) {
+      setChainSelected(chains[0]);
+      onChange(chains[0]);
+    }
+  }, [chains]);
+
+  return <Select
+    appearance="button"
+    options={options}
+    value={chainSelected?.chainId}
+    onChange={value => {
+      const chain = chains.find(item => item.chainId === value);
+      setChainSelected(chain);
+      onChange(chain);
+    }}
+    placeholder="请选择区块链网络"
+  />;
+
+}

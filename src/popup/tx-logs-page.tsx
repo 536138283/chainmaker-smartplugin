@@ -1,13 +1,16 @@
-import React from 'react';
-import { Page } from '../utils/common';
+import React, { useState } from 'react';
+import { ChainSelector, Page } from '../utils/common';
 import { useTxLogs } from '../utils/hooks';
 import { Form, Text } from 'tea-component';
+import { Chain } from '../utils/interface';
 
 function TxLogsPage() {
+  const [chainSelected, setChainSelected] = useState<Chain>();
 
   const logs = useTxLogs();
 
   return <Page title={'签名记录'} showBack={true} backUrl={'/signature'}>
+    <ChainSelector onChange={setChainSelected}/>
     <div>
       {
         logs.map((item) => {
@@ -15,7 +18,7 @@ function TxLogsPage() {
             <div className={'txlogs-item'}>
               <div className={'flex meta-layout'}>
                 <div>
-                  区块链网络:{item.chainName}
+
                 </div>
                 <div>
                   2021.12.30

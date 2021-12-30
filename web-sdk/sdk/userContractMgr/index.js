@@ -181,11 +181,11 @@ export default class UserContract {
   async sendContractManageRequest(payload, endorsers, withSyncResult = false) {
     const result = await this.node.sendPayload(this.userInfo, payload, false, endorsers);
 
-    // if (withSyncResult) {
-    //   const res = await this.callSystemContract.getSyncResult(result.txId);
-    //   result.contractResult = res;
-    //   return result;
-    // }
+    if (withSyncResult) {
+      const res = await this.callSystemContract.getSyncResult(result.txId);
+      result.contractResult = res;
+      return result;
+    }
     return result;
   }
 }

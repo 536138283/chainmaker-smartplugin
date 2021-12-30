@@ -91,10 +91,10 @@ export interface UserContract {
  */
 export interface TxLog {
   txId: string;
-  chainName: Chain['chainName'];
+  chainId: Chain['chainId'];
   accountName: Account['name'];
   // 交易时间
-  txDate: string;
+  timestamp: number;
   code: number;
 }
 

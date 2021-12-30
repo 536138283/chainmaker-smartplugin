@@ -5,6 +5,7 @@
 import utils from "../../utils";
 
 import * as cv from "../../utils/constValue";
+import {delay} from "../../glue";
 
 class CallSystemContract {
   constructor(chainID, userInfo, node) {
@@ -248,31 +249,10 @@ class CallSystemContract {
     );
   }
 
-  getSyncResult(txId) {
-    return new Promise(async (resolve) => {
-      const {requestTimeout} = this.node;
-      let count = requestTimeout / 100;
-      const interval = setInterval(async () => {
-        let tx;
-        try {
-          tx = await this.getTxByTxId(txId);
-          debugger;
-        } catch {
-        }
-        if (tx
-          && tx.transaction
-          && tx.transaction.result
-          && tx.transaction.result.contractResult) {
-          clearInterval(interval);
-          resolve(tx.transaction.result.contractResult);
-        }
-        if (count === 0) {
-          clearInterval(interval);
-          resolve('error');
-        }
-        count -= 1;
-      }, 100);
-    });
+  async getSyncResult(txId) {
+    await delay(3000);
+    const tx = await this.getTxByTxId(txId);
+    return tx.transaction;
   }
 }
 

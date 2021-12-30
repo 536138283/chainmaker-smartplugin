@@ -93,3 +93,10 @@ export function uint8Array2hex(arr) {
     .map(x => x.toString(16).padStart(2, '0'))
     .join('');
 }
+
+
+export async function delay(milliSeconds) {
+  return new Promise((resolve => {
+    window.setTimeout(resolve, milliSeconds)
+  }));
+}
