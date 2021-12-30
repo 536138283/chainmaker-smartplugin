@@ -44,6 +44,9 @@ function AccountsPage() {
         accounts.map((item, index) => {
           return <List.Item key={item.userKeyFile} className={'chains-item'}>
             <div>
+              <span className={'avatar-certificate tea-mr-1n'}>
+                C
+              </span>
               {item.name}
             </div>
             <Icon type="delete" onClick={() => handleDeleteChain(index)} title={'删除'}/>
