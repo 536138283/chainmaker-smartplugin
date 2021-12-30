@@ -107,7 +107,6 @@ const signDataSha256 = async (data, privateKey) => {
     const rsa = new RSAKey();
     rsa.readPrivateKeyFromPEMString(privateKey);
     let hexString1 = rsa.sign(Uint8ArrayToString(data), 'sha256');
-    console.log(hexString);
     return hexStringToUint8Array(hexString1);
   }
   if (isEC(privateKey)) {
@@ -118,8 +117,6 @@ const signDataSha256 = async (data, privateKey) => {
     signature.init(privateKeyObj);
     signature.updateHex(uint8Array2hex(data));
     const hexString = signature.sign();
-    console.log(hexString);
-    debugger;
     return hexStringToUint8Array(hexString);
   }
   throw new Error('不支持该算法')
@@ -151,7 +148,6 @@ const newRequest = async (orgID, userCertBytes, isFullCert, payload, userPrivate
 };
 
 const enum2str = (enumType, enumValue) => {
-  // for (const k in enumType) if (enumType[k] == enumValue) return k;
   let result;
   Object.keys(enumType).forEach((key) => {
     if (enumType[key] === enumValue) result = key;
