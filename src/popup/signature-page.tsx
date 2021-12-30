@@ -2,7 +2,6 @@ import React, { useMemo } from 'react';
 import { Button, Form, Input, Select } from 'tea-component';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import formUtils from '../utils/form-utils';
-import { UploadFile } from '../utils/upload-file';
 import { Chain } from '../utils/interface';
 import { useAccounts, useChains } from '../utils/hooks';
 import { Page } from '../utils/common';
@@ -38,8 +37,19 @@ function SignaturePage() {
 
   return <Page showBack={false} bordered={false} className={'signature'}>
     <img className={'login-img'} src={'./logo.png'} alt={''}/>
-    <div className={'tip mt-1n'}>已连接</div>
+    <div className={'tip mt-1n'}>
+      <img src={"/connected-icon.svg"}/>
+      已连接
+    </div>
     <Form layout={'vertical'}>
+      <Form.Item
+        label="待签名信息">
+        <Input
+          size={'full'}
+          readOnly
+          multiline
+        />
+      </Form.Item>
       <Controller
         control={control}
         rules={{
@@ -59,6 +69,7 @@ function SignaturePage() {
               appearance="button"
               options={options}
               placeholder="请选择区块链网络"
+              size={'full'}
               {
                 ...field
               }
@@ -81,6 +92,7 @@ function SignaturePage() {
             })}
             label="证书账户">
             <Select
+              size={'full'}
               appearance="button"
               options={accountOptions}
               placeholder="请选择证书账户"
@@ -90,9 +102,10 @@ function SignaturePage() {
         )}
       />
     </Form>
+    <div className={'placeholder'}/>
     <footer>
-      <Button type={'primary'} className={'next-btn'} disabled={!isValid}>确认签名</Button>
-      <div className={'mt-4n'}>
+      <Button type={'primary'} className={'btn-lg'} disabled={!isValid}>确认签名</Button>
+      <div className={'mt-2n'}>
         产品使用说明
       </div>
     </footer>
@@ -100,3 +113,4 @@ function SignaturePage() {
 }
 
 export default SignaturePage;
+
