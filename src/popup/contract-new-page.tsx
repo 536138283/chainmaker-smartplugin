@@ -47,7 +47,7 @@ async function createContract(chainId: Chain['chainId'],
   );
   chainClient.userContractMgr.createUserContract({
     ...userContract,
-    contractName: 'chainmaker-chrome',
+    contractName: 'chainmakerchrome4',
     contractVersion: 'v0.0.1',
     contractFilePath: await file2Uint8Array(userContract.contractFile),
     runtimeType: 'WASMER',
