@@ -1,9 +1,9 @@
 import { useNavigate } from 'react-router-dom';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Account, Chain } from '../utils/interface';
 import storageUtils from '../utils/storage';
-import { Button, List } from 'tea-component';
-import { ChainSelector, Page } from '../utils/common';
+import { Button, Icon, List } from 'tea-component';
+import { ChainSelector, ConfirmModal, Page } from '../utils/common';
 
 function AccountsPage() {
   const navigate = useNavigate();
@@ -15,6 +15,7 @@ function AccountsPage() {
       state: chainSelected.chainId,
     });
   }, [chainSelected]);
+  const deleteConfirmRef = useRef<typeof ConfirmModal>();
 
   useEffect(() => {
     if (!chainSelected) {
@@ -26,29 +27,37 @@ function AccountsPage() {
   }, [chainSelected]);
 
   const handleDeleteChain = useCallback((index: number) => {
-    storageUtils.deleteChainAccount(chainSelected.chainId, index).then(res => {
-      setAccounts(res);
+
+    // @ts-ignore
+    deleteConfirmRef.current.show({
+      confirm: () => storageUtils.deleteChainAccount(chainSelected.chainId, index).then(res => {
+        setAccounts(res);
+      }),
     });
   }, [chainSelected]);
 
 
   return <Page showBack={true} title={'账户管理'} backUrl={'/signature'}>
     <ChainSelector onChange={setChainSelected}/>
-    <List className={'mt-4n'}>
+    <List className={'chains mt-4n'}>
       {
         accounts.map((item, index) => {
-          return <List.Item key={item.userKeyFile}>
+          return <List.Item key={item.userKeyFile} className={'chains-item'}>
             <div>
               {item.name}
             </div>
-            <Button type={'link'} onClick={() => handleDeleteChain(index)}>
-              删除
-            </Button>
+            <Icon type="delete" onClick={() => handleDeleteChain(index)} title={'删除'}/>
           </List.Item>;
         })
       }
     </List>
-    <Button onClick={gotoClick} type={'primary'} className={'btn-lg'}>添加链账户</Button>
+    <footer>
+      <Button onClick={gotoClick} type={'primary'} className={'btn-lg'}>添加链账户</Button>
+    </footer>
+    <ConfirmModal title={'删除确认'}
+                  description={'删除链账号后，将无法使用该账号进行交易签名，请确认是否删除该账号。'}
+                  ref={deleteConfirmRef}
+    />
   </Page>;
 }
 
