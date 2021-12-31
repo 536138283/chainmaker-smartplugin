@@ -33,7 +33,7 @@ class CallSystemContract {
       ),
     });
     let response = await this.sendSystemContractPayload(payload, true);
-    response = utils.common.TransactionInfo.deserializeBinary(response).toObject();
+    response = utils.common.TransactionInfo.deserializeBinary(response.contractResult.result).toObject();
     return response;
   }
 
@@ -252,7 +252,7 @@ class CallSystemContract {
   async getSyncResult(txId) {
     await delay(3000);
     const tx = await this.getTxByTxId(txId);
-    return tx.transaction;
+    return tx;
   }
 }
 

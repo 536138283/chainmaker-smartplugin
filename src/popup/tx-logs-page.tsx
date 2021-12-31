@@ -18,10 +18,11 @@ function TxLogsPage() {
             <div className={'txlogs-item'}>
               <div className={'flex meta-layout'}>
                 <div>
-
                 </div>
                 <div>
-                  2021.12.30
+                  {
+                    new Date(item.timestamp * 1000).toLocaleDateString('ko-KR')
+                  }
                 </div>
               </div>
               <div className={'flex meta-layout'}>

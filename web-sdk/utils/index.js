@@ -143,7 +143,8 @@ const newRequest = async (orgID, userCertBytes, isFullCert, payload, userPrivate
       request.addEndorsers(endorsememt);
     });
   }
-  request.setSender(endorsements[0]);
+  let sender = await newEndorsement(orgID, isFullCert, userCertBytes, payload, userPrivateKey);
+  request.setSender(sender);
   return request;
 };
 

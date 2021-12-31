@@ -75,7 +75,7 @@ export default class Node {
   }
 
   async sendPayload(userInfo, payload, srcRes = false, endorsements = [], nodeAddr) {
-    const request = await utils.newRequest(userInfo.orgID, userInfo.userSignCertBytes, userInfo.isFullCert, payload, userInfo.userSignKeyBytes, endorsements,);
+    const request = await utils.newRequest(userInfo.orgID, userInfo.userSignCertBytes, userInfo.isFullCert, payload, userInfo.userSignKeyBytes, endorsements);
     return this.sendRequest(request, srcRes, nodeAddr);
   }
 
