@@ -1,4 +1,4 @@
-import { Account, Chain, UserContract } from './interface';
+import { Account, Chain, InvokeUserContract, UserContract } from './interface';
 import storageUtils from './storage';
 import * as Sdk from '../../web-sdk';
 import { file2Txt, file2Uint8Array } from '../../web-sdk/glue';
@@ -62,11 +62,11 @@ export async function createContract(chainId: Chain['chainId'],
 
   const result = await chainClient.userContractMgr.createUserContract({
     ...userContract,
-    contractName: 'chainmakerchrome8',
-    contractVersion: 'v0.0.1',
+    contractName: userContract.contractName,
+    contractVersion: userContract.contractVersion,
     contractFilePath: await file2Uint8Array(userContract.contractFile),
-    runtimeType: 'WASMER',
-    params: {},
+    runtimeType: userContract.runtimeType,
+    params: userContract.params,
     userInfoList: [chainClient.userInfo],
     withSyncResult: true,
   }) as {
@@ -80,6 +80,55 @@ export async function createContract(chainId: Chain['chainId'],
     };
     txId: string;
   };
+  await storageUtils.addTxLog({
+    txId: result.txId,
+    chainId: chain.chainId,
+    accountName: account.name,
+    timestamp: result.contractResult.transaction.payload.timestamp,
+    code: result.code,
+  });
+}
+
+
+export async function invokeContract(chainId: Chain['chainId'],
+  account: Account,
+  userContract: InvokeUserContract) {
+  let chain = await storageUtils.getChain(chainId);
+  const [userKeyFile, userCrtFile, nodeTrustRootCrtFile, nodeKeyFile,
+    nodeCrtFile,
+  ] = await storageUtils.getUploadFiles([
+    account.userKeyFile,
+    account.userCrtFile,
+    chain.nodeTrustRootCrtFile,
+    chain.nodeKeyFile,
+    chain.nodeCrtFile,
+  ]);
+  const chainClient = new Sdk.default.Sdk(
+    chain.chainId,
+    chain.orgId,
+    await file2Txt(userKeyFile),
+    await file2Uint8Array(userCrtFile),
+    [
+      {
+        nodeAddr: 'http://127.0.0.1:9080',
+        tlsEnable: false,
+        // options: {
+        //   pem: await file2Uint8Array(nodeTrustRootCrtFile),
+        //   clientKey: await file2Uint8Array(nodeKeyFile),
+        //   clientCert: await file2Uint8Array(nodeCrtFile),
+        //   hostName: 'chainmaker.org',
+        // },
+      },
+    ],
+    30000,
+  );
+
+  const result = await chainClient.callUserContract.invokeUserContract({
+    contractName: userContract.contractName,
+    params: userContract.params,
+    method: userContract.method,
+    withSyncResult: true,
+  });
   await storageUtils.addTxLog({
     txId: result.txId,
     chainId: chain.chainId,

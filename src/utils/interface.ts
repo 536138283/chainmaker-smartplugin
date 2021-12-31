@@ -82,9 +82,13 @@ export interface UserContract {
    * 合约参数
    */
   params: {
-    [index: string]: string;
+    [index: string]: string | number;
   };
 }
+
+export type InvokeUserContract = Pick<UserContract, 'contractName' | 'params'> & {
+  method: string;
+};
 
 /**
  * 交易记录

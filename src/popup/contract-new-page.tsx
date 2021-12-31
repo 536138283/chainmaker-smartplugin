@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo } from 'react';
-import { Chain, UserContract } from '../utils/interface';
+import { Chain } from '../utils/interface';
 import { Page } from '../utils/common';
 import { Button, Form, Select } from 'tea-component';
 import { useAccounts, useChains } from '../utils/hooks';
@@ -7,7 +7,7 @@ import { Controller, useForm, useWatch } from 'react-hook-form';
 import formUtils from '../utils/form-utils';
 import { UploadFile } from '../utils/upload-file';
 import { useNavigate } from 'react-router-dom';
-import { createContract } from '../utils/utils';
+import { invokeContract } from '../utils/utils';
 
 /**
  * 创建合约-测试页面
@@ -15,8 +15,7 @@ import { createContract } from '../utils/utils';
 function ContractNewPage() {
   const {
     control,
-    formState: { isValidating, isSubmitted, isValid },
-    getValues,
+    formState: { isValidating, isSubmitted },
     setValue,
   } = useForm({
     mode: 'onBlur',
@@ -49,11 +48,19 @@ function ContractNewPage() {
   }, [selectedChainId]);
 
   const handleClick = useCallback(async () => {
-    await createContract(selectedChainId, accounts[+selectedAccountId], getValues() as UserContract);
+    await invokeContract(selectedChainId, accounts[+selectedAccountId], {
+      contractName: 'alanheTestChain1082',
+      method: 'save',
+      params: {
+        file_hash: '1234567890',
+        file_name: 'test.txt',
+        time: Date.now() / 1000 | 0,
+      },
+    });
     navigate('/tx-logs');
   }, [selectedChainId, selectedAccountId]);
 
-  return <Page showBack={true} backUrl={'/chains'} title={'创建合约'}>
+  return <Page showBack={true} backUrl={'/chains'} title={'创建合约/上链'}>
     <Form layout={'vertical'}>
       <Controller
         control={control}
@@ -130,7 +137,7 @@ function ContractNewPage() {
           </Form.Item>
         )}
       />
-      <Button type={'primary'} disabled={!isValid} onClick={handleClick}>
+      <Button type={'primary'} onClick={handleClick}>
         创建合约
       </Button>
     </Form>

@@ -1,6 +1,6 @@
 // Listen to messages sent from other parts of the extension.
 import storageUtils from './utils/storage';
-import { UserContract } from './utils/interface';
+import { InvokeUserContract, UserContract } from './utils/interface';
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   // onMessage must return "true" if response is async.
@@ -20,18 +20,13 @@ export interface CreateUserContractRequest {
   operation: 'createUserContract';
   body?: UserContract;
 }
+
 /**
  * @description 调用用户合约
  */
 export interface InvokeUserContractRequest {
   operation: 'invokeUserContract';
-  body?: {
-    contractName: string;
-    method: string;
-    params: {
-      [index: string]: string;
-    };
-  };
+  body?: InvokeUserContract;
 }
 
 chrome.runtime.onMessageExternal.addListener(
