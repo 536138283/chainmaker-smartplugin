@@ -50,7 +50,8 @@ chrome.runtime.onMessageExternal.addListener(
       if (request.operation === 'installCheck') {
         const manifestData = chrome.runtime.getManifest();
         sendResponse({ data: { version: manifestData.version } });
-      } else if (request.operation == 'createUserContract') {
+      } else if (request.operation == 'createUserContract'
+        || request.operation == 'invokeUserContract') {
         await storageUtils.setTempOperation(request);
         chrome.windows.create({
           url: `popup.html`,
@@ -59,7 +60,8 @@ chrome.runtime.onMessageExternal.addListener(
           width: 357,
           left: 100,
           top: 100,
-        }, function (window) {
+        }, function () {
+          sendResponse({ data: { status: 'ok' } });
         });
       }
     }

@@ -2,24 +2,6 @@
 
 > ChainMaker钱包插件，插件支持的是底链V2.1版本，也就是2.x以上的
 
-## 可行性介绍
-
-1. 基于[NodeJS SDK](https://git.chainmaker.org.cn/chainmaker/sdk-nodejs) 版进行改造，封装为WebSDK
-2. 对于GRPC的支持，相关包是`google-protobuf，grpc-web`
-    - grpc-web为客户端提供协议支持
-    - google-protobuf为JS版提供格式支持
-
-## 相关文档
-
-- 参考产品为[metamask](https://metamask.io/download.html)
-- [原型设计](https://modao.cc/app/631f0aea6145369ab194517765cad7dbcaab873e)
-- [UI-蓝狐设计](https://lanhuapp.com/url/p6dDn-UVPtl)
-- https://grpc.io/
-- https://tea-design.github.io/component
-- https://github.com/nuysoft/Mock/wiki/Getting-Started
-- https://reactrouter.com/docs/en/v6/getting-started
-- [长安链NodeSDK](https://docs.chainmaker.org.cn/v2.0.0/html/dev/SDK.html#nodejs-sdk)
-- https://github.com/kjur/jsrsasign
 
 ## 项目介绍
 
@@ -41,6 +23,9 @@ $ docker rm -f smartplug-proxy
 $ docker run --name "smartplug-proxy" -p 9080:9080 -d -v $(pwd)/deploy/nginx/conf.d:/etc/nginx/conf.d -v $(pwd)/deploy/nginx/log:/var/log/nginx nginx
 ```
 
+## 插件使用
+
+
 ### 插件开发版安装
 
 1. 浏览器开发者模式打开
@@ -49,6 +34,27 @@ $ docker run --name "smartplug-proxy" -p 9080:9080 -d -v $(pwd)/deploy/nginx/con
 2. 加载插件文件夹`/dist`
    ![](./deploy/doc/screenshot3.jpeg)
    ![](./deploy/doc/screenshot4.jpeg)
+
+
+## 可行性介绍
+
+1. 基于[NodeJS SDK](https://git.chainmaker.org.cn/chainmaker/sdk-nodejs) 版进行改造，封装为WebSDK
+2. 对于GRPC的支持，相关包是`google-protobuf，grpc-web`
+    - grpc-web为客户端提供协议支持
+    - google-protobuf为JS版提供格式支持
+
+## 相关文档
+
+- 参考产品为[metamask](https://metamask.io/download.html)
+- [原型设计](https://modao.cc/app/631f0aea6145369ab194517765cad7dbcaab873e)
+- [UI-蓝狐设计](https://lanhuapp.com/url/p6dDn-UVPtl)
+- https://grpc.io/
+- https://tea-design.github.io/component
+- https://github.com/nuysoft/Mock/wiki/Getting-Started
+- https://reactrouter.com/docs/en/v6/getting-started
+- [长安链NodeSDK](https://docs.chainmaker.org.cn/v2.0.0/html/dev/SDK.html#nodejs-sdk)
+- https://github.com/kjur/jsrsasign
+
 
 ## IDE接入
 

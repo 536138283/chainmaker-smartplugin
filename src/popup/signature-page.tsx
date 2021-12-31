@@ -10,7 +10,9 @@ import { CreateUserContractRequest, InvokeUserContractRequest } from '../eventPa
 
 function SignaturePage() {
   const location = useLocation();
-  const contractRequest: CreateUserContractRequest | InvokeUserContractRequest = location.state;
+  const contractRequest: CreateUserContractRequest['body'] | InvokeUserContractRequest['body'] = location.state;
+  console.log('Class: SignaturePage, Function: SignaturePage, Line 14, Param: contractRequest', contractRequest);
+
   const navigate = useNavigate();
   const {
     control,
@@ -40,8 +42,6 @@ function SignaturePage() {
 
 
   const onSubmit = useCallback(() => {
-    console.log(getValues());
-    console.log(contractRequest);
     navigate('/tx-logs');
   }, [contractRequest]);
 
@@ -58,6 +58,7 @@ function SignaturePage() {
           size={'full'}
           readOnly
           multiline
+          defaultValue={JSON.stringify(contractRequest)}
         />
       </Form.Item>
       <Controller
@@ -73,7 +74,7 @@ function SignaturePage() {
               isValidating,
               isSubmitted,
             })}
-            label="区块链网络名称"
+            label="选择区块链"
           >
             <Select
               appearance="button"
@@ -100,7 +101,7 @@ function SignaturePage() {
               isValidating,
               isSubmitted,
             })}
-            label="证书账户">
+            label="选择账户">
             <Select
               size={'full'}
               appearance="button"

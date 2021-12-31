@@ -26,7 +26,7 @@ function CustomRoutes() {
 
   useEffect(() => {
     const checkFn = async () => {
-      const [loginRes, tempOperationRes] = await Promise.all([storageUtils.getLogin, storageUtils.getTempOperation]);
+      const [loginRes, tempOperationRes] = await Promise.all([storageUtils.getLogin(), storageUtils.getTempOperation()]);
       if (loginRes) {
         if (tempOperationRes) {
           return navigate('/signature', {
@@ -38,12 +38,6 @@ function CustomRoutes() {
     };
     checkFn();
   }, []);
-
-  useEffect(() => {
-    chrome.runtime.sendMessage({ popupMounted: true });
-  }, []);
-
-
   return <>
     <div className={'content'}>
       <Routes>
