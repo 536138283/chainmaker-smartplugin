@@ -1,4 +1,6 @@
 // Listen to messages sent from other parts of the extension.
+import storageUtils from './utils/storage';
+
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   // onMessage must return "true" if response is async.
   let isResponseAsync = false;
@@ -13,7 +15,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 /**
  * @description 创建用户合约
  */
-interface CreateUserContractRequest {
+export interface CreateUserContractRequest {
   operation: 'createUserContract';
   body?: {
     contractName: string;
@@ -29,7 +31,7 @@ interface CreateUserContractRequest {
 /**
  * @description 调用用户合约
  */
-interface InvokeUserContractRequest {
+export interface InvokeUserContractRequest {
   operation: 'invokeUserContract';
   body?: {
     contractName: string;
@@ -41,7 +43,7 @@ interface InvokeUserContractRequest {
 }
 
 chrome.runtime.onMessageExternal.addListener(
-  function (request: {
+  async function (request: {
     operation?: 'installCheck'
   } | CreateUserContractRequest | InvokeUserContractRequest, sender, sendResponse) {
     if (request) {
@@ -49,8 +51,9 @@ chrome.runtime.onMessageExternal.addListener(
         const manifestData = chrome.runtime.getManifest();
         sendResponse({ data: { version: manifestData.version } });
       } else if (request.operation == 'createUserContract') {
+        await storageUtils.setTempOperation(request);
         chrome.windows.create({
-          url: 'popup.html',
+          url: `popup.html`,
           type: 'popup',
           height: 600,
           width: 357,

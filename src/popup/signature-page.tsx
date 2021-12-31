@@ -1,17 +1,21 @@
-import React, { useMemo } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { Button, Form, Input, Select } from 'tea-component';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import formUtils from '../utils/form-utils';
 import { Chain } from '../utils/interface';
 import { useAccounts, useChains } from '../utils/hooks';
 import { Page } from '../utils/common';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { CreateUserContractRequest, InvokeUserContractRequest } from '../eventPage';
 
 function SignaturePage() {
+  const location = useLocation();
+  const contractRequest: CreateUserContractRequest | InvokeUserContractRequest = location.state;
+  const navigate = useNavigate();
   const {
     control,
     formState: { isValidating, isSubmitted, isValid },
     getValues,
-    setValue,
   } = useForm({
     mode: 'onBlur',
   });
@@ -24,7 +28,6 @@ function SignaturePage() {
   }, [chains]);
 
   const selectedChainId: Chain['chainId'] = useWatch({ name: 'chainId', control });
-  const selectedAccountId = useWatch({ name: 'accountId', control });
 
   const accounts = useAccounts(selectedChainId);
 
@@ -35,10 +38,17 @@ function SignaturePage() {
     }));
   }, [accounts]);
 
+
+  const onSubmit = useCallback(() => {
+    console.log(getValues());
+    console.log(contractRequest);
+    navigate('/tx-logs');
+  }, [contractRequest]);
+
   return <Page showBack={false} bordered={false} className={'signature'}>
     <img className={'login-img'} src={'./logo.png'} alt={''}/>
     <div className={'tip mt-1n'}>
-      <img src={"/connected-icon.svg"}/>
+      <img src={'/connected-icon.svg'}/>
       已连接
     </div>
     <Form layout={'vertical'}>
@@ -104,7 +114,7 @@ function SignaturePage() {
     </Form>
     <div className={'placeholder'}/>
     <footer>
-      <Button type={'primary'} className={'btn-lg'} disabled={!isValid}>确认签名</Button>
+      <Button type={'primary'} className={'btn-lg'} disabled={!isValid} onClick={onSubmit}>确认签名</Button>
       <div className={'mt-2n'}>
         产品使用说明
       </div>

@@ -11,6 +11,7 @@ import AccountNewPage from './account-new-page';
 import ContractNewPage from './contract-new-page';
 import SignaturePage from './signature-page';
 import TxLogsPage from './tx-logs-page';
+import { CreateUserContractRequest, InvokeUserContractRequest } from '../eventPage';
 
 export default function Popup() {
   return <div className="popupContainer">
@@ -24,9 +25,18 @@ function CustomRoutes() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    storageUtils.getLogin().then(res => {
-      res && navigate('/chains');
-    });
+    const checkFn = async () => {
+      const [loginRes, tempOperationRes] = await Promise.all([storageUtils.getLogin, storageUtils.getTempOperation]);
+      if (loginRes) {
+        if (tempOperationRes) {
+          return navigate('/signature', {
+            state: (tempOperationRes as unknown as CreateUserContractRequest | InvokeUserContractRequest).body,
+          });
+        }
+        return navigate('/chains');
+      }
+    };
+    checkFn();
   }, []);
 
   useEffect(() => {
@@ -53,5 +63,4 @@ function CustomRoutes() {
       </Routes>
     </div>
   </>;
-  ;
 }

@@ -1,6 +1,7 @@
 import { default as localforage } from 'localforage';
 import { Account, Chain, TxLog } from './interface';
 import { v4 as uuidv4 } from 'uuid';
+import { CreateUserContractRequest, InvokeUserContractRequest } from '../eventPage';
 
 const chainStore = localforage.createInstance({
   name: 'chain',
@@ -118,4 +119,16 @@ export default class storageUtils {
     await chainStore.setItem(`tx_logs`, [log, ...logs]);
   }
 
+  static async setTempOperation(log: CreateUserContractRequest | InvokeUserContractRequest) {
+    await chainStore.setItem(`temp_operation`, log);
+  }
+
+  /**
+   * @description 拿出来之后就删除DB存储，只能消费一次
+   */
+  static async getTempOperation() {
+    let item = await chainStore.getItem(`temp_operation`) as unknown as (CreateUserContractRequest | InvokeUserContractRequest);
+    await chainStore.removeItem('temp_operation');
+    return item;
+  }
 };
