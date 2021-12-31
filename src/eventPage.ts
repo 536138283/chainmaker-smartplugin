@@ -18,7 +18,7 @@ interface CreateUserContractRequest {
   body?: {
     contractName: string;
     contractVersion: string;
-    contractFilePath: File;
+    contractFile: File;
     runtimeType: string;
     params: {
       [index: string]: string;
