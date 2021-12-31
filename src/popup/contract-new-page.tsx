@@ -138,7 +138,7 @@ function ContractNewPage() {
         )}
       />
       <Button type={'primary'} onClick={handleClick}>
-        创建合约
+        确定
       </Button>
     </Form>
   </Page>;
