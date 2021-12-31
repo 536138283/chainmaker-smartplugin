@@ -1,73 +1,13 @@
 import React, { useCallback, useEffect, useMemo } from 'react';
-import { Account, Chain, UserContract } from '../utils/interface';
-import storageUtils from '../utils/storage';
+import { Chain, UserContract } from '../utils/interface';
 import { Page } from '../utils/common';
 import { Button, Form, Select } from 'tea-component';
 import { useAccounts, useChains } from '../utils/hooks';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import formUtils from '../utils/form-utils';
 import { UploadFile } from '../utils/upload-file';
-import * as Sdk from '../../web-sdk';
-import { file2Txt, file2Uint8Array } from '../../web-sdk/glue';
 import { useNavigate } from 'react-router-dom';
-
-/*
-  发起创建合约-测试
- */
-async function createContract(chainId: Chain['chainId'],
-  account: Account,
-  userContract: UserContract) {
-  let chain = await storageUtils.getChain(chainId);
-  const [userKeyFile, userCrtFile, nodeTrustRootCrtFile, nodeKeyFile,
-    nodeCrtFile,
-  ] = await storageUtils.getUploadFiles([
-    account.userKeyFile,
-    account.userCrtFile,
-    chain.nodeTrustRootCrtFile,
-    chain.nodeKeyFile,
-    chain.nodeCrtFile,
-  ]);
-  const chainClient = new Sdk.default.Sdk(
-    chain.chainId,
-    chain.orgId,
-    await file2Txt(userKeyFile),
-    await file2Uint8Array(userCrtFile),
-    [
-      {
-        nodeAddr: 'http://127.0.0.1:9080',
-        tlsEnable: false,
-        // options: {
-        //   pem: await file2Uint8Array(nodeTrustRootCrtFile),
-        //   clientKey: await file2Uint8Array(nodeKeyFile),
-        //   clientCert: await file2Uint8Array(nodeCrtFile),
-        //   hostName: 'chainmaker.org',
-        // },
-      },
-    ],
-    30000,
-  );
-  const result = await chainClient.userContractMgr.createUserContract({
-    ...userContract,
-    contractName: 'chainmakerchrome6',
-    contractVersion: 'v0.0.1',
-    contractFilePath: await file2Uint8Array(userContract.contractFile),
-    runtimeType: 'WASMER',
-    params: {},
-    userInfoList: [chainClient.userInfo],
-    withSyncResult: true,
-  }) as {
-    code: number;
-    contractResult: string;
-    txId: string;
-  };
-  await storageUtils.addTxLog({
-    txId: result.txId,
-    chainName: chain.chainName,
-    accountName: account.name,
-    txDate: '',
-    code: result.code,
-  });
-}
+import { createContract } from '../utils/utils';
 
 /**
  * 创建合约-测试页面

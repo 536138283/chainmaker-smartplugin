@@ -2,22 +2,21 @@ import React, { useCallback, useMemo } from 'react';
 import { Button, Form, Input, Select } from 'tea-component';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import formUtils from '../utils/form-utils';
-import { Chain } from '../utils/interface';
+import { Chain, UserContract } from '../utils/interface';
 import { useAccounts, useChains } from '../utils/hooks';
 import { Page } from '../utils/common';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { CreateUserContractRequest, InvokeUserContractRequest } from '../eventPage';
+import { createContract } from '../utils/utils';
 
 function SignaturePage() {
   const location = useLocation();
-  const contractRequest: CreateUserContractRequest['body'] | InvokeUserContractRequest['body'] = location.state;
+  const contractRequest: CreateUserContractRequest | InvokeUserContractRequest = location.state;
   console.log('Class: SignaturePage, Function: SignaturePage, Line 14, Param: contractRequest', contractRequest);
-
   const navigate = useNavigate();
   const {
     control,
     formState: { isValidating, isSubmitted, isValid },
-    getValues,
   } = useForm({
     mode: 'onBlur',
   });
@@ -40,10 +39,14 @@ function SignaturePage() {
     }));
   }, [accounts]);
 
+  const onSubmit = useCallback(async () => {
+    if (contractRequest.operation === 'createUserContract') {
+      await createContract(selectedChainId, accounts[+selectedChainId], contractRequest.body);
+    } else {
 
-  const onSubmit = useCallback(() => {
+    }
     navigate('/tx-logs');
-  }, [contractRequest]);
+  }, [contractRequest, selectedChainId]);
 
   return <Page showBack={false} bordered={false} className={'signature'}>
     <img className={'login-img'} src={'./logo.png'} alt={''}/>

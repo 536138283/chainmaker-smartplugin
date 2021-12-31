@@ -30,7 +30,7 @@ function CustomRoutes() {
       if (loginRes) {
         if (tempOperationRes) {
           return navigate('/signature', {
-            state: (tempOperationRes as unknown as CreateUserContractRequest | InvokeUserContractRequest).body,
+            state: (tempOperationRes as unknown as CreateUserContractRequest | InvokeUserContractRequest),
           });
         }
         return navigate('/chains');
