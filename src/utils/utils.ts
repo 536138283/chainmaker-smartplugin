@@ -52,7 +52,7 @@ export async function createContract(chainId: Chain['chainId'],
     [
       {
         nodeAddr: chain.nodeIp,
-        tlsEnable: false,
+        tlsEnable: chain.tlsEnable,
         // options: {
         //   pem: await file2Uint8Array(nodeTrustRootCrtFile),
         //   clientKey: await file2Uint8Array(nodeKeyFile),
@@ -116,7 +116,7 @@ export async function invokeContract(chainId: Chain['chainId'],
     [
       {
         nodeAddr: chain.nodeIp,
-        tlsEnable: false,
+        tlsEnable: chain.tlsEnable,
         // options: {
         //   pem: await file2Uint8Array(nodeTrustRootCrtFile),
         //   clientKey: await file2Uint8Array(nodeKeyFile),

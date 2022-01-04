@@ -23,6 +23,11 @@ export interface Chain {
    * 节点证书文件
    */
   nodeCrtFile?: string;
+
+  /**
+   * @description 是否开启TLS
+   */
+  tlsEnable: boolean;
 }
 
 export interface ChainFile {

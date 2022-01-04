@@ -1,6 +1,6 @@
 import React, { useCallback } from 'react';
-import { Button, Form, Input } from 'tea-component';
-import { Controller, useForm } from 'react-hook-form';
+import { Button, Form, Input, Switch } from 'tea-component';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import formUtils from '../utils/form-utils';
 import { UploadFile } from '../utils/upload-file';
 import { useNavigate } from 'react-router-dom';
@@ -19,6 +19,9 @@ function ChainNewPage() {
     setValue,
   } = useForm({
     mode: 'onBlur',
+    defaultValues: {
+      tlsEnable: true,
+    } as any,
   });
   const navigate = useNavigate();
 
@@ -33,7 +36,7 @@ function ChainNewPage() {
     ] = await storageUtils.uploadFiles([values.userKeyFile, values.userCrtFile,
       values.nodeKeyFile, values.nodeCrtFile, values.nodeTrustRootCrtFile]);
     const chain: Chain = {
-      ...pick(values, ['chainId', 'chainName', 'nodeIp', 'orgId']),
+      ...pick(values, ['chainId', 'chainName', 'nodeIp', 'orgId', 'tlsEnable']),
       nodeCrtFile,
       nodeKeyFile,
       nodeTrustRootCrtFile,
@@ -49,6 +52,9 @@ function ChainNewPage() {
       storageUtils.addChainAccount(chain.chainId, account)]);
     navigate('/chains');
   }, []);
+
+
+  const tlsEnable: ChainForm['tlsEnable'] = useWatch({ name: 'tlsEnable', control });
 
   return <Page title={'添加区块链网络'} backUrl={'/chains'} showBack>
     <Form layout={'vertical'}>
@@ -128,6 +134,8 @@ function ChainNewPage() {
           </Form.Item>
         )}
       />
+
+
       <Controller
         control={control}
         rules={{
@@ -205,82 +213,100 @@ function ChainNewPage() {
       />
       <Controller
         control={control}
-        rules={{
-          required: false,
-        }}
-        name="nodeTrustRootCrtFile"
-        render={({ field, fieldState }) => (
+        name="tlsEnable"
+        render={({ field }) => (
           <Form.Item
-            status={formUtils.getStatus({
-              fieldState,
-              isValidating,
-              isSubmitted,
-            })}
-            label="节点根证书文件">
-            <UploadFile
-              {...field}
-              accept=".crt"
-              onSuccess={(key: File | null) => {
-                setValue(field.name, key, {
-                  shouldValidate: true,
-                });
-              }}
+            label="是否开启TLS">
+            <Switch
+              {
+                ...field
+              }
             />
           </Form.Item>
         )}
       />
-      <Controller
-        control={control}
-        rules={{
-          required: false,
-        }}
-        name="nodeKeyFile"
-        render={({ field, fieldState }) => (
-          <Form.Item
-            status={formUtils.getStatus({
-              fieldState,
-              isValidating,
-              isSubmitted,
-            })}
-            label="节点私钥文件">
-            <UploadFile
-              {...field}
-              accept=".key"
-              onSuccess={(key: File | null) => {
-                setValue(field.name, key, {
-                  shouldValidate: true,
-                });
-              }}
-            />
-          </Form.Item>
-        )}
-      />
-      <Controller
-        control={control}
-        rules={{
-          required: false,
-        }}
-        name="nodeCrtFile"
-        render={({ field, fieldState }) => (
-          <Form.Item
-            status={formUtils.getStatus({
-              fieldState,
-              isValidating,
-              isSubmitted,
-            })}
-            label="节点证书文件">
-            <UploadFile
-              {...field}
-              accept=".crt"
-              onSuccess={(key: File | null) => {
-                setValue(field.name, key, {
-                  shouldValidate: true,
-                });
-              }}
-            />
-          </Form.Item>
-        )}
-      />
+      {
+        tlsEnable && <>
+          <Controller
+            control={control}
+            rules={{
+              required: true,
+            }}
+            name="nodeTrustRootCrtFile"
+            render={({ field, fieldState }) => (
+              <Form.Item
+                status={formUtils.getStatus({
+                  fieldState,
+                  isValidating,
+                  isSubmitted,
+                })}
+                label="节点根证书文件">
+                <UploadFile
+                  {...field}
+                  accept=".crt"
+                  onSuccess={(key: File | null) => {
+                    setValue(field.name, key, {
+                      shouldValidate: true,
+                    });
+                  }}
+                />
+              </Form.Item>
+            )}
+          />
+          <Controller
+            control={control}
+            rules={{
+              required: true,
+            }}
+            name="nodeKeyFile"
+            render={({ field, fieldState }) => (
+              <Form.Item
+                status={formUtils.getStatus({
+                  fieldState,
+                  isValidating,
+                  isSubmitted,
+                })}
+                label="节点私钥文件">
+                <UploadFile
+                  {...field}
+                  accept=".key"
+                  onSuccess={(key: File | null) => {
+                    setValue(field.name, key, {
+                      shouldValidate: true,
+                    });
+                  }}
+                />
+              </Form.Item>
+            )}
+          />
+          <Controller
+            control={control}
+            rules={{
+              required: true,
+            }}
+            name="nodeCrtFile"
+            render={({ field, fieldState }) => (
+              <Form.Item
+                status={formUtils.getStatus({
+                  fieldState,
+                  isValidating,
+                  isSubmitted,
+                })}
+                label="节点证书文件">
+                <UploadFile
+                  {...field}
+                  accept=".crt"
+                  onSuccess={(key: File | null) => {
+                    setValue(field.name, key, {
+                      shouldValidate: true,
+                    });
+                  }}
+                />
+              </Form.Item>
+            )}
+          />
+        </>
+      }
     </Form>
     <Button type={'primary'} disabled={!isValid} onClick={handleClick} className={'mt-2n'}>
       完成
