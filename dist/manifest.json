@@ -8,12 +8,6 @@
     "default_icon": "icon16.png",
     "default_popup": "popup.html"
   },
-  "background": {
-    "scripts": [
-      "js/eventPage.js"
-    ],
-    "persistent": false
-  },
   "icons": {
     "16": "icon16.png",
     "48": "icon48.png",
@@ -28,6 +22,12 @@
       "http://127.0.0.1/*",
       "<all_urls>"
     ]
+  },
+  "background": {
+    "scripts": [
+      "js/eventPage.js"
+    ],
+    "persistent": false
   },
   "content_scripts": [
     {
