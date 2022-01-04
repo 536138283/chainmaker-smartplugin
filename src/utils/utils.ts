@@ -3,6 +3,11 @@ import storageUtils from './storage';
 import * as Sdk from '../../web-sdk';
 import { file2Txt, file2Uint8Array } from '../../web-sdk/glue';
 
+/**
+ * @description 代理服务地址
+ */
+const SERVER_URL = 'http://127.0.0.1:9080';
+
 export function pick<T, K extends keyof T>(obj: T, paths: K[] = []): Pick<T, K> {
   return paths.reduce((res: any, k) => {
     if (k in obj) {
@@ -40,6 +45,7 @@ export async function createContract(chainId: Chain['chainId'],
     chain.nodeKeyFile,
     chain.nodeCrtFile,
   ]);
+
   const chainClient = new Sdk.default.Sdk(
     chain.chainId,
     chain.orgId,
@@ -59,7 +65,6 @@ export async function createContract(chainId: Chain['chainId'],
     ],
     30000,
   );
-
   const result = await chainClient.userContractMgr.createUserContract({
     ...userContract,
     contractName: userContract.contractName,
@@ -87,8 +92,9 @@ export async function createContract(chainId: Chain['chainId'],
     timestamp: result.contractResult.transaction.payload.timestamp,
     code: result.code,
   });
-}
 
+
+}
 
 export async function invokeContract(chainId: Chain['chainId'],
   account: Account,
@@ -110,7 +116,7 @@ export async function invokeContract(chainId: Chain['chainId'],
     await file2Uint8Array(userCrtFile),
     [
       {
-        nodeAddr: 'http://127.0.0.1:9080',
+        nodeAddr: SERVER_URL,
         tlsEnable: false,
         // options: {
         //   pem: await file2Uint8Array(nodeTrustRootCrtFile),
