@@ -2,17 +2,6 @@
 import storageUtils from './utils/storage';
 import { InvokeUserContract, UserContract } from './utils/interface';
 
-chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-  // onMessage must return "true" if response is async.
-  let isResponseAsync = false;
-
-  if (request.popupMounted) {
-    console.log('eventPage notified that popup.tsx has mounted.');
-  }
-
-  return isResponseAsync;
-});
-
 /**
  * @description 创建用户合约
  */
@@ -29,6 +18,22 @@ export interface InvokeUserContractRequest {
   body?: InvokeUserContract;
 }
 
+chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+  // onMessage must return "true" if response is async.
+  let isResponseAsync = false;
+
+  if (request.popupMounted) {
+    console.log('eventPage notified that popup.tsx has mounted.');
+  }
+
+  return isResponseAsync;
+});
+
+/**
+ * 缓存windowID，避免创建多个
+ */
+let vid = null;
+
 chrome.runtime.onMessageExternal.addListener(
   async function (request: {
     operation?: 'installCheck'
@@ -40,16 +45,26 @@ chrome.runtime.onMessageExternal.addListener(
       } else if (request.operation == 'createUserContract'
         || request.operation == 'invokeUserContract') {
         await storageUtils.setTempOperation(request);
-        chrome.windows.create({
-          url: `popup.html`,
-          type: 'popup',
-          height: 600,
-          width: 357,
-          left: 100,
-          top: 100,
-        }, function () {
-          sendResponse({ data: { status: 'ok' } });
+        const exist = vid && await new Promise(resolve => {
+          chrome.windows.get(vid, function (chromeWindow) {
+            resolve(chromeWindow);
+          });
         });
+        if (exist) {
+          chrome.windows.update(vid, { focused: true });
+        } else {
+          chrome.windows.create({
+            url: `popup.html`,
+            type: 'popup',
+            height: 600,
+            width: 357,
+            left: 100,
+            top: 100,
+          }, function (v) {
+            vid = v.id;
+            sendResponse({ data: { status: 'ok' } });
+          });
+        }
       }
     }
     return true;
