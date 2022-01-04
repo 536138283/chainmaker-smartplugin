@@ -3,6 +3,7 @@ import { ChainSelector, Page } from '../utils/common';
 import { useTxLogs } from '../utils/hooks';
 import { Form, Text } from 'tea-component';
 import { Chain } from '../utils/interface';
+import { ReadonlyFormItem } from './chain-detail-page';
 
 function TxLogsPage() {
   const [chainSelected, setChainSelected] = useState<Chain>();
@@ -35,10 +36,7 @@ function TxLogsPage() {
                   </Text>
                 </div>
               </div>
-              <Form.Text>
-                {item.txId}
-              </Form.Text>
-            </div>
+              <ReadonlyFormItem text={item.txId}/></div>
           </div>;
         })
       }
