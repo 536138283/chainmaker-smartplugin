@@ -6,7 +6,7 @@ import { Chain, UserContract } from '../utils/interface';
 import { useAccounts, useChains } from '../utils/hooks';
 import { Page } from '../utils/common';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { CreateUserContractRequest, InvokeUserContractRequest } from '../eventPage';
+import { CreateUserContractRequest, InvokeUserContractRequest } from '../event-page';
 import { createContract } from '../utils/utils';
 
 function SignaturePage() {

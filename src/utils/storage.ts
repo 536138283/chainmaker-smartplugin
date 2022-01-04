@@ -1,7 +1,7 @@
 import { default as localforage } from 'localforage';
 import { Account, Chain, TxLog } from './interface';
 import { v4 as uuidv4 } from 'uuid';
-import { CreateUserContractRequest, InvokeUserContractRequest } from '../eventPage';
+import { CreateUserContractRequest, InvokeUserContractRequest } from '../event-page';
 
 const chainStore = localforage.createInstance({
   name: 'chain',

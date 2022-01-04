@@ -11,7 +11,7 @@ import AccountNewPage from './account-new-page';
 import ContractNewPage from './contract-new-page';
 import SignaturePage from './signature-page';
 import TxLogsPage from './tx-logs-page';
-import { CreateUserContractRequest, InvokeUserContractRequest } from '../eventPage';
+import { CreateUserContractRequest, InvokeUserContractRequest } from '../event-page';
 
 export default function Popup() {
   return <div className="popupContainer">

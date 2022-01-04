@@ -78,4 +78,4 @@ chrome.runtime.sendMessage(extensionId, { operation: "installCheck" },
 
 ### 发送消息给插件
 
-方式如上，具体字段参数见`src/eventPage.ts`
+方式如上，具体字段参数见`src/event-page.ts`
