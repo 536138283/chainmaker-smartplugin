@@ -33,7 +33,12 @@ function ChainDetailPage() {
       <ReadonlyFormItem label={'区块链网络名称'} text={chain.chainName}/>
       <ReadonlyFormItem label={'链ID'} text={chain.chainId}/>
       <ReadonlyFormItem label={'组织ID'} text={chain.orgId}/>
-      <ReadonlyFormItem label={'节点IP和端口'} text={chain.nodeIp}/>
+      <ReadonlyFormItem label={<>
+        <div>
+          节点IP和端口
+        </div>
+        {chain.tlsEnable && <img src="/ssl-icon.svg" className={'badge-img tea-mr-1n'}/>}
+      </>} text={chain.nodeIp}/>
     </Form>
   </Page>;
 }
