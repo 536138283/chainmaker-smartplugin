@@ -67,10 +67,9 @@ export default class Node {
   sendRequest(request, srcRes = false, nodeAddr) {
     logger.debug(`sendRequest: ${request}`);
     const client = this.getClient(nodeAddr);
-    debugger;
     const meta = {
-      'X-Grpc-node': 'http://' + client.hostname_
-    }
+      'X-Grpc-node': this.addrArray[this.clientIndex]
+    };
     client.hostname_ = 'http://127.0.0.1:9080';
     return client.sendRequest(request, meta).then((response) => {
       const res = response.toObject();
