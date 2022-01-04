@@ -16,15 +16,18 @@
 ```shell
 # 安装包
 $ npm install
-# 构建打包插件
-$ npm run build
 
+# 构建打包插件
+$ npm run watch
+
+# 启动代理服务
 $ docker rm -f smartplug-proxy
 $ docker run --name "smartplug-proxy" -p 9080:9080 -d -v $(pwd)/deploy/nginx/conf.d:/etc/nginx/conf.d -v $(pwd)/deploy/nginx/log:/var/log/nginx nginx
 ```
 
-## 插件使用
+添加节点，test中提供测试节点数据，使用前可使用`telnet 192.168.1.108 16301`测试联通性
 
+## 插件使用
 
 ### 插件开发版安装
 
