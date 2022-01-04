@@ -62,10 +62,17 @@ export default class Node {
 
   /**
    * code为0代表成功
+   * 请求地址切换到代理服务器
    */
   sendRequest(request, srcRes = false, nodeAddr) {
     logger.debug(`sendRequest: ${request}`);
-    return this.getClient(nodeAddr).sendRequest(request).then((response) => {
+    const client = this.getClient(nodeAddr);
+    debugger;
+    const meta = {
+      'X-Grpc-node': 'http://' + client.hostname_
+    }
+    client.hostname_ = 'http://127.0.0.1:9080';
+    return client.sendRequest(request, meta).then((response) => {
       const res = response.toObject();
       console.log('get sendRequest response:', res);
       // if (res.code !== 0) {

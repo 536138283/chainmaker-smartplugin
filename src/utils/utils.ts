@@ -6,8 +6,6 @@ import { file2Txt, file2Uint8Array } from '../../web-sdk/glue';
 /**
  * @description 代理服务地址
  */
-const SERVER_URL = 'http://127.0.0.1:9080';
-
 export function pick<T, K extends keyof T>(obj: T, paths: K[] = []): Pick<T, K> {
   return paths.reduce((res: any, k) => {
     if (k in obj) {
@@ -29,8 +27,8 @@ export function omit<T, K extends keyof T>(obj: T, paths: K[] = []): Exclude<T, 
   );
 }
 
-/*
-  发起创建合约-测试
+/**
+ * @description 发起创建合约
  */
 export async function createContract(chainId: Chain['chainId'],
   account: Account,
@@ -53,7 +51,7 @@ export async function createContract(chainId: Chain['chainId'],
     await file2Uint8Array(userCrtFile),
     [
       {
-        nodeAddr: 'http://127.0.0.1:9080',
+        nodeAddr: chain.nodeIp,
         tlsEnable: false,
         // options: {
         //   pem: await file2Uint8Array(nodeTrustRootCrtFile),
@@ -92,10 +90,11 @@ export async function createContract(chainId: Chain['chainId'],
     timestamp: result.contractResult.transaction.payload.timestamp,
     code: result.code,
   });
-
-
 }
 
+/**
+ * @description 上链
+ */
 export async function invokeContract(chainId: Chain['chainId'],
   account: Account,
   userContract: InvokeUserContract) {
@@ -116,7 +115,7 @@ export async function invokeContract(chainId: Chain['chainId'],
     await file2Uint8Array(userCrtFile),
     [
       {
-        nodeAddr: SERVER_URL,
+        nodeAddr: chain.nodeIp,
         tlsEnable: false,
         // options: {
         //   pem: await file2Uint8Array(nodeTrustRootCrtFile),
