@@ -47,6 +47,7 @@ chrome.runtime.onMessageExternal.addListener(
           width: 357,
           left: 100,
           top: 100,
+          focused: true,
         }, async function (v) {
           const existVid = await storageUtils.getWindowId();
           await storageUtils.setWindowId(v.id);
