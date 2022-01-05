@@ -252,60 +252,7 @@ function ChainNewPage() {
                 />
               </Form.Item>
             )}
-          />
-          <Controller
-            control={control}
-            rules={{
-              required: true,
-            }}
-            name="nodeKeyFile"
-            render={({ field, fieldState }) => (
-              <Form.Item
-                status={formUtils.getStatus({
-                  fieldState,
-                  isValidating,
-                  isSubmitted,
-                })}
-                label="节点私钥文件">
-                <UploadFile
-                  {...field}
-                  accept=".key"
-                  onSuccess={(key: File | null) => {
-                    setValue(field.name, key, {
-                      shouldValidate: true,
-                    });
-                  }}
-                />
-              </Form.Item>
-            )}
-          />
-          <Controller
-            control={control}
-            rules={{
-              required: true,
-            }}
-            name="nodeCrtFile"
-            render={({ field, fieldState }) => (
-              <Form.Item
-                status={formUtils.getStatus({
-                  fieldState,
-                  isValidating,
-                  isSubmitted,
-                })}
-                label="节点证书文件">
-                <UploadFile
-                  {...field}
-                  accept=".crt"
-                  onSuccess={(key: File | null) => {
-                    setValue(field.name, key, {
-                      shouldValidate: true,
-                    });
-                  }}
-                />
-              </Form.Item>
-            )}
-          />
-        </>
+          /></>
       }
     </Form>
     <Button type={'primary'} disabled={!isValid} onClick={handleClick} className={'mt-2n'}>

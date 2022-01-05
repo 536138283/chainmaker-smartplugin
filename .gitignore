@@ -7,3 +7,6 @@ web-sdk/chainmaker-pb-files/*
 !web-sdk/chainmaker-pb-files/.gitignore
 deploy/nginx/log/*
 !deploy/nginx/log/.gitkeeper
+
+# 插件打包文件
+dist/chrome-extension-chainmaker
