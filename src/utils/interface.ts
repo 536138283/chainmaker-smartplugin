@@ -77,9 +77,9 @@ export interface UserContract {
    */
   contractVersion: string;
   /**
-   * 合约文件
+   * 合约文件,网站接入需要传File类型，字符串类型作用为缓存文件ID
    */
-  contractFile: File;
+  contractFile: File | string;
 
   runtimeType: string;
 

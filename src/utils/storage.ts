@@ -119,7 +119,15 @@ export default class storageUtils {
     await chainStore.setItem(`tx_logs`, [log, ...logs]);
   }
 
+  /**
+   * @description 针对创建合约，需要将文件临时存储
+   * @param log
+   */
   static async setTempOperation(log: CreateUserContractRequest | InvokeUserContractRequest) {
+    console.log('Class: storageUtils, Function: setTempOperation, Line 128, Param: log.body', log.body);
+    if ('contractFile' in log.body) {
+      log.body.contractFile = await storageUtils.uploadFile(log.body.contractFile as File);
+    }
     await chainStore.setItem(`temp_operation`, log);
   }
 
@@ -128,7 +136,20 @@ export default class storageUtils {
    */
   static async getTempOperation() {
     let item = await chainStore.getItem(`temp_operation`) as unknown as (CreateUserContractRequest | InvokeUserContractRequest);
-    await chainStore.removeItem('temp_operation');
+    if (item) {
+      await chainStore.removeItem('temp_operation');
+      if ('contractFile' in item.body) {
+        await storageUtils.deleteUploadFile(item.body.contractFile as string);
+      }
+    }
     return item;
+  }
+
+  static async getWindowId() {
+    return (await chainStore.getItem(`window_id`)) as number;
+  }
+
+  static async setWindowId(log: number) {
+    await chainStore.setItem(`window_id`, log);
   }
 };

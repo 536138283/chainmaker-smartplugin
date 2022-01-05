@@ -15,6 +15,9 @@
 <button onclick="createUserContract()">
     创建合约
 </button>
+<button onclick="invokeUserContract()">
+    发起上链
+</button>
 <script>
   /**
    * 检测是否安装Chrome拓展
@@ -39,6 +42,24 @@
           contractFile: document.getElementsByName('contractFile')[0].files[0],
           runtimeType: 'WASM',
           params: {}
+        }
+      },
+      function (reply) {
+        console.log(reply);
+      });
+  }
+
+  function invokeUserContract() {
+    chrome.runtime.sendMessage(extensionId, {
+        operation: "invokeUserContract",
+        body: {
+          contractName: 'alanheTestChain1082',
+          params: {
+            file_hash: '1234567890',
+            file_name: 'test.txt',
+            time: Date.now() / 1000 | 0,
+          },
+          method: 'save'
         }
       },
       function (reply) {

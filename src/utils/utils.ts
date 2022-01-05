@@ -34,15 +34,21 @@ export async function createContract(chainId: Chain['chainId'],
   account: Account,
   userContract: UserContract) {
   let chain = await storageUtils.getChain(chainId);
-  const [userKeyFile, userCrtFile, nodeTrustRootCrtFile, nodeKeyFile,
-    nodeCrtFile,
+  debugger;
+  const [userKeyFile, userCrtFile,
+    nodeTrustRootCrtFile,
+    userContractFile,
   ] = await storageUtils.getUploadFiles([
     account.userKeyFile,
     account.userCrtFile,
     chain.nodeTrustRootCrtFile,
-    chain.nodeKeyFile,
-    chain.nodeCrtFile,
+    userContract.contractFile as string,
   ]);
+
+  console.log('Class: createContract, Function: createContract, Line 48, Param: userContract.contractFile', userContract.contractFile);
+
+  console.log('Class: createContract, Function: createContract, Line 48, Param: userContractFile', userContractFile);
+
 
   const chainClient = new Sdk.default.Sdk(
     chain.chainId,
@@ -67,7 +73,7 @@ export async function createContract(chainId: Chain['chainId'],
     ...userContract,
     contractName: userContract.contractName,
     contractVersion: userContract.contractVersion,
-    contractFilePath: await file2Uint8Array(userContract.contractFile),
+    contractFilePath: await file2Uint8Array(userContractFile),
     runtimeType: userContract.runtimeType,
     params: userContract.params,
     userInfoList: [chainClient.userInfo],

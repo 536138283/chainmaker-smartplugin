@@ -29,11 +29,6 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   return isResponseAsync;
 });
 
-/**
- * 缓存windowID，避免创建多个
- */
-let vid = null;
-
 chrome.runtime.onMessageExternal.addListener(
   async function (request: {
     operation?: 'installCheck'
@@ -45,26 +40,20 @@ chrome.runtime.onMessageExternal.addListener(
       } else if (request.operation == 'createUserContract'
         || request.operation == 'invokeUserContract') {
         await storageUtils.setTempOperation(request);
-        const exist = vid && await new Promise(resolve => {
-          chrome.windows.get(vid, function (chromeWindow) {
-            resolve(chromeWindow);
-          });
-        });
-        if (exist) {
-          chrome.windows.update(vid, { focused: true });
-        } else {
-          chrome.windows.create({
-            url: `popup.html`,
-            type: 'popup',
-            height: 600,
-            width: 357,
-            left: 100,
-            top: 100,
-          }, function (v) {
-            vid = v.id;
+        chrome.windows.create({
+          url: `popup.html`,
+          type: 'popup',
+          height: 640,
+          width: 357,
+          left: 100,
+          top: 100,
+        }, async function (v) {
+          const existVid = await storageUtils.getWindowId();
+          await storageUtils.setWindowId(v.id);
+          existVid && chrome.windows.remove(existVid, (res) => {
             sendResponse({ data: { status: 'ok' } });
           });
-        }
+        });
       }
     }
     return true;
