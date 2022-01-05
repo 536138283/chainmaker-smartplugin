@@ -5,6 +5,5 @@ node_modules
 .idea
 web-sdk/chainmaker-pb-files/*
 !web-sdk/chainmaker-pb-files/.gitignore
-key.pem
 deploy/nginx/log/*
 !deploy/nginx/log/.gitkeeper
