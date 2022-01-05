@@ -2,7 +2,6 @@
 
 > ChainMaker钱包插件，插件支持的是底链V2.1版本，也就是2.x以上的
 
-
 ## 项目介绍
 
 ```
@@ -20,9 +19,10 @@ $ npm install
 # 构建打包插件
 $ npm run watch
 
-# 启动代理服务
+# 启动代理服务，Nginx推荐最新版本，最低版本要求1.14.0
 $ docker rm -f smartplug-proxy
 $ docker run --name "smartplug-proxy" -p 9080:9080 -d -v $(pwd)/deploy/nginx/conf.d:/etc/nginx/conf.d -v $(pwd)/deploy/nginx/log:/var/log/nginx nginx
+
 ```
 
 添加节点，test中提供测试节点数据，使用前可使用`telnet 192.168.1.108 16301`测试联通性
@@ -37,7 +37,6 @@ $ docker run --name "smartplug-proxy" -p 9080:9080 -d -v $(pwd)/deploy/nginx/con
 2. 加载插件文件夹`/dist`
    ![](./deploy/doc/screenshot3.jpeg)
    ![](./deploy/doc/screenshot4.jpeg)
-
 
 ## 可行性介绍
 
@@ -57,7 +56,6 @@ $ docker run --name "smartplug-proxy" -p 9080:9080 -d -v $(pwd)/deploy/nginx/con
 - https://reactrouter.com/docs/en/v6/getting-started
 - [长安链NodeSDK](https://docs.chainmaker.org.cn/v2.0.0/html/dev/SDK.html#nodejs-sdk)
 - https://github.com/kjur/jsrsasign
-
 
 ## IDE接入
 

@@ -78,6 +78,7 @@ function ContractNewPage() {
             label="区块链网络名称"
           >
             <Select
+              size={'full'}
               appearance="button"
               options={options}
               placeholder="请选择区块链网络"
@@ -103,6 +104,7 @@ function ContractNewPage() {
             })}
             label="证书账户">
             <Select
+              size={'full'}
               appearance="button"
               options={accountOptions}
               placeholder="请选择证书账户"

@@ -7,13 +7,20 @@
     <style></style>
 </head>
 <body>
-<h1>hello world</h1>
+<h1>网页接入插件测试</h1>
+<label for="contractFile">
+    合约文件
+    <input type="file" name="contractFile" id="contractFile">
+</label>
+<button onclick="createUserContract()">
+    创建合约
+</button>
 <script>
   /**
    * 检测是否安装Chrome拓展
    */
   let hasExtension = false;
-  const extensionId = 'dnpddkcnamknmmhdpcnhkobilogjfojj';
+  const extensionId = 'njalbiiljmjgfopdfbhfckhlholbbpaa';
   chrome.runtime.sendMessage(extensionId, {operation: "installCheck"},
     function (reply) {
       if (reply && reply.data.version) {
@@ -22,6 +29,22 @@
         hasExtension = false;
       }
     });
+
+  function createUserContract() {
+    chrome.runtime.sendMessage(extensionId, {
+        operation: "createUserContract",
+        body: {
+          contractName: 'alanheTestChain1082',
+          contractVersion: 'v1.0.0',
+          contractFile: document.getElementsByName('contractFile')[0].files[0],
+          runtimeType: 'WASM',
+          params: {}
+        }
+      },
+      function (reply) {
+        console.log(reply);
+      });
+  }
 </script>
 </body>
 </html>

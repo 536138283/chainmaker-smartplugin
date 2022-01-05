@@ -2,7 +2,7 @@ import React, { useCallback, useMemo } from 'react';
 import { Button, Form, Input, Select } from 'tea-component';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import formUtils from '../utils/form-utils';
-import { Chain, UserContract } from '../utils/interface';
+import { Chain } from '../utils/interface';
 import { useAccounts, useChains } from '../utils/hooks';
 import { Page } from '../utils/common';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -29,6 +29,7 @@ function SignaturePage() {
   }, [chains]);
 
   const selectedChainId: Chain['chainId'] = useWatch({ name: 'chainId', control });
+  const selectedAccountIdx: string = useWatch({ name: 'accountId', control });
 
   const accounts = useAccounts(selectedChainId);
 
@@ -41,12 +42,12 @@ function SignaturePage() {
 
   const onSubmit = useCallback(async () => {
     if (contractRequest.operation === 'createUserContract') {
-      await createContract(selectedChainId, accounts[+selectedChainId], contractRequest.body);
+      await createContract(selectedChainId, accounts[+selectedAccountIdx], contractRequest.body);
     } else {
 
     }
     navigate('/tx-logs');
-  }, [contractRequest, selectedChainId]);
+  }, [contractRequest, selectedChainId, accounts, selectedAccountIdx]);
 
   return <Page showBack={false} bordered={false} className={'signature'}>
     <img className={'login-img'} src={'./logo.png'} alt={''}/>
