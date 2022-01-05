@@ -7,7 +7,7 @@ import { useAccounts, useChains } from '../utils/hooks';
 import { Page } from '../utils/common';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { CreateUserContractRequest, InvokeUserContractRequest } from '../event-page';
-import { createContract } from '../utils/utils';
+import { createContract, invokeContract } from '../utils/utils';
 
 function SignaturePage() {
   const location = useLocation();
@@ -43,7 +43,7 @@ function SignaturePage() {
     if (contractRequest.operation === 'createUserContract') {
       await createContract(selectedChainId, accounts[+selectedAccountIdx], contractRequest.body);
     } else {
-
+      await invokeContract(selectedChainId, accounts[+selectedAccountIdx], contractRequest.body);
     }
     navigate('/tx-logs');
   }, [contractRequest, selectedChainId, accounts, selectedAccountIdx]);

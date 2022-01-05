@@ -105,14 +105,11 @@ export async function invokeContract(chainId: Chain['chainId'],
   account: Account,
   userContract: InvokeUserContract) {
   let chain = await storageUtils.getChain(chainId);
-  const [userKeyFile, userCrtFile, nodeTrustRootCrtFile, nodeKeyFile,
-    nodeCrtFile,
+  const [userKeyFile, userCrtFile, nodeTrustRootCrtFile,
   ] = await storageUtils.getUploadFiles([
     account.userKeyFile,
     account.userCrtFile,
     chain.nodeTrustRootCrtFile,
-    chain.nodeKeyFile,
-    chain.nodeCrtFile,
   ]);
   const chainClient = new Sdk.default.Sdk(
     chain.chainId,
