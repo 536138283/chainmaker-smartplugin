@@ -3,6 +3,14 @@ import { Account, Chain, TxLog } from './interface';
 import { v4 as uuidv4 } from 'uuid';
 import { CreateUserContractRequest, InvokeUserContractRequest } from '../event-page';
 
+function binaryStringToFile(fileStr: string) {
+  const array = new Uint8Array(fileStr.length);
+  for (let i = 0; i < fileStr.length; i++) {
+    array[i] = fileStr.charCodeAt(i);
+  }
+  return new File([new Blob([array], { type: 'application/octet-stream' })], 'contract');
+}
+
 const chainStore = localforage.createInstance({
   name: 'chain',
   version: 1.0,
@@ -126,7 +134,9 @@ export default class storageUtils {
   static async setTempOperation(log: CreateUserContractRequest | InvokeUserContractRequest) {
     console.log('Class: storageUtils, Function: setTempOperation, Line 128, Param: log.body', log.body);
     if ('contractFile' in log.body) {
-      log.body.contractFile = await storageUtils.uploadFile(log.body.contractFile as File);
+      debugger;
+      log.body.contractFile = await storageUtils.uploadFile(binaryStringToFile(log.body.contractFile));
+      debugger;
     }
     await chainStore.setItem(`temp_operation`, log);
   }
@@ -138,9 +148,6 @@ export default class storageUtils {
     let item = await chainStore.getItem(`temp_operation`) as unknown as (CreateUserContractRequest | InvokeUserContractRequest);
     if (item) {
       await chainStore.removeItem('temp_operation');
-      if ('contractFile' in item.body) {
-        await storageUtils.deleteUploadFile(item.body.contractFile as string);
-      }
     }
     return item;
   }

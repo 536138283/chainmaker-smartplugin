@@ -33,16 +33,19 @@
       }
     });
 
-  function createUserContract() {
+  async function createUserContract() {
+    let contractFile = document.getElementsByName('contractFile')[0].files[0];
+    let body = {
+      contractName: 'alanheTestChain1082',
+      contractVersion: 'v1.0.0',
+      contractFile: await file2BinaryString(contractFile),
+      runtimeType: 'WASM',
+      params: {}
+    };
+    console.log('Class: createUserContract, Function: body, Line 46, Param: body', body);
     chrome.runtime.sendMessage(extensionId, {
         operation: "createUserContract",
-        body: {
-          contractName: 'alanheTestChain1082',
-          contractVersion: 'v1.0.0',
-          contractFile: document.getElementsByName('contractFile')[0].files[0],
-          runtimeType: 'WASM',
-          params: {}
-        }
+        body
       },
       function (reply) {
         console.log(reply);
@@ -65,6 +68,18 @@
       function (reply) {
         console.log(reply);
       });
+  }
+
+  function file2BinaryString(file) {
+    return new Promise(function (resolve) {
+      const reader = new FileReader();
+      const readFile = function () {
+        resolve(reader.result);
+      };
+
+      reader.addEventListener('load', readFile);
+      reader.readAsBinaryString(file);
+    });
   }
 </script>
 </body>

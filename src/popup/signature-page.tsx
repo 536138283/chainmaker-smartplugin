@@ -12,7 +12,6 @@ import { createContract } from '../utils/utils';
 function SignaturePage() {
   const location = useLocation();
   const contractRequest: CreateUserContractRequest | InvokeUserContractRequest = location.state;
-  console.log('Class: SignaturePage, Function: SignaturePage, Line 14, Param: contractRequest', contractRequest);
   const navigate = useNavigate();
   const {
     control,
