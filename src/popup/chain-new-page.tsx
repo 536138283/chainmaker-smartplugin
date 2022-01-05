@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import { Button, Form, Input, Switch } from 'tea-component';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import formUtils from '../utils/form-utils';
@@ -17,6 +17,7 @@ function ChainNewPage() {
     formState: { isValidating, isSubmitted, isValid },
     getValues,
     setValue,
+    trigger,
   } = useForm({
     mode: 'onBlur',
     defaultValues: {
@@ -55,6 +56,10 @@ function ChainNewPage() {
 
 
   const tlsEnable: ChainForm['tlsEnable'] = useWatch({ name: 'tlsEnable', control });
+
+  useEffect(() => {
+    trigger('nodeTrustRootCrtFile');
+  }, [tlsEnable]);
 
   return <Page title={'添加区块链网络'} backUrl={'/chains'} showBack>
     <Form layout={'vertical'}>
@@ -230,7 +235,7 @@ function ChainNewPage() {
           <Controller
             control={control}
             rules={{
-              required: true,
+              required: tlsEnable,
             }}
             name="nodeTrustRootCrtFile"
             render={({ field, fieldState }) => (
