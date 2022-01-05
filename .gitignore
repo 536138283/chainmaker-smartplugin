@@ -10,3 +10,4 @@ deploy/nginx/log/*
 
 # 插件打包文件
 dist/chrome-extension-chainmaker
+dist/chrome-extension-chainmaker.zip
