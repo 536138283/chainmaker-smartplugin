@@ -27,12 +27,21 @@ function LoginPage() {
       <Controller control={control}
                   rules={{
                     required: '请输入',
+                    validate: (password: string) => {
+                      if (!password || !password.length) {
+                        return '请输入密码';
+                      }
+                      const exp = /^[A-Za-z0-9]{6,16}$/;
+                      if (!exp.test(password)) {
+                        return '请输入6-16位字母和数字组合';
+                      }
+                      return undefined;
+                    },
                   }}
                   name="password"
                   render={({ field, fieldState }) =>
-                    <Form.Item label={'登录密码'}>
-                      <Input.Password rules={false}
-
+                    <Form.Item label={'登录密码'} message={fieldState.error?.message}>
+                      <Input.Password placeholder={'请输入6-16位字母和数字组合'} rules={false}
                                       {...field}/>
                     </Form.Item>
                   }/>
