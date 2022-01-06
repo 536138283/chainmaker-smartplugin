@@ -23,7 +23,7 @@
    * 检测是否安装Chrome拓展
    */
   let hasExtension = false;
-  const extensionId = 'njalbiiljmjgfopdfbhfckhlholbbpaa';
+  const extensionId = 'bmkmhpkgcbigmdepppdpdhlifcgoibph';
   chrome.runtime.sendMessage(extensionId, {operation: "installCheck"},
     function (reply) {
       if (reply && reply.data.version) {
