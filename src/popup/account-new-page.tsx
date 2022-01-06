@@ -11,7 +11,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 function AccountNewPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const chainId: Chain['chainId'] = location.state;
+  const chain: Chain = location.state;
   const {
     control,
     formState: { isValidating, isSubmitted, isValid },
@@ -26,16 +26,15 @@ function AccountNewPage() {
       userSignCrtFile,
     ] = await storageUtils.uploadFiles([values.userSignKeyFile, values.userSignCrtFile]);
     const account: Account = {
-      type: 'CA',
       name: values.name || values.userSignCrtFile.name,
       userSignKeyFile,
       userSignCrtFile,
     };
-    await storageUtils.addChainAccount(chainId, account);
+    await storageUtils.addChainAccount(chain.chainId, account);
     navigate('/accounts');
-  }, [chainId]);
+  }, [chain]);
 
-  return <Page showBack={true} backUrl={'/accounts'} title={'导入CA账户'}>
+  return <Page showBack={true} backUrl={'/accounts'} title={'导入账户'}>
     <Form layout={'vertical'}>
       <Controller
         control={control}
@@ -81,33 +80,35 @@ function AccountNewPage() {
           </Form.Item>
         )}
       />
-      <Controller
-        control={control}
-        rules={{
-          required: '请输入',
-        }}
-        name="userSignCrtFile"
-        render={({ field, fieldState }) => (
-          <Form.Item
-            status={formUtils.getStatus({
-              fieldState,
-              isValidating,
-              isSubmitted,
-            })}
-            label="用户证书文件">
-            <UploadFile
-              {...field}
-              accept=".crt"
-              onSuccess={(key: File | null) => {
-                setValue(field.name, key, {
-                  shouldValidate: true,
-                });
-              }}
-            />
-          </Form.Item>
-        )}
-      />
-    </Form>
+      {
+        chain.accountMode === 'CA' &&
+        <Controller
+          control={control}
+          rules={{
+            required: '请输入',
+          }}
+          name="userSignCrtFile"
+          render={({ field, fieldState }) => (
+            <Form.Item
+              status={formUtils.getStatus({
+                fieldState,
+                isValidating,
+                isSubmitted,
+              })}
+              label="用户证书文件">
+              <UploadFile
+                {...field}
+                accept=".crt"
+                onSuccess={(key: File | null) => {
+                  setValue(field.name, key, {
+                    shouldValidate: true,
+                  });
+                }}
+              />
+            </Form.Item>
+          )}
+        />
+      }    </Form>
     <Button type={'primary'} className={'btn-lg'} disabled={!isValid} onClick={handleClick}>
       完成
     </Button>

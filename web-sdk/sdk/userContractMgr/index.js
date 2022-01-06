@@ -179,11 +179,13 @@ export default class UserContract {
   }
 
   async sendContractManageRequest(payload, endorsers, withSyncResult = false) {
+    // 发送txid，等待
     const result = await this.node.sendPayload(this.userInfo, payload, false, endorsers);
 
     if (withSyncResult) {
       const res = await this.callSystemContract.getSyncResult(result.txId);
       result.contractResult = res;
+      // 块高
       return result;
     }
     return result;

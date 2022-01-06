@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect } from 'react';
-import { Button, Form, Input, Switch } from 'tea-component';
+import { Button, Form, Input, Select, Switch } from 'tea-component';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import formUtils from '../utils/form-utils';
 import { UploadFile } from '../utils/upload-file';
@@ -7,8 +7,19 @@ import { useNavigate } from 'react-router-dom';
 import storageUtils from '../utils/storage';
 import { Account, AccountForm, Chain, ChainForm } from '../utils/interface';
 import { Page } from '../utils/common';
-import { omit, pick } from '../utils/utils';
+import { pick } from '../utils/utils';
 import { useChains } from '../utils/hooks';
+
+const accountModeOptions = [
+  {
+    text: 'PermissionedWithCert',
+    value: 'CA',
+  },
+  {
+    text: 'PrivateKey',
+    value: 'PUBLIC_KEY',
+  },
+];
 
 function ChainNewPage() {
   const {
@@ -21,6 +32,7 @@ function ChainNewPage() {
     mode: 'onBlur',
     defaultValues: {
       tlsEnable: true,
+      accountMode: 'CA',
     } as any,
   });
   const navigate = useNavigate();
@@ -38,12 +50,11 @@ function ChainNewPage() {
       values.userTLSKeyFile,
       values.userTLSCrtFile]);
     const chain: Chain = {
-      ...pick(values, ['chainId', 'chainName', 'nodeIp', 'orgId', 'tlsEnable']),
+      ...pick(values, ['chainId', 'chainName', 'nodeIp', 'orgId', 'tlsEnable', 'accountMode']),
       userTLSKeyFile,
-      userTLSCrtFile
+      userTLSCrtFile,
     };
     const account: Account = {
-      type: 'CA',
       userSignKeyFile,
       userSignCrtFile,
       name: values.userSignCrtFile.name,
@@ -55,6 +66,7 @@ function ChainNewPage() {
   }, []);
 
   const tlsEnable: ChainForm['tlsEnable'] = useWatch({ name: 'tlsEnable', control });
+  const accountMode: ChainForm['accountMode'] = useWatch({ name: 'accountMode', control });
 
   useEffect(() => {
     trigger(['userTLSKeyFile', 'userTLSCrtFile']);
@@ -138,8 +150,30 @@ function ChainNewPage() {
           </Form.Item>
         )}
       />
-
-
+      <Controller
+        control={control}
+        rules={{
+          required: '请输入',
+        }}
+        name="accountMode"
+        render={({ field, fieldState }) => (
+          <Form.Item
+            status={formUtils.getStatus({
+              fieldState,
+              isValidating,
+              isSubmitted,
+            })}
+            label="账户模式">
+            <Select
+              size={'full'}
+              appearance="button"
+              options={accountModeOptions}
+              placeholder="请选择账户模式"
+              {...field}
+            />
+          </Form.Item>
+        )}
+      />
       <Controller
         control={control}
         rules={{
@@ -166,55 +200,58 @@ function ChainNewPage() {
           </Form.Item>
         )}
       />
-      <Controller
-        control={control}
-        rules={{
-          required: '请输入',
-        }}
-        name="userSignCrtFile"
-        render={({ field, fieldState }) => (
-          <Form.Item
-            status={formUtils.getStatus({
-              fieldState,
-              isValidating,
-              isSubmitted,
-            })}
-            label="用户签名证书文件">
-            <UploadFile
-              {...field}
-              accept=".crt"
-              onSuccess={(key: File | null) => {
-                setValue(field.name, key, {
-                  shouldValidate: true,
-                });
-              }}
-            />
-          </Form.Item>
-        )}
-      />
-      <Controller
-        control={control}
-        rules={{
-          required: '请输入',
-        }}
-        name="nodeIp"
-        render={({ field, fieldState }) => (
-          <Form.Item
-            status={formUtils.getStatus({
-              fieldState,
-              isValidating,
-              isSubmitted,
-            })}
-            label="节点IP和端口"
+      {
+        accountMode === 'CA' &&
+        <Controller
+          control={control}
+          rules={{
+            required: '请输入',
+          }}
+          name="userSignCrtFile"
+          render={({ field, fieldState }) => (
+            <Form.Item
+              status={formUtils.getStatus({
+                fieldState,
+                isValidating,
+                isSubmitted,
+              })}
+              label="用户签名证书文件">
+              <UploadFile
+                {...field}
+                accept=".crt"
+                onSuccess={(key: File | null) => {
+                  setValue(field.name, key, {
+                    shouldValidate: true,
+                  });
+                }}
+              />
+            </Form.Item>
+          )}
+        />
+      } <Controller
+      control={control}
+      rules={{
+        required: '请输入',
+      }}
+      name="nodeIp"
+      render={({ field, fieldState }) => (
+        <Form.Item
+          status={formUtils.getStatus({
+            fieldState,
+            isValidating,
+            isSubmitted,
+          })}
+          label="节点IP和端口"
 
-          >
-            <Input
-              size={'full'}
-              {...field}
-            />
-          </Form.Item>
-        )}
-      />
+        >
+          <Input
+            size={'full'}
+            placeholder={'127.0.0.1:8080'}
+            {...field}
+          />
+        </Form.Item>
+      )}
+    />
       <Controller
         control={control}
         name="tlsEnable"
@@ -230,7 +267,7 @@ function ChainNewPage() {
         )}
       />
       {
-        tlsEnable && <>
+        accountMode === 'CA' && tlsEnable && <>
           <Controller
             control={control}
             rules={{

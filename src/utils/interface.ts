@@ -22,6 +22,12 @@ export interface Chain {
   userTLSKeyFile: string;
 
   userTLSCrtFile: string;
+
+  /**
+   * CA模式下，需要上传CA文件，私钥文件，当前只支持CA模式，PUBLIC_KEY模式一定不支持TLS
+   * 公钥账户模式下，需要上传私钥，
+   */
+  accountMode: 'CA' | 'PUBLIC_KEY';
 }
 
 export interface ChainFile {
@@ -30,11 +36,6 @@ export interface ChainFile {
 }
 
 export type Account = {
-  /**
-   * CA模式下，需要上传CA文件，私钥文件，当前只支持CA模式
-   * 公钥账户模式下，需要上传私钥，
-   */
-  type: 'CA' | 'PUBLIC_KEY';
   /**
    * 账户名称，默认为userCrtFile文件名
    */

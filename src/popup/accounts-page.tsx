@@ -12,7 +12,7 @@ function AccountsPage() {
 
   const gotoClick = useCallback(() => {
     navigate(`/accounts/new`, {
-      state: chainSelected.chainId,
+      state: chainSelected,
     });
   }, [chainSelected]);
   const deleteConfirmRef = useRef<typeof ConfirmModal>();
@@ -44,8 +44,9 @@ function AccountsPage() {
         accounts.map((item, index) => {
           return <List.Item key={item.userSignCrtFile} className={'chains-item'}>
             <div>
-              <span className={'avatar-certificate tea-mr-1n'}>
-                C
+              <span
+                className={`${chainSelected.accountMode === 'CA' ? 'avatar-certificate' : 'avatar-public-key'} tea-mr-1n`}>
+                {chainSelected.accountMode === 'CA' ? 'C' : 'P'}
               </span>
               {item.name}
             </div>

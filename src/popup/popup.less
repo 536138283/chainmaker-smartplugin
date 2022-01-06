@@ -283,12 +283,22 @@ footer {
   }
 }
 
-.avatar-certificate {
+.avatar-badge {
   width: 20px;
   height: 20px;
   display: inline-block;
-  background-color: #FFF3E0;
-  color: #FF9800;
   text-align: center;
   border-radius: 10px;
+}
+
+.avatar-certificate {
+  background-color: #FFF3E0;
+  color: #FF9800;
+  .avatar-badge;
+}
+
+.avatar-public-key {
+  background-color: #255ce3;
+  color: #FFFFFF;
+  .avatar-badge;
 }
