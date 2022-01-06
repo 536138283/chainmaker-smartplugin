@@ -22,14 +22,14 @@ function AccountNewPage() {
   });
   const handleClick = useCallback(async () => {
     const values = getValues() as AccountForm;
-    const [userKeyFile,
-      userCrtFile,
-    ] = await storageUtils.uploadFiles([values.userKeyFile, values.userCrtFile]);
+    const [userSignKeyFile,
+      userSignCrtFile,
+    ] = await storageUtils.uploadFiles([values.userSignKeyFile, values.userSignCrtFile]);
     const account: Account = {
-      type: 'PRIVATE',
-      name: values.name || values.userCrtFile.name,
-      userCrtFile,
-      userKeyFile,
+      type: 'CA',
+      name: values.name || values.userSignCrtFile.name,
+      userSignKeyFile,
+      userSignCrtFile,
     };
     await storageUtils.addChainAccount(chainId, account);
     navigate('/accounts');
@@ -60,7 +60,7 @@ function AccountNewPage() {
         rules={{
           required: '请输入',
         }}
-        name="userKeyFile"
+        name="userSignKeyFile"
         render={({ field, fieldState }) => (
           <Form.Item
             status={formUtils.getStatus({
@@ -86,7 +86,7 @@ function AccountNewPage() {
         rules={{
           required: '请输入',
         }}
-        name="userCrtFile"
+        name="userSignCrtFile"
         render={({ field, fieldState }) => (
           <Form.Item
             status={formUtils.getStatus({

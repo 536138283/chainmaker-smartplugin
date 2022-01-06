@@ -7,9 +7,8 @@ import { useNavigate } from 'react-router-dom';
 import storageUtils from '../utils/storage';
 import { Account, AccountForm, Chain, ChainForm } from '../utils/interface';
 import { Page } from '../utils/common';
-import { pick } from '../utils/utils';
+import { omit, pick } from '../utils/utils';
 import { useChains } from '../utils/hooks';
-
 
 function ChainNewPage() {
   const {
@@ -29,24 +28,25 @@ function ChainNewPage() {
   const chains = useChains();
   const handleClick = useCallback(async () => {
     const values = getValues() as (ChainForm & AccountForm);
-    const [userKeyFile,
-      userCrtFile,
-      nodeKeyFile,
-      nodeCrtFile,
-      nodeTrustRootCrtFile,
-    ] = await storageUtils.uploadFiles([values.userKeyFile, values.userCrtFile,
-      values.nodeKeyFile, values.nodeCrtFile, values.nodeTrustRootCrtFile]);
+    const [userSignKeyFile,
+      userSignCrtFile,
+      userTLSKeyFile,
+      userTLSCrtFile,
+    ] = await storageUtils.uploadFiles([
+      values.userSignKeyFile,
+      values.userSignCrtFile,
+      values.userTLSKeyFile,
+      values.userTLSCrtFile]);
     const chain: Chain = {
       ...pick(values, ['chainId', 'chainName', 'nodeIp', 'orgId', 'tlsEnable']),
-      nodeCrtFile,
-      nodeKeyFile,
-      nodeTrustRootCrtFile,
+      userTLSKeyFile,
+      userTLSCrtFile
     };
     const account: Account = {
-      type: 'PRIVATE',
-      userCrtFile,
-      userKeyFile,
-      name: values.userCrtFile.name,
+      type: 'CA',
+      userSignKeyFile,
+      userSignCrtFile,
+      name: values.userSignCrtFile.name,
     };
     await Promise.all([
       storageUtils.addChain(chain),
@@ -54,11 +54,10 @@ function ChainNewPage() {
     navigate('/chains');
   }, []);
 
-
   const tlsEnable: ChainForm['tlsEnable'] = useWatch({ name: 'tlsEnable', control });
 
   useEffect(() => {
-    trigger('nodeTrustRootCrtFile');
+    trigger(['userTLSKeyFile', 'userTLSCrtFile']);
   }, [tlsEnable]);
 
   return <Page title={'添加区块链网络'} backUrl={'/chains'} showBack>
@@ -146,7 +145,7 @@ function ChainNewPage() {
         rules={{
           required: '请输入',
         }}
-        name="userKeyFile"
+        name="userSignKeyFile"
         render={({ field, fieldState }) => (
           <Form.Item
             status={formUtils.getStatus({
@@ -154,7 +153,7 @@ function ChainNewPage() {
               isValidating,
               isSubmitted,
             })}
-            label="用户私钥文件">
+            label="用户签名私钥文件">
             <UploadFile
               {...field}
               accept=".key"
@@ -172,7 +171,7 @@ function ChainNewPage() {
         rules={{
           required: '请输入',
         }}
-        name="userCrtFile"
+        name="userSignCrtFile"
         render={({ field, fieldState }) => (
           <Form.Item
             status={formUtils.getStatus({
@@ -180,7 +179,7 @@ function ChainNewPage() {
               isValidating,
               isSubmitted,
             })}
-            label="用户证书文件">
+            label="用户签名证书文件">
             <UploadFile
               {...field}
               accept=".crt"
@@ -235,9 +234,9 @@ function ChainNewPage() {
           <Controller
             control={control}
             rules={{
-              required: tlsEnable,
+              required: '请输入',
             }}
-            name="nodeTrustRootCrtFile"
+            name="userTLSKeyFile"
             render={({ field, fieldState }) => (
               <Form.Item
                 status={formUtils.getStatus({
@@ -245,7 +244,34 @@ function ChainNewPage() {
                   isValidating,
                   isSubmitted,
                 })}
-                label="节点根证书文件">
+                label="用户TLS私钥文件">
+                <UploadFile
+                  {...field}
+                  accept=".key"
+                  onSuccess={(key: File | null) => {
+                    setValue(field.name, key, {
+                      shouldValidate: true,
+                    });
+                  }}
+                />
+              </Form.Item>
+            )}
+          />
+
+          <Controller
+            control={control}
+            rules={{
+              required: '请输入',
+            }}
+            name="userTLSCrtFile"
+            render={({ field, fieldState }) => (
+              <Form.Item
+                status={formUtils.getStatus({
+                  fieldState,
+                  isValidating,
+                  isSubmitted,
+                })}
+                label="用户TLS证书文件">
                 <UploadFile
                   {...field}
                   accept=".crt"
@@ -257,7 +283,8 @@ function ChainNewPage() {
                 />
               </Form.Item>
             )}
-          /></>
+          />
+        </>
       }
     </Form>
     <Button type={'primary'} disabled={!isValid} onClick={handleClick} className={'mt-2n'}>

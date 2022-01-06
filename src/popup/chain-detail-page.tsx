@@ -1,7 +1,6 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { useLocation } from 'react-router-dom';
 import { Chain } from '../utils/interface';
-import storageUtils from '../utils/storage';
 import { Page } from '../utils/common';
 import { Copy, Form } from 'tea-component';
 
@@ -23,11 +22,6 @@ export function ReadonlyFormItem({ label, text }: {
 function ChainDetailPage() {
   const location = useLocation();
   const chain: Chain = location.state;
-  useEffect(() => {
-    storageUtils.getUploadFile(chain.nodeTrustRootCrtFile).then(res => {
-      console.log(res);
-    });
-  }, []);
   return <Page showBack={true} backUrl={'/chains'} title={'详情'}>
     <Form layout={'vertical'}>
       <ReadonlyFormItem label={'区块链网络名称'} text={chain.chainName}/>

@@ -12,22 +12,16 @@ export interface Chain {
   // 节点IP包含端口信息
   nodeIp: string;
   /**
-   * 是用户所属组织的组织证书
-   */
-  nodeTrustRootCrtFile?: string;
-  /**
-   * 节点私钥文件
-   */
-  nodeKeyFile?: string;
-  /**
-   * 节点证书文件
-   */
-  nodeCrtFile?: string;
-
-  /**
    * @description 是否开启TLS
    */
   tlsEnable: boolean;
+
+  /**
+   * @description TLS模式开启下需要传
+   */
+  userTLSKeyFile: string;
+
+  userTLSCrtFile: string;
 }
 
 export interface ChainFile {
@@ -35,32 +29,36 @@ export interface ChainFile {
   file: string;
 }
 
-export interface Account {
+export type Account = {
   /**
    * CA模式下，需要上传CA文件，私钥文件，当前只支持CA模式
    * 公钥账户模式下，需要上传私钥，
    */
-  type: 'CA' | 'PRIVATE';
+  type: 'CA' | 'PUBLIC_KEY';
   /**
    * 账户名称，默认为userCrtFile文件名
    */
   name: string;
-  // 用户私钥文件
-  userKeyFile: string;
-  // 用户证书文件
-  userCrtFile: string;
+  /**
+   * @description 用户签名私钥文件
+   */
+  userSignKeyFile: string;
+  /**
+   * @description 用户签名证书文件,如果是PUBLIC_KEY模式，不需要传该文件
+   */
+  userSignCrtFile?: string;
 }
 
 
-export type ChainForm = Omit<Chain, 'nodeTrustRootCrtFile' | 'nodeKeyFile' | 'nodeCrtFile'> & {
-  nodeTrustRootCrtFile: File;
-  nodeKeyFile: File;
-  nodeCrtFile: File;
+export type ChainForm = Chain & {
+  userTLSKeyFile: File;
+
+  userTLSCrtFile: File;
 };
 
-export type AccountForm = Omit<Account, 'userKeyFile' | 'userCrtFile'> & {
-  userKeyFile: File;
-  userCrtFile: File;
+export type AccountForm = Account & {
+  userSignKeyFile: File;
+  userSignCrtFile: File;
   name: string;
 };
 

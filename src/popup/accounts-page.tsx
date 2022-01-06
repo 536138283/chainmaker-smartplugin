@@ -8,7 +8,7 @@ import { ChainSelector, ConfirmModal, Page } from '../utils/common';
 function AccountsPage() {
   const navigate = useNavigate();
   const [accounts, setAccounts] = useState<Account[]>([]);
-  const [chainSelected, setChainSelected] = useState<Chain>();
+  const [chainSelected, setChainSelected] = useState<Chain>(null);
 
   const gotoClick = useCallback(() => {
     navigate(`/accounts/new`, {
@@ -42,7 +42,7 @@ function AccountsPage() {
     <List className={'chains mt-4n'}>
       {
         accounts.map((item, index) => {
-          return <List.Item key={item.userKeyFile} className={'chains-item'}>
+          return <List.Item key={item.userSignCrtFile} className={'chains-item'}>
             <div>
               <span className={'avatar-certificate tea-mr-1n'}>
                 C
@@ -55,7 +55,8 @@ function AccountsPage() {
       }
     </List>
     <footer>
-      <Button onClick={gotoClick} type={'primary'} className={'btn-lg'}>添加链账户</Button>
+      <Button onClick={gotoClick} type={'primary'} className={'btn-lg'}
+              disabled={chainSelected === null}>添加链账户</Button>
     </footer>
     <ConfirmModal title={'删除确认'}
                   description={'删除链账号后，将无法使用该账号进行交易签名，请确认是否删除该账号。'}

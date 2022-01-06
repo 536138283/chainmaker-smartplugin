@@ -8,7 +8,7 @@ import { ReadonlyFormItem } from './chain-detail-page';
 function TxLogsPage() {
   const [chainSelected, setChainSelected] = useState<Chain>();
 
-  const logs = useTxLogs();
+  const logs = useTxLogs(chainSelected);
 
   return <Page title={'签名记录'} showBack={true} backUrl={'/signature'}>
     <ChainSelector onChange={setChainSelected}/>

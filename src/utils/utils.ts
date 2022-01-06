@@ -28,41 +28,52 @@ export function omit<T, K extends keyof T>(obj: T, paths: K[] = []): Exclude<T, 
 }
 
 /**
+ * @description 初始化SDK Client
+ */
+async function initChainClient(chainId: string, account: Account) {
+  let chain = await storageUtils.getChain(chainId);
+  const [userSignKeyFile, userSignCrtFile,
+    userTLSKeyFile,
+    userTLSCrtFile,
+    userContractFile,
+  ] = await storageUtils.getUploadFiles([
+    account.userSignKeyFile,
+    account.userSignCrtFile,
+    chain.userTLSKeyFile,
+    chain.userTLSCrtFile,
+  ]);
+  const chainClient = new Sdk.default.Sdk(
+    chain.chainId,
+    chain.orgId,
+    await file2Txt(userSignKeyFile),
+    await file2Uint8Array(userSignCrtFile),
+    [
+      {
+        nodeAddr: chain.nodeIp,
+        tlsEnable: chain.tlsEnable,
+        ...(
+          chain.tlsEnable ? {
+            // TLS的需要代理服务处理证书问题，因此需要传文件名参
+            certFileName: userTLSKeyFile.name,
+            certKeyFileName: userTLSCrtFile.name,
+          } : {}
+        ),
+      },
+    ],
+    30000,
+  );
+  return { chain, userContractFile, chainClient };
+}
+
+/**
  * @description 发起创建合约
  */
 export async function createContract(chainId: Chain['chainId'],
   account: Account,
   userContract: UserContract) {
-  let chain = await storageUtils.getChain(chainId);
-  debugger;
-  const [userKeyFile, userCrtFile,
-    nodeTrustRootCrtFile,
-    userContractFile,
-  ] = await storageUtils.getUploadFiles([
-    account.userKeyFile,
-    account.userCrtFile,
-    chain.nodeTrustRootCrtFile,
-    userContract.contractFile as string,
-  ]);
+  let { chain, chainClient } = await initChainClient(chainId, account);
+  const userContractFile = await storageUtils.getUploadFiles([userContract.contractFile]);
 
-  console.log('Class: createContract, Function: createContract, Line 48, Param: userContract.contractFile', userContract.contractFile);
-
-  console.log('Class: createContract, Function: createContract, Line 48, Param: userContractFile', userContractFile);
-
-
-  const chainClient = new Sdk.default.Sdk(
-    chain.chainId,
-    chain.orgId,
-    await file2Txt(userKeyFile),
-    await file2Uint8Array(userCrtFile),
-    [
-      {
-        nodeAddr: chain.nodeIp,
-        tlsEnable: chain.tlsEnable,
-      },
-    ],
-    30000,
-  );
   const result = await chainClient.userContractMgr.createUserContract({
     ...userContract,
     contractName: userContract.contractName,
@@ -98,32 +109,7 @@ export async function createContract(chainId: Chain['chainId'],
 export async function invokeContract(chainId: Chain['chainId'],
   account: Account,
   userContract: InvokeUserContract) {
-  let chain = await storageUtils.getChain(chainId);
-  const [userKeyFile, userCrtFile, nodeTrustRootCrtFile,
-  ] = await storageUtils.getUploadFiles([
-    account.userKeyFile,
-    account.userCrtFile,
-    chain.nodeTrustRootCrtFile,
-  ]);
-  const chainClient = new Sdk.default.Sdk(
-    chain.chainId,
-    chain.orgId,
-    await file2Txt(userKeyFile),
-    await file2Uint8Array(userCrtFile),
-    [
-      {
-        nodeAddr: chain.nodeIp,
-        tlsEnable: chain.tlsEnable,
-        // options: {
-        //   pem: await file2Uint8Array(nodeTrustRootCrtFile),
-        //   clientKey: await file2Uint8Array(nodeKeyFile),
-        //   clientCert: await file2Uint8Array(nodeCrtFile),
-        //   hostName: 'chainmaker.org',
-        // },
-      },
-    ],
-    30000,
-  );
+  let { chain, chainClient } = await initChainClient(chainId, account);
 
   const result = await chainClient.callUserContract.invokeUserContract({
     contractName: userContract.contractName,

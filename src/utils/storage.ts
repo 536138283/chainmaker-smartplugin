@@ -50,9 +50,6 @@ export default class storageUtils {
     chainsDeleted.forEach(item => {
       Promise.all([
         storageUtils.emptyChainAccount(item.chainId),
-        storageUtils.deleteUploadFile(item.nodeKeyFile),
-        storageUtils.deleteUploadFile(item.nodeCrtFile),
-        storageUtils.deleteUploadFile(item.nodeTrustRootCrtFile),
       ]);
     });
     return chains;
