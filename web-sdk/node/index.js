@@ -21,30 +21,7 @@ export default class Node {
         'grpc.max_receive_message_length': -1,
         'grpc.max_reconnect_backoff_ms': 1024,
       };
-      let creds;
-      if (tlsEnable) {
-        const {pem, clientKey, clientCert, ['hostName']: sslTargetNameOverride} = options;
-
-        if (!pem) throw new Error(`[tlsEnable] is ${tlsEnable}, [pem] is required`);
-        // if (!Buffer.isBuffer(pem)) throw new Error('[options.pem] must be a buffer');
-
-        if (sslTargetNameOverride && typeof sslTargetNameOverride === 'string') {
-          grpcOption['grpc.ssl_target_name_override'] = sslTargetNameOverride;
-          grpcOption['grpc.default_authority'] = sslTargetNameOverride;
-        }
-        // const pembuf = Buffer.concat([Buffer.from(pem), Buffer.from('\0')]);
-        if (clientKey && clientCert) {
-          // if (!Buffer.isBuffer(clientKey)) throw new Error('[options.clientKey] must be a buffer');
-          // if (!Buffer.isBuffer(clientCert)) throw new Error('[options.clientCert] must be a buffer');
-          // creds = grpc.credentials.createSsl(pembuf, clientKey, clientCert);
-        } else {
-          // creds = grpc.credentials.createSsl(pembuf);
-        }
-      } else {
-        // creds = grpc.credentials.createInsecure();
-        creds = null;
-      }
-      this.client[nodeAddr] = new utils.api.RpcNodePromiseClient(nodeAddr, creds, grpcOption,);
+      this.client[nodeAddr] = new utils.api.RpcNodePromiseClient(nodeAddr, null, grpcOption,);
     });
     this.clientArray = Object.values(this.client);
     this.addrArray = Object.keys(this.client);
