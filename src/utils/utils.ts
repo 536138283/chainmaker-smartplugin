@@ -59,12 +59,6 @@ export async function createContract(chainId: Chain['chainId'],
       {
         nodeAddr: chain.nodeIp,
         tlsEnable: chain.tlsEnable,
-        // options: {
-        //   pem: await file2Uint8Array(nodeTrustRootCrtFile),
-        //   clientKey: await file2Uint8Array(nodeKeyFile),
-        //   clientCert: await file2Uint8Array(nodeCrtFile),
-        //   hostName: 'chainmaker.org',
-        // },
       },
     ],
     30000,

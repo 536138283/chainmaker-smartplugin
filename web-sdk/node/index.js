@@ -6,7 +6,8 @@
 import utils from "../utils";
 
 const logger = utils.createLogger('node');
-
+const hostname = 'http://127.0.0.1:9080';
+const hostname_tls = 'http://127.0.0.1:9081';
 export default class Node {
   constructor(nodeConfigArray, requestTimeout) {
     logger.debug(`Create node pool: ${JSON.stringify(nodeConfigArray, null, 4)}`);
@@ -27,6 +28,7 @@ export default class Node {
     this.addrArray = Object.keys(this.client);
     this.clientNum = this.addrArray.length;
     this.clientIndex = 0;
+    this.nodeConfigArray = nodeConfigArray;
   }
 
   // 暂时先轮着用
@@ -43,13 +45,15 @@ export default class Node {
    */
   sendRequest(request, srcRes = false, nodeAddr) {
     logger.debug(`sendRequest: ${request}`);
+    let nodeConfig = this.nodeConfigArray[this.clientIndex];
     const client = this.getClient(nodeAddr);
     const meta = {
-      'X-Grpc-node': this.addrArray[this.clientIndex],
-      'X-Grpc-ssl-cert': 'alanhe.tls.crt',
-      'X-Grpc-ssl-cert-key': 'alanhe.tls.key',
+      'X-Grpc-node': nodeConfig.nodeAddr, ...(nodeConfig.tlsEnable ? {
+        'X-Grpc-ssl-cert': 'alanhe.tls.crt',
+        'X-Grpc-ssl-cert-key': 'alanhe.tls.key'
+      } : {})
     };
-    client.hostname_ = 'http://127.0.0.1:9081';
+    client.hostname_ = nodeConfig.tlsEnable ? hostname_tls : hostname;
     return client.sendRequest(request, meta).then((response) => {
       const res = response.toObject();
       console.log('get sendRequest response:', res);
