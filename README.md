@@ -65,7 +65,7 @@ $ docker run --name "smartplug-proxy" -p 9080:9080 -d -v $(pwd)/deploy/nginx/con
 
 ```shell
 var hasExtension = false;
-const extensionId='njalbiiljmjgfopdfbhfckhlholbbpaa';
+const extensionId='bmkmhpkgcbigmdepppdpdhlifcgoibph';
 chrome.runtime.sendMessage(extensionId, { operation: "installCheck" },
     function (reply) {
         if (reply&&reply.data.version) {
