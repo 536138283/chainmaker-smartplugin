@@ -9,5 +9,4 @@ deploy/nginx/log/*
 !deploy/nginx/log/.gitkeeper
 
 # 插件打包文件
-dist/chrome-extension-chainmaker
-dist/chrome-extension-chainmaker.zip
+dist/chrome-extension-chainmaker.crx
