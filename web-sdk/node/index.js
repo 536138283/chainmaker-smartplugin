@@ -45,9 +45,11 @@ export default class Node {
     logger.debug(`sendRequest: ${request}`);
     const client = this.getClient(nodeAddr);
     const meta = {
-      'X-Grpc-node': this.addrArray[this.clientIndex], 'X-Grpc-tls': 'off',
+      'X-Grpc-node': this.addrArray[this.clientIndex],
+      'X-Grpc-ssl-cert': 'alanhe.tls.crt',
+      'X-Grpc-ssl-cert-key': 'alanhe.tls.key',
     };
-    client.hostname_ = 'http://127.0.0.1:9080';
+    client.hostname_ = 'http://127.0.0.1:9081';
     return client.sendRequest(request, meta).then((response) => {
       const res = response.toObject();
       console.log('get sendRequest response:', res);
