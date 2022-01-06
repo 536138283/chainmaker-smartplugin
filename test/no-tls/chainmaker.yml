@@ -1,3 +1,4 @@
+# 192.168.1.108:16301
 log:
   config_file: ../config/cn.alanhe.me/log.yml
 blockchain:
