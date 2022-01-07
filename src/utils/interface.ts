@@ -25,9 +25,9 @@ export interface Chain {
 
   /**
    * CA模式下，需要上传CA文件，私钥文件，当前只支持CA模式，PUBLIC_KEY模式一定不支持TLS
-   * 公钥账户模式下，需要上传私钥，
+   * 公钥账户模式下，需要上传私钥，对于链版本要求是2.1.0
    */
-  accountMode: 'CA' | 'PUBLIC_KEY';
+  accountMode: 'PermissionedWithCert' | 'PermissionedWithKey' | 'Public';
 }
 
 export interface ChainFile {

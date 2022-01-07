@@ -63,7 +63,7 @@ function ChainNewPage() {
   }, [tlsEnable]);
 
   useEffect(() => {
-    if (accountMode === 'PUBLIC_KEY') {
+    if (accountMode !== 'PermissionedWithCert') {
       reset({
         tlsEnable: false,
         userSignCrtFile: null,
@@ -170,7 +170,7 @@ function ChainNewPage() {
               size={'full'}
               appearance="button"
               options={accountModeOptions}
-              placeholder="请选择账户模式"
+              placeholder="请选择身份模式"
               {...field}
             />
           </Form.Item>
@@ -203,7 +203,7 @@ function ChainNewPage() {
         )}
       />
       {
-        accountMode === 'CA' &&
+        accountMode === 'PermissionedWithCert' &&
         <Controller
           control={control}
           rules={{
@@ -255,7 +255,7 @@ function ChainNewPage() {
       )}
     />
       {
-        accountMode === 'CA' &&
+        accountMode === 'PermissionedWithCert' &&
         <Controller
           control={control}
           name="tlsEnable"
@@ -271,7 +271,7 @@ function ChainNewPage() {
           )}
         />
       } {
-      accountMode === 'CA' && tlsEnable && <>
+      accountMode === 'PermissionedWithCert' && tlsEnable && <>
         <Controller
           control={control}
           rules={{

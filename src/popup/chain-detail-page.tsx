@@ -28,7 +28,7 @@ function ChainDetailPage() {
       <ReadonlyFormItem label={'区块链网络名称'} text={chain.chainName}/>
       <ReadonlyFormItem label={'链ID'} text={chain.chainId}/>
       <ReadonlyFormItem label={'组织ID'} text={chain.orgId}/>
-      <ReadonlyFormItem label={'账户模式'} text={accountModeOptions.find(item => item.value === chain.accountMode).text}/>
+      <ReadonlyFormItem label={'身份模式'} text={accountModeOptions.find(item => item.value === chain.accountMode).text}/>
       <ReadonlyFormItem label={<>
         <div>
           节点IP和端口

@@ -129,10 +129,14 @@ export async function invokeContract(chainId: Chain['chainId'],
 export const accountModeOptions = [
   {
     text: 'PermissionedWithCert',
-    value: 'CA',
+    value: 'PermissionedWithCert',
   },
   {
     text: 'PermissionedWithKey',
-    value: 'PUBLIC_KEY',
+    value: 'PermissionedWithKey',
+  },
+  {
+    text: 'Public',
+    value: 'Public',
   },
 ];
