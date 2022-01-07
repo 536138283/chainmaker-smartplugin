@@ -7,19 +7,8 @@ import { useNavigate } from 'react-router-dom';
 import storageUtils from '../utils/storage';
 import { Account, AccountForm, Chain, ChainForm } from '../utils/interface';
 import { Page } from '../utils/common';
-import { pick } from '../utils/utils';
+import { accountModeOptions, pick } from '../utils/utils';
 import { useChains } from '../utils/hooks';
-
-const accountModeOptions = [
-  {
-    text: 'PermissionedWithCert',
-    value: 'CA',
-  },
-  {
-    text: 'PrivateKey',
-    value: 'PUBLIC_KEY',
-  },
-];
 
 function ChainNewPage() {
   const {
@@ -28,6 +17,7 @@ function ChainNewPage() {
     getValues,
     setValue,
     trigger,
+    reset,
   } = useForm({
     mode: 'onBlur',
     defaultValues: {
@@ -71,6 +61,19 @@ function ChainNewPage() {
   useEffect(() => {
     trigger(['userTLSKeyFile', 'userTLSCrtFile']);
   }, [tlsEnable]);
+
+  useEffect(() => {
+    if (accountMode === 'PUBLIC_KEY') {
+      reset({
+        tlsEnable: false,
+        userSignCrtFile: null,
+        userTLSKeyFile: null,
+        userTLSCrtFile: null,
+      });
+      trigger();
+    }
+  }, [accountMode]);
+
 
   return <Page title={'添加区块链网络'} backUrl={'/chains'} showBack>
     <Form layout={'vertical'}>
@@ -141,7 +144,6 @@ function ChainNewPage() {
               isSubmitted,
             })}
             label="组织ID"
-
           >
             <Input
               size={'full'}
@@ -252,77 +254,79 @@ function ChainNewPage() {
         </Form.Item>
       )}
     />
-      <Controller
-        control={control}
-        name="tlsEnable"
-        render={({ field }) => (
-          <Form.Item
-            label="是否开启TLS">
-            <Switch
-              {
-                ...field
-              }
-            />
-          </Form.Item>
-        )}
-      />
       {
-        accountMode === 'CA' && tlsEnable && <>
-          <Controller
-            control={control}
-            rules={{
-              required: '请输入',
-            }}
-            name="userTLSKeyFile"
-            render={({ field, fieldState }) => (
-              <Form.Item
-                status={formUtils.getStatus({
-                  fieldState,
-                  isValidating,
-                  isSubmitted,
-                })}
-                label="用户TLS私钥文件">
-                <UploadFile
-                  {...field}
-                  accept=".key"
-                  onSuccess={(key: File | null) => {
-                    setValue(field.name, key, {
-                      shouldValidate: true,
-                    });
-                  }}
-                />
-              </Form.Item>
-            )}
-          />
+        accountMode === 'CA' &&
+        <Controller
+          control={control}
+          name="tlsEnable"
+          render={({ field }) => (
+            <Form.Item
+              label="是否开启TLS">
+              <Switch
+                {
+                  ...field
+                }
+              />
+            </Form.Item>
+          )}
+        />
+      } {
+      accountMode === 'CA' && tlsEnable && <>
+        <Controller
+          control={control}
+          rules={{
+            required: '请输入',
+          }}
+          name="userTLSKeyFile"
+          render={({ field, fieldState }) => (
+            <Form.Item
+              status={formUtils.getStatus({
+                fieldState,
+                isValidating,
+                isSubmitted,
+              })}
+              label="用户TLS私钥文件">
+              <UploadFile
+                {...field}
+                accept=".key"
+                onSuccess={(key: File | null) => {
+                  setValue(field.name, key, {
+                    shouldValidate: true,
+                  });
+                }}
+              />
+            </Form.Item>
+          )}
+        />
 
-          <Controller
-            control={control}
-            rules={{
-              required: '请输入',
-            }}
-            name="userTLSCrtFile"
-            render={({ field, fieldState }) => (
-              <Form.Item
-                status={formUtils.getStatus({
-                  fieldState,
-                  isValidating,
-                  isSubmitted,
-                })}
-                label="用户TLS证书文件">
-                <UploadFile
-                  {...field}
-                  accept=".crt"
-                  onSuccess={(key: File | null) => {
-                    setValue(field.name, key, {
-                      shouldValidate: true,
-                    });
-                  }}
-                />
-              </Form.Item>
-            )}
-          />
-        </>
-      }
+        <Controller
+          control={control}
+          rules={{
+            required: '请输入',
+          }}
+          name="userTLSCrtFile"
+          render={({ field, fieldState }) => (
+            <Form.Item
+              status={formUtils.getStatus({
+                fieldState,
+                isValidating,
+                isSubmitted,
+              })}
+              label="用户TLS证书文件">
+              <UploadFile
+                {...field}
+                accept=".crt"
+                onSuccess={(key: File | null) => {
+                  setValue(field.name, key, {
+                    shouldValidate: true,
+                  });
+                }}
+              />
+            </Form.Item>
+          )}
+        />
+      </>
+    }
     </Form>
     <Button type={'primary'} disabled={!isValid} onClick={handleClick} className={'mt-2n'}>
       完成

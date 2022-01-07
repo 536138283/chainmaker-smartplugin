@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { Chain } from '../utils/interface';
 import { Page } from '../utils/common';
 import { Copy, Form } from 'tea-component';
+import { accountModeOptions } from '../utils/utils';
 
 export function ReadonlyFormItem({ label, text }: {
   text: string;
@@ -27,6 +28,7 @@ function ChainDetailPage() {
       <ReadonlyFormItem label={'区块链网络名称'} text={chain.chainName}/>
       <ReadonlyFormItem label={'链ID'} text={chain.chainId}/>
       <ReadonlyFormItem label={'组织ID'} text={chain.orgId}/>
+      <ReadonlyFormItem label={'账户模式'} text={accountModeOptions.find(item => item.value === chain.accountMode).text}/>
       <ReadonlyFormItem label={<>
         <div>
           节点IP和端口
