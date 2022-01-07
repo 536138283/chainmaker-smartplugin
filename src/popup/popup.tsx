@@ -8,7 +8,6 @@ import ChainDetailPage from './chain-detail-page';
 import storageUtils from '../utils/storage';
 import AccountsPage from './accounts-page';
 import AccountNewPage from './account-new-page';
-import ContractNewPage from './contract-new-page';
 import SignaturePage from './signature-page';
 import TxLogsPage from './tx-logs-page';
 import { CreateUserContractRequest, InvokeUserContractRequest } from '../event-page';
@@ -53,7 +52,6 @@ function CustomRoutes() {
           <Route index element={<AccountsPage/>}/>
           <Route path={'new'} element={<AccountNewPage/>}/>
         </Route>
-        <Route path={'contract/new'} element={<ContractNewPage/>}/>
       </Routes>
     </div>
   </>;

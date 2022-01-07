@@ -35,10 +35,6 @@ export function Page({ bordered = true, ...props }: Page) {
         title: '签名记录',
       },
       {
-        id: 'contract/new',
-        title: '创建合约-测试',
-      },
-      {
         id: 'logout',
         title: '退出',
       },
