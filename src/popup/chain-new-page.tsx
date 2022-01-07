@@ -22,7 +22,7 @@ function ChainNewPage() {
     mode: 'onBlur',
     defaultValues: {
       tlsEnable: true,
-      accountMode: 'CA',
+      accountMode: 'PermissionedWithCert',
     } as any,
   });
   const navigate = useNavigate();
@@ -61,19 +61,6 @@ function ChainNewPage() {
   useEffect(() => {
     trigger(['userTLSKeyFile', 'userTLSCrtFile']);
   }, [tlsEnable]);
-
-  useEffect(() => {
-    if (accountMode !== 'PermissionedWithCert') {
-      reset({
-        tlsEnable: false,
-        userSignCrtFile: null,
-        userTLSKeyFile: null,
-        userTLSCrtFile: null,
-      });
-      trigger();
-    }
-  }, [accountMode]);
-
 
   return <Page title={'添加区块链网络'} backUrl={'/chains'} showBack>
     <Form layout={'vertical'}>

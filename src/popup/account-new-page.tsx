@@ -81,7 +81,7 @@ function AccountNewPage() {
         )}
       />
       {
-        chain.accountMode === 'CA' &&
+        chain.accountMode === 'PermissionedWithCert' &&
         <Controller
           control={control}
           rules={{
