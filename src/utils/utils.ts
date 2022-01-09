@@ -61,7 +61,7 @@ async function initChainClient(chainId: string, account: Account) {
       },
     ],
     30000,
-    chain.accountMode
+    chain.accountMode,
   );
   return { chain, userContractFile, chainClient };
 }
@@ -141,3 +141,13 @@ export const accountModeOptions = [
     value: 'Public',
   },
 ];
+
+/**
+ * 发布消息到网页的contentScript
+ * @see https://developer.chrome.com/docs/extensions/reference/tabs/#method-sendMessage
+ */
+export function sendMessageToContentScript(message) {
+  chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
+    chrome.tabs.sendMessage(tabs[0].id, message);
+  });
+}
