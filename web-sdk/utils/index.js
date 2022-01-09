@@ -9,7 +9,7 @@ import grpc_web from "../grpc-web/common/block_pb";
 
 import {v4 as uuidv4} from "uuid";
 
-import {PAYLOAD_KEY, PAYLOAD_KEY_METHOD} from "./constValue";
+import {AUTH_TYPE, PAYLOAD_KEY, PAYLOAD_KEY_METHOD} from "./constValue";
 
 import grpc_web0 from "../grpc-web/common/contract_pb";
 
@@ -122,20 +122,25 @@ const signDataSha256 = async (data, privateKey) => {
   throw new Error('不支持该算法')
 };
 
-const newEndorsement = async (orgID, isFullCert, userCertBytes, payload, userPrivateKey) => {
+const newEndorsement = async (orgID, isFullCert, authType, userCertBytes, payload, userPrivateKey, pkByte) => {
   const payloadBytes = payload.serializeBinary();
   const signedData = await signDataSha256(payloadBytes, userPrivateKey);
   const member = new accesscontrol.Member();
   member.setOrgId(orgID);
-  member.setMemberType(isFullCert ? accesscontrol.MemberType.CERT : accesscontrol.MemberType.CERT_HASH);
-  member.setMemberInfo(userCertBytes);
+  if (authType === AUTH_TYPE.PermissionedWithCert) {
+    member.setMemberType(isFullCert ? accesscontrol.MemberType.CERT : accesscontrol.MemberType.CERT_HASH);
+    member.setMemberInfo(userCertBytes);
+  } else {
+    member.setMemberType(accesscontrol.MemberType.PUBLIC_KEY);
+    member.setMemberInfo(pkByte);
+  }
   const entry = new common.EndorsementEntry();
   entry.setSigner(member);
   entry.setSignature(signedData);
   return entry;
 };
 
-const newRequest = async (orgID, userCertBytes, isFullCert, payload, userPrivateKey, endorsements = []) => {
+const newRequest = async (orgID, userCertBytes, isFullCert, authType, payload, userPrivateKey, pkByte, endorsements = []) => {
   const request = new common.TxRequest();
   request.setPayload(payload);
   if (endorsements.length) {
@@ -143,7 +148,7 @@ const newRequest = async (orgID, userCertBytes, isFullCert, payload, userPrivate
       request.addEndorsers(endorsememt);
     });
   }
-  let sender = await newEndorsement(orgID, isFullCert, userCertBytes, payload, userPrivateKey);
+  let sender = await newEndorsement(orgID, isFullCert, authType, userCertBytes, payload, userPrivateKey, pkByte);
   request.setSender(sender);
   return request;
 };
@@ -203,6 +208,7 @@ const buildKeyValuePair = (payload, kv) => {
   });
   return payload;
 };
+
 
 export default {
   common,

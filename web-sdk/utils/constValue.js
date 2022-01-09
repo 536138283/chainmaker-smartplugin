@@ -137,3 +137,9 @@ export const keys = {
   KeyDeployReq: 'deploy_req',
   KeyPrivateReq: 'private_req',
 };
+
+export const AUTH_TYPE = {
+  PermissionedWithCert: 'permissionedWithCert',
+  PermissionedWithKey: 'permissionedWithKey',
+  Public: 'public',
+};
