@@ -61,6 +61,7 @@ async function initChainClient(chainId: string, account: Account) {
       },
     ],
     30000,
+    chain.accountMode
   );
   return { chain, userContractFile, chainClient };
 }
