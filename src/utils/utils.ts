@@ -2,6 +2,7 @@ import { Account, Chain, InvokeUserContract, UserContract } from './interface';
 import storageUtils from './storage';
 import * as Sdk from '../../web-sdk';
 import { file2Txt, file2Uint8Array } from '../../web-sdk/glue';
+import { ExtensionResponse } from '../event-page';
 
 /**
  * @description 代理服务地址
@@ -102,6 +103,13 @@ export async function createContract(chainId: Chain['chainId'],
     timestamp: result.contractResult.transaction.payload.timestamp,
     code: result.code,
   });
+  sendMessageToContentScript({
+    operation: 'createUserContract',
+    data: {
+      status: 'ok',
+      timestamp: result.contractResult.transaction.payload.timestamp,
+    },
+  });
 }
 
 /**
@@ -125,6 +133,13 @@ export async function invokeContract(chainId: Chain['chainId'],
     timestamp: result.contractResult.transaction.payload.timestamp,
     code: result.code,
   });
+  sendMessageToContentScript({
+    operation: 'invokeUserContract',
+    data: {
+      status: 'ok',
+      timestamp: result.contractResult.transaction.payload.timestamp,
+    },
+  });
 }
 
 export const accountModeOptions = [
@@ -146,7 +161,7 @@ export const accountModeOptions = [
  * 发布消息到网页的contentScript
  * @see https://developer.chrome.com/docs/extensions/reference/tabs/#method-sendMessage
  */
-export function sendMessageToContentScript(message) {
+export function sendMessageToContentScript(message: ExtensionResponse) {
   chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
     chrome.tabs.sendMessage(tabs[0].id, message);
   });

@@ -77,6 +77,19 @@ chrome.runtime.sendMessage(extensionId, { operation: "installCheck" },
     });
 ```
 
+### 接收插件发送消息
+> 具体logic可根据message消息体进行判断处理。message类型定义，查看src/event-page.ts/ExtensionResponse
+
+```javascript
+  window.addEventListener("message", function (event) {
+    if (event.source != window)
+      return;
+    console.log("Page script received: " + event.data)
+    console.log(event.data)
+  }, false);
+```
+
+
 ### 发送消息给插件
 
 方式如上，具体字段参数见`src/event-page.ts`

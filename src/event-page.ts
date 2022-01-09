@@ -18,6 +18,27 @@ export interface InvokeUserContractRequest {
   body?: InvokeUserContract;
 }
 
+/**
+ * 拓展程序回复网页消息结构
+ */
+export interface ExtensionResponse {
+  /**
+   * @description 记录来自哪个操作的响应
+   */
+  operation: 'installCheck' | 'createUserContract' | 'invokeUserContract',
+  data: {
+    status: 'ok' | 'fail',
+    /**
+     * @description 秒
+     */
+    timestamp?: number;
+    /**
+     * @description 详情
+     */
+    detail?: string;
+  };
+}
+
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   // onMessage must return "true" if response is async.
   let isResponseAsync = false;
@@ -36,7 +57,7 @@ chrome.runtime.onMessageExternal.addListener(
     if (request) {
       if (request.operation === 'installCheck') {
         const manifestData = chrome.runtime.getManifest();
-        sendResponse({ data: { version: manifestData.version } });
+        sendResponse({ data: { version: manifestData.version }, operation: request.operation });
       } else if (request.operation == 'createUserContract'
         || request.operation == 'invokeUserContract') {
         await storageUtils.setTempOperation(request);
@@ -52,7 +73,7 @@ chrome.runtime.onMessageExternal.addListener(
           const existVid = await storageUtils.getWindowId();
           await storageUtils.setWindowId(v.id);
           existVid && chrome.windows.remove(existVid, (res) => {
-            sendResponse({ data: { status: 'ok' } });
+            sendResponse({ data: { status: 'ok' }, operation: request.operation });
           });
         });
       }
