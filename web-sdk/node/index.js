@@ -6,8 +6,8 @@
 import utils from "../utils";
 
 const logger = utils.createLogger('node');
-const hostname = 'http://127.0.0.1:9080';
-const hostname_tls = 'http://127.0.0.1:9081';
+export const proxy_hostname = 'http://127.0.0.1:9080';
+export const proxy_hostname_tls = 'http://127.0.0.1:9081';
 export default class Node {
   constructor(nodeConfigArray, requestTimeout) {
     logger.debug(`Create node pool: ${JSON.stringify(nodeConfigArray, null, 4)}`);
@@ -52,7 +52,7 @@ export default class Node {
         'X-Grpc-ssl-cert': nodeConfig.certFileName, 'X-Grpc-ssl-cert-key': nodeConfig.certKeyFileName
       } : {})
     };
-    client.hostname_ = nodeConfig.tlsEnable ? hostname_tls : hostname;
+    client.hostname_ = nodeConfig.tlsEnable ? proxy_hostname_tls : proxy_hostname;
     return client.sendRequest(request, meta).then((response) => {
       const res = response.toObject();
       console.log('get sendRequest response:', res);

@@ -7,7 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import storageUtils from '../utils/storage';
 import { Account, AccountForm, Chain, ChainForm } from '../utils/interface';
 import { Page } from '../utils/common';
-import { accountModeOptions, pick } from '../utils/utils';
+import { accountModeOptions, pick, uploadCerts } from '../utils/utils';
 import { useChains } from '../utils/hooks';
 
 function ChainNewPage() {
@@ -32,26 +32,30 @@ function ChainNewPage() {
     const values = getValues() as (ChainForm & AccountForm);
     const [userSignKeyFile,
       userSignCrtFile,
-      userTLSKeyFile,
-      userTLSCrtFile,
     ] = await storageUtils.uploadFiles([
       values.userSignKeyFile,
-      values.userSignCrtFile,
-      values.userTLSKeyFile,
-      values.userTLSCrtFile]);
+      values.userSignCrtFile]);
+
     const chain: Chain = {
       ...pick(values, ['chainId', 'chainName', 'nodeIp', 'orgId', 'tlsEnable', 'accountMode']),
-      userTLSKeyFile,
-      userTLSCrtFile,
+      userTLSKeyFile: null,
+      userTLSCrtFile: null,
     };
+    if (chain.tlsEnable) {
+      const { crtFileName, keyFileName } = await uploadCerts(values.userTLSKeyFile, values.userTLSCrtFile);
+      chain.userTLSCrtFile = crtFileName;
+      chain.userTLSKeyFile = keyFileName;
+    }
     const account: Account = {
       userSignKeyFile,
       userSignCrtFile,
       name: values.userSignCrtFile.name,
     };
+
     await Promise.all([
       storageUtils.addChain(chain),
-      storageUtils.addChainAccount(chain.chainId, account)]);
+      storageUtils.addChainAccount(chain.chainId, account),
+    ]);
     navigate('/chains');
   }, []);
 
