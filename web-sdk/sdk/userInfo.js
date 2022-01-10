@@ -21,7 +21,6 @@ export default class UserInfo {
     this.certHash = null;
     this.authType = authType;
     if (authType === AUTH_TYPE.PermissionedWithKey || authType === AUTH_TYPE.Public) {
-      this.authType = authType;
       this.pkByte = loadPublicKeyFromPrivateKey(userSignKeyPath);
     }
   }

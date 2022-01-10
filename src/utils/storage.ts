@@ -131,9 +131,7 @@ export default class storageUtils {
   static async setTempOperation(log: CreateUserContractRequest | InvokeUserContractRequest) {
     console.log('Class: storageUtils, Function: setTempOperation, Line 128, Param: log.body', log.body);
     if ('contractFile' in log.body) {
-      debugger;
       log.body.contractFile = await storageUtils.uploadFile(binaryStringToFile(log.body.contractFile));
-      debugger;
     }
     await chainStore.setItem(`temp_operation`, log);
   }
