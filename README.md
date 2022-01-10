@@ -78,7 +78,7 @@ chrome.runtime.sendMessage(extensionId, { operation: "installCheck" },
 ```
 
 ### 接收插件发送消息
-> 具体logic可根据message消息体进行判断处理。message类型定义，查看src/event-page.ts/ExtensionResponse
+> 具体logic可根据message消息体进行判断处理。message类型定义，查看`src/event-page.ts/ExtensionResponse`
 
 ```javascript
   window.addEventListener("message", function (event) {
