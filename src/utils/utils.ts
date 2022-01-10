@@ -35,14 +35,9 @@ export function omit<T, K extends keyof T>(obj: T, paths: K[] = []): Exclude<T, 
 async function initChainClient(chainId: string, account: Account) {
   let chain = await storageUtils.getChain(chainId);
   const [userSignKeyFile, userSignCrtFile,
-    userTLSKeyFile,
-    userTLSCrtFile,
-    userContractFile,
   ] = await storageUtils.getUploadFiles([
     account.userSignKeyFile,
     account.userSignCrtFile,
-    chain.userTLSKeyFile,
-    chain.userTLSCrtFile,
   ]);
   const chainClient = new Sdk.default.Sdk(
     chain.chainId,
@@ -56,8 +51,8 @@ async function initChainClient(chainId: string, account: Account) {
         ...(
           chain.tlsEnable ? {
             // TLS的需要代理服务处理证书问题，因此需要传文件名参
-            certFileName: userTLSKeyFile.name,
-            certKeyFileName: userTLSCrtFile.name,
+            certFileName: chain.userTLSKeyFile,
+            certKeyFileName: chain.userTLSKeyFile,
           } : {}
         ),
       },
@@ -65,7 +60,7 @@ async function initChainClient(chainId: string, account: Account) {
     30000,
     chain.accountMode,
   );
-  return { chain, userContractFile, chainClient };
+  return { chain, chainClient };
 }
 
 /**
@@ -75,7 +70,7 @@ export async function createContract(chainId: Chain['chainId'],
   account: Account,
   userContract: UserContract) {
   let { chain, chainClient } = await initChainClient(chainId, account);
-  const userContractFile = await storageUtils.getUploadFiles([userContract.contractFile]);
+  const userContractFile = await storageUtils.getUploadFile(userContract.contractFile);
 
   const result = await chainClient.userContractMgr.createUserContract({
     ...userContract,
