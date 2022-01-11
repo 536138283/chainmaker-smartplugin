@@ -6,12 +6,12 @@ import { Chain } from '../utils/interface';
 import { useAccounts, useChains } from '../utils/hooks';
 import { Page } from '../utils/common';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { CreateUserContractRequest, InvokeUserContractRequest } from '../event-page';
+import { CreateUserContractRequest, ExtensionResponse, InvokeUserContractRequest } from '../event-page';
 import { createContract, invokeContract } from '../utils/utils';
 
 function SignaturePage() {
   const location = useLocation();
-  const contractRequest: CreateUserContractRequest | InvokeUserContractRequest = location.state;
+  const contractRequest: (CreateUserContractRequest | InvokeUserContractRequest) & Pick<ExtensionResponse, 'eventId'> = location.state;
   const navigate = useNavigate();
   const {
     control,
@@ -41,9 +41,10 @@ function SignaturePage() {
 
   const onSubmit = useCallback(async () => {
     if (contractRequest.operation === 'createUserContract') {
-      await createContract(selectedChainId, accounts[+selectedAccountIdx], contractRequest.body);
+      await createContract(selectedChainId, accounts[+selectedAccountIdx], contractRequest.body, contractRequest.eventId);
     } else {
-      await invokeContract(selectedChainId, accounts[+selectedAccountIdx], contractRequest.body);
+      await invokeContract(selectedChainId,
+        accounts[+selectedAccountIdx], contractRequest.body, contractRequest.eventId);
     }
     navigate('/tx-logs');
   }, [contractRequest, selectedChainId, accounts, selectedAccountIdx]);

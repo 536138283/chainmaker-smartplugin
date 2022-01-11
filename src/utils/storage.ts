@@ -1,7 +1,7 @@
 import { default as localforage } from 'localforage';
 import { Account, Chain, TxLog } from './interface';
 import { v4 as uuidv4 } from 'uuid';
-import { CreateUserContractRequest, InvokeUserContractRequest } from '../event-page';
+import { CreateUserContractRequest, ExtensionResponse, InvokeUserContractRequest } from '../event-page';
 
 function binaryStringToFile(fileStr: string) {
   const array = new Uint8Array(fileStr.length);
@@ -128,8 +128,9 @@ export default class storageUtils {
    * @description 针对创建合约，需要将文件临时存储
    * @param log
    */
-  static async setTempOperation(log: CreateUserContractRequest | InvokeUserContractRequest) {
-    console.log('Class: storageUtils, Function: setTempOperation, Line 128, Param: log.body', log.body);
+  static async setTempOperation(log: (CreateUserContractRequest | InvokeUserContractRequest) & Pick<ExtensionResponse, 'eventId'>,
+  ) {
+    console.log('Class: storageUtils, Function: setTempOperation, Line 128, Param: log.body', log);
     if ('contractFile' in log.body) {
       log.body.contractFile = await storageUtils.uploadFile(binaryStringToFile(log.body.contractFile));
     }
@@ -140,7 +141,7 @@ export default class storageUtils {
    * @description 拿出来之后就删除DB存储，只能消费一次
    */
   static async getTempOperation() {
-    let item = await chainStore.getItem(`temp_operation`) as unknown as (CreateUserContractRequest | InvokeUserContractRequest);
+    let item = await chainStore.getItem(`temp_operation`) as unknown as (CreateUserContractRequest | InvokeUserContractRequest) & Pick<ExtensionResponse, 'eventId'>;
     if (item) {
       await chainStore.removeItem('temp_operation');
     }

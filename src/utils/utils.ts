@@ -68,7 +68,7 @@ async function initChainClient(chainId: string, account: Account) {
  */
 export async function createContract(chainId: Chain['chainId'],
   account: Account,
-  userContract: UserContract) {
+  userContract: UserContract, eventId: string) {
   let { chain, chainClient } = await initChainClient(chainId, account);
   const userContractFile = await storageUtils.getUploadFile(userContract.contractFile);
 
@@ -102,9 +102,10 @@ export async function createContract(chainId: Chain['chainId'],
   sendMessageToContentScript({
     operation: 'createUserContract',
     data: {
-      status: 'ok',
+      status: 'info',
       timestamp: result.contractResult.transaction.payload.timestamp,
     },
+    eventId,
   });
 }
 
@@ -113,7 +114,9 @@ export async function createContract(chainId: Chain['chainId'],
  */
 export async function invokeContract(chainId: Chain['chainId'],
   account: Account,
-  userContract: InvokeUserContract) {
+  userContract: InvokeUserContract,
+  eventId: string,
+) {
   let { chain, chainClient } = await initChainClient(chainId, account);
 
   const result = await chainClient.callUserContract.invokeUserContract({
@@ -132,9 +135,10 @@ export async function invokeContract(chainId: Chain['chainId'],
   sendMessageToContentScript({
     operation: 'invokeUserContract',
     data: {
-      status: 'ok',
+      status: 'info',
       timestamp: result.contractResult.transaction.payload.timestamp,
     },
+    eventId,
   });
 }
 

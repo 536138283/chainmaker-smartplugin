@@ -89,6 +89,9 @@ chrome.runtime.sendMessage(extensionId, { operation: "installCheck" },
   }, false);
 ```
 
+### 唯一确定一个事件一直收到的消息集
+根据ExtensionResponse.eventId来确定。可以在发起安装合约/部署合约事件时记录事件ID，之后收到消息按照eventId来判断是否是该事件的回复信息。
+
 
 ### 发送消息给插件
 

@@ -26,12 +26,29 @@ export interface ExtensionResponse {
    * @description 记录来自哪个操作的响应
    */
   operation: 'installCheck' | 'createUserContract' | 'invokeUserContract',
+  /**
+   * @description 记录事件ID，比operation更为精细，一个event可以接收多次response返回
+   */
+  eventId: string;
+
   data: {
-    status: 'ok' | 'fail',
+    status: 'info' | 'error' | 'warn',
+    // /**
+    //  * @description 合约名称
+    //  */
+    // contractName?: string;
+    //
+    // /**
+    //  * @description 区块链网络ID
+    //  * 需要注意chainId下contractName需要唯一
+    //  */
+    // chainId?: string;
+
     /**
-     * @description 秒
+     * @description 单位秒
      */
     timestamp?: number;
+
     /**
      * @description 详情
      */
@@ -60,7 +77,8 @@ chrome.runtime.onMessageExternal.addListener(
         sendResponse({ data: { version: manifestData.version }, operation: request.operation });
       } else if (request.operation == 'createUserContract'
         || request.operation == 'invokeUserContract') {
-        await storageUtils.setTempOperation(request);
+        const eventId = Date.now().toString();
+        await storageUtils.setTempOperation({ ...request, eventId: eventId });
         chrome.windows.create({
           url: `popup.html`,
           type: 'popup',
@@ -73,7 +91,7 @@ chrome.runtime.onMessageExternal.addListener(
           const existVid = await storageUtils.getWindowId();
           await storageUtils.setWindowId(v.id);
           existVid && chrome.windows.remove(existVid, (res) => {
-            sendResponse({ data: { status: 'ok' }, operation: request.operation });
+            sendResponse({ data: { status: 'ok' }, operation: request.operation, eventId });
           });
         });
       }

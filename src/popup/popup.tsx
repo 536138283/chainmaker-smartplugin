@@ -10,7 +10,7 @@ import AccountsPage from './accounts-page';
 import AccountNewPage from './account-new-page';
 import SignaturePage from './signature-page';
 import TxLogsPage from './tx-logs-page';
-import { CreateUserContractRequest, InvokeUserContractRequest } from '../event-page';
+import { CreateUserContractRequest, ExtensionResponse, InvokeUserContractRequest } from '../event-page';
 
 export default function Popup() {
   return <div className="popupContainer">
@@ -29,7 +29,7 @@ function CustomRoutes() {
       if (loginRes) {
         if (tempOperationRes) {
           return navigate('/signature', {
-            state: (tempOperationRes as unknown as CreateUserContractRequest | InvokeUserContractRequest),
+            state: (tempOperationRes as unknown as (CreateUserContractRequest | InvokeUserContractRequest) & Pick<ExtensionResponse, 'eventId'>),
           });
         }
         return navigate('/chains');
