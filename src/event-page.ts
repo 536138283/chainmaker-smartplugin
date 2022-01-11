@@ -32,17 +32,10 @@ export interface ExtensionResponse {
   eventId: string;
 
   data: {
-    status: 'info' | 'error' | 'warn' | 'success',
-    // /**
-    //  * @description 合约名称
-    //  */
-    // contractName?: string;
-    //
-    // /**
-    //  * @description 区块链网络ID
-    //  * 需要注意chainId下contractName需要唯一
-    //  */
-    // chainId?: string;
+    /**
+     * @description 如果是done，则为该eventId的最后一条消息，之后不会有任何消息发送
+     */
+    status: 'info' | 'error' | 'warn' | 'success' | 'done',
 
     /**
      * @description 单位秒
@@ -72,12 +65,16 @@ chrome.runtime.onMessageExternal.addListener(
     operation?: 'installCheck'
   } | CreateUserContractRequest | InvokeUserContractRequest, sender, sendResponse) {
     if (request) {
+      const eventId = Date.now().toString();
       if (request.operation === 'installCheck') {
         const manifestData = chrome.runtime.getManifest();
-        sendResponse({ data: { version: manifestData.version }, operation: request.operation });
+        sendResponse({
+          data: { version: manifestData.version, status: 'done' },
+          operation: request.operation,
+          eventId,
+        });
       } else if (request.operation == 'createUserContract'
         || request.operation == 'invokeUserContract') {
-        const eventId = Date.now().toString();
         await storageUtils.setTempOperation({ ...request, eventId: eventId });
         chrome.windows.create({
           url: `popup.html`,
@@ -91,7 +88,7 @@ chrome.runtime.onMessageExternal.addListener(
           const existVid = await storageUtils.getWindowId();
           await storageUtils.setWindowId(v.id);
           existVid && chrome.windows.remove(existVid, (res) => {
-            sendResponse({ data: { status: 'ok' }, operation: request.operation, eventId });
+            sendResponse({ data: { status: 'info' }, operation: request.operation, eventId });
           });
         });
       }
