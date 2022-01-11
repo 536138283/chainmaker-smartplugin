@@ -1,6 +1,7 @@
 // Listen to messages sent from other parts of the extension.
 import storageUtils from './utils/storage';
 import { InvokeUserContract, UserContract } from './utils/interface';
+import { getNowSeconds } from './utils/utils';
 
 /**
  * @description 创建用户合约
@@ -87,9 +88,16 @@ chrome.runtime.onMessageExternal.addListener(
         }, async function (v) {
           const existVid = await storageUtils.getWindowId();
           await storageUtils.setWindowId(v.id);
-          existVid && chrome.windows.remove(existVid, (res) => {
-            sendResponse({ data: { status: 'info' }, operation: request.operation, eventId });
+          sendResponse({
+            data: {
+              status: 'info', detail: request.operation === 'createUserContract' ? '创建合约开始，请选择网络/账户' :
+                '部署合约开始，请选择网络/账户',
+            },
+            operation: request.operation,
+            eventId,
+            timestamp: getNowSeconds(),
           });
+          existVid && chrome.windows.remove(existVid);
         });
       }
     }
