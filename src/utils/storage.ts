@@ -213,4 +213,9 @@ export default class storageUtils {
   static async setSetting(setting: Setting) {
     return await storageUtils.setData('setting', setting, false);
   };
+
+
+  static clearData() {
+    return chainStore.clear();
+  }
 }

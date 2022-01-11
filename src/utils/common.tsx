@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useImperativeHandle, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button, Dropdown, Icon, List, Modal, Select } from 'tea-component';
 import storageUtils from './storage';
@@ -21,6 +21,8 @@ type Page = ({
 
 export function Page({ bordered = true, ...props }: Page) {
   const navigate = useNavigate();
+  const deleteConfirmRef = useRef<typeof ConfirmModal>();
+
   const menus = useMemo<{ id: string; title: string }[]>(() => {
     return [{
       id: 'chains',
@@ -39,16 +41,21 @@ export function Page({ bordered = true, ...props }: Page) {
         title: '设置',
       },
       {
-        id: 'logout',
-        title: '退出',
+        id: 'reset',
+        title: '还原设置',
       },
     ];
   }, []);
   const onMenuClick = useCallback((e, close) => {
     const id = e.target.dataset.id;
-    if (id === 'logout') {
-      storageUtils.logoutLogin().then(res => {
-        navigate('/');
+    if (id === 'reset') {
+      // @ts-ignore
+      deleteConfirmRef.current.show({
+        confirm: () => {
+          storageUtils.clearData().then(() => {
+            navigate('/');
+          });
+        },
       });
     } else {
       navigate(`/${id}`);
@@ -94,6 +101,7 @@ export function Page({ bordered = true, ...props }: Page) {
         props.children
       }
     </main>
+    <ConfirmModal title={'还原设置'} description={'确定还原吗'} ref={deleteConfirmRef}/>
   </>;
 }
 
