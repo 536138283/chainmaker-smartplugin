@@ -18,7 +18,34 @@ const chainStore = localforage.createInstance({
   driver: localforage.INDEXEDDB,
 });
 
+
 export default class storageUtils {
+
+  /**
+   * @description expire单位是秒
+   */
+  static async setData<T>(key: string, data: T, expire: number | false) {
+    await chainStore.setItem(key, {
+      expire: typeof expire === 'number' ? Date.now() + expire * 1000 : expire,
+      data,
+    });
+  }
+
+  static async getData<T>(key: string) {
+    const expireData: {
+      expire: number,
+      data: T
+    } = await chainStore.getItem(key);
+    if (expireData) {
+      if (expireData.expire < Date.now()) {
+        await chainStore.removeItem(key);
+        return null;
+      }
+      return expireData.data;
+    }
+    return null;
+  }
+
 
   /**
    * 添加链
@@ -83,12 +110,25 @@ export default class storageUtils {
   }
 
   static async setLogin(password): Promise<void> {
-    chainStore.setItem('login_token', md5(password));
+    storageUtils.setData('login_token', md5(password), false);
     return;
   }
 
+
   static async getLogin(): Promise<string | null> {
     return chainStore.getItem('login_token');
+  }
+
+  /**
+   * 登录登录活跃状态标志，如果不活跃了，需要重新输入密码激活
+   */
+  static async setLoginUnlock(): Promise<void> {
+    storageUtils.setData('login_unlock', true, 3);
+    return;
+  }
+
+  static async getLoginUnlock(): Promise<string> {
+    return await storageUtils.getData<string>('login_unlock');
   }
 
   static async logoutLogin() {

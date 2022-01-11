@@ -25,7 +25,10 @@ function CustomRoutes() {
 
   useEffect(() => {
     const checkFn = async () => {
-      const [loginRes, tempOperationRes] = await Promise.all([storageUtils.getLogin(), storageUtils.getTempOperation()]);
+      const [loginRes, tempOperationRes, loginUnlock] = await Promise.all([storageUtils.getLogin(),
+        storageUtils.getTempOperation(),
+        storageUtils.getLoginUnlock(),
+      ]);
       if (loginRes) {
         if (tempOperationRes) {
           return navigate('/signature', {
