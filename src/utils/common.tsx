@@ -21,7 +21,6 @@ type Page = ({
 
 export function Page({ bordered = true, ...props }: Page) {
   const navigate = useNavigate();
-  const deleteConfirmRef = useRef<typeof ConfirmModal>();
 
   const menus = useMemo<{ id: string; title: string }[]>(() => {
     return [{
@@ -40,23 +39,12 @@ export function Page({ bordered = true, ...props }: Page) {
         id: 'setting',
         title: '设置',
       },
-      {
-        id: 'reset',
-        title: '还原设置',
-      },
     ];
   }, []);
   const onMenuClick = useCallback((e, close) => {
     const id = e.target.dataset.id;
     if (id === 'reset') {
-      // @ts-ignore
-      deleteConfirmRef.current.show({
-        confirm: () => {
-          storageUtils.clearData().then(() => {
-            navigate('/');
-          });
-        },
-      });
+
     } else {
       navigate(`/${id}`);
     }
@@ -101,7 +89,6 @@ export function Page({ bordered = true, ...props }: Page) {
         props.children
       }
     </main>
-    <ConfirmModal title={'还原设置'} description={'确定还原吗'} ref={deleteConfirmRef}/>
   </>;
 }
 

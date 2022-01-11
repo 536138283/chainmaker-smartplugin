@@ -1,13 +1,16 @@
-import React, { useCallback, useEffect } from 'react';
-import { Page } from '../utils/common';
+import React, { useCallback, useEffect, useRef } from 'react';
+import { ConfirmModal, Page } from '../utils/common';
 import { Button, Form, Input } from 'tea-component';
 import { Controller, useForm } from 'react-hook-form';
 import formUtils from '../utils/form-utils';
 import { Setting } from '../utils/interface';
 import storageUtils from '../utils/storage';
 import { message } from 'tea-component/es';
+import { useNavigate } from 'react-router-dom';
 
 function SettingPage() {
+  const deleteConfirmRef = useRef<typeof ConfirmModal>();
+
   const {
     control,
     formState: { isValidating, isSubmitted, isValid },
@@ -16,6 +19,8 @@ function SettingPage() {
   } = useForm({
     mode: 'onBlur',
   });
+  const navigate = useNavigate();
+
   const handleClick = useCallback(async () => {
     const values = getValues() as Setting;
     storageUtils.setSetting(values);
@@ -27,6 +32,17 @@ function SettingPage() {
   useEffect(() => {
     storageUtils.getSetting().then(res => {
       res && reset(res);
+    });
+  }, []);
+
+  const resetClick = useCallback(() => {
+    // @ts-ignore
+    deleteConfirmRef.current.show({
+      confirm: () => {
+        storageUtils.clearData().then(() => {
+          navigate('/');
+        });
+      },
     });
   }, []);
 
@@ -69,13 +85,14 @@ function SettingPage() {
             </Form.Item>
           )}
         />
+        <Button type={'primary'} className={'btn-lg'} disabled={!isValid} onClick={handleClick}>
+          保存
+        </Button>
       </Form>
+      <hr/>
+      <Button type={'weak'} onClick={resetClick} className={'btn-lg'}>还原设置</Button>
     </div>
-    <footer>
-      <Button type={'primary'} className={'btn-lg'} disabled={!isValid} onClick={handleClick}>
-        保存
-      </Button>
-    </footer>
+    <ConfirmModal title={'还原设置'} description={'确定还原吗'} ref={deleteConfirmRef}/>
   </Page>;
 }
 
