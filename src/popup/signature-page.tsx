@@ -40,13 +40,17 @@ function SignaturePage() {
   }, [accounts]);
 
   const onSubmit = useCallback(async () => {
-    if (contractRequest.operation === 'createUserContract') {
-      await createContract(selectedChainId, accounts[+selectedAccountIdx], contractRequest.body, contractRequest.eventId);
-    } else {
-      await invokeContract(selectedChainId,
-        accounts[+selectedAccountIdx], contractRequest.body, contractRequest.eventId);
+    try {
+      if (contractRequest.operation === 'createUserContract') {
+        await createContract(selectedChainId, accounts[+selectedAccountIdx], contractRequest.body, contractRequest.eventId);
+      } else {
+        await invokeContract(selectedChainId,
+          accounts[+selectedAccountIdx], contractRequest.body, contractRequest.eventId);
+      }
+      navigate('/tx-logs');
+    } catch (e) {
+
     }
-    navigate('/tx-logs');
   }, [contractRequest, selectedChainId, accounts, selectedAccountIdx]);
 
   return <Page showBack={false} bordered={false} className={'signature'}>

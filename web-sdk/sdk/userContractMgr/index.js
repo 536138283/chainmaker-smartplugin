@@ -175,19 +175,21 @@ export default class UserContract {
   }
 
   async getEndorsements(payload, userInfoList) {
-    return Promise.all(userInfoList.map(userInfo => utils.newEndorsement(userInfo.orgID, userInfo.isFullCert,userInfo.authType, userInfo.userSignCertBytes, payload, userInfo.userSignKeyBytes, userInfo.pkByte)));
+    return Promise.all(userInfoList.map(userInfo => utils.newEndorsement(userInfo.orgID, userInfo.isFullCert, userInfo.authType, userInfo.userSignCertBytes, payload, userInfo.userSignKeyBytes, userInfo.pkByte)));
   }
 
   async sendContractManageRequest(payload, endorsers, withSyncResult = false) {
     // 发送txid，等待
-    const result = await this.node.sendPayload(this.userInfo, payload, false, endorsers);
-
-    if (withSyncResult) {
-      const res = await this.callSystemContract.getSyncResult(result.txId);
-      result.contractResult = res;
-      // 块高
-      return result;
+    try {
+      const result = await this.node.sendPayload(this.userInfo, payload, false, endorsers);
+      if (withSyncResult) {
+        const res = await this.callSystemContract.getSyncResult(result.txId);
+        result.contractResult = res;
+        // 块高
+        return result;
+      }
+    } catch (e) {
+      throw e;
     }
-    return result;
   }
 }

@@ -49,27 +49,22 @@ export default class Node {
     const client = this.getClient(nodeAddr);
     const meta = {
       'X-Grpc-node': nodeConfig.nodeAddr, ...(nodeConfig.tlsEnable ? {
-        'X-Grpc-ssl-cert': nodeConfig.certFileName,
-        'X-Grpc-ssl-cert-key': nodeConfig.certKeyFileName
+        'X-Grpc-ssl-cert': nodeConfig.certFileName, 'X-Grpc-ssl-cert-key': nodeConfig.certKeyFileName
       } : {})
     };
     client.hostname_ = nodeConfig.tlsEnable ? this.proxy_hostname_tls : this.proxy_hostname;
     return client.sendRequest(request, meta).then((response) => {
       const res = response.toObject();
       console.log('get sendRequest response:', res);
+      if (res.code !== 0) {
+        throw new Error(res);
+      }
       return res;
     });
   }
 
   async sendPayload(userInfo, payload, srcRes = false, endorsements = [], nodeAddr) {
-    const request = await utils.newRequest(userInfo.orgID,
-      userInfo.userSignCertBytes,
-      userInfo.isFullCert,
-      userInfo.authType,
-      payload,
-      userInfo.userSignKeyBytes,
-      userInfo.pkByte,
-      endorsements);
+    const request = await utils.newRequest(userInfo.orgID, userInfo.userSignCertBytes, userInfo.isFullCert, userInfo.authType, payload, userInfo.userSignKeyBytes, userInfo.pkByte, endorsements);
     return this.sendRequest(request, srcRes, nodeAddr);
   }
 

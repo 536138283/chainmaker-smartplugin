@@ -4,6 +4,7 @@ import * as Sdk from '../../web-sdk';
 import { file2Txt, file2Uint8Array } from '../../web-sdk/glue';
 import { proxy_hostname_tls } from '../../web-sdk/node/index';
 import { ExtensionResponse } from '../event-page';
+import { message } from 'tea-component';
 
 /**
  * @description 代理服务地址
@@ -71,44 +72,68 @@ async function initChainClient(chainId: string, account: Account) {
 export async function createContract(chainId: Chain['chainId'],
   account: Account,
   userContract: UserContract, eventId: string) {
-  let { chain, chainClient } = await initChainClient(chainId, account);
-  const userContractFile = await storageUtils.getUploadFile(userContract.contractFile);
-
-  const result = await chainClient.userContractMgr.createUserContract({
-    ...userContract,
-    contractName: userContract.contractName,
-    contractVersion: userContract.contractVersion,
-    contractFilePath: await file2Uint8Array(userContractFile),
-    runtimeType: userContract.runtimeType,
-    params: userContract.params,
-    userInfoList: [chainClient.userInfo],
-    withSyncResult: true,
-  }) as {
-    code: number;
-    contractResult: {
-      transaction: {
-        payload: {
-          timestamp: number;
-        }
-      }
-    };
-    txId: string;
-  };
-  await storageUtils.addTxLog({
-    txId: result.txId,
-    chainId: chain.chainId,
-    accountName: account.name,
-    timestamp: result.contractResult.transaction.payload.timestamp,
-    code: result.code,
-  });
   sendMessageToContentScript({
     operation: 'createUserContract',
+    eventId,
     data: {
       status: 'info',
-      timestamp: result.contractResult.transaction.payload.timestamp,
+      timestamp: Date.now() / 1000,
+      detail: '正在发起创建合约',
     },
-    eventId,
   });
+  let { chain, chainClient } = await initChainClient(chainId, account);
+  const userContractFile = await storageUtils.getUploadFile(userContract.contractFile);
+  try {
+    const result = await chainClient.userContractMgr.createUserContract({
+      ...userContract,
+      contractName: userContract.contractName,
+      contractVersion: userContract.contractVersion,
+      contractFilePath: await file2Uint8Array(userContractFile),
+      runtimeType: userContract.runtimeType,
+      params: userContract.params,
+      userInfoList: [chainClient.userInfo],
+      withSyncResult: true,
+    }) as {
+      code: number;
+      contractResult: {
+        transaction: {
+          payload: {
+            timestamp: number;
+          }
+        }
+      };
+      txId: string;
+    };
+    await storageUtils.addTxLog({
+      txId: result.txId,
+      chainId: chain.chainId,
+      accountName: account.name,
+      timestamp: result.contractResult.transaction.payload.timestamp,
+      code: result.code,
+    });
+    sendMessageToContentScript({
+      operation: 'createUserContract',
+      data: {
+        status: 'done',
+        timestamp: result.contractResult.transaction.payload.timestamp,
+        detail: '创建合约成功',
+      },
+      eventId,
+    });
+  } catch (e) {
+    message.error({
+      content: '创建合约失败',
+    });
+    sendMessageToContentScript({
+      operation: 'createUserContract',
+      data: {
+        status: 'done',
+        detail: JSON.stringify(e),
+      },
+      eventId,
+    });
+    throw new Error(e);
+  }
 }
 
 /**
