@@ -210,4 +210,4 @@ export function uploadCerts(userTLSKeyFile: File, userTLSCrtFile: File) {
 }
 
 
-export const getNowSeconds = () => Date.now() / 1000;
+export const getNowSeconds = () => Math.ceil(Date.now() / 1000);
