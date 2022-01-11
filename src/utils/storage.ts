@@ -2,6 +2,7 @@ import { default as localforage } from 'localforage';
 import { Account, Chain, TxLog } from './interface';
 import { v4 as uuidv4 } from 'uuid';
 import { CreateUserContractRequest, ExtensionResponse, InvokeUserContractRequest } from '../event-page';
+import md5 from 'md5';
 
 function binaryStringToFile(fileStr: string) {
   const array = new Uint8Array(fileStr.length);
@@ -82,7 +83,7 @@ export default class storageUtils {
   }
 
   static async setLogin(password): Promise<void> {
-    chainStore.setItem('login_token', password);
+    chainStore.setItem('login_token', md5(password));
     return;
   }
 
