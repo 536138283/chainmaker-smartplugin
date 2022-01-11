@@ -33,7 +33,7 @@ export interface ExtensionResponse {
 
   data: {
     /**
-     * @description 如果是done，则为该eventId的最后一条消息，之后不会有任何消息发送
+     * @description 如果是done/error，则为该eventId的最后一条消息，之后不会有任何消息发送
      */
     status: 'info' | 'error' | 'warn' | 'success' | 'done',
 
