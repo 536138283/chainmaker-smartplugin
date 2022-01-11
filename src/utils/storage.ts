@@ -198,10 +198,16 @@ export default class storageUtils {
   }
 
   static async getSetting(): Promise<Setting> {
-    return await storageUtils.getData<Setting>('setting') || Promise.resolve({
-      proxyHostname: 'http://127.0.0.1:9080',
-      proxyHostnameTls: 'http://127.0.0.1:9081',
-    });
+    let setting = await storageUtils.getData<Setting>('setting');
+    if (setting === null) {
+      const initValues = {
+        proxyHostname: 'http://127.0.0.1:9080',
+        proxyHostnameTls: 'http://127.0.0.1:9081',
+      };
+      await storageUtils.setSetting(initValues);
+      return initValues;
+    }
+    return setting;
   };
 
   static async setSetting(setting: Setting) {
