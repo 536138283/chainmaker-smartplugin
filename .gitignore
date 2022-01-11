@@ -12,3 +12,4 @@ deploy/nginx/ssl/*
 
 # 插件打包文件
 dist/chrome-extension-chainmaker.crx
+dist/chrome-extension-chainmaker.zip
