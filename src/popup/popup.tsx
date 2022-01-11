@@ -11,6 +11,7 @@ import AccountNewPage from './account-new-page';
 import SignaturePage from './signature-page';
 import TxLogsPage from './tx-logs-page';
 import { CreateUserContractRequest, ExtensionResponse, InvokeUserContractRequest } from '../event-page';
+import SettingPage from './setting-page';
 
 export default function Popup() {
   return <div className="popupContainer">
@@ -55,6 +56,7 @@ function CustomRoutes() {
           <Route index element={<AccountsPage/>}/>
           <Route path={'new'} element={<AccountNewPage/>}/>
         </Route>
+        <Route path={'setting'} element={<SettingPage/>}/>
       </Routes>
     </div>
   </>;

@@ -21,13 +21,14 @@ class Sdk {
     userSignCertPath,
     nodeConfigArray,
     timeout,
-    authType
+    authType,
+    additionalSetting
   ) {
     if (typeof (chainID) !== 'string') throw new Error(`[chainID] must be string: ${chainID}`);
     this.chainID = chainID;
 
     /* nodeList 是node类的数组 */
-    this.node = new Node(nodeConfigArray, timeout);
+    this.node = new Node(nodeConfigArray, timeout, additionalSetting);
 
     this.userInfo = new UserInfo(orgID, userSignKeyPath, userSignCertPath, authType);
 

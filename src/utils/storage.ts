@@ -1,5 +1,5 @@
 import { default as localforage } from 'localforage';
-import { Account, Chain, TxLog } from './interface';
+import { Account, Chain, Setting, TxLog } from './interface';
 import { v4 as uuidv4 } from 'uuid';
 import { CreateUserContractRequest, ExtensionResponse, InvokeUserContractRequest } from '../event-page';
 import md5 from 'md5';
@@ -196,4 +196,15 @@ export default class storageUtils {
   static async setWindowId(log: number) {
     await chainStore.setItem(`window_id`, log);
   }
-};
+
+  static async getSetting(): Promise<Setting> {
+    return await storageUtils.getData<Setting>('setting') || Promise.resolve({
+      proxyHostname: 'http://127.0.0.1:9080',
+      proxyHostnameTls: 'http://127.0.0.1:9081',
+    });
+  };
+
+  static async setSetting(setting: Setting) {
+    return await storageUtils.setData('setting', setting, false);
+  };
+}

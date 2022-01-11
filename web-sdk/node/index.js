@@ -6,10 +6,8 @@
 import utils from "../utils";
 
 const logger = utils.createLogger('node');
-export const proxy_hostname = 'http://127.0.0.1:9080';
-export const proxy_hostname_tls = 'http://127.0.0.1:9081';
 export default class Node {
-  constructor(nodeConfigArray, requestTimeout) {
+  constructor(nodeConfigArray, requestTimeout, additionalSetting) {
     logger.debug(`Create node pool: ${JSON.stringify(nodeConfigArray, null, 4)}`);
     if (!requestTimeout) this.requestTimeout = 30000; else this.requestTimeout = requestTimeout;
     this.client = {};
@@ -29,6 +27,8 @@ export default class Node {
     this.clientNum = this.addrArray.length;
     this.clientIndex = 0;
     this.nodeConfigArray = nodeConfigArray;
+    this.proxy_hostname = additionalSetting.proxyHostname;
+    this.proxy_hostname_tls = additionalSetting.proxyHostnameTls;
   }
 
   // 暂时先轮着用
@@ -53,12 +53,10 @@ export default class Node {
         'X-Grpc-ssl-cert-key': nodeConfig.certKeyFileName
       } : {})
     };
-    client.hostname_ = nodeConfig.tlsEnable ? proxy_hostname_tls : proxy_hostname;
+    client.hostname_ = nodeConfig.tlsEnable ? this.proxy_hostname_tls : this.proxy_hostname;
     return client.sendRequest(request, meta).then((response) => {
       const res = response.toObject();
       console.log('get sendRequest response:', res);
-      // if (res.code !== 0) {
-      // }
       return res;
     });
   }

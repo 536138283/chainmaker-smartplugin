@@ -35,6 +35,10 @@ export function Page({ bordered = true, ...props }: Page) {
         title: '签名记录',
       },
       {
+        id: 'setting',
+        title: '设置',
+      },
+      {
         id: 'logout',
         title: '退出',
       },

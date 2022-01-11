@@ -34,6 +34,7 @@ export function omit<T, K extends keyof T>(obj: T, paths: K[] = []): Exclude<T, 
  */
 async function initChainClient(chainId: string, account: Account) {
   let chain = await storageUtils.getChain(chainId);
+  let setting = await storageUtils.getSetting();
   const [userSignKeyFile, userSignCrtFile,
   ] = await storageUtils.getUploadFiles([
     account.userSignKeyFile,
@@ -59,6 +60,7 @@ async function initChainClient(chainId: string, account: Account) {
     ],
     30000,
     chain.accountMode,
+    pick(setting, ['proxyHostname', 'proxyHostnameTls']),
   );
   return { chain, chainClient };
 }
