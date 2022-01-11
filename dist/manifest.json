@@ -15,7 +15,8 @@
     "128": "icon128.png"
   },
   "permissions": [
-    "storage"
+    "storage",
+    "tabs"
   ],
   "externally_connectable": {
     "matches": [

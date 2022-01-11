@@ -2,7 +2,6 @@ import { Account, Chain, InvokeUserContract, UserContract } from './interface';
 import storageUtils from './storage';
 import * as Sdk from '../../web-sdk';
 import { file2Txt, file2Uint8Array } from '../../web-sdk/glue';
-import { proxy_hostname_tls } from '../../web-sdk/node/index';
 import { ExtensionResponse } from '../event-page';
 import { message } from 'tea-component';
 
@@ -192,8 +191,9 @@ export function sendMessageToContentScript(message: ExtensionResponse) {
 
 export function uploadCerts(userTLSKeyFile: File, userTLSCrtFile: File) {
   return new Promise<{ crtFileName: string; keyFileName: string }>(async (resolve, reject) => {
+    const setting = await storageUtils.getSetting();
     const xhr = new XMLHttpRequest();
-    xhr.open('post', `${proxy_hostname_tls}/upload-cert`, true);
+    xhr.open('post', `${setting.proxyHostnameTls}/upload-cert`, true);
     xhr.setRequestHeader('content-type', 'application/json');
     xhr.send(JSON.stringify({
       crtFile: await file2Txt(userTLSCrtFile),

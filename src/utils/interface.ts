@@ -106,7 +106,9 @@ export interface TxLog {
   code: number;
 }
 
-
+/**
+ * @description 插件设置
+ */
 export interface Setting {
   proxyHostname: string;
   proxyHostnameTls: string;
