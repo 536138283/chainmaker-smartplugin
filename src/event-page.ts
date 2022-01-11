@@ -32,7 +32,7 @@ export interface ExtensionResponse {
   eventId: string;
 
   data: {
-    status: 'info' | 'error' | 'warn',
+    status: 'info' | 'error' | 'warn' | 'success',
     // /**
     //  * @description 合约名称
     //  */
