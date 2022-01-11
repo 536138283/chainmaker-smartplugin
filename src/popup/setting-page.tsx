@@ -92,6 +92,9 @@ function SettingPage() {
       <hr/>
       <Button type={'weak'} onClick={resetClick} className={'btn-lg'}>还原设置</Button>
     </div>
+    <footer>
+      v{chrome.runtime.getManifest().version}
+    </footer>
     <ConfirmModal title={'还原设置'} description={'确定还原吗'} ref={deleteConfirmRef}/>
   </Page>;
 }
