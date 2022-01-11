@@ -148,10 +148,6 @@ export const accountModeOptions = [
     value: 'PermissionedWithCert',
   },
   {
-    text: 'PermissionedWithKey',
-    value: 'PermissionedWithKey',
-  },
-  {
     text: 'Public',
     value: 'Public',
   },

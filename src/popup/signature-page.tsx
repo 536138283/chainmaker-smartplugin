@@ -51,10 +51,6 @@ function SignaturePage() {
 
   return <Page showBack={false} bordered={false} className={'signature'}>
     <img className={'login-img'} src={'./logo.png'} alt={''}/>
-    <div className={'tip mt-1n'}>
-      <img src={'/connected-icon.svg'}/>
-      已连接
-    </div>
     <Form layout={'vertical'}>
       <Form.Item
         label="待签名信息">

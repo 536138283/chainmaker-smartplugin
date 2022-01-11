@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect } from 'react';
 import { Button, Form, Input, Select, Switch } from 'tea-component';
 import { Controller, useForm, useWatch } from 'react-hook-form';
-import formUtils from '../utils/form-utils';
+import formUtils, { Validator } from '../utils/form-utils';
 import { UploadFile } from '../utils/upload-file';
 import { useNavigate } from 'react-router-dom';
 import storageUtils from '../utils/storage';
@@ -81,8 +81,8 @@ function ChainNewPage() {
               isValidating,
               isSubmitted,
             })}
+            message={fieldState.error?.message}
             label="区块链网络名称"
-
           >
             <Input
               size={'full'}
@@ -95,11 +95,12 @@ function ChainNewPage() {
         control={control}
         rules={{
           validate: (value) => {
-            if (chains.some(item => item.chainId === value)) {
-              return '已经添加过该链';
+            const validateRes = Validator.validateChainId(value);
+            if (validateRes) {
+              return validateRes;
             }
-            if (!value?.trim()) {
-              return '请输入';
+            if (chains.some(item => item.chainId === value)) {
+              return '已添加过该链';
             }
           },
         }}
@@ -124,7 +125,7 @@ function ChainNewPage() {
       <Controller
         control={control}
         rules={{
-          required: '请输入',
+          validate: Validator.validateOrgId,
         }}
         name="orgId"
         render={({ field, fieldState }) => (
@@ -134,6 +135,7 @@ function ChainNewPage() {
               isValidating,
               isSubmitted,
             })}
+            message={fieldState.error?.message}
             label="组织ID"
           >
             <Input
@@ -156,6 +158,7 @@ function ChainNewPage() {
               isValidating,
               isSubmitted,
             })}
+            message={fieldState.error?.message}
             label="账户模式">
             <Select
               size={'full'}
@@ -224,7 +227,7 @@ function ChainNewPage() {
       } <Controller
       control={control}
       rules={{
-        required: '请输入',
+        validate: Validator.validateNodeIP,
       }}
       name="nodeIp"
       render={({ field, fieldState }) => (
@@ -234,8 +237,8 @@ function ChainNewPage() {
             isValidating,
             isSubmitted,
           })}
+          message={fieldState.error?.message}
           label="节点IP和端口"
-
         >
           <Input
             size={'full'}
