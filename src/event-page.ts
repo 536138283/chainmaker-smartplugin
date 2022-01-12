@@ -66,6 +66,7 @@ chrome.runtime.onMessageExternal.addListener(
     operation?: 'installCheck'
   } | CreateUserContractRequest | InvokeUserContractRequest, sender, sendResponse) {
     if (request) {
+      await storageUtils.setActiveTabId(sender.tab.id);
       const eventId = Date.now().toString();
       if (request.operation === 'installCheck') {
         const manifestData = chrome.runtime.getManifest();

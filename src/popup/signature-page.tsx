@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo } from 'react';
 import { Button, Form, Input, Select } from 'tea-component';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import formUtils from '../utils/form-utils';
@@ -7,7 +7,7 @@ import { useAccounts, useChains } from '../utils/hooks';
 import { Page } from '../utils/common';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { CreateUserContractRequest, ExtensionResponse, InvokeUserContractRequest } from '../event-page';
-import { createContract, invokeContract } from '../utils/utils';
+import { createContract, getNowSeconds, invokeContract, sendMessageToContentScript } from '../utils/utils';
 
 function SignaturePage() {
   const location = useLocation();
@@ -52,6 +52,18 @@ function SignaturePage() {
 
     }
   }, [contractRequest, selectedChainId, accounts, selectedAccountIdx]);
+
+  useEffect(() => {
+    sendMessageToContentScript({
+      operation: 'createUserContract',
+      eventId: 'xxxxx',
+      data: {
+        status: 'error',
+        timestamp: getNowSeconds(),
+        detail: 'xxxxxxx',
+      },
+    });
+  }, []);
 
   return <Page showBack={false} bordered={false} className={'signature'}>
     <img className={'login-img'} src={'./logo.png'} alt={''}/>

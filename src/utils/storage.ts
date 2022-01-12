@@ -171,7 +171,6 @@ export default class storageUtils {
    */
   static async setTempOperation(log: (CreateUserContractRequest | InvokeUserContractRequest) & Pick<ExtensionResponse, 'eventId'>,
   ) {
-    console.log('Class: storageUtils, Function: setTempOperation, Line 128, Param: log.body', log);
     if ('contractFile' in log.body) {
       log.body.contractFile = await storageUtils.uploadFile(binaryStringToFile(log.body.contractFile));
     }
@@ -195,6 +194,14 @@ export default class storageUtils {
 
   static async setWindowId(log: number) {
     await chainStore.setItem(`window_id`, log);
+  }
+
+  static async setActiveTabId(tabId: number) {
+    await chainStore.setItem(`active_tab_id`, tabId);
+  }
+
+  static async getActiveTabId() {
+    return (await chainStore.getItem(`active_tab_id`)) as number;
   }
 
   static async getSetting(): Promise<Setting> {
