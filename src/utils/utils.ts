@@ -185,7 +185,6 @@ export const accountModeOptions = [
  */
 export function sendMessageToContentScript(message: ExtensionResponse) {
   storageUtils.getActiveTabId().then(tabId => {
-    console.log('Class: sendMessageToContentScript, Function: , Line 188, Param: ', tabId);
     chrome.tabs.sendMessage(tabId, message);
   });
 }
