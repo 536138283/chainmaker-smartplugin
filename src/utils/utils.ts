@@ -76,7 +76,7 @@ export async function createContract(chainId: Chain['chainId'],
     eventId,
     data: {
       status: 'info',
-      timestamp: Date.now() / 1000,
+      timestamp: getNowSeconds(),
       detail: '正在发起创建合约',
     },
   });
