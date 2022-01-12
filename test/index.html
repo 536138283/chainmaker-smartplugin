@@ -88,7 +88,6 @@
   window.addEventListener("message", function (event) {
     if (event.source !== window)
       return;
-    console.log("Page script received: " + event.data)
     console.log(event.data)
   }, false);
 </script>

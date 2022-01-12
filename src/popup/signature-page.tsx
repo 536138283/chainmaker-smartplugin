@@ -53,18 +53,6 @@ function SignaturePage() {
     }
   }, [contractRequest, selectedChainId, accounts, selectedAccountIdx]);
 
-  useEffect(() => {
-    sendMessageToContentScript({
-      operation: 'createUserContract',
-      eventId: 'xxxxx',
-      data: {
-        status: 'error',
-        timestamp: getNowSeconds(),
-        detail: 'xxxxxxx',
-      },
-    });
-  }, []);
-
   return <Page showBack={false} bordered={false} className={'signature'}>
     <img className={'login-img'} src={'./logo.png'} alt={''}/>
     <Form layout={'vertical'}>
