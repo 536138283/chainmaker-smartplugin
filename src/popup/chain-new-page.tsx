@@ -22,7 +22,7 @@ function ChainNewPage() {
     mode: 'onBlur',
     defaultValues: {
       tlsEnable: true,
-      accountMode: 'PermissionedWithCert',
+      accountMode: 'permissionedWithCert',
     } as any,
   });
   const navigate = useNavigate();
@@ -197,7 +197,7 @@ function ChainNewPage() {
         )}
       />
       {
-        accountMode === 'PermissionedWithCert' &&
+        accountMode === 'permissionedWithCert' &&
         <Controller
           control={control}
           rules={{
@@ -249,7 +249,7 @@ function ChainNewPage() {
       )}
     />
       {
-        accountMode === 'PermissionedWithCert' &&
+        accountMode === 'permissionedWithCert' &&
         <Controller
           control={control}
           name="tlsEnable"
@@ -265,7 +265,7 @@ function ChainNewPage() {
           )}
         />
       } {
-      accountMode === 'PermissionedWithCert' && tlsEnable && <>
+      accountMode === 'permissionedWithCert' && tlsEnable && <>
         <Controller
           control={control}
           rules={{
