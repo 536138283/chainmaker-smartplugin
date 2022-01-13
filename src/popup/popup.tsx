@@ -12,6 +12,9 @@ import SignaturePage from './signature-page';
 import TxLogsPage from './tx-logs-page';
 import { CreateUserContractRequest, ExtensionResponse, InvokeUserContractRequest } from '../event-page';
 import SettingPage from './setting-page';
+import LoginLockPage from './lock-page';
+
+chrome.runtime.connect({ name: 'popup' });
 
 export default function Popup() {
   return <div className="popupContainer">
@@ -26,11 +29,17 @@ function CustomRoutes() {
 
   useEffect(() => {
     const checkFn = async () => {
-      const [loginRes, tempOperationRes, loginUnlock] = await Promise.all([storageUtils.getLogin(),
+      const [loginRes, tempOperationRes, loginLifeRes] = await Promise.all([
+        storageUtils.getLogin(),
         storageUtils.getTempOperation(),
-        storageUtils.getLoginUnlock(),
+        storageUtils.getLoginLife(),
       ]);
       if (loginRes) {
+        if (!loginLifeRes) {
+          return navigate('/login-lock', {
+            state: (tempOperationRes as unknown as (CreateUserContractRequest | InvokeUserContractRequest) & Pick<ExtensionResponse, 'eventId'>),
+          });
+        }
         if (tempOperationRes) {
           return navigate('/signature', {
             state: (tempOperationRes as unknown as (CreateUserContractRequest | InvokeUserContractRequest) & Pick<ExtensionResponse, 'eventId'>),
@@ -45,6 +54,7 @@ function CustomRoutes() {
     <div className={'content'}>
       <Routes>
         <Route index element={<LoginPage/>}/>
+        <Route path={'login-lock'} element={<LoginLockPage/>}/>
         <Route path={'signature'} element={<SignaturePage/>}/>
         <Route path={'tx-logs'} element={<TxLogsPage/>}/>
         <Route path={'chains'}>

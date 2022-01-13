@@ -112,6 +112,10 @@ export interface TxLog {
 export interface Setting {
   proxyHostname: string;
   proxyHostnameTls: string;
+  /**
+   * @description 锁屏周期
+   */
+  lockLife: number;
 }
 
 

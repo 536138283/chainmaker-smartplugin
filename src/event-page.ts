@@ -104,3 +104,16 @@ chrome.runtime.onMessageExternal.addListener(
     }
     return true;
   });
+
+
+chrome.runtime.onConnect.addListener(function (port) {
+  if (port.name === 'popup') {
+    port.onDisconnect.addListener(async function () {
+      const login = await storageUtils.getLogin();
+      if (login) {
+        storageUtils.setLoginLife();
+      }
+      console.log('popup has been closed');
+    });
+  }
+});

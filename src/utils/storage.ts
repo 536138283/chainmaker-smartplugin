@@ -18,6 +18,11 @@ const chainStore = localforage.createInstance({
   driver: localforage.INDEXEDDB,
 });
 
+const initSettingValues = {
+  proxyHostname: 'http://127.0.0.1:9080',
+  proxyHostnameTls: 'http://127.0.0.1:9081',
+  lockLife: 10,
+};
 
 export default class storageUtils {
 
@@ -109,6 +114,9 @@ export default class storageUtils {
     return chainStore.removeItem(`file_${id}`);
   }
 
+  /**
+   * 登录信息
+   */
   static async setLogin(password): Promise<void> {
     storageUtils.setData('login_token', md5(password), false);
     return;
@@ -120,15 +128,16 @@ export default class storageUtils {
   }
 
   /**
-   * 登录登录活跃状态标志，如果不活跃了，需要重新输入密码激活
+   * 用户关闭了插件，处于不活跃状态时，记录该时间，重新唤起插件，过期了，则需要重新输入密码激活
    */
-  static async setLoginUnlock(): Promise<void> {
-    storageUtils.setData('login_unlock', true, 3);
+  static async setLoginLife(): Promise<void> {
+    const setting = await storageUtils.getSetting();
+    storageUtils.setData('login_life', true, setting.lockLife);
     return;
   }
 
-  static async getLoginUnlock(): Promise<string> {
-    return await storageUtils.getData<string>('login_unlock');
+  static async getLoginLife(): Promise<string> {
+    return await storageUtils.getData<string>('login_life');
   }
 
   static async logoutLogin() {
@@ -207,12 +216,8 @@ export default class storageUtils {
   static async getSetting(): Promise<Setting> {
     let setting = await storageUtils.getData<Setting>('setting');
     if (setting === null) {
-      const initValues = {
-        proxyHostname: 'http://127.0.0.1:9080',
-        proxyHostnameTls: 'http://127.0.0.1:9081',
-      };
-      await storageUtils.setSetting(initValues);
-      return initValues;
+      await storageUtils.setSetting(initSettingValues);
+      return initSettingValues;
     }
     return setting;
   };
