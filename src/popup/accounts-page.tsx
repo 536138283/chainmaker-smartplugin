@@ -60,9 +60,10 @@ function AccountsPage() {
               disabled={chainSelected === null}>添加链账户</Button>
     </footer>
     <ConfirmModal title={'删除确认'}
-                  description={'删除链账号后，将无法使用该账号进行交易签名，请确认是否删除该账号。'}
                   ref={deleteConfirmRef}
-    />
+    >
+      {'删除链账号后，将无法使用该账号进行交易签名，请确认是否删除该账号。'}
+    </ConfirmModal>
   </Page>;
 }
 

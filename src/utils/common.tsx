@@ -1,8 +1,10 @@
 import React, { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, Dropdown, Icon, List, Modal, Select } from 'tea-component';
+import { Button, Dropdown, Form, Icon, Input, List, message, Modal, Select } from 'tea-component';
 import storageUtils from './storage';
 import { Chain } from './interface';
+import { Controller, useForm } from 'react-hook-form';
+import md5 from 'md5';
 
 type Page = ({
   showBack: false;
@@ -92,9 +94,9 @@ export function Page({ bordered = true, ...props }: Page) {
   </>;
 }
 
-function ConfirmModalComponent({ title, description }: {
+function ConfirmModalComponent({ title, children }: {
   title: string;
-  description: string;
+  children: React.ReactNode;
 }, ref) {
   const [visible, setVisible] = useState(false);
   const [conf, setConf] = useState<{
@@ -122,7 +124,7 @@ function ConfirmModalComponent({ title, description }: {
   }, [conf]);
 
   return <Modal visible={visible} caption={title} onClose={onCancel} disableCloseIcon>
-    <Modal.Body>{description} </Modal.Body>
+    <Modal.Body>{children} </Modal.Body>
     <Modal.Footer>
       <Button type="primary" onClick={onConfirm}>
         确定
@@ -174,3 +176,58 @@ export function ChainSelector({ onChange }: {
   />;
 
 }
+
+/**
+ * 签名确认组件，用户输入密码正确后可以继续执行
+ */
+export const SignatureConfirmModalContainer = ({}, ref) => {
+  const signatureConfirmRef = useRef();
+
+  const {
+    control,
+    getValues,
+  } = useForm({
+    mode: 'onBlur',
+  });
+  useImperativeHandle(ref, () => ({
+    show: (p: {
+      close?: () => void;
+      confirm?: () => void;
+    }) => {
+      // @ts-ignore
+      signatureConfirmRef.current.show({
+        confirm: async () => {
+          let realPass = await storageUtils.getLogin();
+          if (md5(getValues()['password']) !== realPass) {
+            message.error({
+              content: '密码错误',
+            });
+            return;
+          }
+          p.confirm();
+        },
+      });
+    },
+  }));
+  return <ConfirmModal ref={signatureConfirmRef} title={'签名确认'}>
+    <Form layout={'vertical'} className={'tea-mt-5n'}>
+      <Controller control={control}
+                  rules={{
+                    required: '请输入',
+                    validate: (password: string) => {
+                      if (!password || !password.length) {
+                        return '请输入密码';
+                      }
+                    },
+                  }}
+                  name="password"
+                  render={({ field, fieldState }) =>
+                    <Form.Item label={'密码后继续执行'} message={fieldState.error?.message}>
+                      <Input type={'password'}
+                             {...field}/>
+                    </Form.Item>
+                  }/>
+    </Form>
+  </ConfirmModal>;
+};
+export const SignatureConfirmModal = React.forwardRef(SignatureConfirmModalContainer);

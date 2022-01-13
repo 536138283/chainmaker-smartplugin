@@ -111,7 +111,11 @@ function SettingPage() {
     <footer>
       v{chrome.runtime.getManifest().version}
     </footer>
-    <ConfirmModal title={'还原设置'} description={'确定还原吗'} ref={deleteConfirmRef}/>
+    <ConfirmModal title={'还原设置'} ref={deleteConfirmRef}>
+      {
+        '确定还原吗'
+      }
+    </ConfirmModal>
   </Page>;
 }
 

@@ -54,9 +54,10 @@ function ChainsPage() {
       <Button onClick={gotoClick} className={'btn-lg'} type={'primary'}>添加区块链网络</Button>
     </footer>
     <ConfirmModal title={'删除确认'}
-                  description={'删除区块链网络后，将同步删除该区块链对应的链账户信息，请确定是否要删除该网络。'}
                   ref={deleteConfirmRef}
-    />
+    >
+      {'删除区块链网络后，将同步删除该区块链对应的链账户信息，请确定是否要删除该网络。'}
+    </ConfirmModal>
   </Page>;
 }
 

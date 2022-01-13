@@ -1,13 +1,13 @@
-import React, { useCallback, useEffect, useMemo } from 'react';
+import React, { useCallback, useMemo, useRef } from 'react';
 import { Button, Form, Input, Select } from 'tea-component';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import formUtils from '../utils/form-utils';
 import { Chain } from '../utils/interface';
 import { useAccounts, useChains } from '../utils/hooks';
-import { Page } from '../utils/common';
+import { Page, SignatureConfirmModal } from '../utils/common';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { CreateUserContractRequest, ExtensionResponse, InvokeUserContractRequest } from '../event-page';
-import { createContract, getNowSeconds, invokeContract, sendMessageToContentScript } from '../utils/utils';
+import { createContract, invokeContract } from '../utils/utils';
 
 function SignaturePage() {
   const location = useLocation();
@@ -39,19 +39,24 @@ function SignaturePage() {
     }));
   }, [accounts]);
 
-  const onSubmit = useCallback(async () => {
-    try {
-      if (contractRequest.operation === 'createUserContract') {
-        await createContract(selectedChainId, accounts[+selectedAccountIdx], contractRequest.body, contractRequest.eventId);
-      } else {
-        await invokeContract(selectedChainId,
-          accounts[+selectedAccountIdx], contractRequest.body, contractRequest.eventId);
-      }
-      navigate('/tx-logs');
-    } catch (e) {
+  const signatureConfirmRef = useRef();
 
-    }
-  }, [contractRequest, selectedChainId, accounts, selectedAccountIdx]);
+  const onSubmit = useCallback(() =>
+    // @ts-ignore
+    signatureConfirmRef.current.show({
+      confirm: async () => {
+        try {
+          if (contractRequest.operation === 'createUserContract') {
+            await createContract(selectedChainId, accounts[+selectedAccountIdx], contractRequest.body, contractRequest.eventId);
+          } else {
+            await invokeContract(selectedChainId,
+              accounts[+selectedAccountIdx], contractRequest.body, contractRequest.eventId);
+          }
+          navigate('/tx-logs');
+        } catch (e) {
+        }
+      },
+    }), [contractRequest, selectedChainId, accounts, selectedAccountIdx]);
 
   return <Page showBack={false} bordered={false} className={'signature'}>
     <img className={'login-img'} src={'./logo.png'} alt={''}/>
@@ -124,8 +129,10 @@ function SignaturePage() {
         产品使用说明
       </div>
     </footer>
+    <SignatureConfirmModal ref={signatureConfirmRef}/>
   </Page>;
 }
 
 export default SignaturePage;
+
 
