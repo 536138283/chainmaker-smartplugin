@@ -50,7 +50,7 @@ function LoginLockPage() {
                   name="password"
                   render={({ field, fieldState }) =>
                     <Form.Item label={'登录密码'} message={fieldState.error?.message}>
-                      <Input type={'password'}
+                      <Input type={'password'} onPressEnter={onClick}
                              {...field}/>
                     </Form.Item>
                   }/>

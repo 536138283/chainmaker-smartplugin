@@ -189,6 +189,7 @@ export const SignatureConfirmModalContainer = ({}, ref) => {
   } = useForm({
     mode: 'onBlur',
   });
+
   useImperativeHandle(ref, () => ({
     show: (p: {
       close?: () => void;
@@ -223,8 +224,7 @@ export const SignatureConfirmModalContainer = ({}, ref) => {
                   name="password"
                   render={({ field, fieldState }) =>
                     <Form.Item label={'密码后继续执行'} message={fieldState.error?.message}>
-                      <Input type={'password'}
-                             {...field}/>
+                      <Input type={'password'}{...field}/>
                     </Form.Item>
                   }/>
     </Form>
