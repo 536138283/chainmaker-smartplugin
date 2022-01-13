@@ -41,8 +41,8 @@ function LoginPage() {
                   name="password"
                   render={({ field, fieldState }) =>
                     <Form.Item label={'登录密码'} message={fieldState.error?.message}>
-                      <Input.Password placeholder={'请输入6-16位字母和数字组合'} rules={false}
-                                      {...field}/>
+                      <Input placeholder={'请输入6-16位字母和数字组合'} type={'password'}
+                             {...field}/>
                     </Form.Item>
                   }/>
       <Controller control={control} rules={{
@@ -59,7 +59,7 @@ function LoginPage() {
                   name="confirmPassword"
                   render={({ field, fieldState }) =>
                     <Form.Item label={'确认密码'} message={fieldState.error?.message}>
-                      <Input.Password rules={false}  {...field}/>
+                      <Input type={'password'} {...field}/>
                     </Form.Item>
                   }/>
     </Form>

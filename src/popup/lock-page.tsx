@@ -11,7 +11,8 @@ function LoginLockPage() {
   const tempOperationRes = location.state;
 
   const onClick = useCallback(async () => {
-    if (md5(getValues()['password']) !== await storageUtils.getLogin()) {
+    let realPass = await storageUtils.getLogin();
+    if (md5(getValues()['password']) !== realPass) {
       message.error({
         content: '密码错误',
       });
@@ -49,8 +50,8 @@ function LoginLockPage() {
                   name="password"
                   render={({ field, fieldState }) =>
                     <Form.Item label={'登录密码'} message={fieldState.error?.message}>
-                      <Input.Password rules={false}
-                                      {...field}/>
+                      <Input type={'password'}
+                             {...field}/>
                     </Form.Item>
                   }/>
     </Form>
