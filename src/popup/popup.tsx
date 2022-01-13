@@ -37,12 +37,12 @@ function CustomRoutes() {
       if (loginRes) {
         if (!loginLifeRes) {
           return navigate('/login-lock', {
-            state: (tempOperationRes as unknown as (CreateUserContractRequest | InvokeUserContractRequest) & Pick<ExtensionResponse, 'eventId'>),
+            state: tempOperationRes,
           });
         }
         if (tempOperationRes) {
           return navigate('/signature', {
-            state: (tempOperationRes as unknown as (CreateUserContractRequest | InvokeUserContractRequest) & Pick<ExtensionResponse, 'eventId'>),
+            state: tempOperationRes,
           });
         }
         return navigate('/chains');

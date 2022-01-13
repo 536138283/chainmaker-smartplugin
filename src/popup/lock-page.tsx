@@ -1,18 +1,28 @@
 import React, { useCallback } from 'react';
-import { Button, Form, Input } from 'tea-component';
+import { Button, Form, Input, message } from 'tea-component';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Controller, useForm } from 'react-hook-form';
 import storageUtils from '../utils/storage';
+import md5 from 'md5';
 
 function LoginLockPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const tempState = location.state;
+  const tempOperationRes = location.state;
 
-  const onClick = useCallback(() => {
-    storageUtils.setLogin(getValues()['password']).then(() => {
-      navigate('/chains');
-    });
+  const onClick = useCallback(async () => {
+    if (md5(getValues()['password']) !== await storageUtils.getLogin()) {
+      message.error({
+        content: '密码错误',
+      });
+      return;
+    }
+    if (tempOperationRes) {
+      return navigate('/signature', {
+        state: tempOperationRes,
+      });
+    }
+    navigate('/chains');
   }, []);
 
   const {
@@ -34,11 +44,6 @@ function LoginLockPage() {
                       if (!password || !password.length) {
                         return '请输入密码';
                       }
-                      const exp = /^[A-Za-z0-9]{6,16}$/;
-                      if (!exp.test(password)) {
-                        return '请输入6-16位字母和数字组合';
-                      }
-                      return undefined;
                     },
                   }}
                   name="password"
