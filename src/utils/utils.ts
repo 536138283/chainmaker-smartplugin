@@ -156,28 +156,44 @@ export async function invokeContract(chainId: Chain['chainId'],
   eventId: string,
 ) {
   let { chain, chainClient } = await initChainClient(chainId, account);
-
-  const result = await chainClient.callUserContract.invokeUserContract({
-    contractName: userContract.contractName,
-    params: userContract.params,
-    method: userContract.method,
-    withSyncResult: true,
-  });
-  await storageUtils.addTxLog({
-    txId: result.txId,
-    chainId: chain.chainId,
-    accountName: account.name,
-    timestamp: result.contractResult.transaction.payload.timestamp,
-    code: result.code,
-  });
-  sendMessageToContentScript({
-    operation: 'invokeUserContract',
-    data: {
-      status: 'info',
+  try {
+    const result = await chainClient.callUserContract.invokeUserContract({
+      contractName: userContract.contractName,
+      params: userContract.params,
+      method: userContract.method,
+      withSyncResult: true,
+    });
+    const code = result.contractResult.transaction.result.code;
+    await storageUtils.addTxLog({
+      txId: result.txId,
+      chainId: chain.chainId,
+      accountName: account.name,
       timestamp: result.contractResult.transaction.payload.timestamp,
-    },
-    eventId,
-  });
+      code,
+    });
+    sendMessageToContentScript({
+      operation: 'invokeUserContract',
+      data: {
+        status: code === 0 ? 'done' : 'error',
+        timestamp: result.contractResult.transaction.payload.timestamp,
+        detail: code === 0 ? '发起上链成功' : result.contractResult.transaction.result.contractResult.message,
+      },
+      eventId,
+    });
+  } catch (e) {
+    message.error({
+      content: '发起上链失败',
+    });
+    sendMessageToContentScript({
+      operation: 'invokeUserContract',
+      data: {
+        status: 'done',
+        detail: JSON.stringify(e),
+      },
+      eventId,
+    });
+    throw new Error(e);
+  }
 }
 
 export const accountModeOptions = [
