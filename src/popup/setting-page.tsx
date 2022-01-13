@@ -1,16 +1,15 @@
-import React, { useCallback, useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ConfirmModal, Page } from '../utils/common';
 import { Button, Form, Input } from 'tea-component';
 import { Controller, useForm } from 'react-hook-form';
 import formUtils from '../utils/form-utils';
 import { Setting } from '../utils/interface';
-import storageUtils from '../utils/storage';
-import { message } from 'tea-component/es';
+import storageUtils, { initSettingValues } from '../utils/storage';
+import { InputNumber, message } from 'tea-component/es';
 import { useNavigate } from 'react-router-dom';
 
 function SettingPage() {
   const deleteConfirmRef = useRef<typeof ConfirmModal>();
-
   const {
     control,
     formState: { isValidating, isSubmitted, isValid },
@@ -23,6 +22,7 @@ function SettingPage() {
 
   const handleClick = useCallback(async () => {
     const values = getValues() as Setting;
+    console.log(values);
     storageUtils.setSetting(values);
     message.success({
       content: '保存成功',
@@ -31,7 +31,7 @@ function SettingPage() {
 
   useEffect(() => {
     storageUtils.getSetting().then(res => {
-      res && reset(res);
+      reset(res);
     });
   }, []);
 
@@ -81,6 +81,22 @@ function SettingPage() {
               <Input
                 size={'full'}
                 {...field}
+              />
+            </Form.Item>
+          )}
+        />
+        <Controller
+          control={control}
+          name="lockLife"
+          render={({ field, fieldState }) => (
+            <Form.Item
+              label="解锁时间间隔">
+              <InputNumber
+                min={initSettingValues.lockLife}
+                unit="分钟"
+                {
+                  ...field
+                }
               />
             </Form.Item>
           )}

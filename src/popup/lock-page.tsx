@@ -49,13 +49,13 @@ function LoginLockPage() {
                   name="password"
                   render={({ field, fieldState }) =>
                     <Form.Item label={'登录密码'} message={fieldState.error?.message}>
-                      <Input.Password placeholder={'请输入6-16位字母和数字组合'} rules={false}
+                      <Input.Password rules={false}
                                       {...field}/>
                     </Form.Item>
                   }/>
     </Form>
     <footer>
-      <Button type={'primary'} className={'next-btn'} onClick={onClick} disabled={!isValid}>确定</Button>
+      <Button type={'primary'} className={'next-btn'} onClick={onClick} disabled={!isValid}>解锁</Button>
       <div className={'mt-4n'}>
         产品使用说明
       </div>

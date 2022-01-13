@@ -10,7 +10,6 @@ import AccountsPage from './accounts-page';
 import AccountNewPage from './account-new-page';
 import SignaturePage from './signature-page';
 import TxLogsPage from './tx-logs-page';
-import { CreateUserContractRequest, ExtensionResponse, InvokeUserContractRequest } from '../event-page';
 import SettingPage from './setting-page';
 import LoginLockPage from './lock-page';
 

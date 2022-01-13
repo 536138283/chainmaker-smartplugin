@@ -113,7 +113,7 @@ export interface Setting {
   proxyHostname: string;
   proxyHostnameTls: string;
   /**
-   * @description 锁屏周期
+   * @description 锁屏周期，单位分钟
    */
   lockLife: number;
 }

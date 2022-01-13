@@ -18,10 +18,13 @@ const chainStore = localforage.createInstance({
   driver: localforage.INDEXEDDB,
 });
 
-const initSettingValues = {
+/**
+ * 默认配置
+ */
+export const initSettingValues: Setting = {
   proxyHostname: 'http://127.0.0.1:9080',
   proxyHostnameTls: 'http://127.0.0.1:9081',
-  lockLife: 10,
+  lockLife: 3,
 };
 
 export default class storageUtils {
@@ -42,7 +45,7 @@ export default class storageUtils {
       data: T
     } = await chainStore.getItem(key);
     if (expireData) {
-      if (expireData.expire < Date.now()) {
+      if ((typeof expireData.expire === 'number') && expireData.expire < Date.now()) {
         await chainStore.removeItem(key);
         return null;
       }
@@ -118,7 +121,7 @@ export default class storageUtils {
    * 登录信息
    */
   static async setLogin(password): Promise<void> {
-    storageUtils.setData('login_token', md5(password), false);
+    await storageUtils.setData('login_token', md5(password), false);
     return;
   }
 
@@ -132,7 +135,7 @@ export default class storageUtils {
    */
   static async setLoginLife(): Promise<void> {
     const setting = await storageUtils.getSetting();
-    storageUtils.setData('login_life', true, setting.lockLife);
+    await storageUtils.setData('login_life', true, setting.lockLife * 60);
     return;
   }
 
