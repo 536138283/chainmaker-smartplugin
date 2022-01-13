@@ -22,8 +22,8 @@ const chainStore = localforage.createInstance({
  * 默认配置
  */
 export const initSettingValues: Setting = {
-  proxyHostname: 'http://127.0.0.1:9080',
-  proxyHostnameTls: 'http://127.0.0.1:9081',
+  proxyHostname: 'http://192.168.1.108:9080',
+  proxyHostnameTls: 'http://192.168.1.108:9081',
   /**
    * @description 分钟
    */
