@@ -18,6 +18,7 @@ function LoginLockPage() {
       });
       return;
     }
+    storageUtils.removeLoginLock();
     if (tempOperationRes) {
       return navigate('/signature', {
         state: tempOperationRes,

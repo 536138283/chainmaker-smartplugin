@@ -150,6 +150,12 @@ export default class storageUtils {
     return;
   }
 
+  static async removeLoginLock() {
+    await storageUtils.removeData('login_lock');
+    return;
+  }
+
+
   static async getLoginLock() {
     return await storageUtils.getData<boolean>('login_lock');
   }
