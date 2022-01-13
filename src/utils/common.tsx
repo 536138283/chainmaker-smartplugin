@@ -37,7 +37,7 @@ export function Page({ bordered = true, ...props }: Page) {
       },
       {
         id: 'setting',
-        title: '设置',
+        title: '系统设置',
       },
     ];
   }, []);

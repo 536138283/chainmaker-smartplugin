@@ -46,7 +46,7 @@ function SettingPage() {
     });
   }, []);
 
-  return <Page showBack={false} title={'设置'}>
+  return <Page showBack={false} title={'系统设置'}>
     <div className={'flex-grow'}>
       <Form layout={'vertical'} className={'btn-lg'}>
         <Controller

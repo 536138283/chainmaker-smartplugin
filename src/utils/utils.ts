@@ -65,6 +65,24 @@ async function initChainClient(chainId: string, account: Account) {
   return { chain, chainClient };
 }
 
+type CreateUserContractResponse = {
+  code: number;
+  contractResult: {
+    transaction: {
+      payload: {
+        timestamp: number;
+      },
+      result: {
+        code: number;
+        contractResult: {
+          message: string;
+        }
+      }
+    }
+  };
+  txId: string;
+};
+
 /**
  * @description 发起创建合约
  */
@@ -92,30 +110,24 @@ export async function createContract(chainId: Chain['chainId'],
       params: userContract.params,
       userInfoList: [chainClient.userInfo],
       withSyncResult: true,
-    }) as {
-      code: number;
-      contractResult: {
-        transaction: {
-          payload: {
-            timestamp: number;
-          }
-        }
-      };
-      txId: string;
-    };
+    }) as CreateUserContractResponse;
+
+    console.log('Class: createContract, Function: createContract, Line 114, Param: ', result);
+
+    const code = result.contractResult.transaction.result.code;
     await storageUtils.addTxLog({
       txId: result.txId,
       chainId: chain.chainId,
       accountName: account.name,
       timestamp: result.contractResult.transaction.payload.timestamp,
-      code: result.code,
+      code,
     });
     sendMessageToContentScript({
       operation: 'createUserContract',
       data: {
-        status: 'done',
+        status: code === 0 ? 'done' : 'error',
         timestamp: result.contractResult.transaction.payload.timestamp,
-        detail: '创建合约成功',
+        detail: code === 0 ? '创建合约成功' : result.contractResult.transaction.result.contractResult.message,
       },
       eventId,
     });
