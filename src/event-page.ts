@@ -1,7 +1,7 @@
 // Listen to messages sent from other parts of the extension.
 import storageUtils from './utils/storage';
 import { InvokeUserContract, UserContract } from './utils/interface';
-import { getNowSeconds } from './utils/utils';
+import { getNowSeconds, sendMessageToContentScript } from './utils/utils';
 
 /**
  * @description 创建用户合约
@@ -26,7 +26,7 @@ export interface ExtensionResponse {
   /**
    * @description 记录来自哪个操作的响应
    */
-  operation: 'installCheck' | 'createUserContract' | 'invokeUserContract',
+  operation: 'installCheck' | 'createUserContract' | 'invokeUserContract';
   /**
    * @description 记录事件ID，比operation更为精细，一个event可以接收多次response返回
    */
@@ -36,7 +36,7 @@ export interface ExtensionResponse {
     /**
      * @description 如果是done/error，则为该eventId的最后一条消息，之后不会有任何消息发送
      */
-    status: 'info' | 'error' | 'warn' | 'success' | 'done',
+    status: 'info' | 'error' | 'warn' | 'success' | 'done';
 
     /**
      * @description 单位秒
@@ -61,55 +61,76 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   return isResponseAsync;
 });
 
-chrome.runtime.onMessageExternal.addListener(
-  async function (request: {
-    operation?: 'installCheck'
-  } | CreateUserContractRequest | InvokeUserContractRequest, sender, sendResponse) {
-    if (request) {
-      await storageUtils.setActiveTabId(sender.tab.id);
-      const eventId = Date.now().toString();
-      if (request.operation === 'installCheck') {
-        const manifestData = chrome.runtime.getManifest();
-        sendResponse({
-          data: { version: manifestData.version, status: 'done' },
-          operation: request.operation,
-          eventId,
-        });
-      } else if (request.operation == 'createUserContract'
-        || request.operation == 'invokeUserContract') {
-        await storageUtils.setTempOperation({ ...request, eventId: eventId });
-        chrome.windows.create({
+chrome.runtime.onMessageExternal.addListener(async function (
+  request:
+    | {
+        operation?: 'installCheck';
+      }
+    | CreateUserContractRequest
+    | InvokeUserContractRequest,
+  sender,
+  sendResponse
+) {
+  if (request) {
+    await storageUtils.setActiveTabId(sender.tab.id);
+    const eventId = Date.now().toString();
+    if (request.operation === 'installCheck') {
+      const manifestData = chrome.runtime.getManifest();
+      sendResponse({
+        data: { version: manifestData.version, status: 'done' },
+        operation: request.operation,
+        eventId
+      });
+    } else if (
+      request.operation == 'createUserContract' ||
+      request.operation == 'invokeUserContract'
+    ) {
+      await storageUtils.setTempOperation({ ...request, eventId: eventId });
+      chrome.windows.create(
+        {
           url: `popup.html`,
           type: 'popup',
           height: 640,
           width: 357,
           left: 100,
           top: 100,
-          focused: true,
-        }, async function (v) {
+          focused: true
+        },
+        async function (v) {
           const existVid = await storageUtils.getWindowId();
           await storageUtils.setWindowId(v.id);
-          sendResponse({
-            data: {
-              status: 'info', detail: request.operation === 'createUserContract' ? '创建合约开始，请选择网络/账户' :
-                '部署合约开始，请选择网络/账户',
-            },
+          sendMessageToContentScript({
             operation: request.operation,
-            eventId,
-            timestamp: getNowSeconds(),
+            data: {
+              status: 'info',
+              detail:
+                request.operation === 'createUserContract'
+                  ? '创建合约开始，请选择网络/账户'
+                  : '部署合约开始，请选择网络/账户',
+              timestamp: getNowSeconds()
+            },
+            eventId
+          });
+          sendResponse({
+            data: { status: 'done' },
+            operation: request.operation,
+            eventId
           });
           existVid && chrome.windows.remove(existVid);
-        });
-      }
+        }
+      );
     }
-    return true;
-  });
-
+  }
+  return true;
+});
 
 chrome.runtime.onConnect.addListener(function (port) {
   if (port.name === 'popup') {
     port.onDisconnect.addListener(async function () {
-      const [login, lock] = await Promise.all([storageUtils.getLogin(), storageUtils.getLoginLock()]);
+      const [login, lock] = await Promise.all([
+        storageUtils.getLogin(),
+        storageUtils.getLoginLock()
+      ]);
       if (login && !lock) {
         storageUtils.setLoginLife();
       }
