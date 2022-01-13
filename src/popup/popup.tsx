@@ -13,6 +13,9 @@ import TxLogsPage from './tx-logs-page';
 import SettingPage from './setting-page';
 import LoginLockPage from './lock-page';
 
+/**
+ * @description
+ */
 chrome.runtime.connect({ name: 'popup' });
 
 export default function Popup() {
@@ -35,6 +38,7 @@ function CustomRoutes() {
       ]);
       if (loginRes) {
         if (!loginLifeRes) {
+          storageUtils.setLoginLock();
           return navigate('/login-lock', {
             state: tempOperationRes,
           });

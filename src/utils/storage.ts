@@ -133,7 +133,7 @@ export default class storageUtils {
   }
 
   /**
-   * 用户关闭了插件，处于不活跃状态时，记录该时间，重新唤起插件，过期了，则需要重新输入密码激活
+   * 用户关闭插件时，记录该时间，重新唤起插件，来判断是否过期， 如果重新输入密码激活
    */
   static async setLoginLife(): Promise<void> {
     const setting = await storageUtils.getSetting();
@@ -143,6 +143,15 @@ export default class storageUtils {
 
   static async getLoginLife(): Promise<string> {
     return await storageUtils.getData<string>('login_life');
+  }
+
+  static async setLoginLock() {
+    await storageUtils.setData('login_lock', true, false);
+    return;
+  }
+
+  static async getLoginLock() {
+    return await storageUtils.getData<boolean>('login_lock');
   }
 
   static async addChainAccount(chainId: string, account: Account) {

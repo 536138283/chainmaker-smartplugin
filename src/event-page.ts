@@ -109,8 +109,8 @@ chrome.runtime.onMessageExternal.addListener(
 chrome.runtime.onConnect.addListener(function (port) {
   if (port.name === 'popup') {
     port.onDisconnect.addListener(async function () {
-      const login = await storageUtils.getLogin();
-      if (login) {
+      const [login, lock] = await Promise.all([storageUtils.getLogin(), storageUtils.getLoginLock()]);
+      if (login && !lock) {
         storageUtils.setLoginLife();
       }
       console.log('popup has been closed');
