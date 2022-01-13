@@ -17,7 +17,6 @@ function ChainNewPage() {
     getValues,
     setValue,
     trigger,
-    reset,
   } = useForm({
     mode: 'onBlur',
     defaultValues: {

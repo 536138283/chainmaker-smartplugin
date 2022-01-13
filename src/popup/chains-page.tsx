@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import storageUtils from '../utils/storage';
 import { Chain } from '../utils/interface';
 import { ConfirmModal, Page } from '../utils/common';
+import { deleteUpstreamCerts, pick } from '../utils/utils';
 
 function ChainsPage() {
   const navigate = useNavigate();
@@ -29,11 +30,15 @@ function ChainsPage() {
   const handleDeleteChain = useCallback((index: number) => {
     // @ts-ignore
     deleteConfirmRef.current.show({
-      confirm: () => storageUtils.deleteChain(index).then(res => {
-        setChains(res);
-      }),
+      confirm: () => {
+        const chain = chains[index];
+        deleteUpstreamCerts(chain.userTLSCrtFile, chain.userTLSKeyFile);
+        return storageUtils.deleteChain(index).then(res => {
+          setChains(res);
+        });
+      },
     });
-  }, [deleteConfirmRef]);
+  }, [deleteConfirmRef, chains]);
 
   return <Page title={'区块链网络管理'} showBack={true} backUrl={'/signature'}>
     <List className={'chains'}>

@@ -239,3 +239,23 @@ export function uploadCerts(userTLSKeyFile: File, userTLSCrtFile: File) {
 
 
 export const getNowSeconds = () => Math.ceil(Date.now() / 1000);
+
+export function deleteUpstreamCerts(crtFileName: string, keyFileName: string) {
+  return new Promise<void>(async (resolve, reject) => {
+    const setting = await storageUtils.getSetting();
+    const xhr = new XMLHttpRequest();
+    xhr.open('delete', `${setting.proxyHostnameTls}/upload-cert`, true);
+    xhr.setRequestHeader('content-type', 'application/json');
+    xhr.send(JSON.stringify({
+      crtFileName,
+      keyFileName,
+    }));
+    xhr.onload = function () {
+      if (xhr.status === 200) {
+        resolve();
+      } else {
+        reject();
+      }
+    };
+  });
+}
