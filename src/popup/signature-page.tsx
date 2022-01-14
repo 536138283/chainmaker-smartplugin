@@ -69,7 +69,7 @@ function SignaturePage() {
 
   useEffect(() => {
     if (accounts.length) {
-      setValue('accountId', String(0));
+      setValue('accountId', String(0), { shouldValidate: true });
     }
   }, [accounts]);
 
