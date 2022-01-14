@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { Button, Form, Input, Select } from 'tea-component';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import formUtils from '../utils/form-utils';
@@ -15,11 +15,18 @@ function SignaturePage() {
   const navigate = useNavigate();
   const {
     control,
+    setValue,
     formState: { isValidating, isSubmitted, isValid },
   } = useForm({
     mode: 'onBlur',
   });
+
+  const selectedChainId: Chain['chainId'] = useWatch({ name: 'chainId', control });
+  const selectedAccountIdx: string = useWatch({ name: 'accountId', control });
+
   const chains: Chain[] = useChains();
+  const accounts = useAccounts(selectedChainId);
+
   const options = useMemo(() => {
     return chains.map(item => ({
       value: item.chainId,
@@ -27,10 +34,6 @@ function SignaturePage() {
     }));
   }, [chains]);
 
-  const selectedChainId: Chain['chainId'] = useWatch({ name: 'chainId', control });
-  const selectedAccountIdx: string = useWatch({ name: 'accountId', control });
-
-  const accounts = useAccounts(selectedChainId);
 
   const accountOptions = useMemo(() => {
     return accounts.map((item, index) => ({
@@ -57,6 +60,18 @@ function SignaturePage() {
         }
       },
     }), [contractRequest, selectedChainId, accounts, selectedAccountIdx]);
+
+  useEffect(() => {
+    if (chains.length) {
+      setValue('chainId', String(chains[0].chainId));
+    }
+  }, [chains]);
+
+  useEffect(() => {
+    if (accounts.length) {
+      setValue('accountId', String(0));
+    }
+  }, [accounts]);
 
   return <Page showBack={false} bordered={false} className={'signature'}>
     <img className={'login-img'} src={'./logo.png'} alt={''}/>
