@@ -1,6 +1,6 @@
 # 拉取指定版本的PB文件，生成grpc-web代码
 
-git clone git@git.chainmaker.org.cn:chainmaker/pb.git chainmaker-pb-files
+git clone git@git.code.tencent.com:ChainMaker/pb.git chainmaker-pb-files
 git checkout tags/v2.1.0
 
 # 只读文件夹
