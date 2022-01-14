@@ -20,9 +20,11 @@
   ],
   "externally_connectable": {
     "matches": [
+      "http://*/*",
+      "https://*/*",
       "http://localhost/*",
       "http://127.0.0.1/*",
-      "<all_urls>"
+      "http://192.168.0.71/*"
     ]
   },
   "background": {
@@ -34,9 +36,8 @@
   "content_scripts": [
     {
       "matches": [
-        "http://localhost/*",
-        "http://127.0.0.1/*",
-        "<all_urls>"
+        "http://*/*",
+        "https://*/*"
       ],
       "run_at": "document_idle",
       "css": [
