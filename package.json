@@ -1,7 +1,7 @@
 {
   "name": "chainmaker",
   "version": "0.0.1",
-  "description": "长安链钱包插件",
+  "description": "长安链钱包插件，支持链版本2.0及以上",
   "license": "MIT",
   "author": "Alan He",
   "scripts": {
