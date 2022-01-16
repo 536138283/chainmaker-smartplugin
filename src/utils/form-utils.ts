@@ -25,6 +25,15 @@ function getStatus({
   return fieldState.invalid ? 'error' : 'success';
 }
 
+export function getHostName(string) {
+  try {
+    let url = new URL(string);
+    return `${url.protocol}//${url.hostname}:${url.port}`;
+  } catch (_) {
+    return null;
+  }
+}
+
 export class Validator {
   static validateName(name: string): string | undefined {
     if (!name || !name.length) {
@@ -75,6 +84,15 @@ export class Validator {
     return undefined;
   }
 
+  static validateHostname = (url: string): string | undefined => {
+    if (!url || !url.length) {
+      return '请输入地址';
+    }
+    if (!getHostName(url)) {
+      return '请输入正确的地址';
+    }
+    return undefined;
+  };
 }
 
 export default {
