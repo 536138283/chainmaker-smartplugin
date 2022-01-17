@@ -1,14 +1,14 @@
 # 192.168.1.108:16302
 log:
-  config_file: ../config/cn.alanhe.me/log.yml
+  config_file: ../config/alanhe2/log.yml
 blockchain:
-- chainId: alanheTestChain1083
-  genesis: ../config/cn.alanhe.me/chainconfig/bc1.yml
+- chainId: chainalan108
+  genesis: ../config/alanhe2/chainconfig/bc1.yml
 node:
   type: full
-  org_id: cn.alanhe.me
-  priv_key_file: ../config/cn.alanhe.me/certs/node/alanheTest108tls/alanheTest108tls.sign.key
-  cert_file: ../config/cn.alanhe.me/certs/node/alanheTest108tls/alanheTest108tls.sign.crt
+  org_id: alanhe2
+  priv_key_file: ../config/alanhe2/certs/node/alanhe21/alanhe21.sign.key
+  cert_file: ../config/alanhe2/certs/node/alanhe21/alanhe21.sign.crt
   signer_cache_size: 1000
   cert_cache_size: 1000
   pkcs11:
@@ -22,11 +22,11 @@ net:
   provider: LibP2P
   listen_addr: /ip4/0.0.0.0/tcp/11301
   seeds:
-  - /ip4/0.0.0.0/tcp/11301/p2p/QmPT35bPzbBUw4qp8U9qsxjYa1b4iW7YgWg8cJhSyMLY9r
+  - /ip4/0.0.0.0/tcp/11301/p2p/QmYj2iEVGYQ1dnrTJd4nuqdRbY68gZzLGAEjwE1JmnnSBz
   tls:
     enabled: true
-    priv_key_file: ../config/cn.alanhe.me/certs/node/alanheTest108tls/alanheTest108tls.tls.key
-    cert_file: ../config/cn.alanhe.me/certs/node/alanheTest108tls/alanheTest108tls.tls.crt
+    priv_key_file: ../config/alanhe2/certs/node/alanhe21/alanhe21.tls.key
+    cert_file: ../config/alanhe2/certs/node/alanhe21/alanhe21.tls.crt
 txpool:
   max_txpool_size: 50000
   max_config_txpool_size: 10
@@ -46,29 +46,29 @@ rpc:
       token_bucket_size: 100
   tls:
     mode: twoway
-    priv_key_file: ../config/cn.alanhe.me/certs/node/alanheTest108tls/alanheTest108tls.tls.key
-    cert_file: ../config/cn.alanhe.me/certs/node/alanheTest108tls/alanheTest108tls.tls.crt
+    priv_key_file: ../config/alanhe2/certs/node/alanhe21/alanhe21.tls.key
+    cert_file: ../config/alanhe2/certs/node/alanhe21/alanhe21.tls.crt
 monitor: null
 pprof: null
 storage:
-  store_path: ../data/cn.alanhe.me-alanheTest108tls/ledgerData1
+  store_path: ../data/alanhe2-alanhe21/ledgerData1
   unarchive_block_height: 300000
   blockdb_config:
     provider: leveldb
     leveldb_config:
-      store_path: ../data/cn.alanhe.me-alanheTest108tls/block
+      store_path: ../data/alanhe2-alanhe21/block
   statedb_config:
     provider: leveldb
     leveldb_config:
-      store_path: ../data/cn.alanhe.me-alanheTest108tls/state
+      store_path: ../data/alanhe2-alanhe21/state
   historydb_config:
     provider: leveldb
     leveldb_config:
-      store_path: ../data/cn.alanhe.me-alanheTest108tls/history
+      store_path: ../data/alanhe2-alanhe21/history
   resultdb_config:
     provider: leveldb
     leveldb_config:
-      store_path: ../data/cn.alanhe.me-alanheTest108tls/result
+      store_path: ../data/alanhe2-alanhe21/result
   disable_contract_eventdb: true
   contract_eventdb_config:
     provider: sql
