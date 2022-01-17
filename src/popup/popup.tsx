@@ -24,9 +24,9 @@ chrome.runtime.connect({ name: 'popup' });
  * @description 全局上下文
  */
 export const AppContext = React.createContext<{
-  selectedChainId: Chain['chainId'];
+  selectedChain: Chain;
   isLoggedIn: boolean;
-}>({ selectedChainId: null, isLoggedIn: false });
+}>({ selectedChain: null, isLoggedIn: false });
 
 export default function Popup() {
   return <Router>
@@ -36,7 +36,7 @@ export default function Popup() {
 
 function CustomRoutes() {
   const navigate = useNavigate();
-  const [selectedChainId, setSelectedChainId] = useState<Chain['chainId']>();
+  const [selectedChain, setSelectedChain] = useState<Chain>();
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>();
   useEffect(() => {
     const checkFn = async () => {
@@ -65,10 +65,10 @@ function CustomRoutes() {
   }, []);
   return <div className={'content'}>
     <AppContext.Provider value={{
-      selectedChainId: selectedChainId,
+      selectedChain,
       isLoggedIn,
     }}>
-      <Page setSelectedChainId={setSelectedChainId} isLoggedIn={isLoggedIn}>
+      <Page setSelectedChain={setSelectedChain} isLoggedIn={isLoggedIn}>
         <Routes>
           <Route index element={<LoginPage setIsLoggedIn={setIsLoggedIn}/>}/>
           <Route path={'login-lock'} element={<LoginLockPage/>}/>

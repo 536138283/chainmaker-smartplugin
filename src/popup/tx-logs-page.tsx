@@ -5,10 +5,9 @@ import { ReadonlyFormItem } from './chain-detail-page';
 import { AppContext } from './popup';
 
 function TxLogsPage() {
-  const chainSelected = useContext(AppContext).selectedChainId;
+  const chainSelected = useContext(AppContext).selectedChain;
 
-  const logs = useTxLogs(chainSelected);
-
+  const logs = useTxLogs(chainSelected?.chainId);
   return <>
     <div>
       {

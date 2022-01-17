@@ -9,7 +9,7 @@ import { useChains } from './hooks';
 
 type Page = {
   children: React.ReactNode;
-  setSelectedChainId: (value: Chain['chainId']) => void;
+  setSelectedChain: (value: Chain) => void;
   isLoggedIn: boolean;
   className?: string;
 };
@@ -57,13 +57,13 @@ export function Page({ ...props }: Page) {
 
   const handleChainChange = useCallback((chainId: string) => {
     setSelectedChainId(chainId);
-    storageUtils.setSelectedChainId(chainId);
-    props.setSelectedChainId(chainId);
+    storageUtils.setSelectedChain(chains.find(item => item.chainId === chainId));
+    props.setSelectedChain(chains.find(item => item.chainId === chainId));
     navigate('/signature');
-  }, []);
+  }, [chains]);
 
   useEffect(() => {
-    storageUtils.getSelectedChainId().then(res => {
+    storageUtils.getSelectedChain().then(res => {
       setSelectedChainId(res);
     });
   }, [chains]);

@@ -1,15 +1,15 @@
 import { useNavigate } from 'react-router-dom';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Account, Chain } from '../utils/interface';
+import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { Account } from '../utils/interface';
 import storageUtils from '../utils/storage';
 import { Button, Icon, List } from 'tea-component';
 import { ConfirmModal } from '../utils/common';
+import { AppContext } from './popup';
 
 function AccountsPage() {
   const navigate = useNavigate();
   const [accounts, setAccounts] = useState<Account[]>([]);
-  const [chainSelected, setChainSelected] = useState<Chain>(null);
-
+  const chainSelected = useContext(AppContext).selectedChain;
   const gotoClick = useCallback(() => {
     navigate(`/accounts/new`, {
       state: chainSelected,

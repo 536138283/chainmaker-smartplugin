@@ -246,11 +246,11 @@ export default class storageUtils {
     return chainStore.clear();
   }
 
-  static async setSelectedChainId(chainId: Chain['chainId']) {
+  static async setSelectedChain(chainId: Chain) {
     await storageUtils.setData(`active_chain_id`, chainId, false);
   }
 
-  static async getSelectedChainId() {
+  static async getSelectedChain() {
     return (await storageUtils.getData(`active_chain_id`)) as string;
   }
 }

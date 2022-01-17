@@ -22,9 +22,9 @@ function SignaturePage() {
   });
 
   const selectedAccountIdx: string = useWatch({ name: 'accountId', control });
-  const selectedChainId = useContext(AppContext).selectedChainId;
+  const selectedChain = useContext(AppContext).selectedChain;
 
-  const accounts = useAccounts(selectedChainId);
+  const accounts = useAccounts(selectedChain?.chainId);
 
   const accountOptions = useMemo(() => {
     return accounts.map((item, index) => ({
@@ -41,16 +41,16 @@ function SignaturePage() {
       confirm: async () => {
         try {
           if (contractRequest.operation === 'createUserContract') {
-            await createContract(selectedChainId, accounts[+selectedAccountIdx], contractRequest.body, contractRequest.eventId);
+            await createContract(selectedChain.chainId, accounts[+selectedAccountIdx], contractRequest.body, contractRequest.eventId);
           } else {
-            await invokeContract(selectedChainId,
+            await invokeContract(selectedChain.chainId,
               accounts[+selectedAccountIdx], contractRequest.body, contractRequest.eventId);
           }
           navigate('/tx-logs');
         } catch (e) {
         }
       },
-    }), [contractRequest, selectedChainId, accounts, selectedAccountIdx]);
+    }), [contractRequest, selectedChain, accounts, selectedAccountIdx]);
 
   useEffect(() => {
     if (accounts.length) {
