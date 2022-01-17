@@ -37,7 +37,7 @@ function LoginLockPage() {
 
   return <div className={'login'}>
     <img className={'login-img'} src={'./logo.png'} alt={''}/>
-    <div className={'tip mt-1n'}>欢迎使用ChainMaker SmartPlug</div>
+    <div className={'tip mt-1n'}>欢迎使用ChainMaker SmartPlugin</div>
     <Form layout={'vertical'} className={'tea-mt-5n'}>
       <Controller control={control}
                   rules={{
@@ -58,7 +58,7 @@ function LoginLockPage() {
     </Form>
     <footer>
       <Button type={'primary'} className={'next-btn'} onClick={onClick} disabled={!isValid}>解锁</Button>
-      <div className={'mt-4n'}>
+      <div className={'mt-4n text-blue'}>
         产品使用说明
       </div>
     </footer>

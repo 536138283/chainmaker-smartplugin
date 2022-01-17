@@ -124,7 +124,7 @@ function SettingPage() {
     <footer>
       v{chrome.runtime.getManifest().version}
     </footer>
-    <ConfirmModal title={'还原设置'} ref={deleteConfirmRef}>
+    <ConfirmModal title={'重置插件'} ref={deleteConfirmRef}>
       {
         '确定还原吗'
       }

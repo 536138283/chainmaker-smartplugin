@@ -49,7 +49,7 @@ $ docker run --name "smartplug-proxy" -p 9080:9080 -p 9081:9081 -d -v $(pwd)/dep
 
 - 参考产品为[metamask](https://metamask.io/download.html)
 - [原型设计](https://modao.cc/app/631f0aea6145369ab194517765cad7dbcaab873e)
-- [UI-蓝狐设计](https://lanhuapp.com/url/p6dDn-UVPtl)
+- [UI-蓝狐设计](https://lanhuapp.com/url/i14j5-AGkLrw)
 - https://grpc.io/
 - https://tea-design.github.io/component
 - https://github.com/nuysoft/Mock/wiki/Getting-Started

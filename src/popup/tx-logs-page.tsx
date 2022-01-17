@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { ChainSelector, Page } from '../utils/common';
+import { Page } from '../utils/common';
 import { useTxLogs } from '../utils/hooks';
-import { Form, Text } from 'tea-component';
+import { Text } from 'tea-component';
 import { Chain } from '../utils/interface';
 import { ReadonlyFormItem } from './chain-detail-page';
 
@@ -11,7 +11,6 @@ function TxLogsPage() {
   const logs = useTxLogs(chainSelected);
 
   return <Page title={'签名记录'} showBack={true} backUrl={'/signature'}>
-    <ChainSelector onChange={setChainSelected}/>
     <div>
       {
         logs.map((item) => {

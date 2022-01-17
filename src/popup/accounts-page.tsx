@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Account, Chain } from '../utils/interface';
 import storageUtils from '../utils/storage';
 import { Button, Icon, List } from 'tea-component';
-import { ChainSelector, ConfirmModal, Page } from '../utils/common';
+import { ConfirmModal, Page } from '../utils/common';
 
 function AccountsPage() {
   const navigate = useNavigate();
@@ -38,7 +38,6 @@ function AccountsPage() {
 
 
   return <Page showBack={true} title={'账户管理'} backUrl={'/signature'}>
-    <ChainSelector onChange={setChainSelected}/>
     <List className={'chains mt-4n'}>
       {
         accounts.map((item, index) => {

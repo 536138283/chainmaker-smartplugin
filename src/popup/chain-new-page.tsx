@@ -111,7 +111,7 @@ function ChainNewPage() {
               isValidating,
               isSubmitted,
             })}
-            label="链ID"
+            label="区块链ID"
             message={fieldState.error?.message}
           >
             <Input

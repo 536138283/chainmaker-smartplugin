@@ -5,6 +5,7 @@ import storageUtils from './storage';
 import { Chain } from './interface';
 import { Controller, useForm } from 'react-hook-form';
 import md5 from 'md5';
+import { useChains } from './hooks';
 
 type Page = ({
   showBack: false;
@@ -22,6 +23,15 @@ type Page = ({
 };
 
 export function Page({ bordered = true, ...props }: Page) {
+  const chains = useChains();
+  const options = useMemo(() => {
+    return chains.map(item => ({
+      value: item.chainId,
+      text: item.chainName,
+    }));
+  }, [chains]);
+
+  const [selectedChainId, setSelectedChainId] = useState<Chain['chainId']>();
   const navigate = useNavigate();
 
   const menus = useMemo<{ id: string; title: string }[]>(() => {
@@ -53,21 +63,32 @@ export function Page({ bordered = true, ...props }: Page) {
     close();
   }, []);
 
-  const onClick = useCallback(() => {
-    props.showBack && navigate(props.backUrl);
+  const handleChainChange = useCallback((chainId: string) => {
+    setSelectedChainId(chainId);
+    storageUtils.setSelectedChainId(chainId);
+    navigate('/signature');
   }, []);
+
+  useEffect(() => {
+    storageUtils.getSelectedChainId().then(res => {
+      setSelectedChainId(res);
+    });
+  }, [chains]);
 
   return <>
     <div className={`toolbar ${bordered ? '' : 'no-border'}`}>
       <div>
-        {
-          props.showBack && <Icon type="btnback" onClick={onClick} className={'arrow-icon'}/>
-        }
+        <img src={'/icon48.png'} alt={''}/>
       </div>
       <div>
-        {
-          props.title
-        }
+        <Select
+          appearance="button"
+          options={options}
+          placeholder="请选择区块链网络"
+          className={'chain-selector'}
+          onChange={handleChainChange}
+          value={selectedChainId}
+        />
       </div>
       <div>
         <Dropdown button={<Icon type="more" className={'menu-icon'}/>} appearance="pure" clickClose={false}>
