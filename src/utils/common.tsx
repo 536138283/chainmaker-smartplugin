@@ -7,22 +7,14 @@ import { Controller, useForm } from 'react-hook-form';
 import md5 from 'md5';
 import { useChains } from './hooks';
 
-type Page = ({
-  showBack: false;
-} | {
-  showBack: true;
-  backUrl: string;
-}) & {
-  title?: React.ReactNode;
+type Page = {
   children: React.ReactNode;
-  /**
-   * @description 底部边框
-   */
-  bordered?: boolean;
+  setSelectedChainId: (value: Chain['chainId']) => void;
+  isLoggedIn: boolean;
   className?: string;
 };
 
-export function Page({ bordered = true, ...props }: Page) {
+export function Page({ ...props }: Page) {
   const chains = useChains();
   const options = useMemo(() => {
     return chains.map(item => ({
@@ -66,6 +58,7 @@ export function Page({ bordered = true, ...props }: Page) {
   const handleChainChange = useCallback((chainId: string) => {
     setSelectedChainId(chainId);
     storageUtils.setSelectedChainId(chainId);
+    props.setSelectedChainId(chainId);
     navigate('/signature');
   }, []);
 
@@ -74,9 +67,14 @@ export function Page({ bordered = true, ...props }: Page) {
       setSelectedChainId(res);
     });
   }, [chains]);
-
+  if (!props.isLoggedIn) {
+    return <>
+      {
+        props.children
+      }</>;
+  }
   return <>
-    <div className={`toolbar ${bordered ? '' : 'no-border'}`}>
+    <div className={`toolbar no-border`}>
       <div>
         <img src={'/icon48.png'} alt={''}/>
       </div>

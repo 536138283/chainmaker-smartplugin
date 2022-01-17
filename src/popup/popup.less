@@ -116,7 +116,7 @@ header {
   justify-content: space-between;
 }
 
-.popupContainer {
+#popup {
   display: flex;
   flex-direction: column;
   font-size: 18px;
@@ -124,7 +124,7 @@ header {
   width: 440px;
 }
 
-.popupContainer .content {
+#popup .content {
   flex-grow: 1;
   display: flex;
   flex-direction: column;
@@ -154,9 +154,8 @@ header {
 main {
   display: flex;
   flex-direction: column;
-  padding: 10px 0;
-  flex-grow: 1;
   margin-top: 82px;
+  height: calc(800px - 72px);
 }
 
 .login-img {

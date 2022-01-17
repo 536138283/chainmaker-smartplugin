@@ -1,14 +1,13 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useMemo, useRef } from 'react';
 import { Button, Form, Input, Select } from 'tea-component';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import formUtils from '../utils/form-utils';
-import { Chain } from '../utils/interface';
 import { useAccounts } from '../utils/hooks';
-import { Page, SignatureConfirmModal } from '../utils/common';
+import { SignatureConfirmModal } from '../utils/common';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { CreateUserContractRequest, ExtensionResponse, InvokeUserContractRequest } from '../event-page';
 import { createContract, invokeContract } from '../utils/utils';
-import storageUtils from '../utils/storage';
+import { AppContext } from './popup';
 
 function SignaturePage() {
   const location = useLocation();
@@ -23,7 +22,7 @@ function SignaturePage() {
   });
 
   const selectedAccountIdx: string = useWatch({ name: 'accountId', control });
-  const [selectedChainId, setSelectedChainId] = useState<Chain['chainId']>();
+  const selectedChainId = useContext(AppContext).selectedChainId;
 
   const accounts = useAccounts(selectedChainId);
 
@@ -59,14 +58,7 @@ function SignaturePage() {
     }
   }, [accounts]);
 
-
-  useEffect(() => {
-    storageUtils.getSelectedChainId().then(res => {
-      setSelectedChainId(res);
-    });
-  }, []);
-
-  return <Page showBack={false} bordered={false} className={'signature'}>
+  return <>
     <img className={'login-img'} src={'./logo.png'} alt={''}/>
     <Form layout={'vertical'}>
       <Form.Item
@@ -111,7 +103,7 @@ function SignaturePage() {
       </div>
     </footer>
     <SignatureConfirmModal ref={signatureConfirmRef}/>
-  </Page>;
+  </>;
 }
 
 export default SignaturePage;

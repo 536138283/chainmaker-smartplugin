@@ -34,32 +34,60 @@ function AccountNewPage() {
     navigate('/accounts');
   }, [chain]);
 
-  return <Page showBack={true} backUrl={'/accounts'} title={'导入账户'}>
-    <Form layout={'vertical'}>
-      <Controller
-        control={control}
-        name="name"
-        render={({ field, fieldState }) => (
-          <Form.Item
-            status={formUtils.getStatus({
-              fieldState,
-              isValidating,
-              isSubmitted,
-            })}
-            label="账户名称">
-            <Input
-              size={'full'}
-              {...field}
-            />
-          </Form.Item>
-        )}
-      />
+  return <>
+  <Form layout={'vertical'}>
+    <Controller
+      control={control}
+      name="name"
+      render={({ field, fieldState }) => (
+        <Form.Item
+          status={formUtils.getStatus({
+            fieldState,
+            isValidating,
+            isSubmitted,
+          })}
+          label="账户名称">
+          <Input
+            size={'full'}
+            {...field}
+          />
+        </Form.Item>
+      )}
+    />
+    <Controller
+      control={control}
+      rules={{
+        required: '请输入',
+      }}
+      name="userSignKeyFile"
+      render={({ field, fieldState }) => (
+        <Form.Item
+          status={formUtils.getStatus({
+            fieldState,
+            isValidating,
+            isSubmitted,
+          })}
+          label="用户私钥文件">
+          <UploadFile
+            {...field}
+            accept=".key"
+            onSuccess={(key: File | null) => {
+              setValue(field.name, key, {
+                shouldValidate: true,
+              });
+            }}
+          />
+        </Form.Item>
+      )}
+    />
+    {
+      chain.accountMode === 'permissionedWithCert' &&
       <Controller
         control={control}
         rules={{
           required: '请输入',
         }}
-        name="userSignKeyFile"
+        name="userSignCrtFile"
         render={({ field, fieldState }) => (
           <Form.Item
             status={formUtils.getStatus({
@@ -67,10 +95,10 @@ function AccountNewPage() {
               isValidating,
               isSubmitted,
             })}
-            label="用户私钥文件">
+            label="用户证书文件">
             <UploadFile
               {...field}
-              accept=".key"
+              accept=".crt"
               onSuccess={(key: File | null) => {
                 setValue(field.name, key, {
                   shouldValidate: true,
@@ -80,39 +108,11 @@ function AccountNewPage() {
           </Form.Item>
         )}
       />
-      {
-        chain.accountMode === 'permissionedWithCert' &&
-        <Controller
-          control={control}
-          rules={{
-            required: '请输入',
-          }}
-          name="userSignCrtFile"
-          render={({ field, fieldState }) => (
-            <Form.Item
-              status={formUtils.getStatus({
-                fieldState,
-                isValidating,
-                isSubmitted,
-              })}
-              label="用户证书文件">
-              <UploadFile
-                {...field}
-                accept=".crt"
-                onSuccess={(key: File | null) => {
-                  setValue(field.name, key, {
-                    shouldValidate: true,
-                  });
-                }}
-              />
-            </Form.Item>
-          )}
-        />
-      }    </Form>
-    <Button type={'primary'} className={'btn-lg'} disabled={!isValid} onClick={handleClick}>
-      完成
-    </Button>
-  </Page>;
+    }    </Form>
+  <Button type={'primary'} className={'btn-lg'} disabled={!isValid} onClick={handleClick}>
+    完成
+  </Button>
+  </>;
 }
 
 export default AccountNewPage;

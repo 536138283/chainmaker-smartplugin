@@ -40,7 +40,7 @@ function ChainsPage() {
     });
   }, [deleteConfirmRef, chains]);
 
-  return <Page title={'区块链网络管理'} showBack={true} backUrl={'/signature'}>
+  return <>
     <List className={'chains'}>
       {
         chains.map((item, index) => {
@@ -63,7 +63,7 @@ function ChainsPage() {
     >
       {'删除区块链网络后，将同步删除该区块链对应的链账户信息，请确定是否要删除该网络。'}
     </ConfirmModal>
-  </Page>;
+  </>;
 }
 
 export default ChainsPage;

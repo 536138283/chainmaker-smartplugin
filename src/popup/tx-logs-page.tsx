@@ -1,16 +1,15 @@
-import React, { useState } from 'react';
-import { Page } from '../utils/common';
+import React, { useContext } from 'react';
 import { useTxLogs } from '../utils/hooks';
 import { Text } from 'tea-component';
-import { Chain } from '../utils/interface';
 import { ReadonlyFormItem } from './chain-detail-page';
+import { AppContext } from './popup';
 
 function TxLogsPage() {
-  const [chainSelected, setChainSelected] = useState<Chain>();
+  const chainSelected = useContext(AppContext).selectedChainId;
 
   const logs = useTxLogs(chainSelected);
 
-  return <Page title={'签名记录'} showBack={true} backUrl={'/signature'}>
+  return <>
     <div>
       {
         logs.map((item) => {
@@ -40,7 +39,7 @@ function TxLogsPage() {
         })
       }
     </div>
-  </Page>;
+  </>;
 }
 
 export default TxLogsPage;

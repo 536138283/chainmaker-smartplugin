@@ -23,7 +23,7 @@ export function ReadonlyFormItem({ label, text }: {
 function ChainDetailPage() {
   const location = useLocation();
   const chain: Chain = location.state;
-  return <Page showBack={true} backUrl={'/chains'} title={'详情'}>
+  return <>
     <Form layout={'vertical'}>
       <ReadonlyFormItem label={'区块链网络名称'} text={chain.chainName}/>
       <ReadonlyFormItem label={'链ID'} text={chain.chainId}/>
@@ -36,7 +36,7 @@ function ChainDetailPage() {
         {chain.tlsEnable && <img src="/ssl-icon.svg" className={'badge-img tea-mr-1n'}/>}
       </>} text={chain.nodeIp}/>
     </Form>
-  </Page>;
+  </>;
 }
 
 export default ChainDetailPage;

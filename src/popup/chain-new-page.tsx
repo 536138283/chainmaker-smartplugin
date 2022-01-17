@@ -65,7 +65,7 @@ function ChainNewPage() {
     trigger(['userTLSKeyFile', 'userTLSCrtFile']);
   }, [tlsEnable]);
 
-  return <Page title={'添加区块链网络'} backUrl={'/chains'} showBack>
+  return <>
     <Form layout={'vertical'}>
       <Controller
         control={control}
@@ -324,7 +324,7 @@ function ChainNewPage() {
     <Button type={'primary'} disabled={!isValid} onClick={handleClick} className={'mt-2n'}>
       完成
     </Button>
-  </Page>;
+  </>;
 }
 
 export default ChainNewPage;

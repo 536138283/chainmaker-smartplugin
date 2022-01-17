@@ -3,13 +3,15 @@ import { ConfirmModal, Page } from '../utils/common';
 import { Button, Form, Input } from 'tea-component';
 import { Controller, useForm } from 'react-hook-form';
 import formUtils, { getHostName, Validator } from '../utils/form-utils';
-import { Setting } from '../utils/interface';
+import { Chain, Setting } from '../utils/interface';
 import storageUtils, { initSettingValues } from '../utils/storage';
 import { InputNumber, message } from 'tea-component/es';
 import { useNavigate } from 'react-router-dom';
 
 function SettingPage() {
   const deleteConfirmRef = useRef<typeof ConfirmModal>();
+  const [selectedChainId, setSelectedChainId] = useState<Chain['chainId']>();
+
   const {
     control,
     formState: { isValidating, isSubmitted, isValid },
@@ -51,7 +53,7 @@ function SettingPage() {
     });
   }, []);
 
-  return <Page showBack={false} title={'系统设置'}>
+  return <>
     <div className={'flex-grow'}>
       <Form layout={'vertical'} className={'btn-lg'}>
         <Controller
@@ -119,17 +121,17 @@ function SettingPage() {
         </Button>
       </Form>
       <hr/>
-      <Button type={'weak'} onClick={resetClick} className={'btn-lg'}>还原设置</Button>
+      <Button type={'weak'} onClick={resetClick} className={'btn-lg'}>重置插件</Button>
     </div>
     <footer>
       v{chrome.runtime.getManifest().version}
     </footer>
     <ConfirmModal title={'重置插件'} ref={deleteConfirmRef}>
       {
-        '确定还原吗'
+        '确定重置'
       }
     </ConfirmModal>
-  </Page>;
+  </>;
 }
 
 export default SettingPage;
