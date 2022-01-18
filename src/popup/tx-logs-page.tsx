@@ -3,11 +3,20 @@ import { useTxLogs } from '../utils/hooks';
 import { Text } from 'tea-component';
 import { ReadonlyFormItem } from './chain-detail-page';
 import { AppContext } from './popup';
+import { Status } from 'tea-component/es';
 
 function TxLogsPage() {
   const chainSelected = useContext(AppContext).selectedChain;
 
   const logs = useTxLogs(chainSelected?.chainId);
+  if (logs.length === 0) {
+    return <Status
+      icon={'blank'}
+      size={'l'}
+      title={'暂无交易记录'}
+    />;
+  }
+
   return <>
     <div>
       {
