@@ -5,6 +5,8 @@ import { Controller, useForm } from 'react-hook-form';
 import storageUtils from '../utils/storage';
 import md5 from 'md5';
 
+const { Password } = Input;
+
 function LoginLockPage() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -51,8 +53,8 @@ function LoginLockPage() {
                   name="password"
                   render={({ field, fieldState }) =>
                     <Form.Item label={'登录密码'} message={fieldState.error?.message}>
-                      <Input type={'password'} onPressEnter={onClick}
-                             {...field}/>
+                      <Password rules={false} onPressEnter={onClick}
+                                {...field}/>
                     </Form.Item>
                   }/>
     </Form>

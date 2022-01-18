@@ -63,33 +63,28 @@ function CustomRoutes() {
     checkFn();
   }, []);
 
-  if (!loginIn) {
-    return <div className={'content'}><Routes>
-      <Route index element={<LoginPage setIsLoggedIn={setLoginIn}/>}/>
-      <Route path={'login-lock'} element={<LoginLockPage/>}/></Routes></div>;
-  }
-
-  return <div className={'content'}>
+  return <div className={'content'}><Routes>
+    <Route index element={<LoginPage setIsLoggedIn={setLoginIn}/>}/>
+    <Route path={'login-lock'} element={<LoginLockPage/>}/>
     <AppContext.Provider value={{
       selectedChain,
     }}>
       <Page setSelectedChain={setSelectedChain}>
-        <Routes>
-          <Route index element={<SignaturePage/>}/>
-          <Route path={'signature'} element={<SignaturePage/>}/>
-          <Route path={'tx-logs'} element={<TxLogsPage/>}/>
-          <Route path={'chains'}>
-            <Route index element={<ChainsPage/>}/>
-            <Route path={'new'} element={<ChainNewPage/>}/>
-            <Route path={':id'} element={<ChainDetailPage/>}/>
-          </Route>
-          <Route path={'accounts'}>
-            <Route index element={<AccountsPage/>}/>
-            <Route path={'new'} element={<AccountNewPage/>}/>
-          </Route>
-          <Route path={'setting'} element={<SettingPage/>}/>
-        </Routes>
+        <Route element={<SignaturePage/>}/>
+        <Route path={'signature'} element={<SignaturePage/>}/>
+        <Route path={'tx-logs'} element={<TxLogsPage/>}/>
+        <Route path={'chains'}>
+          <Route index element={<ChainsPage/>}/>
+          <Route path={'new'} element={<ChainNewPage/>}/>
+          <Route path={':id'} element={<ChainDetailPage/>}/>
+        </Route>
+        <Route path={'accounts'}>
+          <Route index element={<AccountsPage/>}/>
+          <Route path={'new'} element={<AccountNewPage/>}/>
+        </Route>
+        <Route path={'setting'} element={<SettingPage/>}/>
       </Page>
     </AppContext.Provider>
+  </Routes>
   </div>;
 }
