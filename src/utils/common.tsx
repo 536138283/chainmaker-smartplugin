@@ -14,7 +14,10 @@ type Page = {
   className?: string;
 };
 
-export function Page({ ...props }: Page) {
+/**
+ * @description 显示链选择器
+ */
+export function ChainPage({ ...props }: Page) {
   const chains = useChains();
   const options = useMemo(() => {
     return chains.map(item => ({
@@ -215,3 +218,16 @@ export const SignatureConfirmModalContainer = ({}, ref) => {
   </ConfirmModal>;
 };
 export const SignatureConfirmModal = React.forwardRef(SignatureConfirmModalContainer);
+
+export function DetailPage({ ...props }: { children: React.ReactNode; title: string }) {
+  return <div className={'chain-content'}>
+    <h3>
+      {props.title}
+    </h3>
+    <div className={'inner-content'}>
+      {
+        props.children
+      }
+    </div>
+  </div>;
+}

@@ -1,7 +1,7 @@
 import React from 'react';
 import { useLocation } from 'react-router-dom';
 import { Chain } from '../utils/interface';
-import { Page } from '../utils/common';
+import { ChainPage } from '../utils/common';
 import { Copy, Form } from 'tea-component';
 import { accountModeOptions } from '../utils/utils';
 

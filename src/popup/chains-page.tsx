@@ -3,7 +3,7 @@ import { Button, Icon, List } from 'tea-component';
 import { useNavigate } from 'react-router-dom';
 import storageUtils from '../utils/storage';
 import { Chain } from '../utils/interface';
-import { ConfirmModal, Page } from '../utils/common';
+import { ConfirmModal, ChainPage } from '../utils/common';
 import { deleteUpstreamCerts, pick } from '../utils/utils';
 
 function ChainsPage() {
@@ -39,6 +39,12 @@ function ChainsPage() {
       },
     });
   }, [deleteConfirmRef, chains]);
+
+  useEffect(() => {
+    if (chains.length === 0) {
+      navigate('/chains/new');
+    }
+  }, [chains]);
 
   return <>
     <List className={'chains'}>

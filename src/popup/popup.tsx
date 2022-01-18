@@ -13,7 +13,7 @@ import TxLogsPage from './tx-logs-page';
 import SettingPage from './setting-page';
 import LoginLockPage from './lock-page';
 import { Chain } from '../utils/interface';
-import { Page } from '../utils/common';
+import { ChainPage } from '../utils/common';
 
 /**
  * @description
@@ -71,7 +71,7 @@ function CustomRoutes() {
       selectedChain,
       isLoggedIn,
     }}>
-      <Page onSelectedChain={setSelectedChain} isLoggedIn={isLoggedIn}>
+      <ChainPage onSelectedChain={setSelectedChain} isLoggedIn={isLoggedIn}>
         <Routes>
           <Route path={'login'} element={<LoginPage onLogged={() => setIsLoggedIn(true)}/>}/>
           <Route path={'login-lock'} element={<LoginLockPage onClocked={() => setIsLoggedIn(true)}/>}/>
@@ -89,7 +89,7 @@ function CustomRoutes() {
           </Route>
           <Route path={'setting'} element={<SettingPage onReset={() => setIsLoggedIn(false)}/>}/>
         </Routes>
-      </Page>
+      </ChainPage>
     </AppContext.Provider>
   </div>;
 }

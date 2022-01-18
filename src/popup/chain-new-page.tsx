@@ -6,7 +6,7 @@ import { UploadFile } from '../utils/upload-file';
 import { useNavigate } from 'react-router-dom';
 import storageUtils from '../utils/storage';
 import { Account, AccountForm, Chain, ChainForm } from '../utils/interface';
-import { Page } from '../utils/common';
+import { ChainPage, DetailPage } from '../utils/common';
 import { accountModeOptions, pick, uploadCerts } from '../utils/utils';
 import { useChains } from '../utils/hooks';
 
@@ -65,7 +65,7 @@ function ChainNewPage() {
     trigger(['userTLSKeyFile', 'userTLSCrtFile']);
   }, [tlsEnable]);
 
-  return <>
+  return <DetailPage title={'添加区块链网络'}>
     <Form layout={'vertical'}>
       <Controller
         control={control}
@@ -124,9 +124,9 @@ function ChainNewPage() {
       <Controller
         control={control}
         rules={{
-          validate: Validator.validateOrgId,
+          validate: Validator.validateNodeIP,
         }}
-        name="orgId"
+        name="nodeIp"
         render={({ field, fieldState }) => (
           <Form.Item
             status={formUtils.getStatus({
@@ -135,15 +135,17 @@ function ChainNewPage() {
               isSubmitted,
             })}
             message={fieldState.error?.message}
-            label="组织ID"
+            label="节点IP和端口"
           >
             <Input
               size={'full'}
+              placeholder={'127.0.0.1:8080'}
               {...field}
             />
           </Form.Item>
         )}
       />
+
       <Controller
         control={control}
         rules={{
@@ -168,33 +170,29 @@ function ChainNewPage() {
             />
           </Form.Item>
         )}
-      />
-      <Controller
-        control={control}
-        rules={{
-          required: '请输入',
-        }}
-        name="userSignKeyFile"
-        render={({ field, fieldState }) => (
-          <Form.Item
-            status={formUtils.getStatus({
-              fieldState,
-              isValidating,
-              isSubmitted,
-            })}
-            label="用户签名私钥文件">
-            <UploadFile
-              {...field}
-              accept=".key"
-              onSuccess={(key: File | null) => {
-                setValue(field.name, key, {
-                  shouldValidate: true,
-                });
-              }}
-            />
-          </Form.Item>
-        )}
-      />
+      /> <Controller
+      control={control}
+      rules={{
+        validate: Validator.validateOrgId,
+      }}
+      name="orgId"
+      render={({ field, fieldState }) => (
+        <Form.Item
+          status={formUtils.getStatus({
+            fieldState,
+            isValidating,
+            isSubmitted,
+          })}
+          message={fieldState.error?.message}
+          label="用户所在组织ID"
+        >
+          <Input
+            size={'full'}
+            {...field}
+          />
+        </Form.Item>
+      )}
+    />
       {
         accountMode === 'permissionedWithCert' &&
         <Controller
@@ -210,7 +208,7 @@ function ChainNewPage() {
                 isValidating,
                 isSubmitted,
               })}
-              label="用户签名证书文件">
+              label="用户签名证书">
               <UploadFile
                 {...field}
                 accept=".crt"
@@ -223,30 +221,33 @@ function ChainNewPage() {
             </Form.Item>
           )}
         />
-      } <Controller
-      control={control}
-      rules={{
-        validate: Validator.validateNodeIP,
-      }}
-      name="nodeIp"
-      render={({ field, fieldState }) => (
-        <Form.Item
-          status={formUtils.getStatus({
-            fieldState,
-            isValidating,
-            isSubmitted,
-          })}
-          message={fieldState.error?.message}
-          label="节点IP和端口"
-        >
-          <Input
-            size={'full'}
-            placeholder={'127.0.0.1:8080'}
-            {...field}
-          />
-        </Form.Item>
-      )}
-    />
+      }
+      <Controller
+        control={control}
+        rules={{
+          required: '请输入',
+        }}
+        name="userSignKeyFile"
+        render={({ field, fieldState }) => (
+          <Form.Item
+            status={formUtils.getStatus({
+              fieldState,
+              isValidating,
+              isSubmitted,
+            })}
+            label="用户签名私钥">
+            <UploadFile
+              {...field}
+              accept=".key"
+              onSuccess={(key: File | null) => {
+                setValue(field.name, key, {
+                  shouldValidate: true,
+                });
+              }}
+            />
+          </Form.Item>
+        )}
+      />
       {
         accountMode === 'permissionedWithCert' &&
         <Controller
@@ -270,33 +271,6 @@ function ChainNewPage() {
           rules={{
             required: '请输入',
           }}
-          name="userTLSKeyFile"
-          render={({ field, fieldState }) => (
-            <Form.Item
-              status={formUtils.getStatus({
-                fieldState,
-                isValidating,
-                isSubmitted,
-              })}
-              label="用户TLS私钥文件">
-              <UploadFile
-                {...field}
-                accept=".key"
-                onSuccess={(key: File | null) => {
-                  setValue(field.name, key, {
-                    shouldValidate: true,
-                  });
-                }}
-              />
-            </Form.Item>
-          )}
-        />
-
-        <Controller
-          control={control}
-          rules={{
-            required: '请输入',
-          }}
           name="userTLSCrtFile"
           render={({ field, fieldState }) => (
             <Form.Item
@@ -305,7 +279,7 @@ function ChainNewPage() {
                 isValidating,
                 isSubmitted,
               })}
-              label="用户TLS证书文件">
+              label="用户TLS证书">
               <UploadFile
                 {...field}
                 accept=".crt"
@@ -318,13 +292,39 @@ function ChainNewPage() {
             </Form.Item>
           )}
         />
+        <Controller
+          control={control}
+          rules={{
+            required: '请输入',
+          }}
+          name="userTLSKeyFile"
+          render={({ field, fieldState }) => (
+            <Form.Item
+              status={formUtils.getStatus({
+                fieldState,
+                isValidating,
+                isSubmitted,
+              })}
+              label="用户TLS私钥">
+              <UploadFile
+                {...field}
+                accept=".key"
+                onSuccess={(key: File | null) => {
+                  setValue(field.name, key, {
+                    shouldValidate: true,
+                  });
+                }}
+              />
+            </Form.Item>
+          )}
+        />
       </>
     }
     </Form>
-    <Button type={'primary'} disabled={!isValid} onClick={handleClick} className={'mt-2n'}>
+    <Button type={'primary'} disabled={!isValid} onClick={handleClick} className={'mt-2n btn-lg'}>
       完成
     </Button>
-  </>;
+  </DetailPage>;
 }
 
 export default ChainNewPage;
