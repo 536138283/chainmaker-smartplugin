@@ -2,17 +2,18 @@
   重写tea部分样式
  */
 
-@basefontSize: 18px;
-@tipFontSize: 16px;
+@basefontSize: 16px;
+@tipFontSize: 14px;
+@height: 600px;
+@width: 357px;
 
 .tea-input {
   width: 250px;
 }
 
 .tea-btn {
-  font-size: 18px;
+  font-size: @basefontSize;
   border-radius: 20px;
-  height: 52px;
 }
 
 .tea-btn.is-disabled {
@@ -32,12 +33,12 @@
 }
 
 .tea-form .tea-form__label label {
-  font-size: 18px;
+  font-size: @basefontSize;
   font-weight: 400;
 }
 
 .tea-form__text {
-  font-size: 18px;
+  font-size: @basefontSize;
   background-color: #F5F5F5;
   padding: 15px 8px;
   word-break: break-all;
@@ -62,8 +63,8 @@
 body {
   margin: 0;
   font-family: PingFangSC-Light, microsoft yahei ui, microsoft yahei, sans-serif;
-  height: 800px;
-  width: 440px;
+  height: @height;
+  width: 357px;
   overflow: hidden;
 }
 
@@ -119,9 +120,9 @@ header {
 #popup {
   display: flex;
   flex-direction: column;
-  font-size: 18px;
-  height: 800px;
-  width: 440px;
+  font-size: @basefontSize;
+  height: @height;
+  width: @width;
 }
 
 #popup .content {
@@ -155,7 +156,7 @@ main {
   display: flex;
   flex-direction: column;
   margin-top: 82px;
-  height: calc(800px - 72px);
+  height: calc(@height - 72px);
   padding: 0 20px;
 }
 

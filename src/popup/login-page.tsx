@@ -13,7 +13,7 @@ function LoginPage({ onLogged }: {
   const onClick = useCallback(() => {
     storageUtils.setLogin(getValues()['password']).then(() => {
       onLogged();
-      navigate('/chains');
+      navigate('/chains/new');
     });
   }, []);
 
