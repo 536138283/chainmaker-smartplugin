@@ -1,16 +1,17 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ConfirmModal, Page } from '../utils/common';
+import React, { useCallback, useEffect, useRef } from 'react';
+import { ConfirmModal } from '../utils/common';
 import { Button, Form, Input } from 'tea-component';
 import { Controller, useForm } from 'react-hook-form';
 import formUtils, { getHostName, Validator } from '../utils/form-utils';
-import { Chain, Setting } from '../utils/interface';
+import { Setting } from '../utils/interface';
 import storageUtils, { initSettingValues } from '../utils/storage';
 import { InputNumber, message } from 'tea-component/es';
 import { useNavigate } from 'react-router-dom';
 
-function SettingPage() {
+function SettingPage(props: {
+  onReset: () => void;
+}) {
   const deleteConfirmRef = useRef<typeof ConfirmModal>();
-  const [selectedChainId, setSelectedChainId] = useState<Chain['chainId']>();
 
   const {
     control,
@@ -47,7 +48,8 @@ function SettingPage() {
     deleteConfirmRef.current.show({
       confirm: () => {
         storageUtils.clearData().then(() => {
-          navigate('/');
+          props.onReset();
+          navigate('/login');
         });
       },
     });

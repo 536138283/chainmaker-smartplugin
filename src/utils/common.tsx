@@ -9,7 +9,8 @@ import { useChains } from './hooks';
 
 type Page = {
   children: React.ReactNode;
-  setSelectedChain: (value: Chain) => void;
+  onSelectedChain: (value: Chain) => void;
+  isLoggedIn: boolean;
   className?: string;
 };
 
@@ -58,16 +59,24 @@ export function Page({ ...props }: Page) {
     setSelectedChainId(chainId);
     const chain = chains.find(item => item.chainId === chainId);
     storageUtils.setSelectedChain(chain);
-    props.setSelectedChain(chain);
+    props.onSelectedChain(chain);
     navigate('/signature');
   }, [chains]);
 
   useEffect(() => {
     storageUtils.getSelectedChain().then(res => {
       res && setSelectedChainId(res.chainId);
-      res && props.setSelectedChain(res);
+      res && props.onSelectedChain(res);
     });
   }, [chains]);
+
+  if (!props.isLoggedIn) {
+    return <>
+      {
+        props.children
+      }
+    </>;
+  }
   return <>
     <div className={`toolbar no-border`}>
       <div>

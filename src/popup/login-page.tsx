@@ -6,13 +6,13 @@ import storageUtils from '../utils/storage';
 
 const { Password } = Input;
 
-function LoginPage({ setIsLoggedIn }: {
-  setIsLoggedIn: (v: boolean) => void
+function LoginPage({ onLogged }: {
+  onLogged: () => void
 }) {
   const navigate = useNavigate();
   const onClick = useCallback(() => {
     storageUtils.setLogin(getValues()['password']).then(() => {
-      setIsLoggedIn(true);
+      onLogged();
       navigate('/chains');
     });
   }, []);

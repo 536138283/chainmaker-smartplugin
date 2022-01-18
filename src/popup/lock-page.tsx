@@ -7,7 +7,9 @@ import md5 from 'md5';
 
 const { Password } = Input;
 
-function LoginLockPage() {
+function LoginLockPage(props: {
+  onClocked: () => void
+}) {
   const navigate = useNavigate();
   const location = useLocation();
   const tempOperationRes = location.state;
@@ -21,6 +23,7 @@ function LoginLockPage() {
       return;
     }
     storageUtils.removeLoginLock();
+    props.onClocked();
     if (tempOperationRes) {
       return navigate('/signature', {
         state: tempOperationRes,
