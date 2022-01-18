@@ -27,7 +27,7 @@ export const initSettingValues: Setting = {
   /**
    * @description 分钟
    */
-  lockLife: 1,
+  lockLife: 30,
 };
 
 export default class storageUtils {
