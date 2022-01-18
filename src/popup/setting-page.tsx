@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef } from 'react';
-import { ConfirmModal } from '../utils/common';
+import { ConfirmModal, DetailPage } from '../utils/common';
 import { Button, Form, Input } from 'tea-component';
 import { Controller, useForm } from 'react-hook-form';
 import formUtils, { getHostName, Validator } from '../utils/form-utils';
@@ -55,8 +55,14 @@ function SettingPage(props: {
     });
   }, []);
 
-  return <>
-    <div className={'flex-grow'}>
+  return <DetailPage title={'系统设置'}>
+    <h3>
+      设置网络转发代理
+    </h3>
+    <div>
+      该代理负责将Grpc请求转化成Http请求，默认由长安链 官方提供代理，您可
+    </div>
+    <div className={'flex-grow mt-2n'}>
       <Form layout={'vertical'} className={'btn-lg'}>
         <Controller
           control={control}
@@ -102,18 +108,24 @@ function SettingPage(props: {
             </Form.Item>
           )}
         />
+        <h3>
+          设置免输密码时间
+        </h3>
+        <div>
+          该设置用于控制，多长时间内发送交易可以免输交易密码 以及多久未操作，就将插件锁屏。
+        </div>
         <Controller
           control={control}
           name="lockLife"
           render={({ field, fieldState }) => (
             <Form.Item
-              label="解锁时间间隔">
-              <InputNumber
-                min={initSettingValues.lockLife}
-                unit="分钟"
-                {
-                  ...field
-                }
+              label="免密时长">
+              <InputNumber size={'l'}
+                           min={initSettingValues.lockLife}
+                           unit="分钟"
+                           {
+                             ...field
+                           }
               />
             </Form.Item>
           )}
@@ -122,10 +134,15 @@ function SettingPage(props: {
           保存
         </Button>
       </Form>
-      <hr/>
-      <Button type={'weak'} onClick={resetClick} className={'btn-lg'}>重置插件</Button>
+      <h3 className={'mt-4n'}>
+        重置插件
+      </h3>
+      <div>
+        重置后，将复位到初始化状态，并清空已连接的区块链网 络，以及链账户信息。
+      </div>
+      <Button type={'primary'} onClick={resetClick} className={'btn-lg mt-2n'}>重置插件</Button>
     </div>
-    <footer>
+    <footer className={'mt-4n'}>
       v{chrome.runtime.getManifest().version}
     </footer>
     <ConfirmModal title={'重置插件'} ref={deleteConfirmRef}>
@@ -133,7 +150,7 @@ function SettingPage(props: {
         '确定重置'
       }
     </ConfirmModal>
-  </>;
+  </DetailPage>;
 }
 
 export default SettingPage;

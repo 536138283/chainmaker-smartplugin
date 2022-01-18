@@ -16,6 +16,12 @@
   border-radius: 20px;
 }
 
+.tea-form-upload-drag .tea-form-upload__inner .tea-text__upload-drag {
+  .tea-btn {
+    font-size: inherit;
+  }
+}
+
 .tea-btn.is-disabled {
   background-color: #EEEEEE;
   color: #999999;
@@ -52,12 +58,25 @@
 .tea-dialog__inner {
   min-width: auto;
   width: auto;
+  padding: 25px 0;
+}
+
+.tea-form {
+  width: 100%;
 }
 
 .tea-form--vertical .tea-form__label {
   label {
     display: flex;
   }
+}
+
+.tea-dialog__header {
+  text-align: center;
+}
+
+.tea-dialog__body {
+  padding: 0 25px;
 }
 
 body {
@@ -108,6 +127,7 @@ body {
 .text-blue {
   color: #2C81E5;
 }
+
 
 header {
   display: flex;
@@ -255,7 +275,7 @@ footer {
 
 .menu-list {
   max-height: none;
-  background: #666666;
+  background: #000000;
   border-radius: 4px;
 
   > li {
@@ -358,4 +378,11 @@ footer {
   > h3 {
     margin-bottom: 10px;
   }
+
+  .tea-form .tea-form__controls {
+    padding-right: 0;
+  }
+
 }
+
+

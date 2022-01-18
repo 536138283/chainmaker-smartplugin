@@ -43,8 +43,16 @@ export function ChainPage({ ...props }: Page) {
         title: '签名记录',
       },
       {
+        id: 'help',
+        title: '帮助文档',
+      },
+      {
         id: 'setting',
         title: '系统设置',
+      },
+      {
+        id: 'about-us',
+        title: '关于我们',
       },
     ];
   }, []);
@@ -152,11 +160,11 @@ function ConfirmModalComponent({ title, children }: {
   return <Modal visible={visible} caption={title} onClose={onCancel} disableCloseIcon>
     <Modal.Body>{children} </Modal.Body>
     <Modal.Footer>
-      <Button type="primary" onClick={onConfirm}>
-        确定
-      </Button>
       <Button type="weak" onClick={onCancel}>
         我再想想
+      </Button>
+      <Button type="primary" onClick={onConfirm}>
+        确定
       </Button>
     </Modal.Footer>
   </Modal>;
