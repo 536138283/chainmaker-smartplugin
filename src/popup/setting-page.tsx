@@ -60,7 +60,7 @@ function SettingPage(props: {
       设置网络转发代理
     </h3>
     <div>
-      该代理负责将Grpc请求转化成Http请求，默认由长安链 官方提供代理，您可
+      该代理负责将gRPC请求转化成HTTP请求，默认由长安链官方提供代理，您可查看<a href={''}>官方代理源码</a>。如需自行部署可查看<a href={''}>帮助文档</a>。
     </div>
     <div className={'flex-grow mt-2n'}>
       <Form layout={'vertical'} className={'btn-lg'}>
