@@ -196,15 +196,19 @@ export async function invokeContract(chainId: Chain['chainId'],
   }
 }
 
+/**
+ * @description
+ * 目前不支持公钥模式
+ */
 export const accountModeOptions = [
   {
     text: 'PermissionedWithCert',
     value: 'permissionedWithCert',
   },
-  {
-    text: 'Public',
-    value: 'public',
-  },
+  // {
+  //   text: 'Public',
+  //   value: 'public',
+  // },
 ];
 
 /**

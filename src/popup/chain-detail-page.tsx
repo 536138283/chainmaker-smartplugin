@@ -1,7 +1,7 @@
 import React from 'react';
 import { useLocation } from 'react-router-dom';
 import { Chain } from '../utils/interface';
-import { ChainPage } from '../utils/common';
+import { ChainPage, DetailPage } from '../utils/common';
 import { Copy, Form } from 'tea-component';
 import { accountModeOptions } from '../utils/utils';
 
@@ -23,20 +23,18 @@ export function ReadonlyFormItem({ label, text }: {
 function ChainDetailPage() {
   const location = useLocation();
   const chain: Chain = location.state;
-  return <>
+  return <DetailPage title={'区块链网络详情'}>
     <Form layout={'vertical'}>
       <ReadonlyFormItem label={'区块链网络名称'} text={chain.chainName}/>
-      <ReadonlyFormItem label={'链ID'} text={chain.chainId}/>
+      <ReadonlyFormItem label={'区块链ID'} text={chain.chainId}/>
+      <ReadonlyFormItem label={'区块链版本'} text={''}/>
+      <ReadonlyFormItem label={'节点IP和端口'} text={chain.nodeIp}/>
+      <ReadonlyFormItem label={'账户模式'} text={accountModeOptions.find(item => item.value === chain.accountMode).text}/>
+      <ReadonlyFormItem label={'是否开启TLS'} text={chain.tlsEnable ? '开启' : '关闭'}/>
       <ReadonlyFormItem label={'组织ID'} text={chain.orgId}/>
-      <ReadonlyFormItem label={'身份模式'} text={accountModeOptions.find(item => item.value === chain.accountMode).text}/>
-      <ReadonlyFormItem label={<>
-        <div>
-          节点IP和端口
-        </div>
-        {chain.tlsEnable && <img src="/ssl-icon.svg" className={'badge-img tea-mr-1n'}/>}
-      </>} text={chain.nodeIp}/>
+      <ReadonlyFormItem label={'TLS hostname'} text={''}/>
     </Form>
-  </>;
+  </DetailPage>;
 }
 
 export default ChainDetailPage;
