@@ -3,7 +3,7 @@ import { Button, Form, Input, Select } from 'tea-component';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import formUtils from '../utils/form-utils';
 import { useAccounts } from '../utils/hooks';
-import { SignatureConfirmModal } from '../utils/common';
+import { ProductGuideLink, SignatureConfirmModal } from '../utils/common';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { CreateUserContractRequest, ExtensionResponse, InvokeUserContractRequest } from '../event-page';
 import { createContract, invokeContract } from '../utils/utils';
@@ -88,7 +88,7 @@ function SignaturePage() {
               size={'full'}
               appearance="default"
               options={accountOptions}
-              placeholder="请选择证书账户"
+              placeholder="请选择账户"
               {...field}
             />
           </Form.Item>
@@ -98,9 +98,7 @@ function SignaturePage() {
     <div className={'placeholder'}/>
     <footer>
       <Button type={'primary'} className={'btn-lg'} disabled={!isValid} onClick={onSubmit}>确认签名</Button>
-      <div className={'mt-2n'}>
-        产品使用说明
-      </div>
+      <ProductGuideLink/>
     </footer>
     <SignatureConfirmModal ref={signatureConfirmRef}/>
   </>;

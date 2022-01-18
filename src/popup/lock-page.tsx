@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { Controller, useForm } from 'react-hook-form';
 import storageUtils from '../utils/storage';
 import md5 from 'md5';
+import { ProductGuideLink } from '../utils/common';
 
 const { Password } = Input;
 
@@ -63,9 +64,7 @@ function LoginLockPage(props: {
     </Form>
     <footer>
       <Button type={'primary'} className={'next-btn'} onClick={onClick} disabled={!isValid}>解锁</Button>
-      <div className={'mt-4n text-blue'}>
-        产品使用说明
-      </div>
+      <ProductGuideLink/>
     </footer>
   </div>;
 }

@@ -3,6 +3,7 @@ import { Button, Form, Input } from 'tea-component';
 import { useNavigate } from 'react-router-dom';
 import { Controller, useForm } from 'react-hook-form';
 import storageUtils from '../utils/storage';
+import { ProductGuideLink } from '../utils/common';
 
 const { Password } = Input;
 
@@ -70,9 +71,7 @@ function LoginPage({ onLogged }: {
     </Form>
     <footer>
       <Button type={'primary'} className={'next-btn'} onClick={onClick} disabled={!isValid}>下一步</Button>
-      <div className={'mt-4n text-blue'}>
-        产品使用说明
-      </div>
+      <ProductGuideLink/>
     </footer>
   </div>;
 }

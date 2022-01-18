@@ -239,3 +239,12 @@ export function DetailPage({ ...props }: { children: React.ReactNode; title: str
     </div>
   </div>;
 }
+
+/**
+ * @description 产品使用说明，外链
+ */
+export function ProductGuideLink() {
+  return <div className={'mt-4n text-blue'}>
+    <a href={'#'}>产品使用说明</a>
+  </div>;
+}
