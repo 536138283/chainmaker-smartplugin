@@ -25,8 +25,7 @@ chrome.runtime.connect({ name: 'popup' });
  */
 export const AppContext = React.createContext<{
   selectedChain: Chain;
-  isLoggedIn: boolean;
-}>({ selectedChain: null, isLoggedIn: false });
+}>({ selectedChain: null });
 
 export default function Popup() {
   return <Router>
@@ -37,7 +36,7 @@ export default function Popup() {
 function CustomRoutes() {
   const navigate = useNavigate();
   const [selectedChain, setSelectedChain] = useState<Chain>();
-  const [isLoggedIn, setIsLoggedIn] = useState<boolean>();
+  const [loginIn, setLoginIn] = useState<boolean>();
   useEffect(() => {
     const checkFn = async () => {
       const [loginRes, tempOperationRes, loginLifeRes] = await Promise.all([
@@ -46,32 +45,37 @@ function CustomRoutes() {
         storageUtils.getLoginLife(),
       ]);
       if (loginRes) {
-        setIsLoggedIn(true);
         if (!loginLifeRes) {
           storageUtils.setLoginLock();
           return navigate('/login-lock', {
             state: tempOperationRes,
           });
-        }
-        if (tempOperationRes) {
+        } else if (tempOperationRes) {
+          setLoginIn(true);
           return navigate('/signature', {
             state: tempOperationRes,
           });
         }
+        setLoginIn(true);
         return navigate('/chains');
       }
     };
     checkFn();
   }, []);
+
+  if (!loginIn) {
+    return <div className={'content'}><Routes>
+      <Route index element={<LoginPage setIsLoggedIn={setLoginIn}/>}/>
+      <Route path={'login-lock'} element={<LoginLockPage/>}/></Routes></div>;
+  }
+
   return <div className={'content'}>
     <AppContext.Provider value={{
       selectedChain,
-      isLoggedIn,
     }}>
-      <Page setSelectedChain={setSelectedChain} isLoggedIn={isLoggedIn}>
+      <Page setSelectedChain={setSelectedChain}>
         <Routes>
-          <Route index element={<LoginPage setIsLoggedIn={setIsLoggedIn}/>}/>
-          <Route path={'login-lock'} element={<LoginLockPage/>}/>
+          <Route index element={<SignaturePage/>}/>
           <Route path={'signature'} element={<SignaturePage/>}/>
           <Route path={'tx-logs'} element={<TxLogsPage/>}/>
           <Route path={'chains'}>

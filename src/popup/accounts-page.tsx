@@ -10,6 +10,9 @@ function AccountsPage() {
   const navigate = useNavigate();
   const [accounts, setAccounts] = useState<Account[]>([]);
   const chainSelected = useContext(AppContext).selectedChain;
+
+  console.log('Class: AccountsPage, Function: AccountsPage, Line 13, Param: chainSelected', chainSelected);
+
   const gotoClick = useCallback(() => {
     navigate(`/accounts/new`, {
       state: chainSelected,

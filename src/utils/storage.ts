@@ -251,6 +251,6 @@ export default class storageUtils {
   }
 
   static async getSelectedChain() {
-    return (await storageUtils.getData(`active_chain_id`)) as string;
+    return (await storageUtils.getData(`active_chain_id`)) as Chain;
   }
 }

@@ -12,8 +12,8 @@ function LoginPage({ setIsLoggedIn }: {
   const navigate = useNavigate();
   const onClick = useCallback(() => {
     storageUtils.setLogin(getValues()['password']).then(() => {
-      navigate('/chains');
       setIsLoggedIn(true);
+      navigate('/chains');
     });
   }, []);
 

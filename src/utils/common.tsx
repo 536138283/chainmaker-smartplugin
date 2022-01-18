@@ -10,7 +10,6 @@ import { useChains } from './hooks';
 type Page = {
   children: React.ReactNode;
   setSelectedChain: (value: Chain) => void;
-  isLoggedIn: boolean;
   className?: string;
 };
 
@@ -57,22 +56,18 @@ export function Page({ ...props }: Page) {
 
   const handleChainChange = useCallback((chainId: string) => {
     setSelectedChainId(chainId);
-    storageUtils.setSelectedChain(chains.find(item => item.chainId === chainId));
-    props.setSelectedChain(chains.find(item => item.chainId === chainId));
+    const chain = chains.find(item => item.chainId === chainId);
+    storageUtils.setSelectedChain(chain);
+    props.setSelectedChain(chain);
     navigate('/signature');
   }, [chains]);
 
   useEffect(() => {
     storageUtils.getSelectedChain().then(res => {
-      setSelectedChainId(res);
+      res && setSelectedChainId(res.chainId);
+      res && props.setSelectedChain(res);
     });
   }, [chains]);
-  if (!props.isLoggedIn) {
-    return <>
-      {
-        props.children
-      }</>;
-  }
   return <>
     <div className={`toolbar no-border`}>
       <div>
@@ -156,45 +151,6 @@ function ConfirmModalComponent({ title, children }: {
 }
 
 export const ConfirmModal = React.forwardRef(ConfirmModalComponent);
-
-export function ChainSelector({ onChange }: {
-  onChange: (chain: Chain) => void;
-}) {
-  const [chains, setChains] = useState<Chain[]>([]);
-  const [chainSelected, setChainSelected] = useState<Chain>();
-  const options = useMemo(() => {
-    return chains.map(item => ({
-      value: item.chainId,
-      text: item.chainName,
-    }));
-  }, [chains]);
-
-  useEffect(() => {
-    storageUtils.getChains().then(res => {
-      setChains(res);
-    });
-  }, []);
-
-  useEffect(() => {
-    if (chains.length) {
-      setChainSelected(chains[0]);
-      onChange(chains[0]);
-    }
-  }, [chains]);
-
-  return <Select
-    appearance="button"
-    options={options}
-    value={chainSelected?.chainId}
-    onChange={value => {
-      const chain = chains.find(item => item.chainId === value);
-      setChainSelected(chain);
-      onChange(chain);
-    }}
-    placeholder="请选择区块链网络"
-  />;
-
-}
 
 /**
  * 签名确认组件，用户输入密码正确后可以继续执行
