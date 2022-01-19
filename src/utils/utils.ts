@@ -54,6 +54,9 @@ async function initChainClient(chainId: string, account: Account) {
             // TLS的需要代理服务处理证书问题，因此需要传文件名参
             certFileName: chain.userTLSCrtFile,
             certKeyFileName: chain.userTLSKeyFile,
+            options: {
+              hostName: chain.hostName || 'chainmaker.org',
+            },
           } : {}
         ),
       },

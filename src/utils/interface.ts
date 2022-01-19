@@ -28,6 +28,11 @@ export interface Chain {
    * 公钥账户模式下，需要上传私钥，对于链版本要求是2.1.0
    */
   accountMode: 'permissionedWithCert' | 'permissionedWithKey' | 'public';
+
+  /**
+   * @description sslTargetNameOverride 服务于tls模式 缺省是chainmaker.org
+   */
+  hostName: string;
 }
 
 export interface ChainFile {

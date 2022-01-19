@@ -41,7 +41,7 @@ function ChainNewPage() {
       values.userSignCrtFile]);
 
     const chain: Chain = {
-      ...pick(values, ['chainId', 'chainName', 'nodeIp', 'orgId', 'tlsEnable', 'accountMode']),
+      ...pick(values, ['chainId', 'chainName', 'nodeIp', 'orgId', 'tlsEnable', 'accountMode', 'hostName']),
       userTLSKeyFile: null,
       userTLSCrtFile: null,
     };
@@ -68,7 +68,7 @@ function ChainNewPage() {
   }, []);
 
   useEffect(() => {
-    trigger(['userTLSKeyFile', 'userTLSCrtFile']);
+    trigger(['userTLSKeyFile', 'userTLSCrtFile', 'hostName']);
   }, [tlsEnable]);
 
   return <><DetailPage title={'添加区块链网络'} backUrl={'/chains'}>
@@ -270,62 +270,79 @@ function ChainNewPage() {
             </Form.Item>
           )}
         />
-      } {
-      accountMode === 'permissionedWithCert' && tlsEnable && <>
+      }
+      {
+        accountMode === 'permissionedWithCert' &&
         <Controller
           control={control}
-          rules={{
-            required: '请输入',
-          }}
-          name="userTLSCrtFile"
-          render={({ field, fieldState }) => (
+          name="hostName"
+          render={({ field }) => (
             <Form.Item
-              status={formUtils.getStatus({
-                fieldState,
-                isValidating,
-                isSubmitted,
-              })}
-              label="用户TLS证书">
-              <UploadFile
+              label="TLS hostname">
+              <Input
+                placeholder={'chainmaker.org'}
+                size={'full'}
                 {...field}
-                accept=".crt"
-                onSuccess={(key: File | null) => {
-                  setValue(field.name, key, {
-                    shouldValidate: true,
-                  });
-                }}
-              />
-            </Form.Item>
+              /> </Form.Item>
           )}
         />
-        <Controller
-          control={control}
-          rules={{
-            required: '请输入',
-          }}
-          name="userTLSKeyFile"
-          render={({ field, fieldState }) => (
-            <Form.Item
-              status={formUtils.getStatus({
-                fieldState,
-                isValidating,
-                isSubmitted,
-              })}
-              label="用户TLS私钥">
-              <UploadFile
-                {...field}
-                accept=".key"
-                onSuccess={(key: File | null) => {
-                  setValue(field.name, key, {
-                    shouldValidate: true,
-                  });
-                }}
-              />
-            </Form.Item>
-          )}
-        />
-      </>
-    }
+      }
+      {
+        accountMode === 'permissionedWithCert' && tlsEnable && <>
+          <Controller
+            control={control}
+            rules={{
+              required: '请输入',
+            }}
+            name="userTLSCrtFile"
+            render={({ field, fieldState }) => (
+              <Form.Item
+                status={formUtils.getStatus({
+                  fieldState,
+                  isValidating,
+                  isSubmitted,
+                })}
+                label="用户TLS证书">
+                <UploadFile
+                  {...field}
+                  accept=".crt"
+                  onSuccess={(key: File | null) => {
+                    setValue(field.name, key, {
+                      shouldValidate: true,
+                    });
+                  }}
+                />
+              </Form.Item>
+            )}
+          />
+          <Controller
+            control={control}
+            rules={{
+              required: '请输入',
+            }}
+            name="userTLSKeyFile"
+            render={({ field, fieldState }) => (
+              <Form.Item
+                status={formUtils.getStatus({
+                  fieldState,
+                  isValidating,
+                  isSubmitted,
+                })}
+                label="用户TLS私钥">
+                <UploadFile
+                  {...field}
+                  accept=".key"
+                  onSuccess={(key: File | null) => {
+                    setValue(field.name, key, {
+                      shouldValidate: true,
+                    });
+                  }}
+                />
+              </Form.Item>
+            )}
+          />
+        </>
+      }
     </Form>
     <Button type={'primary'} disabled={!isValid} onClick={handleClick} className={'mt-2n btn-lg'}>
       完成
