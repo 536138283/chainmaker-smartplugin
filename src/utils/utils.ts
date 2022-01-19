@@ -54,6 +54,7 @@ async function initChainClient(chainId: string, account: Account) {
             // TLS的需要代理服务处理证书问题，因此需要传文件名参
             certFileName: chain.userTLSCrtFile,
             certKeyFileName: chain.userTLSKeyFile,
+            nodeCrtFileName: chain.nodeTLSCrtFile,
             options: {
               hostName: chain.hostName || 'chainmaker.org',
             },
@@ -224,8 +225,8 @@ export function sendMessageToContentScript(message: ExtensionResponse) {
   });
 }
 
-export function uploadCerts(userTLSKeyFile: File, userTLSCrtFile: File) {
-  return new Promise<{ crtFileName: string; keyFileName: string }>(async (resolve, reject) => {
+export function uploadCerts(userTLSKeyFile: File, userTLSCrtFile: File, nodeTLSCrtFile: File) {
+  return new Promise<{ crtFileName: string; keyFileName: string; nodeCrtFileName: string }>(async (resolve, reject) => {
     const setting = await storageUtils.getSetting();
     const xhr = new XMLHttpRequest();
     xhr.open('post', `${setting.proxyHostnameTls}/upload-cert`, true);
@@ -233,6 +234,7 @@ export function uploadCerts(userTLSKeyFile: File, userTLSCrtFile: File) {
     xhr.send(JSON.stringify({
       crtFile: await file2Txt(userTLSCrtFile),
       keyFile: await file2Txt(userTLSKeyFile),
+      nodeCrtFile: await file2Txt(nodeTLSCrtFile),
     }));
     xhr.onload = function () {
       if (xhr.status === 200) {
@@ -247,7 +249,7 @@ export function uploadCerts(userTLSKeyFile: File, userTLSCrtFile: File) {
 
 export const getNowSeconds = () => Math.ceil(Date.now() / 1000);
 
-export function deleteUpstreamCerts(crtFileName: string, keyFileName: string) {
+export function deleteUpstreamCerts(crtFileName: string, keyFileName: string, nodeCrtFileName: string) {
   return new Promise<void>(async (resolve, reject) => {
     const setting = await storageUtils.getSetting();
     const xhr = new XMLHttpRequest();
@@ -256,6 +258,7 @@ export function deleteUpstreamCerts(crtFileName: string, keyFileName: string) {
     xhr.send(JSON.stringify({
       crtFileName,
       keyFileName,
+      nodeCrtFileName,
     }));
     xhr.onload = function () {
       if (xhr.status === 200) {

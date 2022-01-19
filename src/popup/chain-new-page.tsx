@@ -38,17 +38,23 @@ function ChainNewPage() {
       userSignCrtFile,
     ] = await storageUtils.uploadFiles([
       values.userSignKeyFile,
-      values.userSignCrtFile]);
+      values.userSignCrtFile,
+    ]);
 
     const chain: Chain = {
       ...pick(values, ['chainId', 'chainName', 'nodeIp', 'orgId', 'tlsEnable', 'accountMode', 'hostName']),
       userTLSKeyFile: null,
       userTLSCrtFile: null,
+      nodeTLSCrtFile: null,
     };
     if (chain.tlsEnable) {
-      const { crtFileName, keyFileName } = await uploadCerts(values.userTLSKeyFile, values.userTLSCrtFile);
+      const { crtFileName, keyFileName, nodeCrtFileName } = await uploadCerts(
+        values.userTLSKeyFile,
+        values.userTLSCrtFile,
+        values.nodeTLSCrtFile);
       chain.userTLSCrtFile = crtFileName;
       chain.userTLSKeyFile = keyFileName;
+      chain.nodeTLSCrtFile = nodeCrtFileName;
     }
     const account: Account = {
       userSignKeyFile,
@@ -271,24 +277,48 @@ function ChainNewPage() {
           )}
         />
       }
-      {
-        tlsEnable &&
-        <Controller
-          control={control}
-          name="hostName"
-          render={({ field }) => (
-            <Form.Item
-              label="TLS hostname">
-              <Input
-                placeholder={'chainmaker.org'}
-                size={'full'}
-                {...field}
-              /> </Form.Item>
-          )}
-        />
-      }
+
       {
         accountMode === 'permissionedWithCert' && tlsEnable && <>
+          <Controller
+            control={control}
+            rules={{
+              required: '请输入',
+            }}
+            name="nodeCrtFileName"
+            render={({ field, fieldState }) => (
+              <Form.Item
+                status={formUtils.getStatus({
+                  fieldState,
+                  isValidating,
+                  isSubmitted,
+                })}
+                label="节点TLS证书">
+                <UploadFile
+                  {...field}
+                  accept=".crt"
+                  onSuccess={(key: File | null) => {
+                    setValue(field.name, key, {
+                      shouldValidate: true,
+                    });
+                  }}
+                />
+              </Form.Item>
+            )}
+          />
+          <Controller
+            control={control}
+            name="hostName"
+            render={({ field }) => (
+              <Form.Item
+                label="TLS hostname">
+                <Input
+                  placeholder={'chainmaker.org'}
+                  size={'full'}
+                  {...field}
+                /> </Form.Item>
+            )}
+          />
           <Controller
             control={control}
             rules={{

@@ -28,7 +28,7 @@ function ChainsPage() {
     deleteConfirmRef.current.show({
       confirm: () => {
         const chain = chains[index];
-        deleteUpstreamCerts(chain.userTLSCrtFile, chain.userTLSKeyFile);
+        deleteUpstreamCerts(chain.userTLSCrtFile, chain.userTLSKeyFile, chain.nodeTLSCrtFile);
         return storageUtils.deleteChain(index).then(res => {
           setChains(res);
         });

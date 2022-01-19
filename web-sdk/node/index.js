@@ -56,7 +56,9 @@ export default class Node {
     const client = this.getClient(nodeAddr);
     const meta = {
       'X-Grpc-node': nodeConfig.nodeAddr, ...(nodeConfig.tlsEnable ? {
-        'X-Grpc-ssl-cert': nodeConfig.certFileName, 'X-Grpc-ssl-cert-key': nodeConfig.certKeyFileName
+        'X-Grpc-ssl-cert': nodeConfig.certFileName,
+        'X-Grpc-ssl-cert-key': nodeConfig.certKeyFileName,
+        'X-Grpc-ssl-trusted-cert': nodeConfig.nodeCrtFileName,
       } : {})
     };
     client.hostname_ = nodeConfig.tlsEnable ? this.proxy_hostname_tls : this.proxy_hostname;
