@@ -67,7 +67,7 @@ function ChainNewPage() {
     trigger(['userTLSKeyFile', 'userTLSCrtFile']);
   }, [tlsEnable]);
 
-  return <><DetailPage title={'添加区块链网络'}>
+  return <><DetailPage title={'添加区块链网络'} backUrl={'/chains'}>
     <Form layout={'vertical'}>
       <Controller
         control={control}

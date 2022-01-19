@@ -55,7 +55,7 @@ function SettingPage(props: {
     });
   }, []);
 
-  return <DetailPage title={'系统设置'}>
+  return <DetailPage title={'系统设置'} backUrl={'/signature'}>
     <h3>
       设置网络转发代理
     </h3>

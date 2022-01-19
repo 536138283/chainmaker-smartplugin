@@ -37,7 +37,7 @@ function ChainsPage() {
   }, [deleteConfirmRef, chains]);
 
   return <>
-    <DetailPage title={'区块链网络管理'}>
+    <DetailPage title={'区块链网络管理'} backUrl={'/signature'}>
       <List className={'chains'}>
         {
           chains.map((item, index) => {

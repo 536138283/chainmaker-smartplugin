@@ -34,7 +34,7 @@ function AccountNewPage() {
     navigate('/accounts');
   }, [chain]);
 
-  return <DetailPage title={'添加链账户'}>
+  return <DetailPage title={'添加链账户'} backUrl={'/accounts'}>
     <Form layout={'vertical'}>
       <Controller
         control={control}

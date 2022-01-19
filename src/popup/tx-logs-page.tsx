@@ -10,7 +10,7 @@ function TxLogsPage() {
   const chainSelected = useChainStore(state => state.selectedChain);
   const logs = useTxLogs(chainSelected?.chainId);
 
-  return <DetailPage title={'签名记录'}>
+  return <><DetailPage title={'签名记录'} backUrl={'/signature'}>
     {
       logs.length === 0 ? <Status
           icon={'blank'}
@@ -47,7 +47,7 @@ function TxLogsPage() {
           }
         </div>
     }
-  </DetailPage>;
+  </DetailPage></>;
 }
 
 export default TxLogsPage;

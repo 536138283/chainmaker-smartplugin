@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Button, Dropdown, Form, Icon, Input, List, message, Modal, Select } from 'tea-component';
 import storageUtils from './storage';
 import { Chain } from './interface';
@@ -84,7 +84,7 @@ export function ChainPage({ ...props }: Page) {
   return <>
     <div className={`toolbar no-border`}>
       <div>
-        <img src={'/icon48.png'} alt={''}/>
+        <img src={'/icon48.png'} alt={''} id={'logo'}/>
       </div>
       <div>
         <Select
@@ -97,7 +97,8 @@ export function ChainPage({ ...props }: Page) {
         />
       </div>
       <div>
-        <Dropdown button={<Icon type="more" className={'menu-icon'}/>} appearance="pure" clickClose={false}>
+        <Dropdown button={<img src={'/img/icon-menu.png'} className={'menu-icon'}/>} appearance="pure"
+                  clickClose={false}>
           {close => (
             <List type="option" className={'menu-list'}>
               {
@@ -220,10 +221,19 @@ export const SignatureConfirmModalContainer = ({}, ref) => {
 };
 export const SignatureConfirmModal = React.forwardRef(SignatureConfirmModalContainer);
 
-export function DetailPage({ ...props }: { children: React.ReactNode; title: string }) {
+export function DetailPage({ ...props }: { children: React.ReactNode; title: string; backUrl: string; }) {
+  const navigate = useNavigate();
+
+  const handleBack = useCallback(() => {
+    navigate(props.backUrl);
+  }, []);
+
   return <div className={'chain-content'}>
-    <h3>
-      {props.title}
+    <h3 className={'flex'}>
+      <div className={'flex-item-1'}>
+        {props.title}
+      </div>
+      <img src={'/img/icon-back.png'} className={'back-icon'} onClick={handleBack}/>
     </h3>
     <div className={'inner-content'}>
       {

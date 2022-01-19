@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Account } from '../utils/interface';
 import storageUtils from '../utils/storage';
 import { Button, Icon, List } from 'tea-component';
-import { ConfirmModal } from '../utils/common';
+import { ConfirmModal, DetailPage } from '../utils/common';
 import { useChainStore } from './popup';
 
 function AccountsPage() {
@@ -38,7 +38,7 @@ function AccountsPage() {
   }, [chainSelected]);
 
 
-  return <>
+  return <><DetailPage title={'链账户管理'} backUrl={'/signature'}>
     <List className={'chains mt-4n'}>
       {
         accounts.map((item, index) => {
@@ -55,15 +55,17 @@ function AccountsPage() {
         })
       }
     </List>
-    <footer>
-      <Button onClick={gotoClick} type={'primary'} className={'btn-lg'}
-              disabled={chainSelected === null}>添加链账户</Button>
-    </footer>
+
     <ConfirmModal title={'删除确认'}
                   ref={deleteConfirmRef}
     >
       {'删除链账号后，将无法使用该账号进行交易签名，请确认是否删除该账号。'}
     </ConfirmModal>
+  </DetailPage>
+    <footer>
+      <Button onClick={gotoClick} type={'primary'} className={'btn-lg'}
+              disabled={chainSelected === null}>添加链账户</Button>
+    </footer>
   </>;
 }
 

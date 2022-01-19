@@ -23,7 +23,7 @@ export function ReadonlyFormItem({ label, text }: {
 function ChainDetailPage() {
   const location = useLocation();
   const chain: Chain = location.state;
-  return <DetailPage title={'区块链网络详情'}>
+  return <DetailPage title={'区块链网络详情'} backUrl={'/chains'}>
     <Form layout={'vertical'}>
       <ReadonlyFormItem label={'区块链网络名称'} text={chain.chainName}/>
       <ReadonlyFormItem label={'区块链ID'} text={chain.chainId}/>
