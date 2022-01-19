@@ -272,7 +272,7 @@ function ChainNewPage() {
         />
       }
       {
-        accountMode === 'permissionedWithCert' &&
+        tlsEnable &&
         <Controller
           control={control}
           name="hostName"
