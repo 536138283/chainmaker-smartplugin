@@ -142,7 +142,7 @@ function SettingPage(props: {
       </div>
       <Button type={'primary'} onClick={resetClick} className={'btn-lg mt-2n'}>重置插件</Button>
     </div>
-    <footer className={'mt-4n'}>
+    <footer className={'mt-6n version'}>
       v{chrome.runtime.getManifest().version}
     </footer>
     <ConfirmModal title={'重置插件'} ref={deleteConfirmRef}>
