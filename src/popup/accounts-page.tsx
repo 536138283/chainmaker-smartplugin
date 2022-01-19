@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Account } from '../utils/interface';
 import storageUtils from '../utils/storage';
 import { Button, Icon, List } from 'tea-component';
-import { ConfirmModal, DetailPage } from '../utils/common';
+import { ConfirmModal, DetailPage, ListContainer } from '../utils/common';
 import { useChainStore } from './popup';
 
 function AccountsPage() {
@@ -39,23 +39,24 @@ function AccountsPage() {
 
 
   return <><DetailPage title={'链账户管理'} backUrl={'/signature'}>
-    <List className={'chains mt-4n'}>
-      {
-        accounts.map((item, index) => {
-          return <List.Item key={item.userSignCrtFile} className={'chains-item'}>
-            <div>
+    <ListContainer items={accounts} notFound={'暂无账户'}>
+      <List className={'chains mt-4n'}>
+        {
+          accounts.map((item, index) => {
+            return <List.Item key={item.userSignCrtFile} className={'chains-item'}>
+              <div>
               <span
                 className={`${chainSelected.accountMode === 'permissionedWithCert' ? 'avatar-certificate' : 'avatar-public-key'} tea-mr-1n`}>
                 {chainSelected.accountMode === 'permissionedWithCert' ? 'C' : 'P'}
               </span>
-              {item.name}
-            </div>
-            <img src={'/img/icon-delete.png'} onClick={() => handleDeleteChain(index)} title={'删除'}/>
-          </List.Item>;
-        })
-      }
-    </List>
-
+                {item.name}
+              </div>
+              <img src={'/img/icon-delete.png'} onClick={() => handleDeleteChain(index)} title={'删除'}/>
+            </List.Item>;
+          })
+        }
+      </List>
+    </ListContainer>
     <ConfirmModal title={'删除确认'}
                   ref={deleteConfirmRef}
     >

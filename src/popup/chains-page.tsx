@@ -3,7 +3,7 @@ import { Button, Icon, List } from 'tea-component';
 import { useNavigate } from 'react-router-dom';
 import storageUtils from '../utils/storage';
 import { Chain } from '../utils/interface';
-import { ConfirmModal, DetailPage } from '../utils/common';
+import { ConfirmModal, DetailPage, ListContainer } from '../utils/common';
 import { deleteUpstreamCerts } from '../utils/utils';
 import { useChainStore } from './popup';
 
@@ -38,20 +38,22 @@ function ChainsPage() {
 
   return <>
     <DetailPage title={'区块链网络管理'} backUrl={'/signature'}>
-      <List className={'chains'}>
-        {
-          chains.map((item, index) => {
-            return <List.Item key={item.chainId}>
-              <div className={'chains-item'}>
-                <div className={'cursor'} onClick={() => gotoDetail(item)}>
-                  {item.chainName}
+      <ListContainer items={chains} notFound={'暂无网络'}>
+        <List className={'chains'}>
+          {
+            chains.map((item, index) => {
+              return <List.Item key={item.chainId}>
+                <div className={'chains-item'}>
+                  <div className={'cursor'} onClick={() => gotoDetail(item)}>
+                    {item.chainName}
+                  </div>
+                  <img src={'/img/icon-delete.png'} onClick={() => handleDeleteChain(index)} title={'删除'}/>
                 </div>
-                <img src={'/img/icon-delete.png'} onClick={() => handleDeleteChain(index)} title={'删除'}/>
-              </div>
-            </List.Item>;
-          })
-        }
-      </List>
+              </List.Item>;
+            })
+          }
+        </List>
+      </ListContainer>
       <ConfirmModal title={'删除确认'} confirmBtnText={'确认删除'}
                     ref={deleteConfirmRef}>
         {'删除区块链网络后，将同步删除该区块链对应的链账户信息，请确定是否要删除该网络。'}

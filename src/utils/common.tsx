@@ -6,6 +6,7 @@ import { Chain } from './interface';
 import { Controller, useForm } from 'react-hook-form';
 import md5 from 'md5';
 import { useChainStore } from '../popup/popup';
+import { Status } from 'tea-component/es';
 
 type Page = {
   children: React.ReactNode;
@@ -253,4 +254,19 @@ export function ProductGuideLink() {
   return <div className={'mt-4n text-blue'}>
     <a href={'#'}>产品使用说明</a>
   </div>;
+}
+
+export function ListContainer<T>(props: { items: T[]; notFound: string; children: React.ReactNode }) {
+  if (props.items.length === 0)
+    return <Status
+      icon={'blank'}
+      size={'l'}
+      title={props.notFound}
+    />;
+  return <>
+    {
+      props.children
+    }
+  </>;
+
 }

@@ -1,5 +1,5 @@
 import React, { useCallback } from 'react';
-import { ChainPage, DetailPage } from '../utils/common';
+import { ChainPage, DetailPage, ListContainer } from '../utils/common';
 import { Button, Form, Input } from 'tea-component';
 import { Controller, useForm } from 'react-hook-form';
 import formUtils from '../utils/form-utils';
