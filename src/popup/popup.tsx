@@ -15,6 +15,7 @@ import LoginLockPage from './lock-page';
 import { Chain } from '../utils/interface';
 import { ChainPage } from '../utils/common';
 import create from 'zustand';
+import AboutPage from './about-page';
 
 /**
  * @description
@@ -118,6 +119,7 @@ function CustomRoutes() {
             <Route path={'new'} element={<AccountNewPage/>}/>
           </Route>
           <Route path={'setting'} element={<SettingPage onReset={() => setIsLoggedIn(false)}/>}/>
+          <Route path={'about-us'} element={<AboutPage/>}/>
         </Routes>
       </ChainPage>
     </AppContext.Provider>
