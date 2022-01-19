@@ -110,9 +110,14 @@ function AccountNewPage() {
         )}
       />
     </Form>
-    <Button type={'primary'} className={'btn-lg mt-2n'} disabled={!isValid} onClick={handleClick}>
-      添加
-    </Button>
+    <footer className={'mt-2n'}>
+      <Button type={'weak'}>
+        取消
+      </Button>
+      <Button type={'primary'} disabled={!isValid} onClick={handleClick}>
+        添加
+      </Button>
+    </footer>
   </DetailPage>;
 }
 
