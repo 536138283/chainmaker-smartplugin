@@ -1,10 +1,11 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useRef } from 'react';
 import { Button, Icon, List } from 'tea-component';
 import { useNavigate } from 'react-router-dom';
 import storageUtils from '../utils/storage';
 import { Chain } from '../utils/interface';
 import { ConfirmModal, DetailPage } from '../utils/common';
 import { deleteUpstreamCerts } from '../utils/utils';
+import { useChainStore } from './popup';
 
 function ChainsPage() {
   const navigate = useNavigate();
@@ -12,15 +13,10 @@ function ChainsPage() {
     navigate('/chains/new');
   }, []);
 
-  const [chains, setChains] = useState<Chain[]>([]);
+  const chains = useChainStore(state => state.chains);
+  const setChains = useChainStore(state => state.setChains);
+
   const deleteConfirmRef = useRef<typeof ConfirmModal>();
-
-  useEffect(() => {
-    storageUtils.getChains().then(res => {
-      setChains(res);
-    });
-  }, []);
-
   const gotoDetail = useCallback((chain: Chain) => {
     navigate(`/chains/${chain.chainId}`, {
       state: chain,
@@ -42,26 +38,25 @@ function ChainsPage() {
 
   return <>
     <DetailPage title={'区块链网络管理'}>
-    <List className={'chains'}>
-      {
-        chains.map((item, index) => {
-          return <List.Item key={item.chainId}>
-            <div className={'chains-item'}>
-              <div className={'cursor'} onClick={() => gotoDetail(item)}>
-                {item.chainName}
+      <List className={'chains'}>
+        {
+          chains.map((item, index) => {
+            return <List.Item key={item.chainId}>
+              <div className={'chains-item'}>
+                <div className={'cursor'} onClick={() => gotoDetail(item)}>
+                  {item.chainName}
+                </div>
+                <Icon type="delete" onClick={() => handleDeleteChain(index)} title={'删除'}/>
               </div>
-              <Icon type="delete" onClick={() => handleDeleteChain(index)} title={'删除'}/>
-            </div>
-          </List.Item>;
-        })
-      }
-    </List>
-    <ConfirmModal title={'删除确认'}
-                  ref={deleteConfirmRef}
-    >
-      {'删除区块链网络后，将同步删除该区块链对应的链账户信息，请确定是否要删除该网络。'}
-    </ConfirmModal>
-  </DetailPage>
+            </List.Item>;
+          })
+        }
+      </List>
+      <ConfirmModal title={'删除确认'}
+                    ref={deleteConfirmRef}>
+        {'删除区块链网络后，将同步删除该区块链对应的链账户信息，请确定是否要删除该网络。'}
+      </ConfirmModal>
+    </DetailPage>
     <footer>
       <Button onClick={gotoClick} className={'btn-lg'} type={'primary'}>添加区块链网络</Button>
     </footer>

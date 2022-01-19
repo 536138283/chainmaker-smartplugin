@@ -1,4 +1,4 @@
-import React, { useCallback, useContext, useEffect, useMemo, useRef } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { Button, Form, Input, Select } from 'tea-component';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import formUtils from '../utils/form-utils';
@@ -7,7 +7,7 @@ import { ProductGuideLink, SignatureConfirmModal } from '../utils/common';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { CreateUserContractRequest, ExtensionResponse, InvokeUserContractRequest } from '../event-page';
 import { createContract, invokeContract } from '../utils/utils';
-import { AppContext } from './popup';
+import { useChainStore } from './popup';
 
 function SignaturePage() {
   const location = useLocation();
@@ -22,8 +22,7 @@ function SignaturePage() {
   });
 
   const selectedAccountIdx: string = useWatch({ name: 'accountId', control });
-  const selectedChain = useContext(AppContext).selectedChain;
-
+  const selectedChain = useChainStore(state => state.selectedChain);
   const accounts = useAccounts(selectedChain?.chainId);
 
   const accountOptions = useMemo(() => {

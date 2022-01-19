@@ -6,9 +6,9 @@ import { UploadFile } from '../utils/upload-file';
 import { useNavigate } from 'react-router-dom';
 import storageUtils from '../utils/storage';
 import { Account, AccountForm, Chain, ChainForm } from '../utils/interface';
-import { ChainPage, DetailPage } from '../utils/common';
+import { DetailPage } from '../utils/common';
 import { accountModeOptions, pick, uploadCerts } from '../utils/utils';
-import { useChains } from '../utils/hooks';
+import { useChainStore } from './popup';
 
 function ChainNewPage() {
   const {
@@ -25,8 +25,12 @@ function ChainNewPage() {
     } as any,
   });
   const navigate = useNavigate();
+  const chains = useChainStore(state => state.chains);
+  const setChains = useChainStore(state => state.setChains);
 
-  const chains = useChains();
+  const tlsEnable: ChainForm['tlsEnable'] = useWatch({ name: 'tlsEnable', control });
+  const accountMode: ChainForm['accountMode'] = useWatch({ name: 'accountMode', control });
+
   const handleClick = useCallback(async () => {
     const values = getValues() as (ChainForm & AccountForm);
     const [userSignKeyFile,
@@ -50,22 +54,20 @@ function ChainNewPage() {
       userSignCrtFile,
       name: values.userSignCrtFile.name,
     };
-
-    await Promise.all([
+    Promise.all([
       storageUtils.addChain(chain),
       storageUtils.addChainAccount(chain.chainId, account),
-    ]);
-    navigate('/chains');
+    ]).then(([chains]) => {
+      setChains(chains);
+      navigate('/chains');
+    });
   }, []);
-
-  const tlsEnable: ChainForm['tlsEnable'] = useWatch({ name: 'tlsEnable', control });
-  const accountMode: ChainForm['accountMode'] = useWatch({ name: 'accountMode', control });
 
   useEffect(() => {
     trigger(['userTLSKeyFile', 'userTLSCrtFile']);
   }, [tlsEnable]);
 
-  return <DetailPage title={'添加区块链网络'}>
+  return <><DetailPage title={'添加区块链网络'}>
     <Form layout={'vertical'}>
       <Controller
         control={control}
@@ -324,7 +326,7 @@ function ChainNewPage() {
     <Button type={'primary'} disabled={!isValid} onClick={handleClick} className={'mt-2n btn-lg'}>
       完成
     </Button>
-  </DetailPage>;
+  </DetailPage></>;
 }
 
 export default ChainNewPage;

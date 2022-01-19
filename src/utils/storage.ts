@@ -69,6 +69,7 @@ export default class storageUtils {
     const chains = (await storageUtils.getData('chain_list') as Chain[]) ?? [];
     chains.push(chain);
     await storageUtils.setData('chain_list', chains, false);
+    return chains;
   }
 
   /**

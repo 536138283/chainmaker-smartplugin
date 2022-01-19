@@ -1,13 +1,13 @@
-import React, { useContext } from 'react';
+import React from 'react';
 import { useTxLogs } from '../utils/hooks';
 import { Text } from 'tea-component';
 import { ReadonlyFormItem } from './chain-detail-page';
-import { AppContext } from './popup';
+import { useChainStore } from './popup';
 import { Status } from 'tea-component/es';
 import { DetailPage } from '../utils/common';
 
 function TxLogsPage() {
-  const chainSelected = useContext(AppContext).selectedChain;
+  const chainSelected = useChainStore(state => state.selectedChain);
   const logs = useTxLogs(chainSelected?.chainId);
 
   return <DetailPage title={'签名记录'}>

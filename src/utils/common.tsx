@@ -5,11 +5,10 @@ import storageUtils from './storage';
 import { Chain } from './interface';
 import { Controller, useForm } from 'react-hook-form';
 import md5 from 'md5';
-import { useChains } from './hooks';
+import { useChainStore } from '../popup/popup';
 
 type Page = {
   children: React.ReactNode;
-  onSelectedChain: (value: Chain) => void;
   isLoggedIn: boolean;
   className?: string;
 };
@@ -18,7 +17,10 @@ type Page = {
  * @description 显示链选择器
  */
 export function ChainPage({ ...props }: Page) {
-  const chains = useChains();
+  const chains = useChainStore(state => state.chains);
+  const setSelectedChain = useChainStore(state => state.setSelectedChain);
+  const selectedChain = useChainStore(state => state.selectedChain);
+
   const options = useMemo(() => {
     return chains.map(item => ({
       value: item.chainId,
@@ -26,7 +28,6 @@ export function ChainPage({ ...props }: Page) {
     }));
   }, [chains]);
 
-  const [selectedChainId, setSelectedChainId] = useState<Chain['chainId']>();
   const navigate = useNavigate();
 
   const menus = useMemo<{ id: string; title: string }[]>(() => {
@@ -67,18 +68,10 @@ export function ChainPage({ ...props }: Page) {
   }, []);
 
   const handleChainChange = useCallback((chainId: string) => {
-    setSelectedChainId(chainId);
     const chain = chains.find(item => item.chainId === chainId);
     storageUtils.setSelectedChain(chain);
-    props.onSelectedChain(chain);
+    setSelectedChain(chain);
     navigate('/signature');
-  }, [chains]);
-
-  useEffect(() => {
-    storageUtils.getSelectedChain().then(res => {
-      res && setSelectedChainId(res.chainId);
-      res && props.onSelectedChain(res);
-    });
   }, [chains]);
 
   if (!props.isLoggedIn) {
@@ -100,7 +93,7 @@ export function ChainPage({ ...props }: Page) {
           placeholder="请选择区块链网络"
           className={'chain-selector'}
           onChange={handleChainChange}
-          value={selectedChainId}
+          value={selectedChain?.chainId}
         />
       </div>
       <div>

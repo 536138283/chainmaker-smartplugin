@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './popup.less';
 import ChainsPage from './chains-page';
 import { MemoryRouter as Router, Route, Routes, useNavigate } from 'react-router-dom';
@@ -14,6 +14,7 @@ import SettingPage from './setting-page';
 import LoginLockPage from './lock-page';
 import { Chain } from '../utils/interface';
 import { ChainPage } from '../utils/common';
+import create from 'zustand';
 
 /**
  * @description
@@ -21,12 +22,32 @@ import { ChainPage } from '../utils/common';
 chrome.runtime.connect({ name: 'popup' });
 
 /**
+ * 全局状态上下文
+ */
+export const useChainStore = create<{
+  chains: Chain[];
+  selectedChain: Chain;
+  setChains: (chains: Chain[]) => void,
+  setSelectedChain: (chains: Chain) => void,
+}>((set: any) => ({
+    chains: [],
+    selectedChain: null,
+    setChains: (chains) => set(state => ({
+      ...state,
+      chains,
+    })),
+    setSelectedChain: (chain) => set(state => ({
+      ...state,
+      selectedChain: chain,
+    })),
+  }),
+);
+/**
  * @description 全局上下文
  */
 export const AppContext = React.createContext<{
-  selectedChain: Chain;
   isLoggedIn: boolean;
-}>({ selectedChain: null, isLoggedIn: false });
+}>({ isLoggedIn: false });
 
 export default function Popup() {
   return <Router>
@@ -36,7 +57,6 @@ export default function Popup() {
 
 function CustomRoutes() {
   const navigate = useNavigate();
-  const [selectedChain, setSelectedChain] = useState<Chain>(null);
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
   useEffect(() => {
     const checkFn = async () => {
@@ -68,10 +88,9 @@ function CustomRoutes() {
 
   return <div className={'content'}>
     <AppContext.Provider value={{
-      selectedChain,
       isLoggedIn,
     }}>
-      <ChainPage onSelectedChain={setSelectedChain} isLoggedIn={isLoggedIn}>
+      <ChainPage isLoggedIn={isLoggedIn}>
         <Routes>
           <Route path={'login'} element={<LoginPage onLogged={() => setIsLoggedIn(true)}/>}/>
           <Route path={'login-lock'} element={<LoginLockPage onClocked={() => setIsLoggedIn(true)}/>}/>
