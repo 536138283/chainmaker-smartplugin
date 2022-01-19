@@ -86,6 +86,30 @@
   height: 44px;
 }
 
+.tea-dialog__headertitle {
+  font-size: 20px;
+}
+
+.tea-dialog__body {
+  font-size: @baseFontSize;
+}
+
+.tea-dialog__footer {
+  font-size: @baseFontSize;
+}
+
+.tea-dialog__btnwrap > .tea-btn {
+  margin: 0 5px;
+  width: 160px;
+  height: 40px;
+}
+
+.tea-btn--weak {
+  border-color: #cfd5de;
+  background: rgba(238, 238, 238, 0.39);
+  color: #333333;
+}
+
 body {
   margin: 0;
   font-family: PingFangSC, microsoft yahei ui, microsoft yahei, sans-serif;
@@ -248,6 +272,10 @@ footer {
   .tea-input-password__op {
     top: -4px;
   }
+
+  .tea-form {
+    width: 100%;
+  }
 }
 
 .signature {
@@ -317,7 +345,7 @@ footer {
   > li {
     color: #FFFFFF;
     border-bottom: inherit;
-    font-size: @labelFontSize;
+    font-size: @baseFontSize;
     padding: 8px 10px;
   }
 

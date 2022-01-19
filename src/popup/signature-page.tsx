@@ -57,11 +57,11 @@ function SignaturePage() {
     }
   }, [accounts]);
 
-  return <>
+  return <div className={'login'}>
     <img className={'login-img'} src={'./logo.png'} alt={''}/>
-    <Form layout={'vertical'}>
+    <Form layout={'vertical'} className={'tea-mt-4n'}>
       <Form.Item
-        label="待签名信息">
+        label="待上链信息">
         <Input
           size={'full'}
           readOnly
@@ -85,7 +85,7 @@ function SignaturePage() {
             label="选择账户">
             <Select
               size={'full'}
-              appearance="default"
+              appearance="button"
               options={accountOptions}
               placeholder="请选择账户"
               {...field}
@@ -96,11 +96,11 @@ function SignaturePage() {
     </Form>
     <div className={'placeholder'}/>
     <footer>
-      <Button type={'primary'} className={'btn-lg'} disabled={!isValid} onClick={onSubmit}>确认签名</Button>
+      <Button type={'primary'} className={'btn-lg'} disabled={!isValid} onClick={onSubmit}>发起上链交易</Button>
       <ProductGuideLink/>
     </footer>
     <SignatureConfirmModal ref={signatureConfirmRef}/>
-  </>;
+  </div>;
 }
 
 export default SignaturePage;

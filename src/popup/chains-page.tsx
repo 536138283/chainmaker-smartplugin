@@ -52,7 +52,7 @@ function ChainsPage() {
           })
         }
       </List>
-      <ConfirmModal title={'删除确认'}
+      <ConfirmModal title={'删除确认'} confirmBtnText={'确认删除'}
                     ref={deleteConfirmRef}>
         {'删除区块链网络后，将同步删除该区块链对应的链账户信息，请确定是否要删除该网络。'}
       </ConfirmModal>

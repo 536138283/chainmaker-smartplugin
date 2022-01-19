@@ -122,9 +122,10 @@ export function ChainPage({ ...props }: Page) {
   </>;
 }
 
-function ConfirmModalComponent({ title, children }: {
+function ConfirmModalComponent({ title, children, ...props }: {
   title: string;
   children: React.ReactNode;
+  confirmBtnText?: string;
 }, ref) {
   const [visible, setVisible] = useState(false);
   const [conf, setConf] = useState<{
@@ -158,7 +159,9 @@ function ConfirmModalComponent({ title, children }: {
         我再想想
       </Button>
       <Button type="primary" onClick={onConfirm}>
-        确定
+        {
+          props.confirmBtnText || '确定'
+        }
       </Button>
     </Modal.Footer>
   </Modal>;
