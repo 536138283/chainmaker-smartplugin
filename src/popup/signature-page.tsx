@@ -66,7 +66,7 @@ function SignaturePage() {
           size={'full'}
           readOnly
           multiline
-          defaultValue={JSON.stringify(contractRequest)}
+          value={JSON.stringify(contractRequest?.body)}
         />
       </Form.Item>
       <Controller
@@ -96,7 +96,8 @@ function SignaturePage() {
     </Form>
     <div className={'placeholder'}/>
     <footer>
-      <Button type={'primary'} className={'btn-lg'} disabled={!isValid} onClick={onSubmit}>发起上链交易</Button>
+      <Button type={'primary'} className={'btn-lg'} disabled={!isValid || !Boolean(contractRequest)}
+              onClick={onSubmit}>发起上链交易</Button>
       <ProductGuideLink/>
     </footer>
     <SignatureConfirmModal ref={signatureConfirmRef}/>
