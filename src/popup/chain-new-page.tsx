@@ -27,6 +27,7 @@ function ChainNewPage() {
   const navigate = useNavigate();
   const chains = useChainStore(state => state.chains);
   const setChains = useChainStore(state => state.setChains);
+  const setSelectedChain = useChainStore(state => state.setSelectedChain);
 
   const tlsEnable: ChainForm['tlsEnable'] = useWatch({ name: 'tlsEnable', control });
   const accountMode: ChainForm['accountMode'] = useWatch({ name: 'accountMode', control });
@@ -59,6 +60,9 @@ function ChainNewPage() {
       storageUtils.addChainAccount(chain.chainId, account),
     ]).then(([chains]) => {
       setChains(chains);
+      if (chains.length === 1) {
+        setSelectedChain(chains[0]);
+      }
       navigate('/chains');
     });
   }, []);
