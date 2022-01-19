@@ -57,6 +57,11 @@ export default function Popup() {
 
 function CustomRoutes() {
   const navigate = useNavigate();
+
+  const setSelectedChain = useChainStore(state => state.setSelectedChain);
+  const setChains = useChainStore(state => state.setChains);
+
+
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
   useEffect(() => {
     const checkFn = async () => {
@@ -84,6 +89,12 @@ function CustomRoutes() {
       }
     };
     checkFn();
+
+    Promise.all([storageUtils.getChains(), storageUtils.getSelectedChain()]).then(([chains, selectedChain]) => {
+      setSelectedChain(selectedChain);
+      setChains(chains);
+    });
+
   }, []);
 
   return <div className={'content'}>

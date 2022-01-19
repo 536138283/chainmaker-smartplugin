@@ -2,9 +2,10 @@
   重写tea部分样式
  */
 
-@baseFontSize: 16px;
-@titleFontSize: 24px;
 @tipFontSize: 14px;
+@baseFontSize: 16px;
+@labelFontSize: 18px;
+@titleFontSize: 24px;
 @height: 600px;
 @width: 357px;
 
@@ -65,6 +66,7 @@
 .tea-form--vertical .tea-form__label {
   label {
     display: flex;
+    color: #333;
   }
 }
 
@@ -76,9 +78,17 @@
   padding: 0 25px;
 }
 
+.tea-input.size-full-width {
+  height: 44px;
+}
+
+.tea-dropdown.size-full-width .tea-dropdown__header {
+  height: 44px;
+}
+
 body {
   margin: 0;
-  font-family: PingFangSC-Light, microsoft yahei ui, microsoft yahei, sans-serif;
+  font-family: PingFangSC, microsoft yahei ui, microsoft yahei, sans-serif;
   height: @height;
   width: @width;
   overflow: hidden;
@@ -300,13 +310,15 @@ footer {
 
 .menu-list {
   max-height: none;
-  background: rgba(0, 0, 0, 0.31);
+  background: rgba(0, 0, 0);
   border-radius: 4px;
   width: 164px;
 
   > li {
     color: #FFFFFF;
     border-bottom: inherit;
+    font-size: @labelFontSize;
+    padding: 8px 10px;
   }
 
   > li:hover {
@@ -321,19 +333,20 @@ footer {
 .chains-item {
   .flex;
   align-items: center;
-  padding: 8px 0;
+  padding: 12px 0;
+  font-size: @labelFontSize;
 
   > div {
     flex-grow: 1;
   }
 
-  i {
+  img {
     display: none;
-    width: 30px;
+    width: 28px;
   }
 
   &:hover {
-    i {
+    img {
       display: block;
       .cursor;
     }
