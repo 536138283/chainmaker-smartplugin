@@ -50,7 +50,7 @@ function AccountsPage() {
               </span>
               {item.name}
             </div>
-            <Icon type="delete" onClick={() => handleDeleteChain(index)} title={'删除'}/>
+            <img src={'/img/icon-delete.png'} onClick={() => handleDeleteChain(index)} title={'删除'}/>
           </List.Item>;
         })
       }
