@@ -133,14 +133,15 @@ function ConfirmModalComponent({ title, children, ...props }: {
   confirmBtnText?: string;
 }, ref) {
   const [visible, setVisible] = useState(false);
+  const [loading, setLoading] = useState<boolean>();
   const [conf, setConf] = useState<{
     close?: () => void;
-    confirm?: () => void;
+    confirm?: () => Promise<any>;
   }>({});
   useImperativeHandle(ref, () => ({
     show: (p: {
       close?: () => void;
-      confirm?: () => void;
+      confirm?: () => Promise<any>;
     }) => {
       setConf(p);
       setVisible(true);
@@ -148,12 +149,17 @@ function ConfirmModalComponent({ title, children, ...props }: {
   }));
 
   const onConfirm = useCallback(() => {
+    setLoading(true);
     if (conf.confirm) {
+      const confirmPromise = conf.confirm();
       // @ts-ignore
-      conf.confirm().then((res) => {
+      confirmPromise.then((res) => {
         setVisible(false);
+      }).finally(() => {
+        setLoading(false);
       });
     } else {
+      setLoading(false);
       setVisible(false);
     }
   }, [conf]);
@@ -169,7 +175,7 @@ function ConfirmModalComponent({ title, children, ...props }: {
       <Button type="weak" onClick={onCancel}>
         我再想想
       </Button>
-      <Button type="primary" onClick={onConfirm}>
+      <Button type="primary" onClick={onConfirm} loading={loading}>
         {
           props.confirmBtnText || '确定'
         }
