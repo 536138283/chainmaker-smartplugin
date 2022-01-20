@@ -95,7 +95,7 @@ export function ChainPage({ ...props }: Page) {
   return <>
     <div className={`toolbar no-border`}>
       <div>
-        <img src={'/icon48.png'} alt={''} id={'logo'} className={'tea-mr-2n'}/>
+        <img src={'/icon48.png'} alt={''} id={'logo'}/>
       </div>
       <div>
         <Select
@@ -116,7 +116,7 @@ export function ChainPage({ ...props }: Page) {
               {
                 menus.map(m => (
                   <List.Item data-id={m.id} onClick={(e) => onMenuClick(e, close)} key={m.title}>
-                    <img src={`/img/${m.icon}`}/>
+                    <img src={`/img/${m.icon}`} className={'tea-mr-2n'}/>
                     {m.title}
                   </List.Item>
                 ))
