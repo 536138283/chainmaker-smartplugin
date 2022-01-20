@@ -124,6 +124,9 @@ export function ChainPage({ ...props }: Page) {
   </>;
 }
 
+/**
+ * @description 确认弹窗
+ */
 function ConfirmModalComponent({ title, children, ...props }: {
   title: string;
   children: React.ReactNode;
@@ -145,8 +148,14 @@ function ConfirmModalComponent({ title, children, ...props }: {
   }));
 
   const onConfirm = useCallback(() => {
-    conf.confirm?.();
-    setVisible(false);
+    if (conf.confirm) {
+      // @ts-ignore
+      conf.confirm().then((res) => {
+        setVisible(false);
+      });
+    } else {
+      setVisible(false);
+    }
   }, [conf]);
 
   const onCancel = useCallback(() => {
@@ -197,9 +206,9 @@ export const SignatureConfirmModalContainer = ({}, ref) => {
             message.error({
               content: '密码错误',
             });
-            return;
+            throw 'password error';
           }
-          p.confirm();
+          return p.confirm();
         },
       });
     },

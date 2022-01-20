@@ -40,7 +40,8 @@ function SignaturePage() {
       confirm: async () => {
         try {
           if (contractRequest.operation === 'createUserContract') {
-            await createContract(selectedChain.chainId, accounts[+selectedAccountIdx], contractRequest.body, contractRequest.eventId);
+            await createContract(selectedChain.chainId,
+              accounts[+selectedAccountIdx], contractRequest.body, contractRequest.eventId);
           } else {
             await invokeContract(selectedChain.chainId,
               accounts[+selectedAccountIdx], contractRequest.body, contractRequest.eventId);
