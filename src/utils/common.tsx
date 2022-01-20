@@ -33,30 +33,36 @@ export function ChainPage({ ...props }: Page) {
 
   const navigate = useNavigate();
 
-  const menus = useMemo<{ id: string; title: string }[]>(() => {
+  const menus = useMemo<{ id: string; title: string; icon: string }[]>(() => {
     return [{
       id: 'chains',
       title: '区块链管理',
+      icon: 'icon-menu-chain.png',
     },
       {
         id: 'accounts',
         title: '链账户管理',
+        icon: 'icon-menu-account.png',
       },
       {
         id: 'tx-logs',
         title: '签名记录',
+        icon: 'icon-menu-log.png',
       },
       {
         id: 'help',
         title: '帮助文档',
+        icon: 'icon-menu-help.png',
       },
       {
         id: 'setting',
         title: '系统设置',
+        icon: 'icon-menu-setting.png',
       },
       {
         id: 'about-us',
         title: '关于我们',
+        icon: 'icon-menu-about.png',
       },
     ];
   }, []);
@@ -89,7 +95,7 @@ export function ChainPage({ ...props }: Page) {
   return <>
     <div className={`toolbar no-border`}>
       <div>
-        <img src={'/icon48.png'} alt={''} id={'logo'}/>
+        <img src={'/icon48.png'} alt={''} id={'logo'} className={'tea-mr-2n'}/>
       </div>
       <div>
         <Select
@@ -110,6 +116,7 @@ export function ChainPage({ ...props }: Page) {
               {
                 menus.map(m => (
                   <List.Item data-id={m.id} onClick={(e) => onMenuClick(e, close)} key={m.title}>
+                    <img src={`/img/${m.icon}`}/>
                     {m.title}
                   </List.Item>
                 ))
