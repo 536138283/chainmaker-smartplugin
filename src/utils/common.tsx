@@ -18,6 +18,9 @@ type Page = {
  */
 export function ChainPage({ ...props }: Page) {
   const chains = useChainStore(state => state.chains);
+
+  console.log('Class: ChainPage, Function: ChainPage, Line 23, Param: ', chains);
+
   const setSelectedChain = useChainStore(state => state.setSelectedChain);
   const selectedChain = useChainStore(state => state.selectedChain);
 
@@ -96,6 +99,7 @@ export function ChainPage({ ...props }: Page) {
           className={'chain-selector'}
           onChange={handleChainChange}
           value={selectedChain?.chainId}
+          overlayClassName={'chain-selector-overlay-box'}
         />
       </div>
       <div>

@@ -357,7 +357,7 @@ footer {
 
 .menu-list {
   max-height: none;
-  background: rgba(0, 0, 0);
+  background: #000000;
   border-radius: 4px;
   width: 164px;
 
@@ -451,6 +451,70 @@ footer {
 
   .tea-dropdown__header > .tea-icon {
     top: 11px;
+  }
+}
+
+.chain-selector-overlay-box {
+  .tea-list--option > li {
+    background: RGBA(0, 0, 0, 0.8);
+    color: white;
+  }
+
+  .tea-list--option > li {
+    height: 41px;
+    border-bottom: 0;
+    padding-left: 78px;
+
+    &:hover {
+      background: rgba(102, 113, 126) !important;
+    }
+
+    .point() {
+      content: '';
+      height: 8px;
+      width: 8px;
+      border-radius: 4px;
+      display: inline-block;
+      margin-right: 12px;
+    }
+
+    &:nth-child(5n+1)::before {
+      color: #D81E06;
+      background-color: #D81E06;
+      .point();
+    }
+
+    &:nth-child(5n+2)::before {
+      color: #EA9518;
+      background-color: #EA9518;
+      .point();
+    }
+
+    &:nth-child(5n+3)::before {
+      color: #F4EA2A;
+      background-color: #F4EA2A;
+      .point();
+    }
+
+    &:nth-child(5n+4)::before {
+      color: #349F30;
+      background-color: #349F30;
+      .point();
+    }
+
+    &:nth-child(5n+4)::before {
+      color: #7DC5EB;
+      background-color: #7DC5EB;
+      .point();
+    }
+  }
+
+  .tea-list--option > li.is-selected {
+    background: rgba(102, 113, 126) !important;
+  }
+
+  .tea-list--option {
+    width: 320px !important;
   }
 }
 
