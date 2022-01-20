@@ -57,13 +57,13 @@ function LoginLockPage(props: {
                   name="password"
                   render={({ field, fieldState }) =>
                     <Form.Item label={'登录密码'} message={fieldState.error?.message}>
-                      <Password rules={false} onPressEnter={onClick}
+                      <Password rules={false} onPressEnter={onClick} size={'l'}
                                 {...field}/>
                     </Form.Item>
                   }/>
     </Form>
     <footer>
-      <Button type={'primary'} className={'next-btn'} onClick={onClick} disabled={!isValid}>解锁</Button>
+      <Button type={'primary'} className={'btn-lg'} onClick={onClick} disabled={!isValid}>解锁</Button>
       <ProductGuideLink/>
     </footer>
   </div>;

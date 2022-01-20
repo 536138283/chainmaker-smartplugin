@@ -70,7 +70,7 @@ function LoginPage({ onLogged }: {
                   }/>
     </Form>
     <footer>
-      <Button type={'primary'} className={'next-btn'} onClick={onClick} disabled={!isValid}>下一步</Button>
+      <Button type={'primary'} className={'btn-lg'} onClick={onClick} disabled={!isValid}>下一步</Button>
       <ProductGuideLink/>
     </footer>
   </div>;

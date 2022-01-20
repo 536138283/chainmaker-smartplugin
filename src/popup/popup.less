@@ -11,6 +11,7 @@
 
 .tea-input {
   width: 250px;
+  height: 44px;
   font-size: @baseFontSize;
 }
 
@@ -105,7 +106,7 @@
 
 .tea-dialog__btnwrap > .tea-btn {
   margin: 0 5px;
-  width: 160px;
+  width: 120px;
   height: 40px;
 }
 
@@ -174,7 +175,7 @@ a:hover {
 }
 
 .btn-lg {
-  width: 100%;
+  width: 320px;
   height: 44px;
   border-radius: 20px;
 }
@@ -233,11 +234,6 @@ header {
   .flex;
 }
 
-.next-btn {
-  width: 100%;
-  border-radius: 20px;
-}
-
 main {
   display: flex;
   flex-direction: column;
@@ -274,11 +270,11 @@ footer {
     line-height: 0;
     color: #666666;
     opacity: 1;
-    flex-grow: 1;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
     text-align: center;
+    align-items: center;
 
     > div {
       font-weight: 300;
@@ -290,12 +286,13 @@ footer {
     top: -4px;
   }
 
-  .tea-form {
-    width: 320px;
-  }
-
   .tea-form .tea-form__controls {
     padding-right: 0;
+  }
+
+  .tea-input.size-l, .tea-select.size-l, .tea-textarea.size-l {
+    width: 320px;
+    height: 44px;
   }
 }
 
@@ -307,6 +304,10 @@ footer {
 
   .login-img {
     margin-top: 24px;
+  }
+
+  .tea-form {
+    width: 320px;
   }
 }
 
@@ -487,8 +488,6 @@ footer {
         height: 44px;
       }
     }
-
-
   }
 }
 
@@ -504,4 +503,10 @@ footer {
 
 .product-guide {
   font-size: @baseFontSize;
+}
+
+.signature-confirm-form {
+  .tea-input {
+    width: 260px;
+  }
 }
