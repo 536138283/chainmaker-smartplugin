@@ -62,6 +62,8 @@ export function ChainPage({ ...props }: Page) {
     const id = e.target.dataset.id;
     if (id === 'reset') {
 
+    } else if (id === 'help') {
+      window.open('https://docs.chainmaker.org.cn', '_blank');
     } else {
       navigate(`/${id}`);
     }
@@ -204,7 +206,7 @@ export const SignatureConfirmModalContainer = ({}, ref) => {
     },
   }));
   return <ConfirmModal ref={signatureConfirmRef} title={'确认上链'}>
-    <Form layout={'vertical'} className={'tea-mt-5n signature-confirm-form'} >
+    <Form layout={'vertical'} className={'tea-mt-5n signature-confirm-form'}>
       <Controller control={control}
                   rules={{
                     required: '请输入',
