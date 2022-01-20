@@ -46,7 +46,7 @@ function AccountsPage() {
             return <List.Item key={item.userSignCrtFile} className={'chains-item'}>
               <div>
               <span
-                className={`${chainSelected.accountMode === 'permissionedWithCert' ? 'avatar-certificate' : 'avatar-public-key'} tea-mr-1n`}>
+                className={`${chainSelected.accountMode === 'permissionedWithCert' ? 'avatar-certificate' : 'avatar-public-key'} tea-mr-3n`}>
                 {chainSelected.accountMode === 'permissionedWithCert' ? 'C' : 'P'}
               </span>
                 {item.name}
