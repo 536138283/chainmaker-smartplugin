@@ -34,6 +34,10 @@ function AccountNewPage() {
     navigate('/accounts');
   }, [chain]);
 
+  const handleCancel = useCallback(() => {
+    navigate('/accounts');
+  }, []);
+
   return <DetailPage title={'添加链账户'} backUrl={'/accounts'}>
     <Form layout={'vertical'}>
       <Controller
@@ -110,8 +114,8 @@ function AccountNewPage() {
         )}
       />
     </Form>
-    <footer className={'mt-2n'}>
-      <Button type={'weak'}>
+    <footer className={'mt-2n btn-group'}>
+      <Button type={'weak'} onClick={handleCancel}>
         取消
       </Button>
       <Button type={'primary'} disabled={!isValid} onClick={handleClick}>
