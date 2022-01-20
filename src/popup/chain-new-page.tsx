@@ -21,6 +21,7 @@ function ChainNewPage() {
     mode: 'onBlur',
     defaultValues: {
       tlsEnable: true,
+      hostName: 'chainmaker.org',
       accountMode: 'permissionedWithCert',
     } as any,
   });
@@ -285,7 +286,7 @@ function ChainNewPage() {
             rules={{
               required: '请输入',
             }}
-            name="nodeCrtFileName"
+            name="nodeTLSCrtFile"
             render={({ field, fieldState }) => (
               <Form.Item
                 status={formUtils.getStatus({
