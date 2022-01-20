@@ -57,9 +57,9 @@ function SignaturePage() {
     }
   }, [accounts]);
 
-  return <div className={'login'}>
+  return <div className={'login signature'}>
     <img className={'login-img'} src={'./logo.png'} alt={''}/>
-    <Form layout={'vertical'} className={'tea-mt-4n'}>
+    <Form layout={'vertical'} className={'tea-mt-6n'}>
       <Form.Item
         label="待上链信息">
         <Input
@@ -94,7 +94,6 @@ function SignaturePage() {
         )}
       />
     </Form>
-    <div className={'placeholder'}/>
     <footer>
       <Button type={'primary'} className={'btn-lg'} disabled={!isValid || !Boolean(contractRequest)}
               onClick={onSubmit}>发起上链交易</Button>

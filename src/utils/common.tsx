@@ -251,7 +251,7 @@ export function DetailPage({ ...props }: { children: React.ReactNode; title: str
  * @description 产品使用说明，外链
  */
 export function ProductGuideLink() {
-  return <div className={'mt-4n text-blue'}>
+  return <div className={'tea-mt-3n text-blue product-guide'}>
     <a href={'#'}>产品使用说明</a>
   </div>;
 }
