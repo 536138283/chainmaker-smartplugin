@@ -1,8 +1,7 @@
-import React, { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { Button, Dropdown, Form, Icon, Input, List, message, Modal, Select } from 'tea-component';
+import React, { useCallback, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Button, Copy, Dropdown, Form, Input, List, message, Modal, Select } from 'tea-component';
 import storageUtils from './storage';
-import { Chain } from './interface';
 import { Controller, useForm } from 'react-hook-form';
 import md5 from 'md5';
 import { useChainStore } from '../popup/popup';
@@ -271,4 +270,23 @@ export function ListContainer<T>(props: { items: T[]; notFound: string; children
     }
   </>;
 
+}
+
+export function ReadonlyFormItem({ label, text, theme }: {
+  /**
+   * @description 账户/交易页面需要是透明背景色
+   */
+  theme?: 'transparent' | 'gray';
+  text: string;
+  label?: React.ReactNode;
+}) {
+  return <Form.Item label={label} className={theme === 'transparent' ? 'bg-transparent' : ''}>
+    <Form.Text>
+          <span className={'tea-mr-1n'}>
+          {
+            text
+          }
+          </span>
+      <Copy text={text}/>
+    </Form.Text></Form.Item>;
 }

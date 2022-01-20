@@ -1,24 +1,9 @@
 import React from 'react';
 import { useLocation } from 'react-router-dom';
 import { Chain } from '../utils/interface';
-import { ChainPage, DetailPage } from '../utils/common';
-import { Copy, Form } from 'tea-component';
+import { DetailPage, ReadonlyFormItem } from '../utils/common';
+import { Form } from 'tea-component';
 import { accountModeOptions } from '../utils/utils';
-
-export function ReadonlyFormItem({ label, text }: {
-  text: string;
-  label?: React.ReactNode;
-}) {
-  return <Form.Item label={label}>
-    <Form.Text>
-          <span className={'tea-mr-1n'}>
-          {
-            text
-          }
-          </span>
-      <Copy text={text}/>
-    </Form.Text></Form.Item>;
-}
 
 function ChainDetailPage() {
   const location = useLocation();

@@ -67,8 +67,7 @@ export default class storageUtils {
    */
   static async addChain(chain: Chain) {
     const chains = (await storageUtils.getData('chain_list') as Chain[]) ?? [];
-    chains.push(chain);
-    await storageUtils.setData('chain_list', chains, false);
+    await storageUtils.setData('chain_list', [chain, ...chains], false);
     return chains;
   }
 
@@ -163,8 +162,7 @@ export default class storageUtils {
 
   static async addChainAccount(chainId: string, account: Account) {
     const accounts = await storageUtils.getChainAccounts(chainId);
-    accounts.push(account);
-    await storageUtils.setData(`chain_account_${chainId}`, accounts, false);
+    await storageUtils.setData(`chain_account_${chainId}`, [account, ...accounts], false);
   }
 
   static async emptyChainAccount(chainId: string) {
@@ -186,6 +184,10 @@ export default class storageUtils {
     return (await storageUtils.getData(`tx_logs`) as TxLog[]) ?? [];
   }
 
+  /**
+   * DB中存储顺序为倒序
+   * @param log
+   */
   static async addTxLog(log: TxLog) {
     const logs = await storageUtils.getTxLogs();
     await storageUtils.setData(`tx_logs`, [log, ...logs], false);

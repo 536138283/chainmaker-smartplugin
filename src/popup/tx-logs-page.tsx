@@ -1,10 +1,9 @@
 import React from 'react';
 import { useTxLogs } from '../utils/hooks';
 import { Text } from 'tea-component';
-import { ReadonlyFormItem } from './chain-detail-page';
 import { useChainStore } from './popup';
 import { Status } from 'tea-component/es';
-import { DetailPage } from '../utils/common';
+import { DetailPage, ReadonlyFormItem } from '../utils/common';
 import { formatDate } from '../utils/utils';
 
 function TxLogsPage() {
@@ -42,7 +41,7 @@ function TxLogsPage() {
                     <div>
                     </div>
                   </div>
-                  <ReadonlyFormItem text={item.txId}/></div>
+                  <ReadonlyFormItem text={item.txId} theme={'transparent'}/></div>
               </div>;
             })
           }
