@@ -5,6 +5,7 @@ import { ReadonlyFormItem } from './chain-detail-page';
 import { useChainStore } from './popup';
 import { Status } from 'tea-component/es';
 import { DetailPage } from '../utils/common';
+import { formatDate } from '../utils/utils';
 
 function TxLogsPage() {
   const chainSelected = useChainStore(state => state.selectedChain);
@@ -24,21 +25,21 @@ function TxLogsPage() {
                 <div className={'txlogs-item'}>
                   <div className={'flex meta-layout'}>
                     <div>
+                      <Text theme={item.code === 0 ? 'success' : 'danger'}>
+                        {item.code === 0 ? '上链成功' : '上链失败'}
+                      </Text>
                     </div>
                     <div>
                       {
-                        new Date(item.timestamp * 1000).toLocaleDateString('ko-KR')
+                        formatDate('MM-DD HH:mm:ss', new Date(item.timestamp * 1000))
                       }
                     </div>
                   </div>
                   <div className={'flex meta-layout'}>
                     <div>
-                      签名账户:{item.accountName}
+                      {item.accountName}
                     </div>
                     <div>
-                      <Text theme={item.code === 0 ? 'success' : 'danger'}>
-                        {item.code === 0 ? '交易成功' : '交易失败'}
-                      </Text>
                     </div>
                   </div>
                   <ReadonlyFormItem text={item.txId}/></div>
