@@ -121,7 +121,7 @@ function SettingPage(props: {
             <Form.Item
               label="免密时长">
               <InputNumber size={'l'}
-                           min={initSettingValues.lockLife}
+                           min={1}
                            unit="分钟"
                            {
                              ...field
