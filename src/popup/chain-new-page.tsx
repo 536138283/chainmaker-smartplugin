@@ -68,6 +68,7 @@ function ChainNewPage() {
       storageUtils.addChain(chain),
       storageUtils.addChainAccount(chain.chainId, account),
     ]).then(([chains]) => {
+      debugger;
       setChains(chains);
       if (chains.length === 1) {
         setSelectedChain(chains[0]);

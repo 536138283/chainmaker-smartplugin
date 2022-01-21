@@ -14,7 +14,9 @@ function ChainsPage() {
   }, []);
 
   const chains = useChainStore(state => state.chains);
+  const selectedChain = useChainStore(state => state.selectedChain);
   const setChains = useChainStore(state => state.setChains);
+  const setSelectedChain = useChainStore(state => state.setSelectedChain);
 
   const deleteConfirmRef = useRef<typeof ConfirmModal>();
   const gotoDetail = useCallback((chain: Chain) => {
@@ -31,6 +33,9 @@ function ChainsPage() {
         deleteUpstreamCerts(chain.userTLSCrtFile, chain.userTLSKeyFile, chain.nodeTLSCrtFile);
         return storageUtils.deleteChain(index).then(res => {
           setChains(res);
+          if (res.length === 0 || res.every(item => item.chainId !== selectedChain.chainId)) {
+            setSelectedChain(null);
+          }
         });
       },
     });

@@ -65,10 +65,11 @@ export default class storageUtils {
    * 添加链
    * @param chain
    */
-  static async addChain(chain: Chain) {
+  static async addChain(chain: Chain): Promise<Chain[]> {
     const chains = (await storageUtils.getData('chain_list') as Chain[]) ?? [];
-    await storageUtils.setData('chain_list', [chain, ...chains], false);
-    return chains;
+    let newChains = [chain, ...chains];
+    await storageUtils.setData('chain_list', newChains, false);
+    return newChains;
   }
 
   /**
@@ -162,7 +163,9 @@ export default class storageUtils {
 
   static async addChainAccount(chainId: string, account: Account) {
     const accounts = await storageUtils.getChainAccounts(chainId);
-    await storageUtils.setData(`chain_account_${chainId}`, [account, ...accounts], false);
+    let newAccounts = [account, ...accounts];
+    await storageUtils.setData(`chain_account_${chainId}`, newAccounts, false);
+    return newAccounts;
   }
 
   static async emptyChainAccount(chainId: string) {
