@@ -402,6 +402,25 @@ footer {
   }
 }
 
+
+.account-item {
+  align-items: center;
+  padding: 12px 0;
+  font-size: @labelFontSize;
+
+  img {
+    display: none;
+    width: 28px;
+  }
+
+  &:hover {
+    img {
+      display: block;
+      .cursor;
+    }
+  }
+}
+
 .arrow-icon {
   filter: grayscale(1);
   .cursor;

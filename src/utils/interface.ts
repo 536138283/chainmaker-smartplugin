@@ -50,6 +50,12 @@ export type Account = {
    * 账户名称，默认为userCrtFile文件名
    */
   name: string;
+
+  /**
+   * @description 读取crt文件中的名称
+   */
+  crtName: string;
+
   /**
    * @description 用户签名私钥文件
    */
@@ -72,7 +78,7 @@ export type ChainForm = Chain & {
 export type AccountForm = Account & {
   userSignKeyFile: File;
   userSignCrtFile: File;
-  name: string;
+
 };
 
 /**

@@ -60,6 +60,8 @@ function ChainNewPage() {
     const account: Account = {
       userSignKeyFile,
       userSignCrtFile,
+      crtName: values.userSignCrtFile.name,
+      // 默认为证书文件名
       name: values.userSignCrtFile.name,
     };
     Promise.all([

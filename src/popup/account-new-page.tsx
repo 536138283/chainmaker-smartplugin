@@ -27,6 +27,7 @@ function AccountNewPage() {
     ] = await storageUtils.uploadFiles([values.userSignKeyFile, values.userSignCrtFile]);
     const account: Account = {
       name: values.name || values.userSignCrtFile.name,
+      crtName: values.name || values.userSignCrtFile.name,
       userSignKeyFile,
       userSignCrtFile,
     };
