@@ -76,6 +76,13 @@ async function initChainSdkFromStorage(chainId: string, account: Account) {
   return { chain, chainClient };
 }
 
+
+export async function getChainConfig(chain: Chain, userSignKeyFile: File, userSignCrtFile: File) {
+  const chainClient = await initChainSdk(chain, userSignKeyFile, userSignCrtFile);
+  const chainConfig = await chainClient.chainConfig.getChainConfig();
+  return chainConfig;
+}
+
 type CreateUserContractResponse = {
   code: number;
   contractResult: {
@@ -206,6 +213,7 @@ export async function invokeContract(chainId: Chain['chainId'],
     throw new Error(e);
   }
 }
+
 
 /**
  * @description

@@ -12,7 +12,7 @@ function ChainDetailPage() {
     <Form layout={'vertical'}>
       <ReadonlyFormItem label={'区块链网络名称'} text={chain.chainName}/>
       <ReadonlyFormItem label={'区块链ID'} text={chain.chainId}/>
-      <ReadonlyFormItem label={'区块链版本'} text={''}/>
+      <ReadonlyFormItem label={'区块链版本'} text={chain.version}/>
       <ReadonlyFormItem label={'节点IP和端口'} text={chain.nodeIp}/>
       <ReadonlyFormItem label={'账户模式'} text={accountModeOptions.find(item => item.value === chain.accountMode).text}
                         copyable={false}/>

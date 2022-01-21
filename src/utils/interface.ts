@@ -38,6 +38,11 @@ export interface Chain {
    * @description sslTargetNameOverride 服务于tls模式 缺省是chainmaker.org
    */
   hostName: string;
+
+  /**
+   * @description 链版本
+   */
+  version: string;
 }
 
 export interface ChainFile {

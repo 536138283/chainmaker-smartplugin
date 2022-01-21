@@ -7,7 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import storageUtils from '../utils/storage';
 import { Account, AccountForm, Chain, ChainForm } from '../utils/interface';
 import { DetailPage } from '../utils/common';
-import { accountModeOptions, pick, readNameFromCert, uploadCerts } from '../utils/utils';
+import { accountModeOptions, getChainConfig, pick, readNameFromCert, uploadCerts } from '../utils/utils';
 import { useChainStore } from './popup';
 
 function ChainNewPage() {
@@ -47,6 +47,7 @@ function ChainNewPage() {
       userTLSKeyFile: null,
       userTLSCrtFile: null,
       nodeTLSCrtFile: null,
+      version: null,
     };
     if (chain.tlsEnable) {
       const { crtFileName, keyFileName, nodeCrtFileName } = await uploadCerts(
@@ -64,17 +65,17 @@ function ChainNewPage() {
       // 默认为证书文件名
       name: values.userSignCrtFile.name,
     };
-    Promise.all([
+    const chainConfig: { version: string } = await getChainConfig(chain, values.userSignKeyFile, values.userSignCrtFile);
+    chain.version = chainConfig.version;
+    const [chains] = await Promise.all([
       storageUtils.addChain(chain),
       storageUtils.addChainAccount(chain.chainId, account),
-    ]).then(([chains]) => {
-      debugger;
-      setChains(chains);
-      if (chains.length === 1) {
-        setSelectedChain(chains[0]);
-      }
-      navigate('/chains');
-    });
+    ]);
+    setChains(chains);
+    if (chains.length === 1) {
+      setSelectedChain(chains[0]);
+    }
+    navigate('/chains');
   }, []);
 
   useEffect(() => {

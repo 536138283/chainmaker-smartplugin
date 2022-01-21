@@ -22,18 +22,11 @@ class ChainConfig {
     const payload = utils.buildPayload({
       ...this.commonObj,
       txType: utils.common.TxType.QUERY_CONTRACT,
-      method: utils.enum2str(
-        utils.sysContract.ChainConfigFunction,
-        utils.sysContract.ChainConfigFunction.GET_CHAIN_CONFIG,
-      ),
+      method: utils.enum2str(utils.sysContract.ChainConfigFunction, utils.sysContract.ChainConfigFunction.GET_CHAIN_CONFIG,),
       sequence: cv.DEFAULT_SEQUENCE,
     });
-    let response = await this.sendPayload(
-      payload,
-      [],
-      cv.NEED_SRC_RESPONSE,
-    );
-    response = utils.config.ChainConfig.deserializeBinary(response).toObject();
+    let response = await this.sendPayload(payload, [], cv.NEED_SRC_RESPONSE,);
+    response = utils.config.ChainConfig.deserializeBinary(response.contractResult.result).toObject();
     return response;
   }
 
@@ -48,20 +41,12 @@ class ChainConfig {
     const parameters = {};
     parameters[cv.keys.KeyChainConfigContractBlockHeight] = blockHeight;
     const payload = utils.buildPayload({
-      parameters,
-      ...this.commonObj,
+      parameters, ...this.commonObj,
       txType: utils.common.TxType.QUERY_CONTRACT,
-      method: utils.enum2str(
-        utils.sysContract.ChainConfigFunction,
-        utils.sysContract.ChainConfigFunction.GET_CHAIN_CONFIG_AT,
-      ),
+      method: utils.enum2str(utils.sysContract.ChainConfigFunction, utils.sysContract.ChainConfigFunction.GET_CHAIN_CONFIG_AT,),
       sequence: cv.DEFAULT_SEQUENCE,
     });
-    let response = await this.sendPayload(
-      payload,
-      [],
-      cv.NEED_SRC_RESPONSE,
-    );
+    let response = await this.sendPayload(payload, [], cv.NEED_SRC_RESPONSE,);
     response = utils.config.ChainConfig.deserializeBinary(response).toObject();
     return response;
   }
@@ -99,8 +84,7 @@ class ChainConfig {
     }
 
     return utils.buildPayload({
-      parameters,
-      ...this.commonObj,
+      parameters, ...this.commonObj,
       txType: utils.common.TxType.INVOKE_CONTRACT,
       method: utils.enum2str(utils.sysContract.ChainConfigFunction, utils.sysContract.ChainConfigFunction.BLOCK_UPDATE),
       sequence: await this.getChainConfigSequence() + 1,
@@ -135,8 +119,7 @@ class ChainConfig {
     }
 
     return utils.buildPayload({
-      parameters,
-      ...this.commonObj,
+      parameters, ...this.commonObj,
       txType: utils.common.TxType.INVOKE_CONTRACT,
       method: utils.enum2str(utils.sysContract.ChainConfigFunction, utils.sysContract.ChainConfigFunction.CORE_UPDATE),
       sequence: await this.getChainConfigSequence() + 1,
@@ -160,13 +143,9 @@ class ChainConfig {
     parameters[cv.keys.KeyChainConfigContractOrgId] = orgId;
 
     return utils.buildPayload({
-      parameters,
-      ...this.commonObj,
+      parameters, ...this.commonObj,
       txType: utils.common.TxType.INVOKE_CONTRACT,
-      method: utils.enum2str(
-        utils.sysContract.ChainConfigFunction,
-        utils.sysContract.ChainConfigFunction.TRUST_ROOT_ADD,
-      ),
+      method: utils.enum2str(utils.sysContract.ChainConfigFunction, utils.sysContract.ChainConfigFunction.TRUST_ROOT_ADD,),
       sequence: await this.getChainConfigSequence() + 1,
     });
   }
@@ -187,13 +166,9 @@ class ChainConfig {
     parameters[cv.keys.KeyChainConfigContractOrgId] = orgId;
 
     return utils.buildPayload({
-      parameters,
-      ...this.commonObj,
+      parameters, ...this.commonObj,
       txType: utils.common.TxType.INVOKE_CONTRACT,
-      method: utils.enum2str(
-        utils.sysContract.ChainConfigFunction,
-        utils.sysContract.ChainConfigFunction.TRUST_ROOT_UPDATE,
-      ),
+      method: utils.enum2str(utils.sysContract.ChainConfigFunction, utils.sysContract.ChainConfigFunction.TRUST_ROOT_UPDATE,),
       sequence: await this.getChainConfigSequence() + 1,
     });
   }
@@ -209,10 +184,7 @@ class ChainConfig {
   }
 
   async createChainConfigTrustMemberAddPayload({
-    trustMemberOrgId,
-    trustMemberNodeId,
-    trustMemberRole,
-    trustMemberInfo,
+    trustMemberOrgId, trustMemberNodeId, trustMemberRole, trustMemberInfo,
   }) {
     const parameters = {};
     parameters[cv.keys.KeyChainConfigContractTrustMemberOrgId] = trustMemberOrgId;
@@ -221,29 +193,18 @@ class ChainConfig {
     parameters[cv.keys.KeyChainConfigContractTrustMemberInfo] = trustMemberInfo;
 
     return utils.buildPayload({
-      parameters,
-      ...this.commonObj,
+      parameters, ...this.commonObj,
       txType: utils.common.TxType.INVOKE_CONTRACT,
-      method: utils.enum2str(
-        utils.sysContract.ChainConfigFunction,
-        utils.sysContract.ChainConfigFunction.TRUST_MEMBER_ADD,
-      ),
+      method: utils.enum2str(utils.sysContract.ChainConfigFunction, utils.sysContract.ChainConfigFunction.TRUST_MEMBER_ADD,),
       sequence: await this.getChainConfigSequence() + 1,
     });
   }
 
   async chainConfigTrustMemberAdd({
-    trustMemberOrgId,
-    trustMemberNodeId,
-    trustMemberRole,
-    trustMemberInfo,
-    userInfoList = [],
+    trustMemberOrgId, trustMemberNodeId, trustMemberRole, trustMemberInfo, userInfoList = [],
   }) {
     const payload = await this.createChainConfigTrustMemberAddPayload({
-      trustMemberOrgId,
-      trustMemberNodeId,
-      trustMemberRole,
-      trustMemberInfo,
+      trustMemberOrgId, trustMemberNodeId, trustMemberRole, trustMemberInfo,
     });
     const response = this.signAndSendRequest(payload, userInfoList);
     return response;
@@ -253,20 +214,15 @@ class ChainConfig {
     const parameters = {};
     parameters[cv.keys.KeyChainConfigContractTrustMemberInfo] = trustMemberInfo;
     return utils.buildPayload({
-      parameters,
-      ...this.commonObj,
+      parameters, ...this.commonObj,
       txType: utils.common.TxType.INVOKE_CONTRACT,
-      method: utils.enum2str(
-        utils.sysContract.ChainConfigFunction,
-        utils.sysContract.ChainConfigFunction.TRUST_MEMBER_DELETE,
-      ),
+      method: utils.enum2str(utils.sysContract.ChainConfigFunction, utils.sysContract.ChainConfigFunction.TRUST_MEMBER_DELETE,),
       sequence: await this.getChainConfigSequence() + 1,
     });
   }
 
   async chainConfigTrustMemberDelete({
-    trustMemberInfo,
-    userInfoList = [],
+    trustMemberInfo, userInfoList = [],
   }) {
     const payload = await this.createChainConfigTrustMemberAddPayload({
       trustMemberInfo,
@@ -280,13 +236,9 @@ class ChainConfig {
     parameters[cv.keys.KeyChainConfigContractOrgId] = orgId;
 
     return utils.buildPayload({
-      parameters,
-      ...this.commonObj,
+      parameters, ...this.commonObj,
       txType: utils.common.TxType.INVOKE_CONTRACT,
-      method: utils.enum2str(
-        utils.sysContract.ChainConfigFunction,
-        utils.sysContract.ChainConfigFunction.TRUST_ROOT_DELETE,
-      ),
+      method: utils.enum2str(utils.sysContract.ChainConfigFunction, utils.sysContract.ChainConfigFunction.TRUST_ROOT_DELETE,),
       sequence: await this.getChainConfigSequence() + 1,
     });
   }
@@ -309,13 +261,9 @@ class ChainConfig {
     parameters[permissionResourceName] = policy.serializeBinary();
 
     return utils.buildPayload({
-      parameters,
-      ...this.commonObj,
+      parameters, ...this.commonObj,
       txType: utils.common.TxType.INVOKE_CONTRACT,
-      method: utils.enum2str(
-        utils.sysContract.ChainConfigFunction,
-        utils.sysContract.ChainConfigFunction.PERMISSION_ADD,
-      ),
+      method: utils.enum2str(utils.sysContract.ChainConfigFunction, utils.sysContract.ChainConfigFunction.PERMISSION_ADD,),
       sequence: await this.getChainConfigSequence() + 1,
     });
   }
@@ -338,13 +286,9 @@ class ChainConfig {
     parameters[permissionResourceName] = policy.serializeBinary();
 
     return utils.buildPayload({
-      parameters,
-      ...this.commonObj,
+      parameters, ...this.commonObj,
       txType: utils.common.TxType.INVOKE_CONTRACT,
-      method: utils.enum2str(
-        utils.sysContract.ChainConfigFunction,
-        utils.sysContract.ChainConfigFunction.PERMISSION_UPDATE,
-      ),
+      method: utils.enum2str(utils.sysContract.ChainConfigFunction, utils.sysContract.ChainConfigFunction.PERMISSION_UPDATE,),
       sequence: await this.getChainConfigSequence() + 1,
     });
   }
@@ -363,13 +307,9 @@ class ChainConfig {
     parameters[permissionResourceName] = policy.serializeBinary();
 
     return utils.buildPayload({
-      parameters,
-      ...this.commonObj,
+      parameters, ...this.commonObj,
       txType: utils.common.TxType.INVOKE_CONTRACT,
-      method: utils.enum2str(
-        utils.sysContract.ChainConfigFunction,
-        utils.sysContract.ChainConfigFunction.PERMISSION_DELETE,
-      ),
+      method: utils.enum2str(utils.sysContract.ChainConfigFunction, utils.sysContract.ChainConfigFunction.PERMISSION_DELETE,),
       sequence: await this.getChainConfigSequence() + 1,
     });
   }
@@ -389,13 +329,9 @@ class ChainConfig {
     parameters[cv.keys.KeyChainConfigContractNodeIds] = nodeIds;
 
     return utils.buildPayload({
-      parameters,
-      ...this.commonObj,
+      parameters, ...this.commonObj,
       txType: utils.common.TxType.INVOKE_CONTRACT,
-      method: utils.enum2str(
-        utils.sysContract.ChainConfigFunction,
-        utils.sysContract.ChainConfigFunction.NODE_ID_ADD,
-      ),
+      method: utils.enum2str(utils.sysContract.ChainConfigFunction, utils.sysContract.ChainConfigFunction.NODE_ID_ADD,),
       sequence: await this.getChainConfigSequence() + 1,
     });
   }
@@ -413,13 +349,9 @@ class ChainConfig {
     parameters[cv.keys.KeyChainConfigContractNewNodeId] = newNodeId;
 
     return utils.buildPayload({
-      parameters,
-      ...this.commonObj,
+      parameters, ...this.commonObj,
       txType: utils.common.TxType.INVOKE_CONTRACT,
-      method: utils.enum2str(
-        utils.sysContract.ChainConfigFunction,
-        utils.sysContract.ChainConfigFunction.NODE_ID_UPDATE,
-      ),
+      method: utils.enum2str(utils.sysContract.ChainConfigFunction, utils.sysContract.ChainConfigFunction.NODE_ID_UPDATE,),
       sequence: await this.getChainConfigSequence() + 1,
     });
   }
@@ -436,13 +368,9 @@ class ChainConfig {
     parameters[cv.keys.KeyChainConfigContractNodeId] = nodeId;
 
     return utils.buildPayload({
-      parameters,
-      ...this.commonObj,
+      parameters, ...this.commonObj,
       txType: utils.common.TxType.INVOKE_CONTRACT,
-      method: utils.enum2str(
-        utils.sysContract.ChainConfigFunction,
-        utils.sysContract.ChainConfigFunction.NODE_ID_DELETE,
-      ),
+      method: utils.enum2str(utils.sysContract.ChainConfigFunction, utils.sysContract.ChainConfigFunction.NODE_ID_DELETE,),
       sequence: await this.getChainConfigSequence() + 1,
     });
   }
@@ -460,13 +388,9 @@ class ChainConfig {
     parameters[cv.keys.KeyChainConfigContractNodeIds] = nodeIds;
 
     return utils.buildPayload({
-      parameters,
-      ...this.commonObj,
+      parameters, ...this.commonObj,
       txType: utils.common.TxType.INVOKE_CONTRACT,
-      method: utils.enum2str(
-        utils.sysContract.ChainConfigFunction,
-        utils.sysContract.ChainConfigFunction.NODE_ORG_ADD,
-      ),
+      method: utils.enum2str(utils.sysContract.ChainConfigFunction, utils.sysContract.ChainConfigFunction.NODE_ORG_ADD,),
       sequence: await this.getChainConfigSequence() + 1,
     });
   }
@@ -483,13 +407,9 @@ class ChainConfig {
     parameters[cv.keys.KeyChainConfigContractNodeIds] = nodeIds;
 
     return utils.buildPayload({
-      parameters,
-      ...this.commonObj,
+      parameters, ...this.commonObj,
       txType: utils.common.TxType.INVOKE_CONTRACT,
-      method: utils.enum2str(
-        utils.sysContract.ChainConfigFunction,
-        utils.sysContract.ChainConfigFunction.NODE_ORG_UPDATE,
-      ),
+      method: utils.enum2str(utils.sysContract.ChainConfigFunction, utils.sysContract.ChainConfigFunction.NODE_ORG_UPDATE,),
       sequence: await this.getChainConfigSequence() + 1,
     });
   }
@@ -505,13 +425,9 @@ class ChainConfig {
     parameters[cv.keys.KeyChainConfigContractOrgId] = orgId;
 
     return utils.buildPayload({
-      parameters,
-      ...this.commonObj,
+      parameters, ...this.commonObj,
       txType: utils.common.TxType.INVOKE_CONTRACT,
-      method: utils.enum2str(
-        utils.sysContract.ChainConfigFunction,
-        utils.sysContract.ChainConfigFunction.NODE_ORG_DELETE,
-      ),
+      method: utils.enum2str(utils.sysContract.ChainConfigFunction, utils.sysContract.ChainConfigFunction.NODE_ORG_DELETE,),
       sequence: await this.getChainConfigSequence() + 1,
     });
   }
@@ -527,10 +443,7 @@ class ChainConfig {
       ...this.commonObj,
       parameters: kvs,
       txType: utils.common.TxType.INVOKE_CONTRACT,
-      method: utils.enum2str(
-        utils.sysContract.ChainConfigFunction,
-        utils.sysContract.ChainConfigFunction.CONSENSUS_EXT_ADD,
-      ),
+      method: utils.enum2str(utils.sysContract.ChainConfigFunction, utils.sysContract.ChainConfigFunction.CONSENSUS_EXT_ADD,),
       sequence: await this.getChainConfigSequence() + 1,
     });
   }
@@ -547,10 +460,7 @@ class ChainConfig {
       ...this.commonObj,
       parameters: kvs,
       txType: utils.common.TxType.INVOKE_CONTRACT,
-      method: utils.enum2str(
-        utils.sysContract.ChainConfigFunction,
-        utils.sysContract.ChainConfigFunction.CONSENSUS_EXT_UPDATE,
-      ),
+      method: utils.enum2str(utils.sysContract.ChainConfigFunction, utils.sysContract.ChainConfigFunction.CONSENSUS_EXT_UPDATE,),
       sequence: await this.getChainConfigSequence() + 1,
     });
   }
@@ -568,13 +478,9 @@ class ChainConfig {
     }
 
     return utils.buildPayload({
-      parameters,
-      ...this.commonObj,
+      parameters, ...this.commonObj,
       txType: utils.common.TxType.INVOKE_CONTRACT,
-      method: utils.enum2str(
-        utils.sysContract.ChainConfigFunction,
-        utils.sysContract.ChainConfigFunction.CONSENSUS_EXT_DELETE,
-      ),
+      method: utils.enum2str(utils.sysContract.ChainConfigFunction, utils.sysContract.ChainConfigFunction.CONSENSUS_EXT_DELETE,),
       sequence: await this.getChainConfigSequence() + 1,
     });
   }
@@ -586,24 +492,14 @@ class ChainConfig {
   }
 
   signChainConfigPayload(payload, userInfo) {
-    return utils.newEndorsement(
-      userInfo.orgID,
-      userInfo.isFullCert,
-      userInfo.userSignCertBytes,
-      payload, userInfo.userSignKeyBytes,
-    );
+    return utils.newEndorsement(userInfo.orgID, userInfo.isFullCert, userInfo.userSignCertBytes, payload, userInfo.userSignKeyBytes,);
   }
 
   // userInfoList: class orgInfo list
   signSystemContractPayload(payload, userInfoList) {
     const endorsers = [];
     userInfoList.forEach((userInfo) => {
-      endorsers.push(utils.newEndorsement(
-        userInfo.orgID,
-        userInfo.isFullCert,
-        userInfo.userSignCertBytes,
-        payload, userInfo.userSignKeyBytes,
-      ));
+      endorsers.push(utils.newEndorsement(userInfo.orgID, userInfo.isFullCert, userInfo.userSignCertBytes, payload, userInfo.userSignKeyBytes,));
     });
     return endorsers;
   }
@@ -614,18 +510,12 @@ class ChainConfig {
   }
 
   sendChainConfigUpdateRequest(payload, endorsers) {
-    return this.sendPayload(
-      payload,
-      endorsers,
-    );
+    return this.sendPayload(payload, endorsers,);
   }
 
   signAndSendRequest(payload, userInfoList) {
     const endorsers = this.signSystemContractPayload(payload, userInfoList);
-    return this.sendPayload(
-      payload,
-      endorsers,
-    );
+    return this.sendPayload(payload, endorsers,);
   }
 }
 
