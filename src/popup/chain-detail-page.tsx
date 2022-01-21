@@ -14,10 +14,11 @@ function ChainDetailPage() {
       <ReadonlyFormItem label={'区块链ID'} text={chain.chainId}/>
       <ReadonlyFormItem label={'区块链版本'} text={''}/>
       <ReadonlyFormItem label={'节点IP和端口'} text={chain.nodeIp}/>
-      <ReadonlyFormItem label={'账户模式'} text={accountModeOptions.find(item => item.value === chain.accountMode).text}/>
-      <ReadonlyFormItem label={'是否开启TLS'} text={chain.tlsEnable ? '开启' : '关闭'}/>
+      <ReadonlyFormItem label={'账户模式'} text={accountModeOptions.find(item => item.value === chain.accountMode).text}
+                        copyable={false}/>
+      <ReadonlyFormItem label={'是否开启TLS'} text={chain.tlsEnable ? '开启' : '关闭'} copyable={false}/>
       <ReadonlyFormItem label={'组织ID'} text={chain.orgId}/>
-      <ReadonlyFormItem label={'TLS hostname'} text={''}/>
+      <ReadonlyFormItem label={'TLS hostname'} text={chain.hostName}/>
     </Form>
   </DetailPage>;
 }

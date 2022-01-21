@@ -29,18 +29,9 @@ export function omit<T, K extends keyof T>(obj: T, paths: K[] = []): Exclude<T, 
   );
 }
 
-/**
- * @description 初始化SDK Client
- */
-async function initChainClient(chainId: string, account: Account) {
-  let chain = await storageUtils.getChain(chainId);
+async function initChainSdk(chain: Chain, userSignKeyFile: File, userSignCrtFile: File) {
   let setting = await storageUtils.getSetting();
-  const [userSignKeyFile, userSignCrtFile,
-  ] = await storageUtils.getUploadFiles([
-    account.userSignKeyFile,
-    account.userSignCrtFile,
-  ]);
-  const chainClient = new Sdk.default.Sdk(
+  return new Sdk.default.Sdk(
     chain.chainId,
     chain.orgId,
     await file2Txt(userSignKeyFile),
@@ -66,6 +57,20 @@ async function initChainClient(chainId: string, account: Account) {
     chain.accountMode,
     pick(setting, ['proxyHostname', 'proxyHostnameTls']),
   );
+}
+
+
+/**
+ * @description 初始化SDK Client
+ */
+async function initChainSdkFromStorage(chainId: string, account: Account) {
+  let chain = await storageUtils.getChain(chainId);
+  const [userSignKeyFile, userSignCrtFile,
+  ] = await storageUtils.getUploadFiles([
+    account.userSignKeyFile,
+    account.userSignCrtFile,
+  ]);
+  const chainClient = await initChainSdk(chain, userSignKeyFile, userSignCrtFile);
   return { chain, chainClient };
 }
 
@@ -102,7 +107,7 @@ export async function createContract(chainId: Chain['chainId'],
       detail: '正在发起创建合约',
     },
   });
-  let { chain, chainClient } = await initChainClient(chainId, account);
+  let { chain, chainClient } = await initChainSdkFromStorage(chainId, account);
   const userContractFile = await storageUtils.getUploadFile(userContract.contractFile);
   try {
     const result = await chainClient.userContractMgr.createUserContract({
@@ -159,7 +164,7 @@ export async function invokeContract(chainId: Chain['chainId'],
   userContract: InvokeUserContract,
   eventId: string,
 ) {
-  let { chain, chainClient } = await initChainClient(chainId, account);
+  let { chain, chainClient } = await initChainSdkFromStorage(chainId, account);
   try {
     const result = await chainClient.callUserContract.invokeUserContract({
       contractName: userContract.contractName,

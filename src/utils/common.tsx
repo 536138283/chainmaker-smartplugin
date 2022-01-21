@@ -298,12 +298,13 @@ export function ListContainer<T>(props: { items: T[]; notFound: string; children
 
 }
 
-export function ReadonlyFormItem({ label, text, theme }: {
+export function ReadonlyFormItem({ label, text, theme, copyable = true }: {
   /**
    * @description 账户/交易页面需要是透明背景色
    */
   theme?: 'transparent' | 'gray';
   text: string;
+  copyable?: boolean;
   label?: React.ReactNode;
 }) {
   return <Form.Item label={label} className={theme === 'transparent' ? 'bg-transparent' : ''}>
@@ -313,6 +314,6 @@ export function ReadonlyFormItem({ label, text, theme }: {
             text
           }
           </span>
-      <Copy text={text}/>
+      {copyable && <Copy text={text}/>}
     </Form.Text></Form.Item>;
 }
