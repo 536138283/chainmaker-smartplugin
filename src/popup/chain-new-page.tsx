@@ -7,7 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import storageUtils from '../utils/storage';
 import { Account, AccountForm, Chain, ChainForm } from '../utils/interface';
 import { DetailPage } from '../utils/common';
-import { accountModeOptions, pick, uploadCerts } from '../utils/utils';
+import { accountModeOptions, pick, readNameFromCert, uploadCerts } from '../utils/utils';
 import { useChainStore } from './popup';
 
 function ChainNewPage() {
@@ -60,7 +60,7 @@ function ChainNewPage() {
     const account: Account = {
       userSignKeyFile,
       userSignCrtFile,
-      crtName: values.userSignCrtFile.name,
+      crtName: await readNameFromCert(values.userSignCrtFile),
       // 默认为证书文件名
       name: values.userSignCrtFile.name,
     };

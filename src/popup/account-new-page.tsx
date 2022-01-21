@@ -1,5 +1,5 @@
 import React, { useCallback } from 'react';
-import { ChainPage, DetailPage, ListContainer } from '../utils/common';
+import { DetailPage } from '../utils/common';
 import { Button, Form, Input } from 'tea-component';
 import { Controller, useForm } from 'react-hook-form';
 import formUtils from '../utils/form-utils';
@@ -7,6 +7,7 @@ import { UploadFile } from '../utils/upload-file';
 import { Account, AccountForm, Chain } from '../utils/interface';
 import storageUtils from '../utils/storage';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { readNameFromCert } from '../utils/utils';
 
 function AccountNewPage() {
   const navigate = useNavigate();
@@ -22,12 +23,13 @@ function AccountNewPage() {
   });
   const handleClick = useCallback(async () => {
     const values = getValues() as AccountForm;
+    const crtName = await readNameFromCert(values.userSignCrtFile);
     const [userSignKeyFile,
       userSignCrtFile,
     ] = await storageUtils.uploadFiles([values.userSignKeyFile, values.userSignCrtFile]);
     const account: Account = {
       name: values.name || values.userSignCrtFile.name,
-      crtName: values.name || values.userSignCrtFile.name,
+      crtName,
       userSignKeyFile,
       userSignCrtFile,
     };

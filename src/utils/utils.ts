@@ -1,3 +1,5 @@
+const { X509 } = require('jsrsasign');
+
 import { Account, Chain, InvokeUserContract, UserContract } from './interface';
 import storageUtils from './storage';
 import * as Sdk from '../../web-sdk';
@@ -281,4 +283,11 @@ export function formatDate(template, date) {
   return date.toISOString().split(/[-:.TZ]/).reduce(function (template, item, i) {
     return template.split(specs[i]).join(item);
   }, template);
+}
+
+
+export async function readNameFromCert(certFile: File) {
+  const certStr = await file2Txt(certFile);
+  const x = new X509(certStr);
+  return x.getSubjectString().match(/(?<=CN=).+$/)?.[0];
 }
