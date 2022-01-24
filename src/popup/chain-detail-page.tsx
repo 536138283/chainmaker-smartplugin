@@ -1,42 +1,26 @@
 import React from 'react';
 import { useLocation } from 'react-router-dom';
 import { Chain } from '../utils/interface';
-import { Page } from '../utils/common';
-import { Copy, Form } from 'tea-component';
+import { DetailPage, ReadonlyFormItem } from '../utils/common';
+import { Form } from 'tea-component';
 import { accountModeOptions } from '../utils/utils';
-
-export function ReadonlyFormItem({ label, text }: {
-  text: string;
-  label?: React.ReactNode;
-}) {
-  return <Form.Item label={label}>
-    <Form.Text>
-          <span className={'tea-mr-1n'}>
-          {
-            text
-          }
-          </span>
-      <Copy text={text}/>
-    </Form.Text></Form.Item>;
-}
 
 function ChainDetailPage() {
   const location = useLocation();
   const chain: Chain = location.state;
-  return <Page showBack={true} backUrl={'/chains'} title={'详情'}>
+  return <DetailPage title={'区块链网络详情'} backUrl={'/chains'}>
     <Form layout={'vertical'}>
       <ReadonlyFormItem label={'区块链网络名称'} text={chain.chainName}/>
-      <ReadonlyFormItem label={'链ID'} text={chain.chainId}/>
+      <ReadonlyFormItem label={'区块链ID'} text={chain.chainId}/>
+      <ReadonlyFormItem label={'区块链版本'} text={chain.version}/>
+      <ReadonlyFormItem label={'节点IP和端口'} text={chain.nodeIp}/>
+      <ReadonlyFormItem label={'账户模式'} text={accountModeOptions.find(item => item.value === chain.accountMode).text}
+                        copyable={false}/>
+      <ReadonlyFormItem label={'是否开启TLS'} text={chain.tlsEnable ? '开启' : '关闭'} copyable={false}/>
       <ReadonlyFormItem label={'组织ID'} text={chain.orgId}/>
-      <ReadonlyFormItem label={'身份模式'} text={accountModeOptions.find(item => item.value === chain.accountMode).text}/>
-      <ReadonlyFormItem label={<>
-        <div>
-          节点IP和端口
-        </div>
-        {chain.tlsEnable && <img src="/ssl-icon.svg" className={'badge-img tea-mr-1n'}/>}
-      </>} text={chain.nodeIp}/>
+      <ReadonlyFormItem label={'TLS hostname'} text={chain.hostName}/>
     </Form>
-  </Page>;
+  </DetailPage>;
 }
 
 export default ChainDetailPage;

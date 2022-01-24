@@ -1,10 +1,11 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useRef } from 'react';
 import { Button, Icon, List } from 'tea-component';
 import { useNavigate } from 'react-router-dom';
 import storageUtils from '../utils/storage';
 import { Chain } from '../utils/interface';
-import { ConfirmModal, Page } from '../utils/common';
-import { deleteUpstreamCerts, pick } from '../utils/utils';
+import { ConfirmModal, DetailPage, ListContainer } from '../utils/common';
+import { deleteUpstreamCerts } from '../utils/utils';
+import { useChainStore } from './popup';
 
 function ChainsPage() {
   const navigate = useNavigate();
@@ -12,15 +13,12 @@ function ChainsPage() {
     navigate('/chains/new');
   }, []);
 
-  const [chains, setChains] = useState<Chain[]>([]);
+  const chains = useChainStore(state => state.chains);
+  const selectedChain = useChainStore(state => state.selectedChain);
+  const setChains = useChainStore(state => state.setChains);
+  const setSelectedChain = useChainStore(state => state.setSelectedChain);
+
   const deleteConfirmRef = useRef<typeof ConfirmModal>();
-
-  useEffect(() => {
-    storageUtils.getChains().then(res => {
-      setChains(res);
-    });
-  }, []);
-
   const gotoDetail = useCallback((chain: Chain) => {
     navigate(`/chains/${chain.chainId}`, {
       state: chain,
@@ -32,38 +30,44 @@ function ChainsPage() {
     deleteConfirmRef.current.show({
       confirm: () => {
         const chain = chains[index];
-        deleteUpstreamCerts(chain.userTLSCrtFile, chain.userTLSKeyFile);
+        deleteUpstreamCerts(chain.userTLSCrtFile, chain.userTLSKeyFile, chain.nodeTLSCrtFile);
         return storageUtils.deleteChain(index).then(res => {
           setChains(res);
+          if (res.length === 0 || res.every(item => item.chainId !== selectedChain.chainId)) {
+            setSelectedChain(null);
+          }
         });
       },
     });
   }, [deleteConfirmRef, chains]);
 
-  return <Page title={'区块链网络管理'} showBack={true} backUrl={'/signature'}>
-    <List className={'chains'}>
-      {
-        chains.map((item, index) => {
-          return <List.Item key={item.chainId}>
-            <div className={'chains-item'}>
-              <div className={'cursor'} onClick={() => gotoDetail(item)}>
-                {item.chainName}
-              </div>
-              <Icon type="delete" onClick={() => handleDeleteChain(index)} title={'删除'}/>
-            </div>
-          </List.Item>;
-        })
-      }
-    </List>
+  return <>
+    <DetailPage title={'区块链网络管理'} backUrl={'/signature'}>
+      <ListContainer items={chains} notFound={'暂无网络'}>
+        <List className={'chains'}>
+          {
+            chains.map((item, index) => {
+              return <List.Item key={item.chainId}>
+                <div className={'chains-item'}>
+                  <div className={'cursor'} onClick={() => gotoDetail(item)}>
+                    {item.chainName}
+                  </div>
+                  <img src={'/img/icon-delete.png'} onClick={() => handleDeleteChain(index)} title={'删除'}/>
+                </div>
+              </List.Item>;
+            })
+          }
+        </List>
+      </ListContainer>
+      <ConfirmModal title={'删除确认'} confirmBtnText={'确认删除'}
+                    ref={deleteConfirmRef}>
+        {'删除区块链网络后，将同步删除该区块链对应的链账户信息，请确定是否要删除该网络。'}
+      </ConfirmModal>
+    </DetailPage>
     <footer>
       <Button onClick={gotoClick} className={'btn-lg'} type={'primary'}>添加区块链网络</Button>
     </footer>
-    <ConfirmModal title={'删除确认'}
-                  ref={deleteConfirmRef}
-    >
-      {'删除区块链网络后，将同步删除该区块链对应的链账户信息，请确定是否要删除该网络。'}
-    </ConfirmModal>
-  </Page>;
+  </>;
 }
 
 export default ChainsPage;

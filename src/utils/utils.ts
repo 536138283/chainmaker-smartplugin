@@ -1,3 +1,5 @@
+const { X509 } = require('jsrsasign');
+
 import { Account, Chain, InvokeUserContract, UserContract } from './interface';
 import storageUtils from './storage';
 import * as Sdk from '../../web-sdk';
@@ -29,18 +31,9 @@ export function omit<T, K extends keyof T>(obj: T, paths: K[] = []): Exclude<T, 
   );
 }
 
-/**
- * @description 初始化SDK Client
- */
-async function initChainClient(chainId: string, account: Account) {
-  let chain = await storageUtils.getChain(chainId);
+async function initChainSdk(chain: Chain, userSignKeyFile: File, userSignCrtFile: File) {
   let setting = await storageUtils.getSetting();
-  const [userSignKeyFile, userSignCrtFile,
-  ] = await storageUtils.getUploadFiles([
-    account.userSignKeyFile,
-    account.userSignCrtFile,
-  ]);
-  const chainClient = new Sdk.default.Sdk(
+  return new Sdk.default.Sdk(
     chain.chainId,
     chain.orgId,
     await file2Txt(userSignKeyFile),
@@ -54,6 +47,10 @@ async function initChainClient(chainId: string, account: Account) {
             // TLS的需要代理服务处理证书问题，因此需要传文件名参
             certFileName: chain.userTLSCrtFile,
             certKeyFileName: chain.userTLSKeyFile,
+            nodeCrtFileName: chain.nodeTLSCrtFile,
+            options: {
+              hostName: chain.hostName || 'chainmaker.org',
+            },
           } : {}
         ),
       },
@@ -62,7 +59,28 @@ async function initChainClient(chainId: string, account: Account) {
     chain.accountMode,
     pick(setting, ['proxyHostname', 'proxyHostnameTls']),
   );
+}
+
+
+/**
+ * @description 初始化SDK Client
+ */
+async function initChainSdkFromStorage(chainId: string, account: Account) {
+  let chain = await storageUtils.getChain(chainId);
+  const [userSignKeyFile, userSignCrtFile,
+  ] = await storageUtils.getUploadFiles([
+    account.userSignKeyFile,
+    account.userSignCrtFile,
+  ]);
+  const chainClient = await initChainSdk(chain, userSignKeyFile, userSignCrtFile);
   return { chain, chainClient };
+}
+
+
+export async function getChainConfig(chain: Chain, userSignKeyFile: File, userSignCrtFile: File) {
+  const chainClient = await initChainSdk(chain, userSignKeyFile, userSignCrtFile);
+  const chainConfig = await chainClient.chainConfig.getChainConfig();
+  return chainConfig;
 }
 
 type CreateUserContractResponse = {
@@ -98,7 +116,7 @@ export async function createContract(chainId: Chain['chainId'],
       detail: '正在发起创建合约',
     },
   });
-  let { chain, chainClient } = await initChainClient(chainId, account);
+  let { chain, chainClient } = await initChainSdkFromStorage(chainId, account);
   const userContractFile = await storageUtils.getUploadFile(userContract.contractFile);
   try {
     const result = await chainClient.userContractMgr.createUserContract({
@@ -155,7 +173,7 @@ export async function invokeContract(chainId: Chain['chainId'],
   userContract: InvokeUserContract,
   eventId: string,
 ) {
-  let { chain, chainClient } = await initChainClient(chainId, account);
+  let { chain, chainClient } = await initChainSdkFromStorage(chainId, account);
   try {
     const result = await chainClient.callUserContract.invokeUserContract({
       contractName: userContract.contractName,
@@ -196,15 +214,20 @@ export async function invokeContract(chainId: Chain['chainId'],
   }
 }
 
+
+/**
+ * @description
+ * 目前不支持公钥模式
+ */
 export const accountModeOptions = [
   {
     text: 'PermissionedWithCert',
     value: 'permissionedWithCert',
   },
-  {
-    text: 'Public',
-    value: 'public',
-  },
+  // {
+  //   text: 'Public',
+  //   value: 'public',
+  // },
 ];
 
 /**
@@ -217,8 +240,8 @@ export function sendMessageToContentScript(message: ExtensionResponse) {
   });
 }
 
-export function uploadCerts(userTLSKeyFile: File, userTLSCrtFile: File) {
-  return new Promise<{ crtFileName: string; keyFileName: string }>(async (resolve, reject) => {
+export function uploadCerts(userTLSKeyFile: File, userTLSCrtFile: File, nodeTLSCrtFile: File) {
+  return new Promise<{ crtFileName: string; keyFileName: string; nodeCrtFileName: string }>(async (resolve, reject) => {
     const setting = await storageUtils.getSetting();
     const xhr = new XMLHttpRequest();
     xhr.open('post', `${setting.proxyHostnameTls}/upload-cert`, true);
@@ -226,6 +249,7 @@ export function uploadCerts(userTLSKeyFile: File, userTLSCrtFile: File) {
     xhr.send(JSON.stringify({
       crtFile: await file2Txt(userTLSCrtFile),
       keyFile: await file2Txt(userTLSKeyFile),
+      nodeCrtFile: await file2Txt(nodeTLSCrtFile),
     }));
     xhr.onload = function () {
       if (xhr.status === 200) {
@@ -240,7 +264,7 @@ export function uploadCerts(userTLSKeyFile: File, userTLSCrtFile: File) {
 
 export const getNowSeconds = () => Math.ceil(Date.now() / 1000);
 
-export function deleteUpstreamCerts(crtFileName: string, keyFileName: string) {
+export function deleteUpstreamCerts(crtFileName: string, keyFileName: string, nodeCrtFileName: string) {
   return new Promise<void>(async (resolve, reject) => {
     const setting = await storageUtils.getSetting();
     const xhr = new XMLHttpRequest();
@@ -249,6 +273,7 @@ export function deleteUpstreamCerts(crtFileName: string, keyFileName: string) {
     xhr.send(JSON.stringify({
       crtFileName,
       keyFileName,
+      nodeCrtFileName,
     }));
     xhr.onload = function () {
       if (xhr.status === 200) {
@@ -258,4 +283,19 @@ export function deleteUpstreamCerts(crtFileName: string, keyFileName: string) {
       }
     };
   });
+}
+
+export function formatDate(template, date) {
+  const specs = 'YYYY:MM:DD:HH:mm:ss'.split(':');
+  date = new Date(date || Date.now() - new Date().getTimezoneOffset() * 6e4);
+  return date.toISOString().split(/[-:.TZ]/).reduce(function (template, item, i) {
+    return template.split(specs[i]).join(item);
+  }, template);
+}
+
+
+export async function readNameFromCert(certFile: File) {
+  const certStr = await file2Txt(certFile);
+  const x = new X509(certStr);
+  return x.getSubjectString().match(/(?<=CN=).+$/)?.[0];
 }

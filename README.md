@@ -20,8 +20,8 @@ $ npm install
 $ npm run watch
 
 # 启动代理服务，Nginx推荐最新版本，最低版本要求1.14.0
-$ docker rm -f smartplug-proxy
 $ docker run --name "smartplug-proxy" -p 9080:9080 -p 9081:9081 -d -v $(pwd)/deploy/nginx/conf.d/default.conf:/etc/nginx/nginx.conf:ro -v $(pwd)/deploy/nginx/log:/var/log/nginx -v $(pwd)/deploy/nginx/ssl:/var/www/ssl -v $(pwd)/deploy/nginx/njs:/etc/nginx/njs nginx
+$ docker rm -f smartplug-proxy
 
 ```
 
@@ -49,7 +49,7 @@ $ docker run --name "smartplug-proxy" -p 9080:9080 -p 9081:9081 -d -v $(pwd)/dep
 
 - 参考产品为[metamask](https://metamask.io/download.html)
 - [原型设计](https://modao.cc/app/631f0aea6145369ab194517765cad7dbcaab873e)
-- [UI-蓝狐设计](https://lanhuapp.com/url/p6dDn-UVPtl)
+- [UI-蓝狐设计](https://lanhuapp.com/url/i14j5-AGkLrw)
 - https://grpc.io/
 - https://tea-design.github.io/component
 - https://github.com/nuysoft/Mock/wiki/Getting-Started

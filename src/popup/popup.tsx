@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import './popup.less';
 import ChainsPage from './chains-page';
 import { MemoryRouter as Router, Route, Routes, useNavigate } from 'react-router-dom';
@@ -12,65 +12,116 @@ import SignaturePage from './signature-page';
 import TxLogsPage from './tx-logs-page';
 import SettingPage from './setting-page';
 import LoginLockPage from './lock-page';
+import { Chain } from '../utils/interface';
+import { ChainPage } from '../utils/common';
+import create from 'zustand';
+import AboutPage from './about-page';
 
 /**
  * @description
  */
 chrome.runtime.connect({ name: 'popup' });
 
+/**
+ * 全局状态上下文
+ */
+export const useChainStore = create<{
+  chains: Chain[];
+  selectedChain: Chain;
+  setChains: (chains: Chain[]) => void,
+  setSelectedChain: (chains: Chain) => void,
+}>((set: any) => ({
+    chains: [],
+    selectedChain: null,
+    setChains: (chains) => set(state => ({
+      ...state,
+      chains,
+    })),
+    setSelectedChain: (chain) => set(state => ({
+      ...state,
+      selectedChain: chain,
+    })),
+  }),
+);
+/**
+ * @description 全局上下文
+ */
+export const AppContext = React.createContext<{
+  isLoggedIn: boolean;
+}>({ isLoggedIn: false });
+
 export default function Popup() {
-  return <div className="popupContainer">
-    <Router>
-      <CustomRoutes/>
-    </Router>
-  </div>;
+  return <Router>
+    <CustomRoutes/>
+  </Router>;
 }
 
 function CustomRoutes() {
   const navigate = useNavigate();
 
+  const setSelectedChain = useChainStore(state => state.setSelectedChain);
+  const setChains = useChainStore(state => state.setChains);
+
+
+  const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
   useEffect(() => {
     const checkFn = async () => {
-      const [loginRes, tempOperationRes, loginLifeRes] = await Promise.all([
+      const [loginRes, loginLifeRes, tempOperationRes] = await Promise.all([
         storageUtils.getLogin(),
-        storageUtils.getTempOperation(),
         storageUtils.getLoginLife(),
+        storageUtils.getTempOperation(),
       ]);
-      if (loginRes) {
+      if (!loginRes) {
+        return navigate('/login');
+      } else {
         if (!loginLifeRes) {
           storageUtils.setLoginLock();
           return navigate('/login-lock', {
             state: tempOperationRes,
           });
-        }
-        if (tempOperationRes) {
+        } else if (tempOperationRes) {
+          setIsLoggedIn(true);
           return navigate('/signature', {
             state: tempOperationRes,
           });
         }
+        setIsLoggedIn(true);
         return navigate('/chains');
       }
     };
     checkFn();
+
+    Promise.all([storageUtils.getChains(), storageUtils.getSelectedChain()]).then(([chains, selectedChain]) => {
+      setSelectedChain(selectedChain);
+      setChains(chains);
+    });
+
   }, []);
-  return <>
-    <div className={'content'}>
-      <Routes>
-        <Route index element={<LoginPage/>}/>
-        <Route path={'login-lock'} element={<LoginLockPage/>}/>
-        <Route path={'signature'} element={<SignaturePage/>}/>
-        <Route path={'tx-logs'} element={<TxLogsPage/>}/>
-        <Route path={'chains'}>
-          <Route index element={<ChainsPage/>}/>
-          <Route path={'new'} element={<ChainNewPage/>}/>
-          <Route path={':id'} element={<ChainDetailPage/>}/>
-        </Route>
-        <Route path={'accounts'}>
-          <Route index element={<AccountsPage/>}/>
-          <Route path={'new'} element={<AccountNewPage/>}/>
-        </Route>
-        <Route path={'setting'} element={<SettingPage/>}/>
-      </Routes>
-    </div>
-  </>;
+
+  return <div className={'content'}>
+    <AppContext.Provider value={{
+      isLoggedIn,
+    }}>
+      <ChainPage isLoggedIn={isLoggedIn}>
+        <Routes>
+          <Route path={'login'} element={<LoginPage onLogged={() => setIsLoggedIn(true)}/>}/>
+          <Route path={'login-lock'} element={<LoginLockPage onClocked={() => setIsLoggedIn(true)}/>}/>
+          <Route index element={<SignaturePage/>}/>
+          <Route path={'signature'} element={<SignaturePage/>}/>
+          <Route path={'tx-logs'} element={<TxLogsPage/>}/>
+          <Route path={'chains'}>
+            <Route index element={<ChainsPage/>}/>
+            <Route path={'new'} element={<ChainNewPage/>}/>
+            <Route path={':id'} element={<ChainDetailPage/>}/>
+          </Route>
+          <Route path={'accounts'}>
+            <Route index element={<AccountsPage/>}/>
+            <Route path={'new'} element={<AccountNewPage/>}/>
+          </Route>
+          <Route path={'setting'} element={<SettingPage onReset={() => setIsLoggedIn(false)}/>}/>
+          <Route path={'about-us'} element={<AboutPage/>}/>
+        </Routes>
+      </ChainPage>
+    </AppContext.Provider>
+  </div>;
 }

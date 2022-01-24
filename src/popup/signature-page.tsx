@@ -2,12 +2,12 @@ import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { Button, Form, Input, Select } from 'tea-component';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import formUtils from '../utils/form-utils';
-import { Chain } from '../utils/interface';
-import { useAccounts, useChains } from '../utils/hooks';
-import { Page, SignatureConfirmModal } from '../utils/common';
+import { useAccounts } from '../utils/hooks';
+import { ProductGuideLink, SignatureConfirmModal } from '../utils/common';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { CreateUserContractRequest, ExtensionResponse, InvokeUserContractRequest } from '../event-page';
 import { createContract, invokeContract } from '../utils/utils';
+import { useChainStore } from './popup';
 
 function SignaturePage() {
   const location = useLocation();
@@ -21,19 +21,9 @@ function SignaturePage() {
     mode: 'onBlur',
   });
 
-  const selectedChainId: Chain['chainId'] = useWatch({ name: 'chainId', control });
   const selectedAccountIdx: string = useWatch({ name: 'accountId', control });
-
-  const chains: Chain[] = useChains();
-  const accounts = useAccounts(selectedChainId);
-
-  const options = useMemo(() => {
-    return chains.map(item => ({
-      value: item.chainId,
-      text: item.chainName,
-    }));
-  }, [chains]);
-
+  const selectedChain = useChainStore(state => state.selectedChain);
+  const accounts = useAccounts(selectedChain?.chainId);
 
   const accountOptions = useMemo(() => {
     return accounts.map((item, index) => ({
@@ -50,22 +40,17 @@ function SignaturePage() {
       confirm: async () => {
         try {
           if (contractRequest.operation === 'createUserContract') {
-            await createContract(selectedChainId, accounts[+selectedAccountIdx], contractRequest.body, contractRequest.eventId);
+            await createContract(selectedChain.chainId,
+              accounts[+selectedAccountIdx], contractRequest.body, contractRequest.eventId);
           } else {
-            await invokeContract(selectedChainId,
+            await invokeContract(selectedChain.chainId,
               accounts[+selectedAccountIdx], contractRequest.body, contractRequest.eventId);
           }
           navigate('/tx-logs');
         } catch (e) {
         }
       },
-    }), [contractRequest, selectedChainId, accounts, selectedAccountIdx]);
-
-  useEffect(() => {
-    if (chains.length) {
-      setValue('chainId', String(chains[0].chainId));
-    }
-  }, [chains]);
+    }), [contractRequest, selectedChain, accounts, selectedAccountIdx]);
 
   useEffect(() => {
     if (accounts.length) {
@@ -73,45 +58,18 @@ function SignaturePage() {
     }
   }, [accounts]);
 
-  return <Page showBack={false} bordered={false} className={'signature'}>
+  return <div className={'login signature'}>
     <img className={'login-img'} src={'./logo.png'} alt={''}/>
-    <Form layout={'vertical'}>
+    <Form layout={'vertical'} className={'tea-mt-6n'}>
       <Form.Item
-        label="待签名信息">
+        label="待上链信息">
         <Input
           size={'full'}
           readOnly
           multiline
-          defaultValue={JSON.stringify(contractRequest)}
+          value={JSON.stringify(contractRequest?.body)}
         />
       </Form.Item>
-      <Controller
-        control={control}
-        rules={{
-          required: '请输入',
-        }}
-        name="chainId"
-        render={({ field, fieldState }) => (
-          <Form.Item
-            status={formUtils.getStatus({
-              fieldState,
-              isValidating,
-              isSubmitted,
-            })}
-            label="选择区块链"
-          >
-            <Select
-              appearance="button"
-              options={options}
-              placeholder="请选择区块链网络"
-              size={'full'}
-              {
-                ...field
-              }
-            />
-          </Form.Item>
-        )}
-      />
       <Controller
         control={control}
         rules={{
@@ -130,22 +88,20 @@ function SignaturePage() {
               size={'full'}
               appearance="button"
               options={accountOptions}
-              placeholder="请选择证书账户"
+              placeholder="请选择账户"
               {...field}
             />
           </Form.Item>
         )}
       />
     </Form>
-    <div className={'placeholder'}/>
     <footer>
-      <Button type={'primary'} className={'btn-lg'} disabled={!isValid} onClick={onSubmit}>确认签名</Button>
-      <div className={'mt-2n'}>
-        产品使用说明
-      </div>
+      <Button type={'primary'} className={'btn-lg'} disabled={!isValid || !Boolean(contractRequest)}
+              onClick={onSubmit}>发起上链交易</Button>
+      <ProductGuideLink/>
     </footer>
     <SignatureConfirmModal ref={signatureConfirmRef}/>
-  </Page>;
+  </div>;
 }
 
 export default SignaturePage;

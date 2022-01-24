@@ -1,14 +1,16 @@
 import { useNavigate } from 'react-router-dom';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Account, Chain } from '../utils/interface';
+import { Account } from '../utils/interface';
 import storageUtils from '../utils/storage';
 import { Button, Icon, List } from 'tea-component';
-import { ChainSelector, ConfirmModal, Page } from '../utils/common';
+import { ConfirmModal, DetailPage, ListContainer, ReadonlyFormItem } from '../utils/common';
+import { useChainStore } from './popup';
+import { Copy } from 'tea-component/es';
 
 function AccountsPage() {
   const navigate = useNavigate();
   const [accounts, setAccounts] = useState<Account[]>([]);
-  const [chainSelected, setChainSelected] = useState<Chain>(null);
+  const chainSelected = useChainStore(state => state.selectedChain);
 
   const gotoClick = useCallback(() => {
     navigate(`/accounts/new`, {
@@ -37,34 +39,41 @@ function AccountsPage() {
   }, [chainSelected]);
 
 
-  return <Page showBack={true} title={'账户管理'} backUrl={'/signature'}>
-    <ChainSelector onChange={setChainSelected}/>
-    <List className={'chains mt-4n'}>
-      {
-        accounts.map((item, index) => {
-          return <List.Item key={item.userSignCrtFile} className={'chains-item'}>
-            <div>
-              <span
-                className={`${chainSelected.accountMode === 'permissionedWithCert' ? 'avatar-certificate' : 'avatar-public-key'} tea-mr-1n`}>
+  return <><DetailPage title={'链账户管理'} backUrl={'/signature'}>
+    <ListContainer items={accounts} notFound={'暂无账户'}>
+      <List className={'chains mt-4n'}>
+        {
+          accounts.map((item, index) => {
+            return <List.Item key={item.userSignCrtFile} className={'account-item'}>
+              <div className={'flex'}>
+                <div className={'flex-grow'}><span
+                  className={`${chainSelected.accountMode === 'permissionedWithCert' ? 'avatar-certificate' : 'avatar-public-key'} tea-mr-3n`}>
                 {chainSelected.accountMode === 'permissionedWithCert' ? 'C' : 'P'}
               </span>
-              {item.name}
-            </div>
-            <Icon type="delete" onClick={() => handleDeleteChain(index)} title={'删除'}/>
-          </List.Item>;
-        })
-      }
-    </List>
-    <footer>
-      <Button onClick={gotoClick} type={'primary'} className={'btn-lg'}
-              disabled={chainSelected === null}>添加链账户</Button>
-    </footer>
+                  {item.name}
+                </div>
+                <img src={'/img/icon-delete.png'} onClick={() => handleDeleteChain(index)} title={'删除'}/>
+              </div>
+              <div className={'tea-mt-1n'}>
+                <span className={'tea-mr-1n'}>{item.crtName}</span>
+                <Copy text={item.crtName}/>
+              </div>
+            </List.Item>;
+          })
+        }
+      </List>
+    </ListContainer>
     <ConfirmModal title={'删除确认'}
                   ref={deleteConfirmRef}
     >
       {'删除链账号后，将无法使用该账号进行交易签名，请确认是否删除该账号。'}
     </ConfirmModal>
-  </Page>;
+  </DetailPage>
+    <footer>
+      <Button onClick={gotoClick} type={'primary'} className={'btn-lg'}
+              disabled={chainSelected === null}>添加链账户</Button>
+    </footer>
+  </>;
 }
 
 export default AccountsPage;

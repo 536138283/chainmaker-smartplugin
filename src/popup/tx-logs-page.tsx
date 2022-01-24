@@ -1,47 +1,53 @@
-import React, { useState } from 'react';
-import { ChainSelector, Page } from '../utils/common';
+import React from 'react';
 import { useTxLogs } from '../utils/hooks';
-import { Form, Text } from 'tea-component';
-import { Chain } from '../utils/interface';
-import { ReadonlyFormItem } from './chain-detail-page';
+import { Text } from 'tea-component';
+import { useChainStore } from './popup';
+import { Status } from 'tea-component/es';
+import { DetailPage, ReadonlyFormItem } from '../utils/common';
+import { formatDate } from '../utils/utils';
 
 function TxLogsPage() {
-  const [chainSelected, setChainSelected] = useState<Chain>();
+  const chainSelected = useChainStore(state => state.selectedChain);
+  const logs = useTxLogs(chainSelected?.chainId);
 
-  const logs = useTxLogs(chainSelected);
-
-  return <Page title={'签名记录'} showBack={true} backUrl={'/signature'}>
-    <ChainSelector onChange={setChainSelected}/>
-    <div>
-      {
-        logs.map((item) => {
-          return <div key={item.txId}>
-            <div className={'txlogs-item'}>
-              <div className={'flex meta-layout'}>
-                <div>
-                </div>
-                <div>
-                  {
-                    new Date(item.timestamp * 1000).toLocaleDateString('ko-KR')
-                  }
-                </div>
-              </div>
-              <div className={'flex meta-layout'}>
-                <div>
-                  签名账户:{item.accountName}
-                </div>
-                <div>
-                  <Text theme={item.code === 0 ? 'success' : 'danger'}>
-                    {item.code === 0 ? '交易成功' : '交易失败'}
-                  </Text>
-                </div>
-              </div>
-              <ReadonlyFormItem text={item.txId}/></div>
-          </div>;
-        })
-      }
-    </div>
-  </Page>;
+  return <><DetailPage title={'签名记录'} backUrl={'/signature'}>
+    {
+      logs.length === 0 ? <Status
+          icon={'blank'}
+          size={'l'}
+          title={'暂无签名记录'}
+        />
+        : <div>
+          {
+            logs.map((item) => {
+              return <div key={item.txId}>
+                <div className={'txlogs-item'}>
+                  <div className={'flex meta-layout'}>
+                    <div>
+                      <Text theme={item.code === 0 ? 'success' : 'danger'}>
+                        {item.code === 0 ? '上链成功' : '上链失败'}
+                      </Text>
+                    </div>
+                    <div>
+                      {
+                        formatDate('MM-DD HH:mm:ss', new Date(item.timestamp * 1000))
+                      }
+                    </div>
+                  </div>
+                  <div className={'flex meta-layout'}>
+                    <div>
+                      {item.accountName}
+                    </div>
+                    <div>
+                    </div>
+                  </div>
+                  <ReadonlyFormItem text={item.txId} theme={'transparent'}/></div>
+              </div>;
+            })
+          }
+        </div>
+    }
+  </DetailPage></>;
 }
 
 export default TxLogsPage;

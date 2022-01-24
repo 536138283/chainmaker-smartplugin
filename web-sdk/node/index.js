@@ -20,6 +20,13 @@ export default class Node {
         'grpc.max_receive_message_length': -1,
         'grpc.max_reconnect_backoff_ms': 1024,
       };
+      if (tlsEnable) {
+        const {['hostName']: sslTargetNameOverride} = options;
+        if (sslTargetNameOverride) {
+          grpcOption['grpc.ssl_target_name_override'] = sslTargetNameOverride;
+          grpcOption['grpc.default_authority'] = sslTargetNameOverride;
+        }
+      }
       this.client[nodeAddr] = new utils.api.RpcNodePromiseClient(nodeAddr, null, grpcOption,);
     });
     this.clientArray = Object.values(this.client);
@@ -49,7 +56,9 @@ export default class Node {
     const client = this.getClient(nodeAddr);
     const meta = {
       'X-Grpc-node': nodeConfig.nodeAddr, ...(nodeConfig.tlsEnable ? {
-        'X-Grpc-ssl-cert': nodeConfig.certFileName, 'X-Grpc-ssl-cert-key': nodeConfig.certKeyFileName
+        'X-Grpc-ssl-cert': nodeConfig.certFileName,
+        'X-Grpc-ssl-cert-key': nodeConfig.certKeyFileName,
+        'X-Grpc-ssl-trusted-cert': nodeConfig.nodeCrtFileName,
       } : {})
     };
     client.hostname_ = nodeConfig.tlsEnable ? this.proxy_hostname_tls : this.proxy_hostname;

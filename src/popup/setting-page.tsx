@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ConfirmModal, Page } from '../utils/common';
+import React, { useCallback, useEffect, useRef } from 'react';
+import { ConfirmModal, DetailPage } from '../utils/common';
 import { Button, Form, Input } from 'tea-component';
 import { Controller, useForm } from 'react-hook-form';
 import formUtils, { getHostName, Validator } from '../utils/form-utils';
@@ -8,8 +8,11 @@ import storageUtils, { initSettingValues } from '../utils/storage';
 import { InputNumber, message } from 'tea-component/es';
 import { useNavigate } from 'react-router-dom';
 
-function SettingPage() {
+function SettingPage(props: {
+  onReset: () => void;
+}) {
   const deleteConfirmRef = useRef<typeof ConfirmModal>();
+
   const {
     control,
     formState: { isValidating, isSubmitted, isValid },
@@ -45,14 +48,21 @@ function SettingPage() {
     deleteConfirmRef.current.show({
       confirm: () => {
         storageUtils.clearData().then(() => {
-          navigate('/');
+          props.onReset();
+          navigate('/login');
         });
       },
     });
   }, []);
 
-  return <Page showBack={false} title={'系统设置'}>
-    <div className={'flex-grow'}>
+  return <DetailPage title={'系统设置'} backUrl={'/signature'}>
+    <h3>
+      设置网络转发代理
+    </h3>
+    <div>
+      该代理负责将gRPC请求转化成HTTP请求，默认由长安链官方提供代理，您可查看<a href={''}>官方代理源码</a>。如需自行部署可查看<a href={''}>帮助文档</a>。
+    </div>
+    <div className={'flex-grow mt-2n'}>
       <Form layout={'vertical'} className={'btn-lg'}>
         <Controller
           control={control}
@@ -98,18 +108,24 @@ function SettingPage() {
             </Form.Item>
           )}
         />
+        <h3>
+          设置免输密码时间
+        </h3>
+        <div>
+          该设置用于控制，多长时间内发送交易可以免输交易密码 以及多久未操作，就将插件锁屏。
+        </div>
         <Controller
           control={control}
           name="lockLife"
           render={({ field, fieldState }) => (
             <Form.Item
-              label="解锁时间间隔">
-              <InputNumber
-                min={initSettingValues.lockLife}
-                unit="分钟"
-                {
-                  ...field
-                }
+              label="免密时长">
+              <InputNumber size={'l'}
+                           min={1}
+                           unit="分钟"
+                           {
+                             ...field
+                           }
               />
             </Form.Item>
           )}
@@ -118,18 +134,23 @@ function SettingPage() {
           保存
         </Button>
       </Form>
-      <hr/>
-      <Button type={'weak'} onClick={resetClick} className={'btn-lg'}>还原设置</Button>
+      <h3 className={'mt-4n'}>
+        重置插件
+      </h3>
+      <div>
+        重置后，将复位到初始化状态，并清空已连接的区块链网 络，以及链账户信息。
+      </div>
+      <Button type={'primary'} onClick={resetClick} className={'btn-lg mt-2n'}>重置插件</Button>
     </div>
-    <footer>
+    <footer className={'mt-6n version'}>
       v{chrome.runtime.getManifest().version}
     </footer>
-    <ConfirmModal title={'还原设置'} ref={deleteConfirmRef}>
+    <ConfirmModal title={'重置插件'} ref={deleteConfirmRef}>
       {
-        '确定还原吗'
+        '确定重置'
       }
     </ConfirmModal>
-  </Page>;
+  </DetailPage>;
 }
 
 export default SettingPage;

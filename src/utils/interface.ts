@@ -24,10 +24,25 @@ export interface Chain {
   userTLSCrtFile: string;
 
   /**
+   * @description 节点TLS证书
+   */
+  nodeTLSCrtFile: string;
+
+  /**
    * CA模式下，需要上传CA文件，私钥文件，当前只支持CA模式，PUBLIC_KEY模式一定不支持TLS
    * 公钥账户模式下，需要上传私钥，对于链版本要求是2.1.0
    */
   accountMode: 'permissionedWithCert' | 'permissionedWithKey' | 'public';
+
+  /**
+   * @description sslTargetNameOverride 服务于tls模式 缺省是chainmaker.org
+   */
+  hostName: string;
+
+  /**
+   * @description 链版本
+   */
+  version: string;
 }
 
 export interface ChainFile {
@@ -40,6 +55,12 @@ export type Account = {
    * 账户名称，默认为userCrtFile文件名
    */
   name: string;
+
+  /**
+   * @description 读取crt文件中的名称
+   */
+  crtName: string;
+
   /**
    * @description 用户签名私钥文件
    */
@@ -55,12 +76,14 @@ export type ChainForm = Chain & {
   userTLSKeyFile: File;
 
   userTLSCrtFile: File;
+
+  nodeTLSCrtFile: File;
 };
 
 export type AccountForm = Account & {
   userSignKeyFile: File;
   userSignCrtFile: File;
-  name: string;
+
 };
 
 /**

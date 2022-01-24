@@ -27,7 +27,7 @@ export const initSettingValues: Setting = {
   /**
    * @description 分钟
    */
-  lockLife: 1,
+  lockLife: 30,
 };
 
 export default class storageUtils {
@@ -65,10 +65,11 @@ export default class storageUtils {
    * 添加链
    * @param chain
    */
-  static async addChain(chain: Chain) {
+  static async addChain(chain: Chain): Promise<Chain[]> {
     const chains = (await storageUtils.getData('chain_list') as Chain[]) ?? [];
-    chains.push(chain);
-    await storageUtils.setData('chain_list', chains, false);
+    let newChains = [chain, ...chains];
+    await storageUtils.setData('chain_list', newChains, false);
+    return newChains;
   }
 
   /**
@@ -162,8 +163,9 @@ export default class storageUtils {
 
   static async addChainAccount(chainId: string, account: Account) {
     const accounts = await storageUtils.getChainAccounts(chainId);
-    accounts.push(account);
-    await storageUtils.setData(`chain_account_${chainId}`, accounts, false);
+    let newAccounts = [account, ...accounts];
+    await storageUtils.setData(`chain_account_${chainId}`, newAccounts, false);
+    return newAccounts;
   }
 
   static async emptyChainAccount(chainId: string) {
@@ -185,6 +187,10 @@ export default class storageUtils {
     return (await storageUtils.getData(`tx_logs`) as TxLog[]) ?? [];
   }
 
+  /**
+   * DB中存储顺序为倒序
+   * @param log
+   */
   static async addTxLog(log: TxLog) {
     const logs = await storageUtils.getTxLogs();
     await storageUtils.setData(`tx_logs`, [log, ...logs], false);
@@ -244,5 +250,13 @@ export default class storageUtils {
 
   static clearData() {
     return chainStore.clear();
+  }
+
+  static async setSelectedChain(chainId: Chain) {
+    await storageUtils.setData(`active_chain_id`, chainId, false);
+  }
+
+  static async getSelectedChain() {
+    return (await storageUtils.getData(`active_chain_id`)) as Chain;
   }
 }

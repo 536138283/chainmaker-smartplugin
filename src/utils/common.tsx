@@ -1,45 +1,68 @@
-import React, { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, Dropdown, Form, Icon, Input, List, message, Modal, Select } from 'tea-component';
+import { Button, Copy, Dropdown, Form, Input, List, message, Modal, Select } from 'tea-component';
 import storageUtils from './storage';
-import { Chain } from './interface';
 import { Controller, useForm } from 'react-hook-form';
 import md5 from 'md5';
+import { useChainStore } from '../popup/popup';
+import { Status } from 'tea-component/es';
 
-type Page = ({
-  showBack: false;
-} | {
-  showBack: true;
-  backUrl: string;
-}) & {
-  title?: React.ReactNode;
+type Page = {
   children: React.ReactNode;
-  /**
-   * @description 底部边框
-   */
-  bordered?: boolean;
+  isLoggedIn: boolean;
   className?: string;
 };
 
-export function Page({ bordered = true, ...props }: Page) {
+/**
+ * @description 显示链选择器
+ */
+export function ChainPage({ ...props }: Page) {
+  const chains = useChainStore(state => state.chains);
+
+  console.log('Class: ChainPage, Function: ChainPage, Line 23, Param: ', chains);
+
+  const setSelectedChain = useChainStore(state => state.setSelectedChain);
+  const selectedChain = useChainStore(state => state.selectedChain);
+
+  const options = useMemo(() => {
+    return chains.map(item => ({
+      value: item.chainId,
+      text: item.chainName,
+    }));
+  }, [chains]);
+
   const navigate = useNavigate();
 
-  const menus = useMemo<{ id: string; title: string }[]>(() => {
+  const menus = useMemo<{ id: string; title: string; icon: string }[]>(() => {
     return [{
       id: 'chains',
       title: '区块链管理',
+      icon: 'icon-menu-chain.png',
     },
       {
         id: 'accounts',
         title: '链账户管理',
+        icon: 'icon-menu-account.png',
       },
       {
         id: 'tx-logs',
         title: '签名记录',
+        icon: 'icon-menu-log.png',
+      },
+      {
+        id: 'help',
+        title: '帮助文档',
+        icon: 'icon-menu-help.png',
       },
       {
         id: 'setting',
         title: '系统设置',
+        icon: 'icon-menu-setting.png',
+      },
+      {
+        id: 'about-us',
+        title: '关于我们',
+        icon: 'icon-menu-about.png',
       },
     ];
   }, []);
@@ -47,35 +70,53 @@ export function Page({ bordered = true, ...props }: Page) {
     const id = e.target.dataset.id;
     if (id === 'reset') {
 
+    } else if (id === 'help') {
+      window.open('https://docs.chainmaker.org.cn', '_blank');
     } else {
       navigate(`/${id}`);
     }
     close();
   }, []);
 
-  const onClick = useCallback(() => {
-    props.showBack && navigate(props.backUrl);
-  }, []);
+  const handleChainChange = useCallback((chainId: string) => {
+    const chain = chains.find(item => item.chainId === chainId);
+    storageUtils.setSelectedChain(chain);
+    setSelectedChain(chain);
+    navigate('/signature');
+  }, [chains]);
 
+  if (!props.isLoggedIn) {
+    return <>
+      {
+        props.children
+      }
+    </>;
+  }
   return <>
-    <div className={`toolbar ${bordered ? '' : 'no-border'}`}>
+    <div className={`toolbar no-border`}>
       <div>
-        {
-          props.showBack && <Icon type="btnback" onClick={onClick} className={'arrow-icon'}/>
-        }
+        <img src={'/icon48.png'} alt={''} id={'logo'}/>
       </div>
       <div>
-        {
-          props.title
-        }
+        <Select
+          appearance="button"
+          options={options}
+          placeholder="请选择区块链网络"
+          className={'chain-selector'}
+          onChange={handleChainChange}
+          value={selectedChain?.chainId}
+          overlayClassName={'chain-selector-overlay-box'}
+        />
       </div>
       <div>
-        <Dropdown button={<Icon type="more" className={'menu-icon'}/>} appearance="pure" clickClose={false}>
+        <Dropdown button={<img src={'/img/icon-menu.png'} className={'menu-icon'}/>} appearance="pure"
+                  clickClose={false}>
           {close => (
             <List type="option" className={'menu-list'}>
               {
                 menus.map(m => (
                   <List.Item data-id={m.id} onClick={(e) => onMenuClick(e, close)} key={m.title}>
+                    <img src={`/img/${m.icon}`} className={'tea-mr-2n'}/>
                     {m.title}
                   </List.Item>
                 ))
@@ -94,19 +135,24 @@ export function Page({ bordered = true, ...props }: Page) {
   </>;
 }
 
-function ConfirmModalComponent({ title, children }: {
+/**
+ * @description 确认弹窗
+ */
+function ConfirmModalComponent({ title, children, ...props }: {
   title: string;
   children: React.ReactNode;
+  confirmBtnText?: string;
 }, ref) {
   const [visible, setVisible] = useState(false);
+  const [loading, setLoading] = useState<boolean>();
   const [conf, setConf] = useState<{
     close?: () => void;
-    confirm?: () => void;
+    confirm?: () => Promise<any>;
   }>({});
   useImperativeHandle(ref, () => ({
     show: (p: {
       close?: () => void;
-      confirm?: () => void;
+      confirm?: () => Promise<any>;
     }) => {
       setConf(p);
       setVisible(true);
@@ -114,8 +160,19 @@ function ConfirmModalComponent({ title, children }: {
   }));
 
   const onConfirm = useCallback(() => {
-    conf.confirm?.();
-    setVisible(false);
+    setLoading(true);
+    if (conf.confirm) {
+      const confirmPromise = conf.confirm();
+      // @ts-ignore
+      confirmPromise.then((res) => {
+        setVisible(false);
+      }).finally(() => {
+        setLoading(false);
+      });
+    } else {
+      setLoading(false);
+      setVisible(false);
+    }
   }, [conf]);
 
   const onCancel = useCallback(() => {
@@ -126,56 +183,19 @@ function ConfirmModalComponent({ title, children }: {
   return <Modal visible={visible} caption={title} onClose={onCancel} disableCloseIcon>
     <Modal.Body>{children} </Modal.Body>
     <Modal.Footer>
-      <Button type="primary" onClick={onConfirm}>
-        确定
-      </Button>
       <Button type="weak" onClick={onCancel}>
         我再想想
+      </Button>
+      <Button type="primary" onClick={onConfirm} loading={loading}>
+        {
+          props.confirmBtnText || '确定'
+        }
       </Button>
     </Modal.Footer>
   </Modal>;
 }
 
 export const ConfirmModal = React.forwardRef(ConfirmModalComponent);
-
-export function ChainSelector({ onChange }: {
-  onChange: (chain: Chain) => void;
-}) {
-  const [chains, setChains] = useState<Chain[]>([]);
-  const [chainSelected, setChainSelected] = useState<Chain>();
-  const options = useMemo(() => {
-    return chains.map(item => ({
-      value: item.chainId,
-      text: item.chainName,
-    }));
-  }, [chains]);
-
-  useEffect(() => {
-    storageUtils.getChains().then(res => {
-      setChains(res);
-    });
-  }, []);
-
-  useEffect(() => {
-    if (chains.length) {
-      setChainSelected(chains[0]);
-      onChange(chains[0]);
-    }
-  }, [chains]);
-
-  return <Select
-    appearance="button"
-    options={options}
-    value={chainSelected?.chainId}
-    onChange={value => {
-      const chain = chains.find(item => item.chainId === value);
-      setChainSelected(chain);
-      onChange(chain);
-    }}
-    placeholder="请选择区块链网络"
-  />;
-
-}
 
 /**
  * 签名确认组件，用户输入密码正确后可以继续执行
@@ -203,15 +223,15 @@ export const SignatureConfirmModalContainer = ({}, ref) => {
             message.error({
               content: '密码错误',
             });
-            return;
+            throw 'password error';
           }
-          p.confirm();
+          return p.confirm();
         },
       });
     },
   }));
-  return <ConfirmModal ref={signatureConfirmRef} title={'签名确认'}>
-    <Form layout={'vertical'} className={'tea-mt-5n'}>
+  return <ConfirmModal ref={signatureConfirmRef} title={'确认上链'}>
+    <Form layout={'vertical'} className={'tea-mt-5n signature-confirm-form'}>
       <Controller control={control}
                   rules={{
                     required: '请输入',
@@ -223,11 +243,77 @@ export const SignatureConfirmModalContainer = ({}, ref) => {
                   }}
                   name="password"
                   render={({ field, fieldState }) =>
-                    <Form.Item label={'密码后继续执行'} message={fieldState.error?.message}>
-                      <Input type={'password'}{...field}/>
+                    <Form.Item label={'交易密码'} message={fieldState.error?.message}>
+                      <Input type={'password'}  {...field}/>
                     </Form.Item>
                   }/>
     </Form>
   </ConfirmModal>;
 };
 export const SignatureConfirmModal = React.forwardRef(SignatureConfirmModalContainer);
+
+export function DetailPage({ ...props }: { children: React.ReactNode; title: string; backUrl: string; }) {
+  const navigate = useNavigate();
+
+  const handleBack = useCallback(() => {
+    navigate(props.backUrl);
+  }, []);
+
+  return <div className={'chain-content'}>
+    <h3 className={'flex'}>
+      <div className={'flex-item-1'}>
+        {props.title}
+      </div>
+      <img src={'/img/icon-back.png'} className={'back-icon'} onClick={handleBack}/>
+    </h3>
+    <div className={'inner-content'}>
+      {
+        props.children
+      }
+    </div>
+  </div>;
+}
+
+/**
+ * @description 产品使用说明，外链
+ */
+export function ProductGuideLink() {
+  return <div className={'tea-mt-3n text-blue product-guide'}>
+    <a href={'#'}>产品使用说明</a>
+  </div>;
+}
+
+export function ListContainer<T>(props: { items: T[]; notFound: string; children: React.ReactNode }) {
+  if (props.items.length === 0)
+    return <Status
+      icon={'blank'}
+      size={'l'}
+      title={props.notFound}
+    />;
+  return <>
+    {
+      props.children
+    }
+  </>;
+
+}
+
+export function ReadonlyFormItem({ label, text, theme, copyable = true }: {
+  /**
+   * @description 账户/交易页面需要是透明背景色
+   */
+  theme?: 'transparent' | 'gray';
+  text: string;
+  copyable?: boolean;
+  label?: React.ReactNode;
+}) {
+  return <Form.Item label={label} className={theme === 'transparent' ? 'bg-transparent' : ''}>
+    <Form.Text>
+          <span className={'tea-mr-1n'}>
+          {
+            text
+          }
+          </span>
+      {copyable && <Copy text={text}/>}
+    </Form.Text></Form.Item>;
+}
