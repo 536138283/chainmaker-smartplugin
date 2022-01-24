@@ -20,8 +20,8 @@ $ npm install
 $ npm run watch
 
 # 启动代理服务，Nginx推荐最新版本，最低版本要求1.14.0
-$ docker rm -f smartplug-proxy
 $ docker run --name "smartplug-proxy" -p 9080:9080 -p 9081:9081 -d -v $(pwd)/deploy/nginx/conf.d/default.conf:/etc/nginx/nginx.conf:ro -v $(pwd)/deploy/nginx/log:/var/log/nginx -v $(pwd)/deploy/nginx/ssl:/var/www/ssl -v $(pwd)/deploy/nginx/njs:/etc/nginx/njs nginx
+$ docker rm -f smartplug-proxy
 
 ```
 
