@@ -174,24 +174,21 @@ export async function invokeContract(chainId: Chain['chainId'],
       params: userContract.params,
       method: userContract.method,
       withSyncResult: true,
-    });
-    if (!result.contractResult.transaction) {
-      throw result.contractResult.message;
-    }
-    const code = result.contractResult.transaction.result.code;
+    }) as CreateUserContractResponse;
+    const code = result.contractResult.code;
     await storageUtils.addTxLog({
       txId: result.txId,
       chainId: chain.chainId,
       accountName: account.name,
-      timestamp: result.contractResult.transaction.payload.timestamp,
+      timestamp: getNowSeconds(),
       code,
     });
     sendMessageToContentScript({
       operation: 'invokeUserContract',
       data: {
         status: code === 0 ? 'done' : 'error',
-        timestamp: result.contractResult.transaction.payload.timestamp,
-        detail: code === 0 ? '发起上链成功' : result.contractResult.transaction.result.contractResult.message,
+        timestamp: getNowSeconds(),
+        detail: code === 0 ? '发起上链成功' : result.contractResult.message,
       },
       eventId,
     });
@@ -221,10 +218,6 @@ export const accountModeOptions = [
     text: 'PermissionedWithCert',
     value: 'permissionedWithCert',
   },
-  // {
-  //   text: 'Public',
-  //   value: 'public',
-  // },
 ];
 
 /**

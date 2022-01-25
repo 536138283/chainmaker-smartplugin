@@ -15,7 +15,7 @@
     </style>
 </head>
 <body>
-<h1>网页接入插件测试</h1>
+<h1>网页接入插件测试-</h1>
 <label for="contractName">
     合约名称
     <input type="text" name="contractName" id="contractName">举例：chainmakerchrome16
@@ -43,6 +43,7 @@
       } else {
         hasExtension = false;
       }
+      document.getElementsByTagName('h1')[0].append(hasExtension ? '已安装' : '未安装')
     });
 
   async function createUserContract() {
