@@ -4,10 +4,22 @@
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title>Document</title>
-    <style></style>
+    <style>
+        label, button {
+            display: block;
+        }
+
+        .mt {
+            margin-top: 60px;
+        }
+    </style>
 </head>
 <body>
-<h1>网页接入插件测试</h1>
+<h1>网页接入插件测试-</h1>
+<label for="contractName">
+    合约名称
+    <input type="text" name="contractName" id="contractName">举例：chainmakerchrome16
+</label>
 <label for="contractFile">
     合约文件
     <input type="file" name="contractFile" id="contractFile">
@@ -15,7 +27,7 @@
 <button onclick="createUserContract()">
     创建合约
 </button>
-<button onclick="invokeUserContract()">
+<button class="mt" onclick="invokeUserContract()">
     发起上链
 </button>
 <script>
@@ -31,12 +43,17 @@
       } else {
         hasExtension = false;
       }
+      document.getElementsByTagName('h1')[0].append(hasExtension ? '已安装' : '未安装')
     });
 
   async function createUserContract() {
     let contractFile = document.getElementsByName('contractFile')[0].files[0];
+    const contractName = document.getElementById('contractName').value;
+    if (!contractFile || !contractName) {
+      return;
+    }
     let body = {
-      contractName: 'chainmakerchrome16',
+      contractName,
       contractVersion: 'v1.0.0',
       contractFile: await file2BinaryString(contractFile),
       runtimeType: 'WASMER',
@@ -53,10 +70,14 @@
   }
 
   function invokeUserContract() {
+    const contractName = document.getElementById('contractName').value;
+    if (!contractName) {
+      return;
+    }
     chrome.runtime.sendMessage(extensionId, {
         operation: "invokeUserContract",
         body: {
-          contractName: 'chainmakerchrome8',
+          contractName,
           params: {
             file_hash: '1234567890',
             file_name: 'test.txt',
