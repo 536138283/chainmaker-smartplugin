@@ -62,19 +62,35 @@ export default class Node {
       } : {})
     };
     client.hostname_ = nodeConfig.tlsEnable ? this.proxy_hostname_tls : this.proxy_hostname;
-    return client.sendRequest(request, meta).then((response) => {
-      const res = response.toObject();
-      console.log('get sendRequest response:', res);
-      if (res.code !== 0) {
-        throw new Error(res);
-      }
-      return res;
-    });
+
+    return new Promise(((resolve, reject) => {
+      const sendTimeout = setTimeout(() => {
+        clearTimeout(sendTimeout);
+        return reject(new Error('REQUEST_TIMEOUT'));
+      }, this.requestTimeout);
+      client.sendRequest(request, meta).then((response) => {
+        const res = response.toObject();
+        console.log('get sendRequest response:', res);
+        if (response.getCode() !== 0) {
+          reject(response);
+          return;
+        }
+        if (srcRes) {
+          if (response.getContractResult() && response.getContractResult().getResult()) {
+            resolve(response.getContractResult().getResult());
+          }
+        }
+        resolve(res);
+      }).catch((err) => {
+        const errorInfo = `call sendRequest error: ${err}`;
+        reject(errorInfo);
+      });
+    }));
   }
 
   async sendPayload(userInfo, payload, srcRes = false, endorsements = [], nodeAddr) {
     const request = await utils.newRequest(userInfo.orgID, userInfo.userSignCertBytes, userInfo.isFullCert, userInfo.authType, payload, userInfo.userSignKeyBytes, userInfo.pkByte, endorsements);
-    return this.sendRequest(request, srcRes, nodeAddr);
+    return await this.sendRequest(request, srcRes, nodeAddr);
   }
 
   subscribe(request) {

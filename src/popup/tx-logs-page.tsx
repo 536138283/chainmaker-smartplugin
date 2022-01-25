@@ -30,7 +30,7 @@ function TxLogsPage() {
                     </div>
                     <div>
                       {
-                        formatDate('MM-DD HH:mm:ss', new Date(item.timestamp * 1000))
+                        formatDate(new Date(item.timestamp * 1000))
                       }
                     </div>
                   </div>

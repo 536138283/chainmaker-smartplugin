@@ -98,15 +98,19 @@ export function ChainPage({ ...props }: Page) {
         <img src={'/icon48.png'} alt={''} id={'logo'}/>
       </div>
       <div>
-        <Select
-          appearance="button"
-          options={options}
-          placeholder="请选择区块链网络"
-          className={'chain-selector'}
-          onChange={handleChainChange}
-          value={selectedChain?.chainId}
-          overlayClassName={'chain-selector-overlay-box'}
-        />
+        {
+          options.length === 0 ? <span className={'title'}>
+              SmartPlugin
+            </span> :
+            <Select
+              appearance="button"
+              options={options}
+              placeholder="请选择区块链网络"
+              className={'chain-selector'}
+              onChange={handleChainChange}
+              value={selectedChain?.chainId}
+              overlayClassName={'chain-selector-overlay-box'}
+            />}
       </div>
       <div>
         <Dropdown button={<img src={'/img/icon-menu.png'} className={'menu-icon'}/>} appearance="pure"

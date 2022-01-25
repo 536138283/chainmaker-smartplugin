@@ -116,15 +116,28 @@
   color: #333333;
 }
 
-
-.tea-form .tea-form__controls {
-  padding-bottom: 20px;
-}
-
 .tea-inputnum.size-l .tea-input {
   height: 30px;
 }
 
+.tea-form {
+  .tea-form__controls {
+    padding-bottom: 20px;
+  }
+
+  .tea-dropdown-btn .tea-dropdown__value {
+    line-height: 44px;
+  }
+
+  .tea-dropdown__header > .tea-icon {
+    top: 13px;
+  }
+}
+
+
+/**
+ * 自定义样式
+ */
 body {
   margin: 0;
   font-family: PingFangSC, microsoft yahei ui, microsoft yahei, sans-serif;
@@ -166,6 +179,10 @@ a:hover {
   margin-top: 5*8px;
 }
 
+.mt-xn {
+  margin-top: 80px;
+}
+
 .flex {
   display: flex;
 }
@@ -179,7 +196,7 @@ a:hover {
 }
 
 .btn-lg {
-  width: 320px;
+  width: 317px;
   height: 44px;
   border-radius: 20px;
 }
@@ -269,9 +286,7 @@ footer {
 
   > footer {
     padding-top: 60px;
-    font-size: 14px;
     font-weight: 300;
-    line-height: 0;
     color: #666666;
     opacity: 1;
     display: flex;
@@ -279,10 +294,16 @@ footer {
     justify-content: flex-end;
     text-align: center;
     align-items: center;
+    line-height: 22px;
+    height: 90px;
 
     > div {
       font-weight: 300;
-      font-size: @tipFontSize;
+      font-size: @baseFontSize;
+    }
+
+    > button {
+      font-size: @labelFontSize;
     }
   }
 
@@ -348,6 +369,16 @@ footer {
   #logo {
     width: 44px;
   }
+
+  .title {
+    width: 139px;
+    height: 33px;
+    font-size: @titleFontSize;
+    font-weight: 600;
+    line-height: 33px;
+    color: #333333;
+    opacity: 1;
+  }
 }
 
 .no-border {
@@ -390,13 +421,13 @@ footer {
   }
 
   img {
-    display: none;
+    visibility: hidden;
     width: 28px;
   }
 
   &:hover {
     img {
-      display: block;
+      visibility: visible;
       .cursor;
     }
   }
@@ -409,13 +440,13 @@ footer {
   font-size: @labelFontSize;
 
   img {
-    display: none;
+    visibility: hidden;
     width: 28px;
   }
 
   &:hover {
     img {
-      display: block;
+      visibility: visible;
       .cursor;
     }
   }
@@ -432,6 +463,10 @@ footer {
   }
 
   border-bottom: 1px solid #DDDDDD;
+
+  .tea-form__text {
+    padding-left: 0;
+  }
 }
 
 .avatar-badge {
@@ -476,9 +511,22 @@ footer {
 }
 
 .chain-selector-overlay-box {
-  .tea-list--option > li {
+  top: 57px !important;
+  left: 18px !important;
+
+  > div {
+    padding-bottom: 8px;
     background: RGBA(0, 0, 0, 0.8);
+  }
+
+  .tea-list--option {
+    width: 320px !important;
+  }
+
+  .tea-list--option > li {
     color: white;
+    line-height: 41px !important;
+    font-size: 18px;
   }
 
   .tea-list--option > li {
@@ -488,6 +536,10 @@ footer {
 
     &:hover {
       background: rgba(102, 113, 126) !important;
+    }
+
+    &:last-child {
+      padding-bottom: 16px;
     }
 
     .point() {

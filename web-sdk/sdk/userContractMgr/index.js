@@ -62,7 +62,10 @@ export default class UserContract {
       contractName, contractVersion, runtimeType, contractFilePath, params,
     });
     const endorsers = await this.getEndorsements(payload, userInfoList);
-    return this.sendContractManageRequest(payload, endorsers, withSyncResult);
+    const res = await this.sendContractManageRequest(payload, endorsers, withSyncResult);
+    console.log('Class: UserContract, Function: createUserContract, Line 66, Param: res', res);
+
+    return res;
   }
 
   createContractUpgradePayload({contractName, contractVersion, runtimeType, contractFilePath, params}) {
@@ -185,10 +188,12 @@ export default class UserContract {
       if (withSyncResult) {
         const res = await this.callSystemContract.getSyncResult(result.txId);
         result.contractResult = res;
-        // 块高
-        return result;
+        console.log('Class: UserContract, Function: sendContractManageRequest, Line 188, Param: result', result);
+        debugger;
       }
+      return result;
     } catch (e) {
+      debugger;
       throw e;
     }
   }

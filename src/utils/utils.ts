@@ -1,3 +1,5 @@
+import dayjs from 'dayjs';
+
 const { X509 } = require('jsrsasign');
 
 import { Account, Chain, InvokeUserContract, UserContract } from './interface';
@@ -86,17 +88,8 @@ export async function getChainConfig(chain: Chain, userSignKeyFile: File, userSi
 type CreateUserContractResponse = {
   code: number;
   contractResult: {
-    transaction: {
-      payload: {
-        timestamp: number;
-      },
-      result: {
-        code: number;
-        contractResult: {
-          message: string;
-        }
-      }
-    }
+    code: number;
+    message: string;
   };
   txId: string;
 };
@@ -130,26 +123,27 @@ export async function createContract(chainId: Chain['chainId'],
       withSyncResult: true,
     }) as CreateUserContractResponse;
 
-    console.log('Class: createContract, Function: createContract, Line 114, Param: ', result);
 
-    const code = result.contractResult.transaction.result.code;
+    const code = result.contractResult.code;
     await storageUtils.addTxLog({
       txId: result.txId,
       chainId: chain.chainId,
       accountName: account.name,
-      timestamp: result.contractResult.transaction.payload.timestamp,
+      timestamp: getNowSeconds(),
       code,
     });
     sendMessageToContentScript({
       operation: 'createUserContract',
       data: {
         status: code === 0 ? 'done' : 'error',
-        timestamp: result.contractResult.transaction.payload.timestamp,
-        detail: code === 0 ? '创建合约成功' : result.contractResult.transaction.result.contractResult.message,
+        timestamp: getNowSeconds(),
+        detail: code === 0 ? '创建合约成功' : result.contractResult.message,
       },
       eventId,
     });
   } catch (e) {
+    console.log('Class: createContract, Function: createContract, Line 153, Param: e', e);
+
     message.error({
       content: '创建合约失败',
     });
@@ -181,6 +175,9 @@ export async function invokeContract(chainId: Chain['chainId'],
       method: userContract.method,
       withSyncResult: true,
     });
+    if (!result.contractResult.transaction) {
+      throw result.contractResult.message;
+    }
     const code = result.contractResult.transaction.result.code;
     await storageUtils.addTxLog({
       txId: result.txId,
@@ -285,14 +282,9 @@ export function deleteUpstreamCerts(crtFileName: string, keyFileName: string, no
   });
 }
 
-export function formatDate(template, date) {
-  const specs = 'YYYY:MM:DD:HH:mm:ss'.split(':');
-  date = new Date(date || Date.now() - new Date().getTimezoneOffset() * 6e4);
-  return date.toISOString().split(/[-:.TZ]/).reduce(function (template, item, i) {
-    return template.split(specs[i]).join(item);
-  }, template);
+export function formatDate(date, template = 'MM-DD HH:mm:ss') {
+  return dayjs(date).format(template);
 }
-
 
 export async function readNameFromCert(certFile: File) {
   const certStr = await file2Txt(certFile);

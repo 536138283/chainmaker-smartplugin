@@ -59,11 +59,11 @@ function SettingPage(props: {
     <h3>
       设置网络转发代理
     </h3>
-    <div>
+    <div className={'tea-mt-2n'}>
       该代理负责将gRPC请求转化成HTTP请求，默认由长安链官方提供代理，您可查看<a href={''}>官方代理源码</a>。如需自行部署可查看<a href={''}>帮助文档</a>。
     </div>
     <div className={'flex-grow mt-2n'}>
-      <Form layout={'vertical'} className={'btn-lg'}>
+      <Form layout={'vertical'}>
         <Controller
           control={control}
           rules={{
@@ -111,7 +111,7 @@ function SettingPage(props: {
         <h3>
           设置免输密码时间
         </h3>
-        <div>
+        <div className={'tea-mt-2n'}>
           该设置用于控制，多长时间内发送交易可以免输交易密码 以及多久未操作，就将插件锁屏。
         </div>
         <Controller
@@ -119,7 +119,8 @@ function SettingPage(props: {
           name="lockLife"
           render={({ field, fieldState }) => (
             <Form.Item
-              label="免密时长">
+              showStatusIcon={false}
+              label={<h4 className={'mt-4n'}>免密时长</h4>}>
               <InputNumber size={'l'}
                            min={1}
                            unit="分钟"
@@ -134,10 +135,10 @@ function SettingPage(props: {
           保存
         </Button>
       </Form>
-      <h3 className={'mt-4n'}>
+      <h3 className={'mt-xn'}>
         重置插件
       </h3>
-      <div>
+      <div className={'tea-mt-2n'}>
         重置后，将复位到初始化状态，并清空已连接的区块链网 络，以及链账户信息。
       </div>
       <Button type={'primary'} onClick={resetClick} className={'btn-lg mt-2n'}>重置插件</Button>

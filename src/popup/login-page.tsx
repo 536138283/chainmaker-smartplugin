@@ -47,7 +47,7 @@ function LoginPage({ onLogged }: {
                   name="password"
                   render={({ field, fieldState }) =>
                     <Form.Item label={'登录密码'} message={fieldState.error?.message}>
-                      <Password placeholder={'请输入6-16位字母和数字组合'} rules={false}
+                      <Password placeholder={'请输入6-16位字母和数字组合'} rules={false} size={'l'}
                                 {...field}/>
                     </Form.Item>
                   }/>
@@ -65,7 +65,7 @@ function LoginPage({ onLogged }: {
                   name="confirmPassword"
                   render={({ field, fieldState }) =>
                     <Form.Item label={'确认密码'} message={fieldState.error?.message}>
-                      <Password rules={false} onPressEnter={onClick} {...field}/>
+                      <Password rules={false} onPressEnter={onClick} {...field} size={'l'}/>
                     </Form.Item>
                   }/>
     </Form>

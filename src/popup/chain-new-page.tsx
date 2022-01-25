@@ -87,29 +87,6 @@ function ChainNewPage() {
       <Controller
         control={control}
         rules={{
-          required: '请输入',
-        }}
-        name="chainName"
-        render={({ field, fieldState }) => (
-          <Form.Item
-            status={formUtils.getStatus({
-              fieldState,
-              isValidating,
-              isSubmitted,
-            })}
-            message={fieldState.error?.message}
-            label="区块链网络名称"
-          >
-            <Input
-              size={'full'}
-              {...field}
-            />
-          </Form.Item>
-        )}
-      />
-      <Controller
-        control={control}
-        rules={{
           validate: (value) => {
             const validateRes = Validator.validateChainId(value);
             if (validateRes) {
@@ -130,6 +107,29 @@ function ChainNewPage() {
             })}
             label="区块链ID"
             message={fieldState.error?.message}
+          >
+            <Input
+              size={'full'}
+              {...field}
+            />
+          </Form.Item>
+        )}
+      />
+      <Controller
+        control={control}
+        rules={{
+          required: '请输入',
+        }}
+        name="chainName"
+        render={({ field, fieldState }) => (
+          <Form.Item
+            status={formUtils.getStatus({
+              fieldState,
+              isValidating,
+              isSubmitted,
+            })}
+            message={fieldState.error?.message}
+            label="区块链网络名称"
           >
             <Input
               size={'full'}
