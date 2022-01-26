@@ -33,11 +33,11 @@ export function omit<T, K extends keyof T>(obj: T, paths: K[] = []): Exclude<T, 
   );
 }
 
-async function initChainSdk(chain: Chain, userSignKeyFile: File, userSignCrtFile: File) {
+async function initChainSdk(chain: Chain, userSignKeyFile: File, userSignCrtFile: File, orgId: string) {
   let setting = await storageUtils.getSetting();
   return new Sdk.default.Sdk(
     chain.chainId,
-    chain.orgId,
+    orgId,
     await file2Txt(userSignKeyFile),
     await file2Uint8Array(userSignCrtFile),
     [
@@ -74,13 +74,13 @@ async function initChainSdkFromStorage(chainId: string, account: Account) {
     account.userSignKeyFile,
     account.userSignCrtFile,
   ]);
-  const chainClient = await initChainSdk(chain, userSignKeyFile, userSignCrtFile);
+  const chainClient = await initChainSdk(chain, userSignKeyFile, userSignCrtFile, account.orgId);
   return { chain, chainClient };
 }
 
 
-export async function getChainConfig(chain: Chain, userSignKeyFile: File, userSignCrtFile: File) {
-  const chainClient = await initChainSdk(chain, userSignKeyFile, userSignCrtFile);
+export async function getChainConfig(chain: Chain, userSignKeyFile: File, userSignCrtFile: File, orgId: string) {
+  const chainClient = await initChainSdk(chain, userSignKeyFile, userSignCrtFile, orgId);
   const chainConfig = await chainClient.chainConfig.getChainConfig();
   return chainConfig;
 }

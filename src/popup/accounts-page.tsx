@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Account } from '../utils/interface';
 import storageUtils from '../utils/storage';
 import { Button, Icon, List } from 'tea-component';
-import { ConfirmModal, DetailPage, ListContainer, ReadonlyFormItem } from '../utils/common';
+import { ConfirmModal, DetailPage, ListContainer } from '../utils/common';
 import { useChainStore } from './popup';
 import { Copy } from 'tea-component/es';
 
