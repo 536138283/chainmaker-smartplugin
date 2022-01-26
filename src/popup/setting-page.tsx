@@ -4,9 +4,10 @@ import { Button, Form, Input } from 'tea-component';
 import { Controller, useForm } from 'react-hook-form';
 import formUtils, { getHostName, Validator } from '../utils/form-utils';
 import { Setting } from '../utils/interface';
-import storageUtils, { initSettingValues } from '../utils/storage';
+import storageUtils from '../utils/storage';
 import { InputNumber, message } from 'tea-component/es';
 import { useNavigate } from 'react-router-dom';
+import { useChainStore } from './popup';
 
 function SettingPage(props: {
   onReset: () => void;
@@ -22,6 +23,7 @@ function SettingPage(props: {
     mode: 'onBlur',
   });
   const navigate = useNavigate();
+  const resetStore = useChainStore(state => state.reset);
 
   const handleClick = useCallback(async () => {
     const values = getValues() as Setting;
@@ -49,6 +51,7 @@ function SettingPage(props: {
       confirm: () => {
         storageUtils.clearData().then(() => {
           props.onReset();
+          resetStore();
           navigate('/login');
         });
       },
@@ -60,7 +63,9 @@ function SettingPage(props: {
       设置网络转发代理
     </h3>
     <div className={'tea-mt-2n'}>
-      该代理负责将gRPC请求转化成HTTP请求，默认由长安链官方提供代理，您可查看<a href={''}>官方代理源码</a>。如需自行部署可查看<a href={''}>帮助文档</a>。
+      该代理负责将gRPC请求转化成HTTP请求，默认由长安链官方提供代理，您可查看<a href={CHAIN_MAKER.proxyRepoURL} target={'_blank'}>官方代理源码</a>。如需自行部署可查看<a
+      href={CHAIN_MAKER.helpMeURL}
+      target={'_blank'}>帮助文档</a>。
     </div>
     <div className={'flex-grow mt-2n'}>
       <Form layout={'vertical'}>
@@ -117,12 +122,13 @@ function SettingPage(props: {
         <Controller
           control={control}
           name="lockLife"
-          render={({ field, fieldState }) => (
+          render={({ field }) => (
             <Form.Item
               showStatusIcon={false}
               label={<h4 className={'mt-4n'}>免密时长</h4>}>
               <InputNumber size={'l'}
                            min={1}
+                           max={60}
                            unit="分钟"
                            {
                              ...field

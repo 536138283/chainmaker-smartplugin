@@ -22,17 +22,32 @@ import AboutPage from './about-page';
  */
 chrome.runtime.connect({ name: 'popup' });
 
+const initState: {
+  chains: Chain[];
+  selectedChain: Chain;
+  initialized: boolean;
+} = {
+  chains: [],
+  selectedChain: null,
+  /**
+   *@description 初始化完成标记位，用户从登录页进入添加网络页面，完成首次网络添加后，标记位恢复为true
+   */
+  initialized: true,
+};
+
 /**
  * 全局状态上下文
  */
 export const useChainStore = create<{
   chains: Chain[];
   selectedChain: Chain;
+  initialized: boolean;
   setChains: (chains: Chain[]) => void,
   setSelectedChain: (chains: Chain) => void,
+  reset: () => void,
+  setInitialized: (b: Boolean) => void
 }>((set: any) => ({
-    chains: [],
-    selectedChain: null,
+    ...initState,
     setChains: (chains) => set(state => ({
       ...state,
       chains,
@@ -40,6 +55,11 @@ export const useChainStore = create<{
     setSelectedChain: (chain) => set(state => ({
       ...state,
       selectedChain: chain,
+    })),
+    reset: () => set(() => initState),
+    setInitialized: (b: boolean) => set(state => ({
+      ...state,
+      initialized: b,
     })),
   }),
 );
@@ -92,8 +112,8 @@ function CustomRoutes() {
     checkFn();
 
     Promise.all([storageUtils.getChains(), storageUtils.getSelectedChain()]).then(([chains, selectedChain]) => {
-      setSelectedChain(selectedChain);
-      setChains(chains);
+      setSelectedChain(selectedChain as Chain);
+      setChains(chains as Chain[]);
     });
 
   }, []);

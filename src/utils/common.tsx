@@ -19,8 +19,6 @@ type Page = {
 export function ChainPage({ ...props }: Page) {
   const chains = useChainStore(state => state.chains);
 
-  console.log('Class: ChainPage, Function: ChainPage, Line 23, Param: ', chains);
-
   const setSelectedChain = useChainStore(state => state.setSelectedChain);
   const selectedChain = useChainStore(state => state.selectedChain);
 
@@ -283,7 +281,7 @@ export function DetailPage({ ...props }: { children: React.ReactNode; title: str
  */
 export function ProductGuideLink() {
   return <div className={'tea-mt-3n text-blue product-guide'}>
-    <a href={'#'}>产品使用说明</a>
+    <a href={CHAIN_MAKER.userGuideURL} target={'_blank'}>产品使用说明</a>
   </div>;
 }
 

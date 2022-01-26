@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button, Form, Input, Select } from 'tea-component';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import formUtils from '../utils/form-utils';
@@ -11,7 +11,7 @@ import { useChainStore } from './popup';
 
 function SignaturePage() {
   const location = useLocation();
-  const contractRequest: (CreateUserContractRequest | InvokeUserContractRequest) & Pick<ExtensionResponse, 'eventId'> = location.state;
+  const [contractRequest, setContractRequest] = useState<(CreateUserContractRequest | InvokeUserContractRequest) & Pick<ExtensionResponse, 'eventId'>>();
   const navigate = useNavigate();
   const {
     control,
@@ -21,7 +21,7 @@ function SignaturePage() {
     mode: 'onBlur',
   });
 
-  const selectedAccountIdx: string = useWatch({ name: 'accountId', control });
+  const selectedAccountId: string = useWatch({ name: 'accountId', control });
   const selectedChain = useChainStore(state => state.selectedChain);
   const accounts = useAccounts(selectedChain?.chainId);
 
@@ -41,22 +41,26 @@ function SignaturePage() {
         try {
           if (contractRequest.operation === 'createUserContract') {
             await createContract(selectedChain.chainId,
-              accounts[+selectedAccountIdx], contractRequest.body, contractRequest.eventId);
+              accounts[+selectedAccountId], contractRequest.body, contractRequest.eventId);
           } else {
             await invokeContract(selectedChain.chainId,
-              accounts[+selectedAccountIdx], contractRequest.body, contractRequest.eventId);
+              accounts[+selectedAccountId], contractRequest.body, contractRequest.eventId);
           }
           navigate('/tx-logs');
         } catch (e) {
         }
       },
-    }), [contractRequest, selectedChain, accounts, selectedAccountIdx]);
+    }), [contractRequest, selectedChain, accounts, selectedAccountId]);
 
   useEffect(() => {
-    if (accounts.length) {
-      setValue('accountId', String(0), { shouldValidate: true });
-    }
+    setValue('accountId', accounts.length ? String(0) : null, { shouldValidate: true });
   }, [accounts]);
+
+  useEffect(() => {
+    if (location.state) {
+      setContractRequest(location.state);
+    }
+  }, [location.state]);
 
   return <div className={'login signature'}>
     <img className={'login-img'} src={'./logo.png'} alt={''}/>
@@ -76,13 +80,8 @@ function SignaturePage() {
           required: '请输入',
         }}
         name="accountId"
-        render={({ field, fieldState }) => (
+        render={({ field }) => (
           <Form.Item
-            status={formUtils.getStatus({
-              fieldState,
-              isValidating,
-              isSubmitted,
-            })}
             label="选择账户">
             <Select
               size={'full'}

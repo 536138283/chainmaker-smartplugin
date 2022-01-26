@@ -48,5 +48,10 @@
   "engines": {
     "node": ">=14.17.0",
     "npm": ">=6.14.13"
+  },
+  "chainMaker": {
+    "userGuideURL": "https://docs.chainmaker.org.cn",
+    "helpMeURL": "https://docs.chainmaker.org.cn",
+    "proxyRepoURL": "https://git.code.tencent.com/alanqianghe/chainmaker-smartplug/tree/master/deploy/nginx"
   }
 }

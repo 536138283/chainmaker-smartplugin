@@ -1,0 +1,14 @@
+/*
+ *
+ *  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
+ *  SPDX-License-Identifier: Apache-2.0
+ *
+ */
+/**
+ * @description 具体配置值见Package.json
+ */
+declare const CHAIN_MAKER: {
+  userGuideURL: string;
+  helpMeURL: string;
+  proxyRepoURL: string;
+};

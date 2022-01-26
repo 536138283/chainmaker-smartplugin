@@ -117,7 +117,7 @@ function AccountNewPage() {
         )}
       />
     </Form>
-    <footer className={'mt-2n btn-group'}>
+    <footer className={'mt-4n btn-group'}>
       <Button type={'weak'} onClick={handleCancel}>
         取消
       </Button>

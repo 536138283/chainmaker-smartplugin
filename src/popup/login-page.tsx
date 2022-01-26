@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { Controller, useForm } from 'react-hook-form';
 import storageUtils from '../utils/storage';
 import { ProductGuideLink } from '../utils/common';
+import { useChainStore } from './popup';
 
 const { Password } = Input;
 
@@ -11,9 +12,12 @@ function LoginPage({ onLogged }: {
   onLogged: () => void
 }) {
   const navigate = useNavigate();
+  const setInitialized = useChainStore(state => state.setInitialized);
+
   const onClick = useCallback(() => {
     storageUtils.setLogin(getValues()['password']).then(() => {
       onLogged();
+      setInitialized(false);
       navigate('/chains/new');
     });
   }, []);

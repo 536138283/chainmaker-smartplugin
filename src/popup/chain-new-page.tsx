@@ -29,9 +29,15 @@ function ChainNewPage() {
   const chains = useChainStore(state => state.chains);
   const setChains = useChainStore(state => state.setChains);
   const setSelectedChain = useChainStore(state => state.setSelectedChain);
+  const initialized = useChainStore(state => state.initialized);
+  const setInitialized = useChainStore(state => state.setInitialized);
 
   const tlsEnable: ChainForm['tlsEnable'] = useWatch({ name: 'tlsEnable', control });
   const accountMode: ChainForm['accountMode'] = useWatch({ name: 'accountMode', control });
+
+  const handleCancel = useCallback(() => {
+    navigate('/chains');
+  }, []);
 
   const handleClick = useCallback(async () => {
     const values = getValues() as (ChainForm & AccountForm);
@@ -72,11 +78,18 @@ function ChainNewPage() {
       storageUtils.addChainAccount(chain.chainId, account),
     ]);
     setChains(chains);
+    // 自动选链
     if (chains.length === 1) {
       setSelectedChain(chains[0]);
+      storageUtils.setSelectedChain(chains[0]);
     }
-    navigate('/chains');
-  }, []);
+    if (initialized) {
+      navigate('/chains');
+    } else {
+      setInitialized(true);
+      navigate('/signature');
+    }
+  }, [initialized]);
 
   useEffect(() => {
     trigger(['userTLSKeyFile', 'userTLSCrtFile', 'hostName']);
@@ -379,9 +392,21 @@ function ChainNewPage() {
         </>
       }
     </Form>
-    <Button type={'primary'} disabled={!isValid} onClick={handleClick} className={'mt-2n btn-lg'}>
-      完成
-    </Button>
+    {
+      initialized === false ? <>
+        <Button type={'primary'} disabled={!isValid} onClick={handleClick} className={'mt-4n btn-lg'}>
+          完成
+        </Button>
+      </> : <footer className={'mt-4n btn-group'}>
+        <Button type={'weak'} onClick={handleCancel}>
+          取消
+        </Button>
+        <Button type={'primary'} disabled={!isValid} onClick={handleClick}>
+          添加
+        </Button>
+      </footer>
+    }
+
   </DetailPage></>;
 }
 
