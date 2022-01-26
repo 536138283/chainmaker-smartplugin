@@ -6,8 +6,6 @@ export interface Chain {
   chainName: string;
   // 区块链ID
   chainId: string;
-  // 组织ID
-  orgId: string;
 
   // 节点IP包含端口信息
   nodeIp: string;
@@ -69,6 +67,9 @@ export type Account = {
    * @description 用户签名证书文件,如果是PUBLIC_KEY模式，不需要传该文件
    */
   userSignCrtFile?: string;
+
+  orgId: string;
+
 }
 
 
@@ -83,7 +84,6 @@ export type ChainForm = Chain & {
 export type AccountForm = Account & {
   userSignKeyFile: File;
   userSignCrtFile: File;
-
 };
 
 /**

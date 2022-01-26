@@ -17,7 +17,6 @@ function ChainDetailPage() {
       <ReadonlyFormItem label={'账户模式'} text={accountModeOptions.find(item => item.value === chain.accountMode).text}
                         copyable={false}/>
       <ReadonlyFormItem label={'是否开启TLS'} text={chain.tlsEnable ? '开启' : '关闭'} copyable={false}/>
-      <ReadonlyFormItem label={'组织ID'} text={chain.orgId}/>
       <ReadonlyFormItem label={'TLS hostname'} text={chain.hostName}/>
     </Form>
   </DetailPage>;

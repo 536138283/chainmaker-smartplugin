@@ -49,7 +49,7 @@ function ChainNewPage() {
     ]);
 
     const chain: Chain = {
-      ...pick(values, ['chainId', 'chainName', 'nodeIp', 'orgId', 'tlsEnable', 'accountMode', 'hostName']),
+      ...pick(values, ['chainId', 'chainName', 'nodeIp', 'tlsEnable', 'accountMode', 'hostName']),
       userTLSKeyFile: null,
       userTLSCrtFile: null,
       nodeTLSCrtFile: null,
@@ -70,8 +70,12 @@ function ChainNewPage() {
       crtName: await readNameFromCert(values.userSignCrtFile),
       // 默认为证书文件名
       name: values.userSignCrtFile.name,
+      orgId: values.orgId,
     };
-    const chainConfig: { version: string } = await getChainConfig(chain, values.userSignKeyFile, values.userSignCrtFile);
+    const chainConfig: { version: string } = await getChainConfig(chain, values.userSignKeyFile, values.userSignCrtFile, account.orgId);
+
+    debugger;
+
     chain.version = chainConfig.version;
     const [chains] = await Promise.all([
       storageUtils.addChain(chain),

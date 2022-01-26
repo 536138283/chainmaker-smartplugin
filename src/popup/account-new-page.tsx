@@ -1,26 +1,32 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import { DetailPage } from '../utils/common';
 import { Button, Form, Input } from 'tea-component';
 import { Controller, useForm } from 'react-hook-form';
-import formUtils from '../utils/form-utils';
+import formUtils, { Validator } from '../utils/form-utils';
 import { UploadFile } from '../utils/upload-file';
 import { Account, AccountForm, Chain } from '../utils/interface';
 import storageUtils from '../utils/storage';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { readNameFromCert } from '../utils/utils';
+import { useAccounts } from '../utils/hooks';
 
 function AccountNewPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const chain: Chain = location.state;
+  const accounts = useAccounts(chain.chainId);
+
   const {
     control,
+    reset,
     formState: { isValidating, isSubmitted, isValid },
     getValues,
     setValue,
   } = useForm({
     mode: 'onBlur',
   });
+
+
   const handleClick = useCallback(async () => {
     const values = getValues() as AccountForm;
     const crtName = await readNameFromCert(values.userSignCrtFile);
@@ -29,6 +35,7 @@ function AccountNewPage() {
     ] = await storageUtils.uploadFiles([values.userSignKeyFile, values.userSignCrtFile]);
     const account: Account = {
       name: values.name || values.userSignCrtFile.name,
+      orgId: values.orgId,
       crtName,
       userSignKeyFile,
       userSignCrtFile,
@@ -40,6 +47,14 @@ function AccountNewPage() {
   const handleCancel = useCallback(() => {
     navigate('/accounts');
   }, []);
+
+  useEffect(() => {
+    if (accounts.length) {
+      reset({
+        orgId: accounts[0].orgId,
+      });
+    }
+  }, [accounts]);
 
   return <DetailPage title={'添加链账户'} backUrl={'/accounts'}>
     <Form layout={'vertical'}>
@@ -61,6 +76,31 @@ function AccountNewPage() {
           </Form.Item>
         )}
       />
+      {
+        chain.accountMode === 'permissionedWithCert' && <Controller
+          control={control}
+          rules={{
+            validate: Validator.validateOrgId,
+          }}
+          name="orgId"
+          render={({ field, fieldState }) => (
+            <Form.Item
+              status={formUtils.getStatus({
+                fieldState,
+                isValidating,
+                isSubmitted,
+              })}
+              message={fieldState.error?.message}
+              label="用户所在组织ID"
+            >
+              <Input
+                size={'full'}
+                {...field}
+              />
+            </Form.Item>
+          )}
+        />
+      }
       {
         chain.accountMode === 'permissionedWithCert' &&
         <Controller
