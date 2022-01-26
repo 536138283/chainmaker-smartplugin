@@ -233,7 +233,7 @@ export const SignatureConfirmModalContainer = ({}, ref) => {
     },
   }));
   return <ConfirmModal ref={signatureConfirmRef} title={'确认上链'}>
-    <Form layout={'vertical'} className={'tea-mt-5n signature-confirm-form'}>
+    <Form layout={'vertical'} className={'mt-2n signature-confirm-form'}>
       <Controller control={control}
                   rules={{
                     required: '请输入',
@@ -246,7 +246,7 @@ export const SignatureConfirmModalContainer = ({}, ref) => {
                   name="password"
                   render={({ field, fieldState }) =>
                     <Form.Item label={'交易密码'} message={fieldState.error?.message}>
-                      <Input type={'password'}  {...field}/>
+                      <Input type={'password'} size={'full'} {...field}/>
                     </Form.Item>
                   }/>
     </Form>

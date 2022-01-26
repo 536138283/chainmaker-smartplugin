@@ -125,7 +125,7 @@ function SettingPage(props: {
           render={({ field }) => (
             <Form.Item
               showStatusIcon={false}
-              label={<h4 className={'mt-4n'}>免密时长</h4>}>
+              label={<div className={'mt-4n'}>免密时长</div>}>
               <InputNumber size={'l'}
                            min={1}
                            max={60}
@@ -137,7 +137,7 @@ function SettingPage(props: {
             </Form.Item>
           )}
         />
-        <Button type={'primary'} className={'btn-lg'} disabled={!isValid} onClick={handleClick}>
+        <Button type={'primary'} className={'mt-8n btn-lg'} disabled={!isValid} onClick={handleClick}>
           保存
         </Button>
       </Form>
@@ -147,10 +147,10 @@ function SettingPage(props: {
       <div className={'tea-mt-2n'}>
         重置后，将复位到初始化状态，并清空已连接的区块链网 络，以及链账户信息。
       </div>
-      <Button type={'primary'} onClick={resetClick} className={'btn-lg mt-2n'}>重置插件</Button>
+      <Button type={'primary'} onClick={resetClick} className={'btn-lg mt-8n'}>重置插件</Button>
     </div>
     <footer className={'mt-6n version'}>
-      v{chrome.runtime.getManifest().version}
+      版本号：v{chrome.runtime.getManifest().version}
     </footer>
     <ConfirmModal title={'重置插件'} ref={deleteConfirmRef}>
       {

@@ -23,12 +23,12 @@ function TxLogsPage() {
               return <div key={item.txId}>
                 <div className={'txlogs-item'}>
                   <div className={'flex meta-layout'}>
-                    <div>
+                    <div className={'status'}>
                       <Text theme={item.code === 0 ? 'success' : 'danger'}>
                         {item.code === 0 ? '上链成功' : '上链失败'}
                       </Text>
                     </div>
-                    <div>
+                    <div className={'datetime'}>
                       {
                         formatDate(new Date(item.timestamp * 1000))
                       }

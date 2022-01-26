@@ -398,10 +398,10 @@ function ChainNewPage() {
     </Form>
     {
       initialized === false ? <>
-        <Button type={'primary'} disabled={!isValid} onClick={handleClick} className={'mt-4n btn-lg'}>
+        <Button type={'primary'} disabled={!isValid} onClick={handleClick} className={'mt-12n btn-lg'}>
           完成
         </Button>
-      </> : <footer className={'mt-4n btn-group'}>
+      </> : <footer className={'mt-12n btn-group'}>
         <Button type={'weak'} onClick={handleCancel}>
           取消
         </Button>

@@ -32,8 +32,8 @@ function LoginPage({ onLogged }: {
 
   return <div className={'login'}>
     <img className={'login-img'} src={'./logo.png'} alt={''}/>
-    <div className={'tip mt-1n'}>欢迎使用ChainMaker SmartPlugin</div>
-    <Form layout={'vertical'} className={'tea-mt-5n'}>
+    <div className={'tip'}>欢迎使用ChainMaker SmartPlugin</div>
+    <Form layout={'vertical'} className={'mt-8n'}>
       <Controller control={control}
                   rules={{
                     required: '请输入',
