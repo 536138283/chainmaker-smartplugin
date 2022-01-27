@@ -207,6 +207,7 @@ export const SignatureConfirmModalContainer = ({}, ref) => {
 
   const {
     control,
+    reset,
     getValues,
   } = useForm({
     mode: 'onBlur',
@@ -220,14 +221,20 @@ export const SignatureConfirmModalContainer = ({}, ref) => {
       // @ts-ignore
       signatureConfirmRef.current.show({
         confirm: async () => {
-          let realPass = await storageUtils.getLogin();
-          if (md5(getValues()['password']) !== realPass) {
+          const realPass = await storageUtils.getLogin();
+          const inputPass = md5(getValues()['password']);
+          if (inputPass !== realPass) {
             message.error({
               content: '密码错误',
             });
             throw 'password error';
           }
           return p.confirm();
+        },
+        close: () => {
+          reset({
+            password: null,
+          });
         },
       });
     },
