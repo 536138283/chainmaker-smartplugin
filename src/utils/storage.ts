@@ -19,6 +19,15 @@ const chainStore = localforage.createInstance({
 });
 
 /**
+ * setting用于非跟链有直接关系，不考虑存储周期的数据，比如窗体ID缓存
+ */
+const settingStore = localforage.createInstance({
+  name: 'setting',
+  version: 1.0,
+  driver: localforage.INDEXEDDB,
+});
+
+/**
  * 默认配置
  */
 export const initSettingValues: Setting = {
@@ -30,35 +39,52 @@ export const initSettingValues: Setting = {
   lockLife: 30,
 };
 
+const localForgeUtils = {
+
+  /**
+   * @param expire 单位是秒
+   */
+  setData: async <T>(store: LocalForage, key: string, data: T, expire: number | false) => {
+    await store.setItem(key, {
+      expire: typeof expire === 'number' ? Date.now() + expire * 1000 : expire,
+      data,
+    });
+  },
+
+  getData: async <T>(store: LocalForage, key: string): Promise<any> => {
+    const expireData: {
+      expire: number,
+      data: T
+    } = await store.getItem(key);
+    if (expireData) {
+      if ((typeof expireData.expire === 'number') && expireData.expire < Date.now()) {
+        await store.removeItem(key);
+        return null;
+      }
+      return expireData.data;
+    }
+    return null;
+  },
+  removeData: <T>(store: LocalForage, key: string) => {
+    store.removeItem(key);
+  },
+};
+
 export default class storageUtils {
 
   /**
    * @param expire 单位是秒
    */
   static async setData<T>(key: string, data: T, expire: number | false) {
-    await chainStore.setItem(key, {
-      expire: typeof expire === 'number' ? Date.now() + expire * 1000 : expire,
-      data,
-    });
+    await localForgeUtils.setData(chainStore, key, data, expire);
   }
 
   static async getData<T>(key: string) {
-    const expireData: {
-      expire: number,
-      data: T
-    } = await chainStore.getItem(key);
-    if (expireData) {
-      if ((typeof expireData.expire === 'number') && expireData.expire < Date.now()) {
-        await chainStore.removeItem(key);
-        return null;
-      }
-      return expireData.data;
-    }
-    return null;
+    return await localForgeUtils.getData(chainStore, key);
   }
 
   static async removeData<T>(key: string) {
-    await chainStore.removeItem(key);
+    await localForgeUtils.removeData(settingStore, key);
   }
 
   /**
@@ -219,13 +245,6 @@ export default class storageUtils {
     return item;
   }
 
-  static async getWindowId() {
-    return (await storageUtils.getData(`window_id`)) as number;
-  }
-
-  static async setWindowId(log: number) {
-    await storageUtils.setData(`window_id`, log, false);
-  }
 
   static async setActiveTabId(tabId: number) {
     await storageUtils.setData(`active_tab_id`, tabId, false);
@@ -260,3 +279,13 @@ export default class storageUtils {
     return (await storageUtils.getData(`active_chain_id`)) as Chain;
   }
 }
+
+
+export const settingStoreUtils = {
+  getWindowId: () => {
+    return localForgeUtils.getData(settingStore, `window_id`);
+  },
+  setWindowId: (id: number) => {
+    localForgeUtils.setData(settingStore, `window_id`, id, false);
+  },
+};

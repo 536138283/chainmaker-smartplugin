@@ -1,5 +1,5 @@
 // Listen to messages sent from other parts of the extension.
-import storageUtils from './utils/storage';
+import storageUtils, { settingStoreUtils } from './utils/storage';
 import { InvokeUserContract, UserContract } from './utils/interface';
 import { getNowSeconds, sendMessageToContentScript } from './utils/utils';
 
@@ -86,6 +86,7 @@ chrome.runtime.onMessageExternal.addListener(async function (
       request.operation == 'invokeUserContract'
     ) {
       await storageUtils.setTempOperation({ ...request, eventId: eventId });
+      // 每次开启新窗体，然后将存在的窗体删除
       chrome.windows.create(
         {
           url: `popup.html`,
@@ -97,8 +98,8 @@ chrome.runtime.onMessageExternal.addListener(async function (
           focused: true
         },
         async function (v) {
-          const existVid = await storageUtils.getWindowId();
-          await storageUtils.setWindowId(v.id);
+          const existVid = await settingStoreUtils.getWindowId();
+          await settingStoreUtils.setWindowId(v.id);
           sendMessageToContentScript({
             operation: request.operation,
             data: {
