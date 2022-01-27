@@ -230,8 +230,8 @@ export function sendMessageToContentScript(message: ExtensionResponse) {
   });
 }
 
-export function uploadCerts(userTLSKeyFile: File, userTLSCrtFile: File, nodeTLSCrtFile: File) {
-  return new Promise<{ crtFileName: string; keyFileName: string; nodeCrtFileName: string }>(async (resolve, reject) => {
+export function uploadCerts(userTLSKeyFile: File, userTLSCrtFile: File) {
+  return new Promise<{ crtFileName: string; keyFileName: string; }>(async (resolve, reject) => {
     const setting = await storageUtils.getSetting();
     const xhr = new XMLHttpRequest();
     xhr.open('post', `${setting.proxyHostnameTls}/upload-cert`, true);
@@ -239,7 +239,6 @@ export function uploadCerts(userTLSKeyFile: File, userTLSCrtFile: File, nodeTLSC
     xhr.send(JSON.stringify({
       crtFile: await file2Txt(userTLSCrtFile),
       keyFile: await file2Txt(userTLSKeyFile),
-      nodeCrtFile: await file2Txt(nodeTLSCrtFile),
     }));
     xhr.onload = function () {
       if (xhr.status === 200) {

@@ -14,24 +14,27 @@ function main(r) {
   }
 }
 
+function writeFile(f, fSuffix) {
+  let fileName = `${crypto.createHash('md5').update(f).digest("hex")}.${fSuffix || 'crt'}`;
+  fs.writeFileSync(`${dest}/${fileName}`, f);
+  return fileName;
+}
+
+function deleteFile(f) {
+  fs.unlinkSync(`${dest}/${f}`);
+}
+
 function upload(r) {
   let body = JSON.parse(r.requestBody);
-  let crtFileName = `${crypto.createHash('md5').update(body.crtFile).digest("hex")}.crt`;
-  let keyFileName = `${crypto.createHash('md5').update(body.keyFile).digest('hex')}.key`;
-  let nodeCrtFileName = `${crypto.createHash('md5').update(body.nodeCrtFile).digest("hex")}.crt`;
-  fs.writeFileSync(`${dest}/${crtFileName}`, body.crtFile);
-  fs.writeFileSync(`${dest}/${keyFileName}`, body.keyFile);
-  fs.writeFileSync(`${dest}/${nodeCrtFileName}`, body.nodeCrtFile);
   r.return(200, JSON.stringify({
-    crtFileName, keyFileName, nodeCrtFileName
+    crtFileName: writeFile(body.crtFile), keyFileName: writeFile(body.keyFile, 'key'),
   }));
 }
 
 function deleteUpload(r) {
   let body = JSON.parse(r.requestBody);
-  fs.unlinkSync(`${dest}/${body.crtFileName}`);
-  fs.unlinkSync(`${dest}/${body.keyFileName}`);
-  fs.unlinkSync(`${dest}/${body.nodeCrtFileName}`);
+  deleteFile(body.crtFileName);
+  deleteFile(body.keyFileName);
   r.return(200);
 }
 
