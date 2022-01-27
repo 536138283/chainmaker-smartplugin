@@ -56,13 +56,9 @@ function ChainNewPage() {
       version: null,
     };
     if (chain.tlsEnable) {
-      const { crtFileName, keyFileName, nodeCrtFileName } = await uploadCerts(
-        values.userTLSKeyFile,
-        values.userTLSCrtFile,
-        values.nodeTLSCrtFile);
+      const { crtFileName, keyFileName } = await uploadCerts(values.userTLSKeyFile, values.userTLSCrtFile);
       chain.userTLSCrtFile = crtFileName;
       chain.userTLSKeyFile = keyFileName;
-      chain.nodeTLSCrtFile = nodeCrtFileName;
     }
     const account: Account = {
       userSignKeyFile,
@@ -73,8 +69,6 @@ function ChainNewPage() {
       orgId: values.orgId,
     };
     const chainConfig: { version: string } = await getChainConfig(chain, values.userSignKeyFile, values.userSignCrtFile, account.orgId);
-
-    debugger;
 
     chain.version = chainConfig.version;
     const [chains] = await Promise.all([
@@ -307,45 +301,6 @@ function ChainNewPage() {
             rules={{
               required: '请输入',
             }}
-            name="nodeTLSCrtFile"
-            render={({ field, fieldState }) => (
-              <Form.Item
-                status={formUtils.getStatus({
-                  fieldState,
-                  isValidating,
-                  isSubmitted,
-                })}
-                label="节点TLS证书">
-                <UploadFile
-                  {...field}
-                  accept=".crt"
-                  onSuccess={(key: File | null) => {
-                    setValue(field.name, key, {
-                      shouldValidate: true,
-                    });
-                  }}
-                />
-              </Form.Item>
-            )}
-          />
-          <Controller
-            control={control}
-            name="hostName"
-            render={({ field }) => (
-              <Form.Item
-                label="TLS hostname">
-                <Input
-                  placeholder={'chainmaker.org'}
-                  size={'full'}
-                  {...field}
-                /> </Form.Item>
-            )}
-          />
-          <Controller
-            control={control}
-            rules={{
-              required: '请输入',
-            }}
             name="userTLSCrtFile"
             render={({ field, fieldState }) => (
               <Form.Item
@@ -398,10 +353,10 @@ function ChainNewPage() {
     </Form>
     {
       initialized === false ? <>
-        <Button type={'primary'} disabled={!isValid} onClick={handleClick} className={'mt-4n btn-lg'}>
+        <Button type={'primary'} disabled={!isValid} onClick={handleClick} className={'mt-12n btn-lg'}>
           完成
         </Button>
-      </> : <footer className={'mt-4n btn-group'}>
+      </> : <footer className={'mt-12n btn-group'}>
         <Button type={'weak'} onClick={handleCancel}>
           取消
         </Button>

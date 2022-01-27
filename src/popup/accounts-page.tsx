@@ -41,7 +41,7 @@ function AccountsPage() {
 
   return <><DetailPage title={'链账户管理'} backUrl={'/signature'}>
     <ListContainer items={accounts} notFound={'暂无账户'}>
-      <List className={'chains mt-4n'}>
+      <List className={'chains mt-2n'}>
         {
           accounts.map((item, index) => {
             return <List.Item key={item.userSignCrtFile} className={'account-item'}>

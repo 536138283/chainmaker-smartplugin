@@ -207,6 +207,7 @@ export const SignatureConfirmModalContainer = ({}, ref) => {
 
   const {
     control,
+    reset,
     getValues,
   } = useForm({
     mode: 'onBlur',
@@ -220,8 +221,9 @@ export const SignatureConfirmModalContainer = ({}, ref) => {
       // @ts-ignore
       signatureConfirmRef.current.show({
         confirm: async () => {
-          let realPass = await storageUtils.getLogin();
-          if (md5(getValues()['password']) !== realPass) {
+          const realPass = await storageUtils.getLogin();
+          const inputPass = md5(getValues()['password']);
+          if (inputPass !== realPass) {
             message.error({
               content: '密码错误',
             });
@@ -229,11 +231,16 @@ export const SignatureConfirmModalContainer = ({}, ref) => {
           }
           return p.confirm();
         },
+        close: () => {
+          reset({
+            password: null,
+          });
+        },
       });
     },
   }));
   return <ConfirmModal ref={signatureConfirmRef} title={'确认上链'}>
-    <Form layout={'vertical'} className={'tea-mt-5n signature-confirm-form'}>
+    <Form layout={'vertical'} className={'mt-2n signature-confirm-form'}>
       <Controller control={control}
                   rules={{
                     required: '请输入',
@@ -246,7 +253,7 @@ export const SignatureConfirmModalContainer = ({}, ref) => {
                   name="password"
                   render={({ field, fieldState }) =>
                     <Form.Item label={'交易密码'} message={fieldState.error?.message}>
-                      <Input type={'password'}  {...field}/>
+                      <Input type={'password'} size={'full'} {...field}/>
                     </Form.Item>
                   }/>
     </Form>
