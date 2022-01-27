@@ -81,6 +81,12 @@
   }
 }
 
+
+.tea-dialog {
+  padding-left: 30px;
+  padding-right: 30px;
+}
+
 .tea-dialog__header {
   text-align: center;
 }
@@ -457,6 +463,7 @@ footer {
   align-items: center;
   padding: 12px 0;
   font-size: @labelFontSize;
+  display: flex;
 
   img {
     visibility: hidden;
@@ -541,8 +548,10 @@ footer {
   left: 18px !important;
 
   > div {
+    padding-top: 8px;
     padding-bottom: 8px;
     background: RGBA(0, 0, 0, 0.8);
+    border-radius: 8px;
   }
 
   .tea-list--option {
@@ -551,7 +560,6 @@ footer {
 
   .tea-list--option > li {
     color: white;
-    line-height: 41px !important;
     font-size: 18px;
   }
 

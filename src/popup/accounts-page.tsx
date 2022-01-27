@@ -45,27 +45,26 @@ function AccountsPage() {
         {
           accounts.map((item, index) => {
             return <List.Item key={item.userSignCrtFile} className={'account-item'}>
-              <div className={'flex'}>
+              <div className={'flex-grow'}>
                 <div className={'flex-grow'}><span
                   className={`${chainSelected.accountMode === 'permissionedWithCert' ? 'avatar-certificate' : 'avatar-public-key'} tea-mr-3n`}>
                 {chainSelected.accountMode === 'permissionedWithCert' ? 'C' : 'P'}
               </span>
                   {item.name}
                 </div>
-                <img src={'/img/icon-delete.png'} onClick={() => handleDeleteChain(index)} title={'删除'}/>
+                <div className={'tea-mt-1n'}>
+                  <span className={'tea-mr-1n'}>{item.crtName}</span>
+                  <Copy text={item.crtName}/>
+                </div>
               </div>
-              <div className={'tea-mt-1n'}>
-                <span className={'tea-mr-1n'}>{item.crtName}</span>
-                <Copy text={item.crtName}/>
-              </div>
+              <img src={'/img/icon-delete.png'} onClick={() => handleDeleteChain(index)} title={'删除'}/>
             </List.Item>;
           })
         }
       </List>
     </ListContainer>
     <ConfirmModal title={'删除确认'}
-                  ref={deleteConfirmRef}
-    >
+                  ref={deleteConfirmRef}>
       {'删除链账号后，将无法使用该账号进行交易签名，请确认是否删除该账号。'}
     </ConfirmModal>
   </DetailPage>
