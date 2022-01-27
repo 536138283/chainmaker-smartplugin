@@ -117,7 +117,7 @@ function SettingPage(props: {
           设置免输密码时间
         </h3>
         <div className={'tea-mt-2n'}>
-          该设置用于控制，多长时间内发送交易可以免输交易密码 以及多久未操作，就将插件锁屏。
+          该设置用于控制，多长时间内发送交易可以免输交易密码以及多久未操作，就将插件锁屏。
         </div>
         <Controller
           control={control}
@@ -145,7 +145,7 @@ function SettingPage(props: {
         重置插件
       </h3>
       <div className={'tea-mt-2n'}>
-        重置后，将复位到初始化状态，并清空已连接的区块链网 络，以及链账户信息。
+        重置后，将复位到初始化状态，并清空已连接的区块链网络，以及链账户信息。
       </div>
       <Button type={'primary'} onClick={resetClick} className={'btn-lg mt-8n'}>重置插件</Button>
     </div>
