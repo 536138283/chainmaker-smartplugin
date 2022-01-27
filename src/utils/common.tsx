@@ -261,14 +261,19 @@ export const SignatureConfirmModalContainer = ({}, ref) => {
 };
 export const SignatureConfirmModal = React.forwardRef(SignatureConfirmModalContainer);
 
-export function DetailPage({ ...props }: { children: React.ReactNode; title: string; backUrl: string; }) {
+export function DetailPage({ ...props }: {
+  children: React.ReactNode;
+  title: string;
+  backUrl: string;
+  className?: string;
+}) {
   const navigate = useNavigate();
 
   const handleBack = useCallback(() => {
     navigate(props.backUrl);
   }, []);
 
-  return <div className={'chain-content'}>
+  return <div className={`chain-content ${props.className ?? ''}`}>
     <h3 className={'flex'}>
       <div className={'flex-item-1'}>
         {props.title}
