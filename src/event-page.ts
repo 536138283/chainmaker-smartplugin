@@ -64,12 +64,12 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 chrome.runtime.onMessageExternal.addListener(async function (
   request:
     | {
-        operation?: 'installCheck';
-      }
+    operation?: 'installCheck';
+  }
     | CreateUserContractRequest
     | InvokeUserContractRequest,
   sender,
-  sendResponse
+  sendResponse,
 ) {
   if (request) {
     await chainStorageUtils.setActiveTabId(sender.tab.id);
@@ -79,7 +79,7 @@ chrome.runtime.onMessageExternal.addListener(async function (
       sendResponse({
         data: { version: manifestData.version, status: 'done' },
         operation: request.operation,
-        eventId
+        eventId,
       });
     } else if (
       request.operation == 'createUserContract' ||
@@ -95,9 +95,16 @@ chrome.runtime.onMessageExternal.addListener(async function (
           width: 357,
           left: 100,
           top: 100,
-          focused: true
+          focused: true,
         },
         async function (v) {
+          // HACK
+          chrome.runtime.getPlatformInfo(function (info) {
+            if (info.os === 'win') {
+              // win下窗体宽度初始化时不正确
+              chrome.windows.update(v.id, { width: 357 + 16 });
+            }
+          });
           const existVid = await settingStoreUtils.getWindowId();
           await settingStoreUtils.setWindowId(v.id);
           sendMessageToContentScript({
@@ -108,17 +115,17 @@ chrome.runtime.onMessageExternal.addListener(async function (
                 request.operation === 'createUserContract'
                   ? '创建合约开始，请选择网络/账户'
                   : '部署合约开始，请选择网络/账户',
-              timestamp: getNowSeconds()
+              timestamp: getNowSeconds(),
             },
-            eventId
+            eventId,
           });
           sendResponse({
             data: { status: 'done' },
             operation: request.operation,
-            eventId
+            eventId,
           });
           existVid && chrome.windows.remove(existVid);
-        }
+        },
       );
     }
   }
@@ -130,7 +137,7 @@ chrome.runtime.onConnect.addListener(function (port) {
     port.onDisconnect.addListener(async function () {
       const [login, lock] = await Promise.all([
         chainStorageUtils.getLogin(),
-        chainStorageUtils.getLoginLock()
+        chainStorageUtils.getLoginLock(),
       ]);
       if (login && !lock) {
         chainStorageUtils.setLoginLife();
