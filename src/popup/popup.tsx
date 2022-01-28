@@ -99,14 +99,11 @@ function CustomRoutes() {
           return navigate('/login-lock', {
             state: tempOperationRes,
           });
-        } else if (tempOperationRes) {
-          setIsLoggedIn(true);
-          return navigate('/signature', {
-            state: tempOperationRes,
-          });
         }
         setIsLoggedIn(true);
-        return navigate('/chains');
+        return navigate('/signature', {
+          state: tempOperationRes,
+        });
       }
     };
     checkFn();
