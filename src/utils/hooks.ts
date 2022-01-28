@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Account, Chain, TxLog } from './interface';
-import storageUtils from './storage';
+import chainStorageUtils from './storage';
 
 export function useAccounts(chainId: Chain['chainId']) {
   const [accounts, setAccounts] = useState<Account[]>([]);
 
   useEffect(() => {
-    chainId && storageUtils.getChainAccounts(chainId).then(res => {
+    chainId && chainStorageUtils.getChainAccounts(chainId).then(res => {
       setAccounts(res);
     });
   }, [chainId]);
@@ -18,7 +18,7 @@ export function useTxLogs(chainSelected: Chain['chainId']) {
   const [logs, setLogs] = useState<TxLog[]>([]);
   const [filteredLogs, setFilteredLogs] = useState<TxLog[]>([]);
   useEffect(() => {
-    storageUtils.getTxLogs().then(res => {
+    chainStorageUtils.getTxLogs().then(res => {
       setLogs(res);
     });
   }, []);

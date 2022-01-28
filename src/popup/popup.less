@@ -69,7 +69,7 @@
 
 .tea-dialog__inner {
   min-width: auto;
-  width: auto;
+  width: 100%;
   padding: 25px 0;
 }
 
@@ -79,6 +79,12 @@
     color: #333;
     margin-bottom: 8px;
   }
+}
+
+
+.tea-dialog {
+  padding-left: 30px;
+  padding-right: 30px;
 }
 
 .tea-dialog__header {
@@ -148,11 +154,15 @@
 /**
  * 自定义样式
  */
+html, body {
+  height: @height;
+  width: @width;
+}
+
 body {
   margin: 0;
   font-family: PingFangSC, microsoft yahei ui, microsoft yahei, sans-serif;
-  height: @height;
-  width: @width;
+
   overflow: hidden;
 }
 
@@ -195,6 +205,14 @@ a:hover {
 
 .mt-xn {
   margin-top: 80px;
+}
+
+.pb-0 {
+  padding-bottom: 0;
+}
+
+.pt-8n {
+  padding-top: 40px;
 }
 
 .flex {
@@ -290,7 +308,7 @@ main {
 footer {
   width: 100%;
   text-align: center;
-  height: 44px;
+  height: 64px;
 }
 
 .login {
@@ -299,22 +317,15 @@ footer {
   align-items: center;
   height: 100%;
 
-  .tea-form {
-    flex-grow: 1;
-  }
-
   > footer {
-    padding-top: 40px;
     font-weight: 300;
     color: #666666;
     opacity: 1;
     display: flex;
     flex-direction: column;
-    justify-content: flex-start;
-    text-align: center;
     align-items: center;
     line-height: 22px;
-    height: 138px;
+    height: 126px;
 
     > div {
       font-weight: 300;
@@ -332,6 +343,10 @@ footer {
 
   .tea-form .tea-form__controls {
     padding-right: 0;
+  }
+
+  .tea-form--vertical .tea-form__label {
+    margin-bottom: 0;
   }
 
   .tea-input.size-l, .tea-select.size-l, .tea-textarea.size-l {
@@ -352,6 +367,16 @@ footer {
 
   .tea-form {
     width: 320px;
+  }
+
+  footer {
+    height: 76px;
+  }
+}
+
+
+.lock {
+  footer {
   }
 }
 
@@ -457,11 +482,12 @@ footer {
   align-items: center;
   padding: 12px 0;
   font-size: @labelFontSize;
+  display: flex;
 
   img {
     visibility: hidden;
-    width: 20px;
-    height: 20px;
+    width: 28px;
+    height: 28px;
   }
 
   &:hover {
@@ -541,8 +567,10 @@ footer {
   left: 18px !important;
 
   > div {
+    padding-top: 8px;
     padding-bottom: 8px;
     background: RGBA(0, 0, 0, 0.8);
+    border-radius: 8px;
   }
 
   .tea-list--option {
@@ -551,7 +579,6 @@ footer {
 
   .tea-list--option > li {
     color: white;
-    line-height: 41px !important;
     font-size: 18px;
   }
 
@@ -642,6 +669,7 @@ footer {
 
   .inner-content {
     padding-top: 10px;
+    padding-bottom: 10px;
 
     h3 {
       font-size: 20px;
@@ -666,6 +694,7 @@ footer {
   line-height: 22px;
   color: #666666;
   opacity: 1;
+  height: auto;
 }
 
 .datetime {

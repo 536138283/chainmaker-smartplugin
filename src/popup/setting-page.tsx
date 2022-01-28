@@ -4,7 +4,7 @@ import { Button, Form, Input } from 'tea-component';
 import { Controller, useForm } from 'react-hook-form';
 import formUtils, { getHostName, Validator } from '../utils/form-utils';
 import { Setting } from '../utils/interface';
-import storageUtils from '../utils/storage';
+import chainStorageUtils from '../utils/storage';
 import { InputNumber, message } from 'tea-component/es';
 import { useNavigate } from 'react-router-dom';
 import { useChainStore } from './popup';
@@ -32,7 +32,7 @@ function SettingPage(props: {
       proxyHostname: getHostName(values.proxyHostname),
       proxyHostnameTls: getHostName(values.proxyHostnameTls),
     };
-    storageUtils.setSetting(updateValues);
+    chainStorageUtils.setSetting(updateValues);
     reset(updateValues);
     message.success({
       content: '保存成功',
@@ -40,7 +40,7 @@ function SettingPage(props: {
   }, []);
 
   useEffect(() => {
-    storageUtils.getSetting().then(res => {
+    chainStorageUtils.getSetting().then(res => {
       reset(res);
     });
   }, []);
@@ -49,7 +49,7 @@ function SettingPage(props: {
     // @ts-ignore
     deleteConfirmRef.current.show({
       confirm: () => {
-        storageUtils.clearData().then(() => {
+        chainStorageUtils.clearData().then(() => {
           props.onReset();
           resetStore();
           navigate('/login');
@@ -58,7 +58,7 @@ function SettingPage(props: {
     });
   }, []);
 
-  return <DetailPage title={'系统设置'} backUrl={'/signature'}>
+  return <DetailPage title={'系统设置'} backUrl={'/signature'} className={'pb-0'}>
     <h3>
       设置网络转发代理
     </h3>

@@ -2,7 +2,7 @@ import React, { useCallback } from 'react';
 import { Button, Form, Input, message } from 'tea-component';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Controller, useForm } from 'react-hook-form';
-import storageUtils from '../utils/storage';
+import chainStorageUtils from '../utils/storage';
 import md5 from 'md5';
 import { ProductGuideLink } from '../utils/common';
 
@@ -16,14 +16,14 @@ function LoginLockPage(props: {
   const tempOperationRes = location.state;
 
   const onClick = useCallback(async () => {
-    let realPass = await storageUtils.getLogin();
+    let realPass = await chainStorageUtils.getLogin();
     if (md5(getValues()['password']) !== realPass) {
       message.error({
         content: '密码错误',
       });
       return;
     }
-    storageUtils.removeLoginLock();
+    chainStorageUtils.removeLoginLock();
     props.onClocked();
     if (tempOperationRes) {
       return navigate('/signature', {
@@ -41,10 +41,10 @@ function LoginLockPage(props: {
     mode: 'onBlur',
   });
 
-  return <div className={'login'}>
+  return <div className={'login lock'}>
     <img className={'login-img'} src={'./logo.png'} alt={''}/>
     <div className={'tip'}>欢迎使用ChainMaker SmartPlugin</div>
-    <Form layout={'vertical'} className={'tea-mt-8n'}>
+    <Form layout={'vertical'} className={'pt-8n'}>
       <Controller control={control}
                   rules={{
                     required: '请输入',
@@ -62,6 +62,7 @@ function LoginLockPage(props: {
                     </Form.Item>
                   }/>
     </Form>
+    <div className={'flex-grow'}/>
     <footer>
       <Button type={'primary'} className={'btn-lg'} onClick={onClick} disabled={!isValid}>解锁</Button>
       <ProductGuideLink/>

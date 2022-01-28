@@ -1,10 +1,10 @@
-import React, { useCallback, useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Button, Form, Input, Select, Switch } from 'tea-component';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import formUtils, { Validator } from '../utils/form-utils';
 import { UploadFile } from '../utils/upload-file';
 import { useNavigate } from 'react-router-dom';
-import storageUtils from '../utils/storage';
+import chainStorageUtils from '../utils/storage';
 import { Account, AccountForm, Chain, ChainForm } from '../utils/interface';
 import { DetailPage } from '../utils/common';
 import { accountModeOptions, getChainConfig, pick, readNameFromCert, uploadCerts } from '../utils/utils';
@@ -39,11 +39,14 @@ function ChainNewPage() {
     navigate('/chains');
   }, []);
 
+  const [loading, setLoading] = useState(false);
+
   const handleClick = useCallback(async () => {
+    setLoading(true);
     const values = getValues() as (ChainForm & AccountForm);
     const [userSignKeyFile,
       userSignCrtFile,
-    ] = await storageUtils.uploadFiles([
+    ] = await chainStorageUtils.uploadFiles([
       values.userSignKeyFile,
       values.userSignCrtFile,
     ]);
@@ -72,15 +75,16 @@ function ChainNewPage() {
 
     chain.version = chainConfig.version;
     const [chains] = await Promise.all([
-      storageUtils.addChain(chain),
-      storageUtils.addChainAccount(chain.chainId, account),
+      chainStorageUtils.addChain(chain),
+      chainStorageUtils.addChainAccount(chain.chainId, account),
     ]);
     setChains(chains);
     // 自动选链
     if (chains.length === 1) {
       setSelectedChain(chains[0]);
-      storageUtils.setSelectedChain(chains[0]);
+      chainStorageUtils.setSelectedChain(chains[0]);
     }
+    setLoading(false);
     if (initialized) {
       navigate('/chains');
     } else {
@@ -353,14 +357,15 @@ function ChainNewPage() {
     </Form>
     {
       initialized === false ? <>
-        <Button type={'primary'} disabled={!isValid} onClick={handleClick} className={'mt-12n btn-lg'}>
+        <Button type={'primary'} disabled={!isValid} loading={loading} onClick={handleClick}
+                className={'mt-12n btn-lg'}>
           完成
         </Button>
       </> : <footer className={'mt-12n btn-group'}>
         <Button type={'weak'} onClick={handleCancel}>
           取消
         </Button>
-        <Button type={'primary'} disabled={!isValid} onClick={handleClick}>
+        <Button type={'primary'} disabled={!isValid} onClick={handleClick} loading={loading}>
           添加
         </Button>
       </footer>

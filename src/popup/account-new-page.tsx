@@ -1,11 +1,11 @@
-import React, { useCallback, useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { DetailPage } from '../utils/common';
 import { Button, Form, Input } from 'tea-component';
 import { Controller, useForm } from 'react-hook-form';
 import formUtils, { Validator } from '../utils/form-utils';
 import { UploadFile } from '../utils/upload-file';
 import { Account, AccountForm, Chain } from '../utils/interface';
-import storageUtils from '../utils/storage';
+import chainStorageUtils from '../utils/storage';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { readNameFromCert } from '../utils/utils';
 import { useAccounts } from '../utils/hooks';
@@ -25,14 +25,15 @@ function AccountNewPage() {
   } = useForm({
     mode: 'onBlur',
   });
-
+  const [loading, setLoading] = useState(false);
 
   const handleClick = useCallback(async () => {
+    setLoading(true);
     const values = getValues() as AccountForm;
     const crtName = await readNameFromCert(values.userSignCrtFile);
     const [userSignKeyFile,
       userSignCrtFile,
-    ] = await storageUtils.uploadFiles([values.userSignKeyFile, values.userSignCrtFile]);
+    ] = await chainStorageUtils.uploadFiles([values.userSignKeyFile, values.userSignCrtFile]);
     const account: Account = {
       name: values.name || values.userSignCrtFile.name,
       orgId: values.orgId,
@@ -40,7 +41,8 @@ function AccountNewPage() {
       userSignKeyFile,
       userSignCrtFile,
     };
-    await storageUtils.addChainAccount(chain.chainId, account);
+    await chainStorageUtils.addChainAccount(chain.chainId, account);
+    setLoading(false);
     navigate('/accounts');
   }, [chain]);
 
@@ -161,7 +163,7 @@ function AccountNewPage() {
       <Button type={'weak'} onClick={handleCancel}>
         取消
       </Button>
-      <Button type={'primary'} disabled={!isValid} onClick={handleClick}>
+      <Button type={'primary'} disabled={!isValid} onClick={handleClick} loading={loading}>
         添加
       </Button>
     </footer>

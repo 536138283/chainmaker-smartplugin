@@ -3,7 +3,7 @@ import dayjs from 'dayjs';
 const { X509 } = require('jsrsasign');
 
 import { Account, Chain, InvokeUserContract, UserContract } from './interface';
-import storageUtils from './storage';
+import chainStorageUtils from './storage';
 import * as Sdk from '../../web-sdk';
 import { file2Txt, file2Uint8Array } from '../../web-sdk/glue';
 import { ExtensionResponse } from '../event-page';
@@ -34,7 +34,7 @@ export function omit<T, K extends keyof T>(obj: T, paths: K[] = []): Exclude<T, 
 }
 
 async function initChainSdk(chain: Chain, userSignKeyFile: File, userSignCrtFile: File, orgId: string) {
-  let setting = await storageUtils.getSetting();
+  let setting = await chainStorageUtils.getSetting();
   return new Sdk.default.Sdk(
     chain.chainId,
     orgId,
@@ -68,9 +68,9 @@ async function initChainSdk(chain: Chain, userSignKeyFile: File, userSignCrtFile
  * @description 初始化SDK Client
  */
 async function initChainSdkFromStorage(chainId: string, account: Account) {
-  let chain = await storageUtils.getChain(chainId);
+  let chain = await chainStorageUtils.getChain(chainId);
   const [userSignKeyFile, userSignCrtFile,
-  ] = await storageUtils.getUploadFiles([
+  ] = await chainStorageUtils.getUploadFiles([
     account.userSignKeyFile,
     account.userSignCrtFile,
   ]);
@@ -110,7 +110,7 @@ export async function createContract(chainId: Chain['chainId'],
     },
   });
   let { chain, chainClient } = await initChainSdkFromStorage(chainId, account);
-  const userContractFile = await storageUtils.getUploadFile(userContract.contractFile);
+  const userContractFile = await chainStorageUtils.getUploadFile(userContract.contractFile);
   try {
     const result = await chainClient.userContractMgr.createUserContract({
       ...userContract,
@@ -125,7 +125,7 @@ export async function createContract(chainId: Chain['chainId'],
 
 
     const code = result.contractResult.code;
-    await storageUtils.addTxLog({
+    await chainStorageUtils.addTxLog({
       txId: result.txId,
       chainId: chain.chainId,
       accountName: account.name,
@@ -176,7 +176,7 @@ export async function invokeContract(chainId: Chain['chainId'],
       withSyncResult: true,
     }) as CreateUserContractResponse;
     const code = result.contractResult.code;
-    await storageUtils.addTxLog({
+    await chainStorageUtils.addTxLog({
       txId: result.txId,
       chainId: chain.chainId,
       accountName: account.name,
@@ -225,14 +225,14 @@ export const accountModeOptions = [
  * @see https://developer.chrome.com/docs/extensions/reference/tabs/#method-sendMessage
  */
 export function sendMessageToContentScript(message: ExtensionResponse) {
-  storageUtils.getActiveTabId().then(tabId => {
+  chainStorageUtils.getActiveTabId().then(tabId => {
     chrome.tabs.sendMessage(tabId, message);
   });
 }
 
 export function uploadCerts(userTLSKeyFile: File, userTLSCrtFile: File) {
   return new Promise<{ crtFileName: string; keyFileName: string; }>(async (resolve, reject) => {
-    const setting = await storageUtils.getSetting();
+    const setting = await chainStorageUtils.getSetting();
     const xhr = new XMLHttpRequest();
     xhr.open('post', `${setting.proxyHostnameTls}/upload-cert`, true);
     xhr.setRequestHeader('content-type', 'application/json');
@@ -255,7 +255,7 @@ export const getNowSeconds = () => Math.ceil(Date.now() / 1000);
 
 export function deleteUpstreamCerts(crtFileName: string, keyFileName: string, nodeCrtFileName: string) {
   return new Promise<void>(async (resolve, reject) => {
-    const setting = await storageUtils.getSetting();
+    const setting = await chainStorageUtils.getSetting();
     const xhr = new XMLHttpRequest();
     xhr.open('delete', `${setting.proxyHostnameTls}/upload-cert`, true);
     xhr.setRequestHeader('content-type', 'application/json');

@@ -1,7 +1,7 @@
 import React, { useCallback, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button, Copy, Dropdown, Form, Input, List, message, Modal, Select } from 'tea-component';
-import storageUtils from './storage';
+import chainStorageUtils from './storage';
 import { Controller, useForm } from 'react-hook-form';
 import md5 from 'md5';
 import { useChainStore } from '../popup/popup';
@@ -78,7 +78,7 @@ export function ChainPage({ ...props }: Page) {
 
   const handleChainChange = useCallback((chainId: string) => {
     const chain = chains.find(item => item.chainId === chainId);
-    storageUtils.setSelectedChain(chain);
+    chainStorageUtils.setSelectedChain(chain);
     setSelectedChain(chain);
     navigate('/signature');
   }, [chains]);
@@ -221,7 +221,7 @@ export const SignatureConfirmModalContainer = ({}, ref) => {
       // @ts-ignore
       signatureConfirmRef.current.show({
         confirm: async () => {
-          const realPass = await storageUtils.getLogin();
+          const realPass = await chainStorageUtils.getLogin();
           const inputPass = md5(getValues()['password']);
           if (inputPass !== realPass) {
             message.error({
@@ -261,14 +261,19 @@ export const SignatureConfirmModalContainer = ({}, ref) => {
 };
 export const SignatureConfirmModal = React.forwardRef(SignatureConfirmModalContainer);
 
-export function DetailPage({ ...props }: { children: React.ReactNode; title: string; backUrl: string; }) {
+export function DetailPage({ ...props }: {
+  children: React.ReactNode;
+  title: string;
+  backUrl: string;
+  className?: string;
+}) {
   const navigate = useNavigate();
 
   const handleBack = useCallback(() => {
     navigate(props.backUrl);
   }, []);
 
-  return <div className={'chain-content'}>
+  return <div className={`chain-content ${props.className ?? ''}`}>
     <h3 className={'flex'}>
       <div className={'flex-item-1'}>
         {props.title}

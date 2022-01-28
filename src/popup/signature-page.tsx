@@ -94,6 +94,7 @@ function SignaturePage() {
         )}
       />
     </Form>
+    <div className={'flex-grow'}/>
     <footer>
       <Button type={'primary'} className={'btn-lg'} disabled={!isValid || !Boolean(contractRequest)}
               onClick={onSubmit}>发起上链交易</Button>
