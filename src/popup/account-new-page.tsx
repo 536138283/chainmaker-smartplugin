@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { DetailPage } from '../utils/common';
 import { Button, Form, Input } from 'tea-component';
 import { Controller, useForm } from 'react-hook-form';
@@ -25,9 +25,10 @@ function AccountNewPage() {
   } = useForm({
     mode: 'onBlur',
   });
-
+  const [loading, setLoading] = useState(false);
 
   const handleClick = useCallback(async () => {
+    setLoading(true);
     const values = getValues() as AccountForm;
     const crtName = await readNameFromCert(values.userSignCrtFile);
     const [userSignKeyFile,
@@ -41,6 +42,7 @@ function AccountNewPage() {
       userSignCrtFile,
     };
     await chainStorageUtils.addChainAccount(chain.chainId, account);
+    setLoading(false);
     navigate('/accounts');
   }, [chain]);
 
@@ -161,7 +163,7 @@ function AccountNewPage() {
       <Button type={'weak'} onClick={handleCancel}>
         取消
       </Button>
-      <Button type={'primary'} disabled={!isValid} onClick={handleClick}>
+      <Button type={'primary'} disabled={!isValid} onClick={handleClick} loading={loading}>
         添加
       </Button>
     </footer>

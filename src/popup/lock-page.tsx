@@ -41,10 +41,10 @@ function LoginLockPage(props: {
     mode: 'onBlur',
   });
 
-  return <div className={'login'}>
+  return <div className={'login lock'}>
     <img className={'login-img'} src={'./logo.png'} alt={''}/>
     <div className={'tip'}>欢迎使用ChainMaker SmartPlugin</div>
-    <Form layout={'vertical'} className={'tea-mt-8n'}>
+    <Form layout={'vertical'} className={'pt-8n'}>
       <Controller control={control}
                   rules={{
                     required: '请输入',
@@ -62,6 +62,7 @@ function LoginLockPage(props: {
                     </Form.Item>
                   }/>
     </Form>
+    <div className={'flex-grow'}/>
     <footer>
       <Button type={'primary'} className={'btn-lg'} onClick={onClick} disabled={!isValid}>解锁</Button>
       <ProductGuideLink/>

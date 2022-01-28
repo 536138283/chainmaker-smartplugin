@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Button, Form, Input, Select, Switch } from 'tea-component';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import formUtils, { Validator } from '../utils/form-utils';
@@ -39,7 +39,10 @@ function ChainNewPage() {
     navigate('/chains');
   }, []);
 
+  const [loading, setLoading] = useState(false);
+
   const handleClick = useCallback(async () => {
+    setLoading(true);
     const values = getValues() as (ChainForm & AccountForm);
     const [userSignKeyFile,
       userSignCrtFile,
@@ -81,6 +84,7 @@ function ChainNewPage() {
       setSelectedChain(chains[0]);
       chainStorageUtils.setSelectedChain(chains[0]);
     }
+    setLoading(false);
     if (initialized) {
       navigate('/chains');
     } else {
@@ -353,14 +357,15 @@ function ChainNewPage() {
     </Form>
     {
       initialized === false ? <>
-        <Button type={'primary'} disabled={!isValid} onClick={handleClick} className={'mt-12n btn-lg'}>
+        <Button type={'primary'} disabled={!isValid} loading={loading} onClick={handleClick}
+                className={'mt-12n btn-lg'}>
           完成
         </Button>
       </> : <footer className={'mt-12n btn-group'}>
         <Button type={'weak'} onClick={handleCancel}>
           取消
         </Button>
-        <Button type={'primary'} disabled={!isValid} onClick={handleClick}>
+        <Button type={'primary'} disabled={!isValid} onClick={handleClick} loading={loading}>
           添加
         </Button>
       </footer>
