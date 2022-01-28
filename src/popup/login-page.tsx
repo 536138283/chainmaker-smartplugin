@@ -73,6 +73,7 @@ function LoginPage({ onLogged }: {
                     </Form.Item>
                   }/>
     </Form>
+    <div className={'flex-grow'}/>
     <footer>
       <Button type={'primary'} className={'btn-lg'} onClick={onClick} disabled={!isValid}>下一步</Button>
       <ProductGuideLink/>

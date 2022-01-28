@@ -69,7 +69,7 @@
 
 .tea-dialog__inner {
   min-width: auto;
-  width: auto;
+  width: 100%;
   padding: 25px 0;
 }
 
@@ -304,7 +304,7 @@ main {
 footer {
   width: 100%;
   text-align: center;
-  height: 44px;
+  height: 64px;
 }
 
 .login {
@@ -313,22 +313,15 @@ footer {
   align-items: center;
   height: 100%;
 
-  .tea-form {
-    flex-grow: 1;
-  }
-
   > footer {
-    padding-top: 40px;
     font-weight: 300;
     color: #666666;
     opacity: 1;
     display: flex;
     flex-direction: column;
-    justify-content: flex-start;
-    text-align: center;
     align-items: center;
     line-height: 22px;
-    height: 138px;
+    height: 126px;
 
     > div {
       font-weight: 300;
@@ -346,6 +339,10 @@ footer {
 
   .tea-form .tea-form__controls {
     padding-right: 0;
+  }
+
+  .tea-form--vertical .tea-form__label {
+    margin-bottom: 0;
   }
 
   .tea-input.size-l, .tea-select.size-l, .tea-textarea.size-l {
@@ -366,6 +363,10 @@ footer {
 
   .tea-form {
     width: 320px;
+  }
+
+  footer {
+    height: 106px;
   }
 }
 
@@ -658,6 +659,7 @@ footer {
 
   .inner-content {
     padding-top: 10px;
+    padding-bottom: 10px;
 
     h3 {
       font-size: 20px;
