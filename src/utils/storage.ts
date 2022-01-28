@@ -209,8 +209,8 @@ export default class chainStorageUtils {
     return (await chainStorageUtils.getData(`chain_account_${chainId}`) as Account[]) ?? [];
   }
 
-  static async getTxLogs() {
-    return (await chainStorageUtils.getData(`tx_logs`) as TxLog[]) ?? [];
+  static async getTxLogs(chainId: Chain['chainId']) {
+    return (await chainStorageUtils.getData(`tx_logs_${chainId}`) as TxLog[]) ?? [];
   }
 
   /**
@@ -218,8 +218,8 @@ export default class chainStorageUtils {
    * @param log
    */
   static async addTxLog(log: TxLog) {
-    const logs = await chainStorageUtils.getTxLogs();
-    await chainStorageUtils.setData(`tx_logs`, [log, ...logs], false);
+    const logs = await chainStorageUtils.getTxLogs(log.chainId);
+    await chainStorageUtils.setData(`tx_logs_${log.chainId}`, [log, ...logs], false);
   }
 
   /**

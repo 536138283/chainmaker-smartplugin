@@ -16,19 +16,12 @@ export function useAccounts(chainId: Chain['chainId']) {
 
 export function useTxLogs(chainSelected: Chain['chainId']) {
   const [logs, setLogs] = useState<TxLog[]>([]);
-  const [filteredLogs, setFilteredLogs] = useState<TxLog[]>([]);
   useEffect(() => {
-    chainStorageUtils.getTxLogs().then(res => {
+    chainSelected && chainStorageUtils.getTxLogs(chainSelected).then(res => {
       setLogs(res);
     });
-  }, []);
+  }, [chainSelected]);
 
-  useEffect(() => {
-    if (chainSelected) {
-      setFilteredLogs(logs.filter(l => l.chainId === chainSelected));
-    }
-  }, [chainSelected, logs]);
-
-  return filteredLogs;
+  return logs;
 }
 
