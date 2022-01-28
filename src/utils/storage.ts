@@ -70,7 +70,7 @@ const localForgeUtils = {
   },
 };
 
-export default class storageUtils {
+export default class chainStorageUtils {
 
   /**
    * @param expire 单位是秒
@@ -84,7 +84,7 @@ export default class storageUtils {
   }
 
   static async removeData<T>(key: string) {
-    await localForgeUtils.removeData(settingStore, key);
+    await localForgeUtils.removeData(chainStore, key);
   }
 
   /**
@@ -92,9 +92,9 @@ export default class storageUtils {
    * @param chain
    */
   static async addChain(chain: Chain): Promise<Chain[]> {
-    const chains = (await storageUtils.getData('chain_list') as Chain[]) ?? [];
+    const chains = (await chainStorageUtils.getData('chain_list') as Chain[]) ?? [];
     let newChains = [chain, ...chains];
-    await storageUtils.setData('chain_list', newChains, false);
+    await chainStorageUtils.setData('chain_list', newChains, false);
     return newChains;
   }
 
@@ -102,23 +102,23 @@ export default class storageUtils {
    * 获取链列表
    */
   static async getChains() {
-    return (await storageUtils.getData('chain_list') as Chain[]) ?? [];
+    return (await chainStorageUtils.getData('chain_list') as Chain[]) ?? [];
   }
 
   static async getChain(chainId: Chain['chainId']): Promise<Chain | undefined> {
-    let chains = (await storageUtils.getData('chain_list') as Chain[]) ?? [];
+    let chains = (await chainStorageUtils.getData('chain_list') as Chain[]) ?? [];
     if (chains.length) {
       return chains.find(item => item.chainId === chainId);
     }
   }
 
   static async deleteChain(index: number) {
-    const chains = (await storageUtils.getData('chain_list') as Chain[]) ?? [];
+    const chains = (await chainStorageUtils.getData('chain_list') as Chain[]) ?? [];
     const chainsDeleted = chains.splice(index, 1);
-    await storageUtils.setData('chain_list', chains, false);
+    await chainStorageUtils.setData('chain_list', chains, false);
     chainsDeleted.forEach(item => {
       Promise.all([
-        storageUtils.emptyChainAccount(item.chainId),
+        chainStorageUtils.emptyChainAccount(item.chainId),
       ]);
     });
     return chains;
@@ -134,7 +134,7 @@ export default class storageUtils {
   }
 
   static async uploadFiles(items: File[]): Promise<string[]> {
-    const ids = await Promise.all(items.map((item) => storageUtils.uploadFile(item)));
+    const ids = await Promise.all(items.map((item) => chainStorageUtils.uploadFile(item)));
     return ids;
   }
 
@@ -143,74 +143,74 @@ export default class storageUtils {
   }
 
   static async getUploadFiles(ids: string[]): Promise<(File | null)[]> {
-    return await Promise.all(ids.map((item) => storageUtils.getUploadFile(item)));
+    return await Promise.all(ids.map((item) => chainStorageUtils.getUploadFile(item)));
   }
 
   /**
    * 登录信息
    */
   static async setLogin(password): Promise<void> {
-    await storageUtils.setData('login_token', md5(password), false);
+    await chainStorageUtils.setData('login_token', md5(password), false);
     return;
   }
 
 
   static async getLogin(): Promise<string | null> {
-    return storageUtils.getData('login_token');
+    return chainStorageUtils.getData('login_token');
   }
 
   /**
    * 用户关闭插件时，记录该时间，重新唤起插件，来判断是否过期， 如果重新输入密码激活
    */
   static async setLoginLife(): Promise<void> {
-    const setting = await storageUtils.getSetting();
-    await storageUtils.setData('login_life', true, setting.lockLife * 60);
+    const setting = await chainStorageUtils.getSetting();
+    await chainStorageUtils.setData('login_life', true, setting.lockLife * 60);
     return;
   }
 
   static async getLoginLife(): Promise<string> {
-    return await storageUtils.getData<string>('login_life');
+    return await chainStorageUtils.getData<string>('login_life');
   }
 
   static async setLoginLock() {
-    await storageUtils.setData('login_lock', true, false);
+    await chainStorageUtils.setData('login_lock', true, false);
     return;
   }
 
   static async removeLoginLock() {
-    await storageUtils.removeData('login_lock');
+    await chainStorageUtils.removeData('login_lock');
     return;
   }
 
 
   static async getLoginLock() {
-    return await storageUtils.getData<boolean>('login_lock');
+    return await chainStorageUtils.getData<boolean>('login_lock');
   }
 
   static async addChainAccount(chainId: string, account: Account) {
-    const accounts = await storageUtils.getChainAccounts(chainId);
+    const accounts = await chainStorageUtils.getChainAccounts(chainId);
     let newAccounts = [account, ...accounts];
-    await storageUtils.setData(`chain_account_${chainId}`, newAccounts, false);
+    await chainStorageUtils.setData(`chain_account_${chainId}`, newAccounts, false);
     return newAccounts;
   }
 
   static async emptyChainAccount(chainId: string) {
-    await storageUtils.removeData(`chain_account_${chainId}`);
+    await chainStorageUtils.removeData(`chain_account_${chainId}`);
   }
 
   static async deleteChainAccount(chainId: string, index: number) {
-    const accounts = (await storageUtils.getData(`chain_account_${chainId}`)) as Account[];
+    const accounts = (await chainStorageUtils.getData(`chain_account_${chainId}`)) as Account[];
     accounts.splice(index, 1);
-    await storageUtils.setData(`chain_account_${chainId}`, accounts, false);
+    await chainStorageUtils.setData(`chain_account_${chainId}`, accounts, false);
     return accounts;
   }
 
   static async getChainAccounts(chainId: string) {
-    return (await storageUtils.getData(`chain_account_${chainId}`) as Account[]) ?? [];
+    return (await chainStorageUtils.getData(`chain_account_${chainId}`) as Account[]) ?? [];
   }
 
   static async getTxLogs() {
-    return (await storageUtils.getData(`tx_logs`) as TxLog[]) ?? [];
+    return (await chainStorageUtils.getData(`tx_logs`) as TxLog[]) ?? [];
   }
 
   /**
@@ -218,8 +218,8 @@ export default class storageUtils {
    * @param log
    */
   static async addTxLog(log: TxLog) {
-    const logs = await storageUtils.getTxLogs();
-    await storageUtils.setData(`tx_logs`, [log, ...logs], false);
+    const logs = await chainStorageUtils.getTxLogs();
+    await chainStorageUtils.setData(`tx_logs`, [log, ...logs], false);
   }
 
   /**
@@ -229,42 +229,42 @@ export default class storageUtils {
   static async setTempOperation(log: (CreateUserContractRequest | InvokeUserContractRequest) & Pick<ExtensionResponse, 'eventId'>,
   ) {
     if ('contractFile' in log.body) {
-      log.body.contractFile = await storageUtils.uploadFile(binaryStringToFile(log.body.contractFile));
+      log.body.contractFile = await chainStorageUtils.uploadFile(binaryStringToFile(log.body.contractFile));
     }
-    await storageUtils.setData(`temp_operation`, log, false);
+    await chainStorageUtils.setData(`temp_operation`, log, false);
   }
 
   /**
    * @description 拿出来之后就删除DB存储，只能消费一次
    */
   static async getTempOperation() {
-    let item = await storageUtils.getData(`temp_operation`) as unknown as (CreateUserContractRequest | InvokeUserContractRequest) & Pick<ExtensionResponse, 'eventId'>;
+    let item = await chainStorageUtils.getData(`temp_operation`) as unknown as (CreateUserContractRequest | InvokeUserContractRequest) & Pick<ExtensionResponse, 'eventId'>;
     if (item) {
-      await storageUtils.removeData('temp_operation');
+      await chainStorageUtils.removeData('temp_operation');
     }
     return item;
   }
 
 
   static async setActiveTabId(tabId: number) {
-    await storageUtils.setData(`active_tab_id`, tabId, false);
+    await chainStorageUtils.setData(`active_tab_id`, tabId, false);
   }
 
   static async getActiveTabId() {
-    return (await storageUtils.getData(`active_tab_id`)) as number;
+    return (await chainStorageUtils.getData(`active_tab_id`)) as number;
   }
 
   static async getSetting(): Promise<Setting> {
-    let setting = await storageUtils.getData<Setting>('setting');
+    let setting = await chainStorageUtils.getData<Setting>('setting');
     if (setting === null) {
-      await storageUtils.setSetting(initSettingValues);
+      await chainStorageUtils.setSetting(initSettingValues);
       return initSettingValues;
     }
     return setting;
   };
 
   static async setSetting(setting: Setting) {
-    return await storageUtils.setData('setting', setting, false);
+    return await chainStorageUtils.setData('setting', setting, false);
   };
 
   static clearData() {
@@ -272,11 +272,11 @@ export default class storageUtils {
   }
 
   static async setSelectedChain(chainId: Chain) {
-    await storageUtils.setData(`active_chain_id`, chainId, false);
+    await chainStorageUtils.setData(`active_chain_id`, chainId, false);
   }
 
   static async getSelectedChain() {
-    return (await storageUtils.getData(`active_chain_id`)) as Chain;
+    return (await chainStorageUtils.getData(`active_chain_id`)) as Chain;
   }
 }
 
@@ -286,6 +286,6 @@ export const settingStoreUtils = {
     return localForgeUtils.getData(settingStore, `window_id`);
   },
   setWindowId: (id: number) => {
-    localForgeUtils.setData(settingStore, `window_id`, id, false);
+    return localForgeUtils.setData(settingStore, `window_id`, id, false);
   },
 };

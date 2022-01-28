@@ -5,7 +5,7 @@ import { Controller, useForm } from 'react-hook-form';
 import formUtils, { Validator } from '../utils/form-utils';
 import { UploadFile } from '../utils/upload-file';
 import { Account, AccountForm, Chain } from '../utils/interface';
-import storageUtils from '../utils/storage';
+import chainStorageUtils from '../utils/storage';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { readNameFromCert } from '../utils/utils';
 import { useAccounts } from '../utils/hooks';
@@ -32,7 +32,7 @@ function AccountNewPage() {
     const crtName = await readNameFromCert(values.userSignCrtFile);
     const [userSignKeyFile,
       userSignCrtFile,
-    ] = await storageUtils.uploadFiles([values.userSignKeyFile, values.userSignCrtFile]);
+    ] = await chainStorageUtils.uploadFiles([values.userSignKeyFile, values.userSignCrtFile]);
     const account: Account = {
       name: values.name || values.userSignCrtFile.name,
       orgId: values.orgId,
@@ -40,7 +40,7 @@ function AccountNewPage() {
       userSignKeyFile,
       userSignCrtFile,
     };
-    await storageUtils.addChainAccount(chain.chainId, account);
+    await chainStorageUtils.addChainAccount(chain.chainId, account);
     navigate('/accounts');
   }, [chain]);
 

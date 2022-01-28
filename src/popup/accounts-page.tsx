@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Account } from '../utils/interface';
-import storageUtils from '../utils/storage';
+import chainStorageUtils from '../utils/storage';
 import { Button, Icon, List } from 'tea-component';
 import { ConfirmModal, DetailPage, ListContainer } from '../utils/common';
 import { useChainStore } from './popup';
@@ -23,7 +23,7 @@ function AccountsPage() {
     if (!chainSelected) {
       return;
     }
-    storageUtils.getChainAccounts(chainSelected.chainId).then(res => {
+    chainStorageUtils.getChainAccounts(chainSelected.chainId).then(res => {
       setAccounts(res);
     });
   }, [chainSelected]);
@@ -32,7 +32,7 @@ function AccountsPage() {
 
     // @ts-ignore
     deleteConfirmRef.current.show({
-      confirm: () => storageUtils.deleteChainAccount(chainSelected.chainId, index).then(res => {
+      confirm: () => chainStorageUtils.deleteChainAccount(chainSelected.chainId, index).then(res => {
         setAccounts(res);
       }),
     });

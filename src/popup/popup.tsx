@@ -5,7 +5,7 @@ import { MemoryRouter as Router, Route, Routes, useNavigate } from 'react-router
 import LoginPage from './login-page';
 import ChainNewPage from './chain-new-page';
 import ChainDetailPage from './chain-detail-page';
-import storageUtils from '../utils/storage';
+import chainStorageUtils from '../utils/storage';
 import AccountsPage from './accounts-page';
 import AccountNewPage from './account-new-page';
 import SignaturePage from './signature-page';
@@ -87,15 +87,15 @@ function CustomRoutes() {
   useEffect(() => {
     const checkFn = async () => {
       const [loginRes, loginLifeRes, tempOperationRes] = await Promise.all([
-        storageUtils.getLogin(),
-        storageUtils.getLoginLife(),
-        storageUtils.getTempOperation(),
+        chainStorageUtils.getLogin(),
+        chainStorageUtils.getLoginLife(),
+        chainStorageUtils.getTempOperation(),
       ]);
       if (!loginRes) {
         return navigate('/login');
       } else {
         if (!loginLifeRes) {
-          storageUtils.setLoginLock();
+          chainStorageUtils.setLoginLock();
           return navigate('/login-lock', {
             state: tempOperationRes,
           });
@@ -111,7 +111,7 @@ function CustomRoutes() {
     };
     checkFn();
 
-    Promise.all([storageUtils.getChains(), storageUtils.getSelectedChain()]).then(([chains, selectedChain]) => {
+    Promise.all([chainStorageUtils.getChains(), chainStorageUtils.getSelectedChain()]).then(([chains, selectedChain]) => {
       setSelectedChain(selectedChain as Chain);
       setChains(chains as Chain[]);
     });

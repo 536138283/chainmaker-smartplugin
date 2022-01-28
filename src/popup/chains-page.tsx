@@ -1,7 +1,7 @@
 import React, { useCallback, useRef } from 'react';
 import { Button, Icon, List } from 'tea-component';
 import { useNavigate } from 'react-router-dom';
-import storageUtils from '../utils/storage';
+import chainStorageUtils from '../utils/storage';
 import { Chain } from '../utils/interface';
 import { ConfirmModal, DetailPage, ListContainer } from '../utils/common';
 import { deleteUpstreamCerts } from '../utils/utils';
@@ -31,7 +31,7 @@ function ChainsPage() {
       confirm: () => {
         const chain = chains[index];
         deleteUpstreamCerts(chain.userTLSCrtFile, chain.userTLSKeyFile, chain.nodeTLSCrtFile);
-        return storageUtils.deleteChain(index).then(res => {
+        return chainStorageUtils.deleteChain(index).then(res => {
           setChains(res);
           if (res.length === 0 || res.every(item => item.chainId !== selectedChain.chainId)) {
             setSelectedChain(null);

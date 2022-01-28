@@ -1,5 +1,5 @@
 // Listen to messages sent from other parts of the extension.
-import storageUtils, { settingStoreUtils } from './utils/storage';
+import chainStorageUtils, { settingStoreUtils } from './utils/storage';
 import { InvokeUserContract, UserContract } from './utils/interface';
 import { getNowSeconds, sendMessageToContentScript } from './utils/utils';
 
@@ -72,7 +72,7 @@ chrome.runtime.onMessageExternal.addListener(async function (
   sendResponse
 ) {
   if (request) {
-    await storageUtils.setActiveTabId(sender.tab.id);
+    await chainStorageUtils.setActiveTabId(sender.tab.id);
     const eventId = Date.now().toString();
     if (request.operation === 'installCheck') {
       const manifestData = chrome.runtime.getManifest();
@@ -85,7 +85,7 @@ chrome.runtime.onMessageExternal.addListener(async function (
       request.operation == 'createUserContract' ||
       request.operation == 'invokeUserContract'
     ) {
-      await storageUtils.setTempOperation({ ...request, eventId: eventId });
+      await chainStorageUtils.setTempOperation({ ...request, eventId: eventId });
       // 每次开启新窗体，然后将存在的窗体删除
       chrome.windows.create(
         {
@@ -129,11 +129,11 @@ chrome.runtime.onConnect.addListener(function (port) {
   if (port.name === 'popup') {
     port.onDisconnect.addListener(async function () {
       const [login, lock] = await Promise.all([
-        storageUtils.getLogin(),
-        storageUtils.getLoginLock()
+        chainStorageUtils.getLogin(),
+        chainStorageUtils.getLoginLock()
       ]);
       if (login && !lock) {
-        storageUtils.setLoginLife();
+        chainStorageUtils.setLoginLife();
       }
       console.log('popup has been closed');
     });

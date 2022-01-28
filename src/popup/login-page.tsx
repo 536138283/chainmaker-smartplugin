@@ -2,7 +2,7 @@ import React, { useCallback } from 'react';
 import { Button, Form, Input } from 'tea-component';
 import { useNavigate } from 'react-router-dom';
 import { Controller, useForm } from 'react-hook-form';
-import storageUtils from '../utils/storage';
+import chainStorageUtils from '../utils/storage';
 import { ProductGuideLink } from '../utils/common';
 import { useChainStore } from './popup';
 
@@ -15,7 +15,7 @@ function LoginPage({ onLogged }: {
   const setInitialized = useChainStore(state => state.setInitialized);
 
   const onClick = useCallback(() => {
-    storageUtils.setLogin(getValues()['password']).then(() => {
+    chainStorageUtils.setLogin(getValues()['password']).then(() => {
       onLogged();
       setInitialized(false);
       navigate('/chains/new');

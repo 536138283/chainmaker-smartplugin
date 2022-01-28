@@ -4,7 +4,7 @@ import { Controller, useForm, useWatch } from 'react-hook-form';
 import formUtils, { Validator } from '../utils/form-utils';
 import { UploadFile } from '../utils/upload-file';
 import { useNavigate } from 'react-router-dom';
-import storageUtils from '../utils/storage';
+import chainStorageUtils from '../utils/storage';
 import { Account, AccountForm, Chain, ChainForm } from '../utils/interface';
 import { DetailPage } from '../utils/common';
 import { accountModeOptions, getChainConfig, pick, readNameFromCert, uploadCerts } from '../utils/utils';
@@ -43,7 +43,7 @@ function ChainNewPage() {
     const values = getValues() as (ChainForm & AccountForm);
     const [userSignKeyFile,
       userSignCrtFile,
-    ] = await storageUtils.uploadFiles([
+    ] = await chainStorageUtils.uploadFiles([
       values.userSignKeyFile,
       values.userSignCrtFile,
     ]);
@@ -72,14 +72,14 @@ function ChainNewPage() {
 
     chain.version = chainConfig.version;
     const [chains] = await Promise.all([
-      storageUtils.addChain(chain),
-      storageUtils.addChainAccount(chain.chainId, account),
+      chainStorageUtils.addChain(chain),
+      chainStorageUtils.addChainAccount(chain.chainId, account),
     ]);
     setChains(chains);
     // 自动选链
     if (chains.length === 1) {
       setSelectedChain(chains[0]);
-      storageUtils.setSelectedChain(chains[0]);
+      chainStorageUtils.setSelectedChain(chains[0]);
     }
     if (initialized) {
       navigate('/chains');

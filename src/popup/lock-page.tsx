@@ -2,7 +2,7 @@ import React, { useCallback } from 'react';
 import { Button, Form, Input, message } from 'tea-component';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Controller, useForm } from 'react-hook-form';
-import storageUtils from '../utils/storage';
+import chainStorageUtils from '../utils/storage';
 import md5 from 'md5';
 import { ProductGuideLink } from '../utils/common';
 
@@ -16,14 +16,14 @@ function LoginLockPage(props: {
   const tempOperationRes = location.state;
 
   const onClick = useCallback(async () => {
-    let realPass = await storageUtils.getLogin();
+    let realPass = await chainStorageUtils.getLogin();
     if (md5(getValues()['password']) !== realPass) {
       message.error({
         content: '密码错误',
       });
       return;
     }
-    storageUtils.removeLoginLock();
+    chainStorageUtils.removeLoginLock();
     props.onClocked();
     if (tempOperationRes) {
       return navigate('/signature', {
