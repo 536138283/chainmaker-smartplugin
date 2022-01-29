@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Button, Form, Input, Select, Switch } from 'tea-component';
+import { Button, Form, Input, message, Select, Switch } from 'tea-component';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import formUtils, { Validator } from '../utils/form-utils';
 import { UploadFile } from '../utils/upload-file';
@@ -58,38 +58,45 @@ function ChainNewPage() {
       nodeTLSCrtFile: null,
       version: null,
     };
-    if (chain.tlsEnable) {
-      const { crtFileName, keyFileName } = await uploadCerts(values.userTLSKeyFile, values.userTLSCrtFile);
-      chain.userTLSCrtFile = crtFileName;
-      chain.userTLSKeyFile = keyFileName;
-    }
-    const account: Account = {
-      userSignKeyFile,
-      userSignCrtFile,
-      crtName: await readNameFromCert(values.userSignCrtFile),
-      // 默认为证书文件名
-      name: values.userSignCrtFile.name,
-      orgId: values.orgId,
-    };
-    const chainConfig: { version: string } = await getChainConfig(chain, values.userSignKeyFile, values.userSignCrtFile, account.orgId);
+    try {
+      if (chain.tlsEnable) {
+        const { crtFileName, keyFileName } = await uploadCerts(values.userTLSKeyFile, values.userTLSCrtFile);
+        chain.userTLSCrtFile = crtFileName;
+        chain.userTLSKeyFile = keyFileName;
+      }
+      const account: Account = {
+        userSignKeyFile,
+        userSignCrtFile,
+        crtName: await readNameFromCert(values.userSignCrtFile),
+        // 默认为证书文件名
+        name: values.userSignCrtFile.name,
+        orgId: values.orgId,
+      };
+      const chainConfig: { version: string } = await getChainConfig(chain, values.userSignKeyFile, values.userSignCrtFile, account.orgId);
 
-    chain.version = chainConfig.version;
-    const [chains] = await Promise.all([
-      chainStorageUtils.addChain(chain),
-      chainStorageUtils.addChainAccount(chain.chainId, account),
-    ]);
-    setChains(chains);
-    // 自动选链
-    if (chains.length === 1) {
-      setSelectedChain(chains[0]);
-      chainStorageUtils.setSelectedChain(chains[0]);
-    }
-    setLoading(false);
-    if (initialized) {
-      navigate('/chains');
-    } else {
-      setInitialized(true);
-      navigate('/signature');
+      chain.version = chainConfig.version;
+      const [chains] = await Promise.all([
+        chainStorageUtils.addChain(chain),
+        chainStorageUtils.addChainAccount(chain.chainId, account),
+      ]);
+      setChains(chains);
+      // 自动选链
+      if (chains.length === 1) {
+        setSelectedChain(chains[0]);
+        chainStorageUtils.setSelectedChain(chains[0]);
+      }
+      setLoading(false);
+      if (initialized) {
+        navigate('/chains');
+      } else {
+        setInitialized(true);
+        navigate('/signature');
+      }
+    } catch (e) {
+      setLoading(false);
+      message.error({
+        content: '添加区块链网络失败',
+      });
     }
   }, [initialized]);
 

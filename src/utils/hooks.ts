@@ -18,12 +18,12 @@ export function useTxLogs(chainSelected: Chain['chainId']) {
   const [logs, setLogs] = useState<TxLog[]>([]);
   useEffect(() => {
     chainSelected && chainStorageUtils.getTxLogs(chainSelected).then(res => {
-      const map = new Array(30).fill(null).map((item, index) => ({
-        ...res[0],
-        txId: String(index),
-      }));
-      console.log('Class: useTxLogs, Function: map, Line 25, Param: ', map);
-      setLogs(map);
+      // const map = new Array(30).fill(null).map((item, index) => ({
+      //   ...res[0],
+      //   txId: String(index),
+      // }));
+      // console.log('Class: useTxLogs, Function: map, Line 25, Param: ', map);
+      setLogs(res);
     });
   }, [chainSelected]);
 
