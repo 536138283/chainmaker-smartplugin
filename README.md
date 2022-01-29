@@ -23,6 +23,8 @@ $ npm run watch
 $ docker run --name "smartplug-proxy" -p 9080:9080 -p 9081:9081 -d -v $(pwd)/deploy/nginx/conf.d/default.conf:/etc/nginx/nginx.conf:ro -v $(pwd)/deploy/nginx/log:/var/log/nginx -v $(pwd)/deploy/nginx/ssl:/var/www/ssl -v $(pwd)/deploy/nginx/njs:/etc/nginx/njs nginx
 $ docker rm -f smartplug-proxy
 
+# 挂载目录权限设置
+$ chmod -R 777 nginx/
 ```
 
 添加节点，test中提供测试节点数据，使用前可使用`telnet 192.168.1.108 16301`测试联通性
