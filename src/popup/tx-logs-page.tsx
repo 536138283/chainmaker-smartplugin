@@ -1,4 +1,4 @@
-import React, { memo } from 'react';
+import React, { CSSProperties, memo } from 'react';
 import { useTxLogs } from '../utils/hooks';
 import { Text } from 'tea-component';
 import { useChainStore } from './popup';
@@ -8,9 +8,9 @@ import { formatDate } from '../utils/utils';
 import { FixedSizeList } from 'react-window';
 import { TxLog } from '../utils/interface';
 
-const Row = (logs: TxLog[]) => memo(({ index }: { index: number }) => {
+const Row = (logs: TxLog[]) => memo(({ index, style }: { index: number; style: CSSProperties }) => {
   const item = logs[index];
-  return <div>
+  return <div key={index} style={style}>
     <div className={'txlogs-item'}>
       <div className={'flex meta-layout'}>
         <div className={'status'}>
@@ -38,8 +38,6 @@ const Row = (logs: TxLog[]) => memo(({ index }: { index: number }) => {
 function TxLogsPage() {
   const chainSelected = useChainStore(state => state.selectedChain);
   const logs = useTxLogs(chainSelected?.chainId);
-  console.log('Class: TxLogsPage, Function: TxLogsPage, Line 41, Param: logs', logs);
-
   return <><DetailPage title={'签名记录'} backUrl={'/signature'}>
     {
       logs.length === 0 ? <Status
