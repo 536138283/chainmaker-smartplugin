@@ -25,6 +25,7 @@
     "react-window": "^1.8.6",
     "tea-component": "^2.7.3",
     "uuid": "^3.4.0",
+    "webpack-extension-reloader": "^1.1.4",
     "zustand": "^3.6.9"
   },
   "devDependencies": {
