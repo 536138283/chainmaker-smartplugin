@@ -5,6 +5,10 @@ const ExtensionReloader = require('webpack-extension-reloader');
 module.exports = merge(common, {
   mode: "development",
   devtool: "inline-source-map",
+  watch: true,
+  watchOptions: {
+    ignored: [new RegExp("node_modules")],
+  },
   plugins: [new ExtensionReloader({
     port: 9090,
     reloadPage: true,
