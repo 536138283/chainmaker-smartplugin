@@ -42,7 +42,7 @@ function LoginLockPage(props: {
   });
 
   return <div className={'login lock'}>
-    <img className={'login-img'} src={'./logo.png'} alt={''}/>
+    <img className={'login-img'} src={'./img/logo.png'} alt={''}/>
     <div className={'tip'}>欢迎使用ChainMaker SmartPlugin</div>
     <Form layout={'vertical'} className={'pt-8n'}>
       <Controller control={control}

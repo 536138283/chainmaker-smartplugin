@@ -63,7 +63,7 @@ function SignaturePage() {
   }, [location.state]);
 
   return <div className={'login signature'}>
-    <img className={'login-img'} src={'./logo.png'} alt={''}/>
+    <img className={'login-img'} src={'./img/logo.png'} alt={''}/>
     <Form layout={'vertical'} className={'mt-4n'}>
       <Form.Item
         label="待上链信息">
