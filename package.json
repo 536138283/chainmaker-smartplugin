@@ -2,7 +2,7 @@
   "name": "chainmaker",
   "version": "0.0.1",
   "description": "长安链钱包插件，支持链版本2.0及以上",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "author": "Alan He",
   "scripts": {
     "build": "webpack --config webpack.prod.js",
