@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button, Form, Input, Select } from 'tea-component';
 import { Controller, useForm, useWatch } from 'react-hook-form';
-import formUtils from '../utils/form-utils';
 import { useAccounts } from '../utils/hooks';
 import { ProductGuideLink, SignatureConfirmModal } from '../utils/common';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -16,7 +15,7 @@ function SignaturePage() {
   const {
     control,
     setValue,
-    formState: { isValidating, isSubmitted, isValid },
+    formState: { isValid },
   } = useForm({
     mode: 'onBlur',
   });

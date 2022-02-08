@@ -106,12 +106,10 @@ function CustomRoutes() {
         });
       }
     };
-    checkFn();
-
     Promise.all([chainStorageUtils.getChains(), chainStorageUtils.getSelectedChain()]).then(([chains, selectedChain]) => {
       setSelectedChain(selectedChain as Chain);
       setChains(chains as Chain[]);
-    });
+    }).then(checkFn);
 
   }, []);
 
