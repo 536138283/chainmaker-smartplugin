@@ -1,6 +1,6 @@
 # ChainMaker SmartPlugin
 
-> ChainMaker钱包插件，插件支持的是底链V2.1版本，也就是2.x以上的
+> ChainMaker钱包插件，插件支持的是底链V2.1版本即是2.x以上
 
 ## 项目介绍
 
@@ -19,6 +19,29 @@ $ npm install
 # 构建打包插件
 $ npm run watch
 
+```
+
+添加节点，test中提供测试节点数据，使用前可使用`telnet 192.168.1.108 16301`测试联通性
+
+## 插件使用
+> 考虑到国内大多数受众，目前采用未封装版即开发版进行发布，用户需要下载插件压缩包，进行解压安装。
+
+### 开发版安装步骤
+
+1. Chrome插件`chrome://extensions/`-开发者模式打开
+   ![](./deploy/doc/screenshot1.png)
+   ![](./deploy/doc/screenshot2.jpeg)
+2. 加载插件文件夹`/dist`
+   ![](./deploy/doc/screenshot3.jpeg)
+   ![](./deploy/doc/screenshot4.jpeg)
+
+### 代理使用
+由于当前技术限制，插件钱包为了正常使用，会需要借助代理服务，目前插件内置了一套代理服务，如果想要更换，可以自行启动部署一套代理服务。
+
+代理服务部署如下
+
+```shell
+
 # 启动代理服务，Nginx推荐最新版本，最低版本要求1.14.0
 $ docker run --name "smartplug-proxy" -p 9080:9080 -p 9081:9081 -d -v $(pwd)/deploy/nginx/conf.d/default.conf:/etc/nginx/nginx.conf:ro -v $(pwd)/deploy/nginx/log:/var/log/nginx -v $(pwd)/deploy/nginx/ssl:/var/www/ssl -v $(pwd)/deploy/nginx/njs:/etc/nginx/njs nginx
 $ docker rm -f smartplug-proxy
@@ -26,19 +49,6 @@ $ docker rm -f smartplug-proxy
 # 挂载目录权限设置
 $ chmod -R 777 nginx/
 ```
-
-添加节点，test中提供测试节点数据，使用前可使用`telnet 192.168.1.108 16301`测试联通性
-
-## 插件使用
-
-### 插件开发版安装
-
-1. 浏览器开发者模式打开
-   ![](./deploy/doc/screenshot1.png)
-   ![](./deploy/doc/screenshot2.jpeg)
-2. 加载插件文件夹`/dist`
-   ![](./deploy/doc/screenshot3.jpeg)
-   ![](./deploy/doc/screenshot4.jpeg)
 
 ## 可行性介绍
 
