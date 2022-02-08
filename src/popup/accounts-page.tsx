@@ -1,3 +1,10 @@
+/*
+ *
+ *  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
+ *  SPDX-License-Identifier: Apache-2.0
+ *
+ */
+
 import { useNavigate } from 'react-router-dom';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Account } from '../utils/interface';

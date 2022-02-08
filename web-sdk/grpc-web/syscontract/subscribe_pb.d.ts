@@ -1,3 +1,10 @@
+/*
+ *
+ *  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
+ *  SPDX-License-Identifier: Apache-2.0
+ *
+ */
+
 import * as jspb from 'google-protobuf'
 
 
@@ -15,7 +22,7 @@ export namespace SubscribeBlock {
   export type AsObject = {
   }
 
-  export enum Parameter { 
+  export enum Parameter {
     START_BLOCK = 0,
     END_BLOCK = 1,
     WITH_RWSET = 2,
@@ -36,7 +43,7 @@ export namespace SubscribeTx {
   export type AsObject = {
   }
 
-  export enum Parameter { 
+  export enum Parameter {
     START_BLOCK = 0,
     END_BLOCK = 1,
     CONTRACT_NAME = 2,
@@ -57,13 +64,13 @@ export namespace SubscribeContractEvent {
   export type AsObject = {
   }
 
-  export enum Parameter { 
+  export enum Parameter {
     TOPIC = 0,
     CONTRACT_NAME = 1,
   }
 }
 
-export enum SubscribeFunction { 
+export enum SubscribeFunction {
   SUBSCRIBE_BLOCK = 0,
   SUBSCRIBE_TX = 1,
   SUBSCRIBE_CONTRACT_EVENT = 2,

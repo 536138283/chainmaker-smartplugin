@@ -1,3 +1,10 @@
+/*
+ *
+ *  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
+ *  SPDX-License-Identifier: Apache-2.0
+ *
+ */
+
 import * as jspb from 'google-protobuf'
 
 import * as common_transaction_pb from '../common/transaction_pb';
@@ -61,7 +68,7 @@ export namespace TxBatch {
   }
 }
 
-export enum SignalType { 
+export enum SignalType {
   NO_EVENT = 0,
   TRANSACTION_INCOME = 1,
   BLOCK_PROPOSE = 2,

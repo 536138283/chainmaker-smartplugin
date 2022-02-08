@@ -1,3 +1,10 @@
+/*
+ *
+ *  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
+ *  SPDX-License-Identifier: Apache-2.0
+ *
+ */
+
 import * as jspb from 'google-protobuf'
 
 import * as common_block_pb from '../common/block_pb';
@@ -75,7 +82,7 @@ export namespace BlockWithRWSet {
   }
 }
 
-export enum DbType { 
+export enum DbType {
   INVALID_DB = 0,
   BLOCK_DB = 1,
   BLOCK_INDEX_DB = 2,

@@ -1,3 +1,10 @@
+/*
+ *
+ *  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
+ *  SPDX-License-Identifier: Apache-2.0
+ *
+ */
+
 import * as jspb from 'google-protobuf'
 
 
@@ -20,7 +27,7 @@ export namespace CrossState {
   }
 }
 
-export enum CrossTransactionFunction { 
+export enum CrossTransactionFunction {
   EXECUTE = 0,
   COMMIT = 1,
   ROLLBACK = 2,
@@ -29,7 +36,7 @@ export enum CrossTransactionFunction {
   READ_PROOF = 5,
   ARBITRATE = 6,
 }
-export enum CrossTxState { 
+export enum CrossTxState {
   NON_EXIST = 0,
   INIT = 1,
   EXECUTE_OK = 2,
@@ -39,7 +46,7 @@ export enum CrossTxState {
   ROLLBACK_OK = 6,
   ROLLBACK_FAIL = 7,
 }
-export enum CrossArbitrateCmd { 
+export enum CrossArbitrateCmd {
   AUTO_CMD = 0,
   EXECUTE_CMD = 1,
   COMMIT_CMD = 2,

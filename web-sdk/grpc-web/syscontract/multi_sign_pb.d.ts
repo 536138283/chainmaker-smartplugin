@@ -1,3 +1,10 @@
+/*
+ *
+ *  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
+ *  SPDX-License-Identifier: Apache-2.0
+ *
+ */
+
 import * as jspb from 'google-protobuf'
 
 import * as common_request_pb from '../common/request_pb';
@@ -78,7 +85,7 @@ export namespace MultiReq {
   export type AsObject = {
   }
 
-  export enum Parameter { 
+  export enum Parameter {
     SYS_CONTRACT_NAME = 0,
     SYS_METHOD = 1,
   }
@@ -97,7 +104,7 @@ export namespace MultiVote {
   export type AsObject = {
   }
 
-  export enum Parameter { 
+  export enum Parameter {
     VOTE_INFO = 0,
     TX_ID = 1,
   }
@@ -116,27 +123,27 @@ export namespace MultiQuery {
   export type AsObject = {
   }
 
-  export enum Parameter { 
+  export enum Parameter {
     TX_ID = 0,
   }
 }
 
-export enum MultiSignFunction { 
+export enum MultiSignFunction {
   REQ = 0,
   VOTE = 1,
   QUERY = 2,
 }
-export enum VoteStatus { 
+export enum VoteStatus {
   AGREE = 0,
   REJECT = 1,
 }
-export enum MultiSignStatus { 
+export enum MultiSignStatus {
   PROCESSING = 0,
   ADOPTED = 1,
   REFUSED = 2,
   FAILED = 3,
 }
-export enum ContractStatus { 
+export enum ContractStatus {
   NORMAL = 0,
   FROZEN = 1,
   REVOKED = 2,

@@ -1,3 +1,10 @@
+/*
+ *
+ *  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
+ *  SPDX-License-Identifier: Apache-2.0
+ *
+ */
+
 import * as jspb from 'google-protobuf'
 
 import * as common_block_pb from '../../common/block_pb';
@@ -397,7 +404,7 @@ export namespace ConsensusPayload {
     blockFetchRespMsg?: BlockFetchRespMsg.AsObject,
   }
 
-  export enum DataCase { 
+  export enum DataCase {
     DATA_NOT_SET = 0,
     PROPOSAL_MSG = 2,
     VOTE_MSG = 3,
@@ -488,18 +495,18 @@ export namespace WalEntry {
   }
 }
 
-export enum BlockFetchStatus { 
+export enum BlockFetchStatus {
   SUCCEEDED = 0,
   NOT_ENOUGH_BLOCKS = 1,
 }
-export enum ConsStateType { 
+export enum ConsStateType {
   NEW_HEIGHT = 0,
   NEW_LEVEL = 1,
   PROPOSE = 2,
   VOTE = 3,
   PACEMAKER = 4,
 }
-export enum MessageType { 
+export enum MessageType {
   PROPOSAL_MESSAGE = 0,
   VOTE_MESSAGE = 1,
   BLOCK_FETCH_MESSAGE = 2,

@@ -1,3 +1,10 @@
+/*
+ *
+ *  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
+ *  SPDX-License-Identifier: Apache-2.0
+ *
+ */
+
 import { default as localforage } from 'localforage';
 import { Account, Chain, Setting, TxLog } from './interface';
 import { v4 as uuidv4 } from 'uuid';

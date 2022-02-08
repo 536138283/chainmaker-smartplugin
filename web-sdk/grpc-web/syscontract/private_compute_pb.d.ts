@@ -1,3 +1,10 @@
+/*
+ *
+ *  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
+ *  SPDX-License-Identifier: Apache-2.0
+ *
+ */
+
 import * as jspb from 'google-protobuf'
 
 
@@ -222,7 +229,7 @@ export namespace SignInfo {
   }
 }
 
-export enum PrivateComputeFunction { 
+export enum PrivateComputeFunction {
   GET_CONTRACT = 0,
   GET_DATA = 1,
   SAVE_CA_CERT = 2,

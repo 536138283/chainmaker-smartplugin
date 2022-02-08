@@ -1,3 +1,10 @@
+/*
+ *
+ *  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
+ *  SPDX-License-Identifier: Apache-2.0
+ *
+ */
+
 import React, { useCallback, useEffect, useRef } from 'react';
 import { ConfirmModal, DetailPage } from '../utils/common';
 import { Button, Form, Input } from 'tea-component';

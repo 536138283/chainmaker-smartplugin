@@ -1,3 +1,10 @@
+/*
+ *
+ *  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
+ *  SPDX-License-Identifier: Apache-2.0
+ *
+ */
+
 import * as jspb from 'google-protobuf'
 
 import * as common_block_pb from '../../common/block_pb';
@@ -428,17 +435,17 @@ export namespace WalEntry {
   }
 }
 
-export enum TBFTMsgType { 
+export enum TBFTMsgType {
   MSG_PROPOSE = 0,
   MSG_PREVOTE = 1,
   MSG_PRECOMMIT = 2,
   MSG_STATE = 3,
 }
-export enum VoteType { 
+export enum VoteType {
   VOTE_PREVOTE = 0,
   VOTE_PRECOMMIT = 1,
 }
-export enum Step { 
+export enum Step {
   NEW_HEIGHT = 0,
   NEW_ROUND = 1,
   PROPOSE = 2,
@@ -448,7 +455,7 @@ export enum Step {
   PRECOMMIT_WAIT = 6,
   COMMIT = 7,
 }
-export enum WalEntryType { 
+export enum WalEntryType {
   TIMEOUT_ENTRY = 0,
   PROPOSAL_ENTRY = 1,
   VOTE_ENTRY = 2,

@@ -1,3 +1,10 @@
+/*
+ *
+ *  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
+ *  SPDX-License-Identifier: Apache-2.0
+ *
+ */
+
 import { useEffect, useState } from 'react';
 import { Account, Chain, TxLog } from './interface';
 import chainStorageUtils from './storage';

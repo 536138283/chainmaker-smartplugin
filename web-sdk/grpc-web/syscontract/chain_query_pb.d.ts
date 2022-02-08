@@ -1,8 +1,15 @@
+/*
+ *
+ *  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
+ *  SPDX-License-Identifier: Apache-2.0
+ *
+ */
+
 import * as jspb from 'google-protobuf'
 
 
 
-export enum ChainQueryFunction { 
+export enum ChainQueryFunction {
   GET_BLOCK_BY_TX_ID = 0,
   GET_TX_BY_TX_ID = 1,
   GET_BLOCK_BY_HEIGHT = 2,

@@ -1,3 +1,10 @@
+/*
+ *
+ *  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
+ *  SPDX-License-Identifier: Apache-2.0
+ *
+ */
+
 import * as jspb from 'google-protobuf'
 
 import * as common_block_pb from '../common/block_pb';
@@ -35,7 +42,7 @@ export namespace VerifyResult {
     txsRwSetMap: Array<[string, common_rwset_pb.TxRWSet.AsObject]>,
   }
 
-  export enum Code { 
+  export enum Code {
     SUCCESS = 0,
     FAIL = 1,
   }
@@ -221,7 +228,7 @@ export namespace GovernanceContract {
   }
 }
 
-export enum ConsensusType { 
+export enum ConsensusType {
   SOLO = 0,
   TBFT = 1,
   MBFT = 2,

@@ -1,3 +1,10 @@
+#
+# /*
+#  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
+#  SPDX-License-Identifier: Apache-2.0
+#  */
+#
+
 # 拉取指定版本的PB文件，生成grpc-web代码
 
 git clone git@git.code.tencent.com:ChainMaker/pb.git chainmaker-pb-files

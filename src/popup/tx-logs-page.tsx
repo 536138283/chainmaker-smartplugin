@@ -1,3 +1,10 @@
+/*
+ *
+ *  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
+ *  SPDX-License-Identifier: Apache-2.0
+ *
+ */
+
 import React, { CSSProperties, memo } from 'react';
 import { useTxLogs } from '../utils/hooks';
 import { Text } from 'tea-component';

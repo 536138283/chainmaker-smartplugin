@@ -1,3 +1,10 @@
+/*
+ *
+ *  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
+ *  SPDX-License-Identifier: Apache-2.0
+ *
+ */
+
 import React, { useCallback } from 'react';
 import { Button, Form, Input, message } from 'tea-component';
 import { useLocation, useNavigate } from 'react-router-dom';

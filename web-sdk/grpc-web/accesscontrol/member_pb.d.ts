@@ -1,3 +1,10 @@
+/*
+ *
+ *  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
+ *  SPDX-License-Identifier: Apache-2.0
+ *
+ */
+
 import * as jspb from 'google-protobuf'
 
 
@@ -102,18 +109,18 @@ export namespace PKInfo {
   }
 }
 
-export enum MemberType { 
+export enum MemberType {
   CERT = 0,
   CERT_HASH = 1,
   PUBLIC_KEY = 2,
   DID = 3,
 }
-export enum MemberStatus { 
+export enum MemberStatus {
   NORMAL = 0,
   INVALID = 1,
   REVOKED = 2,
   FROZEN = 3,
 }
-export enum VerifyType { 
+export enum VerifyType {
   CRL = 0,
 }

@@ -1,3 +1,10 @@
+/*
+ *
+ *  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
+ *  SPDX-License-Identifier: Apache-2.0
+ *
+ */
+
 import React, { useCallback, useEffect, useState } from 'react';
 import { Button, Form, Input, message, Select, Switch } from 'tea-component';
 import { Controller, useForm, useWatch } from 'react-hook-form';

@@ -1,8 +1,15 @@
+/*
+ *
+ *  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
+ *  SPDX-License-Identifier: Apache-2.0
+ *
+ */
+
 import * as jspb from 'google-protobuf'
 
 
 
-export enum DPoSERC20Function { 
+export enum DPoSERC20Function {
   GET_OWNER = 0,
   GET_DECIMALS = 1,
   TRANSFER = 2,
