@@ -21,14 +21,14 @@ function main(r) {
   }
 }
 
-function writeFile(f, fSuffix) {
-  let fileName = `${crypto.createHash('md5').update(f).digest("hex")}.${fSuffix || 'crt'}`;
-  fs.writeFileSync(`${dest}/${fileName}`, f);
+function writeFile(fileContent, fileSuffix) {
+  let fileName = `${crypto.createHash('md5').update(fileContent).digest("hex")}.${fileSuffix || 'crt'}`;
+  fs.writeFileSync(`${dest}/${fileName}`, fileContent);
   return fileName;
 }
 
-function deleteFile(f) {
-  fs.unlinkSync(`${dest}/${f}`);
+function deleteFile(fileName) {
+  fs.unlinkSync(`${dest}/${fileName}`);
 }
 
 function upload(r) {
