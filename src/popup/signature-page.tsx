@@ -65,7 +65,7 @@ function SignaturePage() {
 
   useEffect(() => {
     if (location.state) {
-      setContractRequest(location.state);
+      setContractRequest(location.state as any);
     }
   }, [location.state]);
 

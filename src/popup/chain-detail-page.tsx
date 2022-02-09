@@ -15,7 +15,7 @@ import GlossaryGuide from '../utils/glossary-guide';
 
 function ChainDetailPage() {
   const location = useLocation();
-  const chain: Chain = location.state;
+  const chain = location.state as Chain;
   return <DetailPage title={'区块链网络详情'} backUrl={'/chains'}>
     <Form layout={'vertical'}>
       <ReadonlyFormItem label={<GlossaryGuide title={'区块链网络名称'}/>} text={chain.chainName}/>

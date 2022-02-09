@@ -21,7 +21,7 @@ import GlossaryGuide from '../utils/glossary-guide';
 function AccountNewPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const chain: Chain = location.state;
+  const chain = location.state as Chain;
   const accounts = useAccounts(chain.chainId);
 
   const {
