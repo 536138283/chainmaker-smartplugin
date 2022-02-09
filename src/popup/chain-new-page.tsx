@@ -16,6 +16,7 @@ import { Account, AccountForm, Chain, ChainForm } from '../utils/interface';
 import { DetailPage } from '../utils/common';
 import { accountModeOptions, getChainConfig, pick, readNameFromCert, uploadCerts } from '../utils/utils';
 import { useChainStore } from './popup';
+import GlossaryGuide from '../utils/glossary-guide';
 
 function ChainNewPage() {
   const {
@@ -134,7 +135,7 @@ function ChainNewPage() {
               isValidating,
               isSubmitted,
             })}
-            label="区块链ID"
+            label={<GlossaryGuide title={'区块链ID'}/>}
             message={fieldState.error?.message}
           >
             <Input
@@ -158,7 +159,7 @@ function ChainNewPage() {
               isSubmitted,
             })}
             message={fieldState.error?.message}
-            label="区块链网络名称"
+            label={<GlossaryGuide title={'区块链网络名称'}/>}
           >
             <Input
               size={'full'}
@@ -181,7 +182,7 @@ function ChainNewPage() {
               isSubmitted,
             })}
             message={fieldState.error?.message}
-            label="节点IP和端口"
+            label={<GlossaryGuide title={'节点IP和端口'}/>}
           >
             <Input
               size={'full'}
@@ -230,7 +231,7 @@ function ChainNewPage() {
             isSubmitted,
           })}
           message={fieldState.error?.message}
-          label="用户所在组织ID"
+          label={<GlossaryGuide title={'用户所在组织ID'}/>}
         >
           <Input
             size={'full'}

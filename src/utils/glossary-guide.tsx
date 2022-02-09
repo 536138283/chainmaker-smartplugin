@@ -1,0 +1,38 @@
+/*
+ *
+ *  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
+ *  SPDX-License-Identifier: Apache-2.0
+ *
+ */
+import React from 'react';
+import { Bubble, Icon, Text } from 'tea-component';
+
+const GLOSSARY_INFO: { [index: string]: string } = {
+  登录密码: '该密码用于对上链交易进行二次确认，以及解锁插件。本插件完全去中心化，平台不保存任何用户信息，故请妥善保存密码，若密码遗忘了，无法找回，只能重置插件。',
+  区块链网络名称:
+    '该名称是区块链id在插件内的备注名，请任意取方便记忆的名字即可。',
+  区块链ID: '区块链ID用于标识链的唯一身份，不可重复。',
+  节点IP和端口: '请填写用于订阅该链的节点所在的ip和端口，请确保网络通畅。',
+  用户所在组织ID: '请正确填写所要订阅的链的组织id，并确保下方上传的用户证书和节点证书属于该组织。',
+  待上链信息: '待上链信息由Dapp传递给web插件，请检查是否有误，若有问题，可从Dapp重新发起上链。',
+  选择账户: '此处选择将由哪个链账户发起上链交易，如需选择其他账户，可在链账户管理处添加。',
+  交易密码: '交易密码即为插件的登录密码。',
+  账户名称:
+    '该名称是该链账户在插件内的备注名，请任意取方便记忆的名字即可。',
+};
+
+/**
+ * 对于系统中的名词增加解释提示
+ */
+const GlossaryGuide = ({ title }: { title: string }) => (
+  <>
+    <Text className={'tea-mr-1n'}>{title}</Text>
+    {GLOSSARY_INFO[title] && (
+      <Bubble content={GLOSSARY_INFO[title]}>
+        <Icon type="info"/>
+      </Bubble>
+    )}
+  </>
+);
+
+export default GlossaryGuide;

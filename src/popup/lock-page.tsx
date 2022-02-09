@@ -12,6 +12,7 @@ import { Controller, useForm } from 'react-hook-form';
 import chainStorageUtils from '../utils/storage';
 import md5 from 'md5';
 import { ProductGuideLink } from '../utils/common';
+import GlossaryGuide from '../utils/glossary-guide';
 
 const { Password } = Input;
 
@@ -63,7 +64,7 @@ function LoginLockPage(props: {
                   }}
                   name="password"
                   render={({ field, fieldState }) =>
-                    <Form.Item label={'登录密码'} message={fieldState.error?.message}>
+                    <Form.Item label={<GlossaryGuide title={'登录密码'}/>} message={fieldState.error?.message}>
                       <Password rules={false} onPressEnter={onClick} size={'l'}
                                 {...field}/>
                     </Form.Item>

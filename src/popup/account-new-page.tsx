@@ -16,6 +16,7 @@ import chainStorageUtils from '../utils/storage';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { readNameFromCert } from '../utils/utils';
 import { useAccounts } from '../utils/hooks';
+import GlossaryGuide from '../utils/glossary-guide';
 
 function AccountNewPage() {
   const navigate = useNavigate();
@@ -77,7 +78,7 @@ function AccountNewPage() {
               isValidating,
               isSubmitted,
             })}
-            label="账户名称">
+            label={<GlossaryGuide title={'账户名称'}/>}>
             <Input
               size={'full'}
               {...field}

@@ -13,6 +13,7 @@ import { Controller, useForm } from 'react-hook-form';
 import md5 from 'md5';
 import { useChainStore } from '../popup/popup';
 import { Status } from 'tea-component/es';
+import GlossaryGuide from './glossary-guide';
 
 type Page = {
   children: React.ReactNode;
@@ -259,7 +260,7 @@ export const SignatureConfirmModalContainer = ({}, ref) => {
                   }}
                   name="password"
                   render={({ field, fieldState }) =>
-                    <Form.Item label={'交易密码'} message={fieldState.error?.message}>
+                    <Form.Item label={<GlossaryGuide title={'交易密码'}/>} message={fieldState.error?.message}>
                       <Input type={'password'} size={'full'} {...field}/>
                     </Form.Item>
                   }/>

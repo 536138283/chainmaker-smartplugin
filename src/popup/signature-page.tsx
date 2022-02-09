@@ -14,6 +14,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { CreateUserContractRequest, ExtensionResponse, InvokeUserContractRequest } from '../event-page';
 import { createContract, invokeContract } from '../utils/utils';
 import { useChainStore } from './popup';
+import GlossaryGuide from '../utils/glossary-guide';
 
 function SignaturePage() {
   const location = useLocation();
@@ -72,7 +73,7 @@ function SignaturePage() {
     <img className={'login-img'} src={'./img/logo.png'} alt={''}/>
     <Form layout={'vertical'} className={'mt-4n'}>
       <Form.Item
-        label="待上链信息">
+        label={<GlossaryGuide title={'待上链信息'}/>}>
         <Input
           size={'full'}
           readOnly
@@ -88,7 +89,7 @@ function SignaturePage() {
         name="accountId"
         render={({ field }) => (
           <Form.Item
-            label="选择账户">
+            label={<GlossaryGuide title={'选择账户'}/>}>
             <Select
               size={'full'}
               appearance="button"
