@@ -118,10 +118,7 @@ chrome.runtime.onMessageExternal.addListener(async function (
             operation: request.operation,
             data: {
               status: 'info',
-              detail:
-                request.operation === 'createUserContract'
-                  ? '创建合约开始，请选择网络/账户'
-                  : '部署合约开始，请选择网络/账户',
+              detail: '插件已唤起，请选择网络/账户',
               timestamp: getNowSeconds(),
             },
             eventId,
