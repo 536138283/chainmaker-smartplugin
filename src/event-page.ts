@@ -118,7 +118,7 @@ chrome.runtime.onMessageExternal.addListener(async function (
             operation: request.operation,
             data: {
               status: 'info',
-              detail: '插件已唤起，请选择网络/账户',
+              detail: '插件已唤起，请在插件上选择网络/账户发起上链请求',
               timestamp: getNowSeconds(),
             },
             eventId,
