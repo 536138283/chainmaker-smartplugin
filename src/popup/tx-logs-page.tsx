@@ -54,7 +54,7 @@ function TxLogsPage() {
         />
         : <FixedSizeList height={430}
                          itemCount={logs.length}
-                         itemSize={100}
+                         itemSize={132}
                          width={'100%'}
                          className={'txlogs-vtable'}>
           {
