@@ -48,11 +48,11 @@ export interface Chain {
    * @description 链版本
    */
   version: string;
-}
 
-export interface ChainFile {
-  filename: string;
-  file: string;
+  /**
+   * 记录TLS证书托管代理所在服务地址
+   */
+  proxyURL?: string;
 }
 
 export type Account = {
@@ -139,7 +139,7 @@ export interface TxLog {
 /**
  * @description 插件设置
  */
-export interface Setting {
+export interface PluginSetting {
   proxyHostname: string;
   proxyHostnameTls: string;
   /**

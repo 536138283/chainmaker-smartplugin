@@ -10,7 +10,7 @@ import { ConfirmModal, DetailPage } from '../utils/common';
 import { Button, Form, Input } from 'tea-component';
 import { Controller, useForm } from 'react-hook-form';
 import formUtils, { getHostName, Validator } from '../utils/form-utils';
-import { Setting } from '../utils/interface';
+import { PluginSetting } from '../utils/interface';
 import chainStorageUtils from '../utils/storage';
 import { InputNumber, message } from 'tea-component/es';
 import { useNavigate } from 'react-router-dom';
@@ -33,7 +33,7 @@ function SettingPage(props: {
   const resetStore = useChainStore(state => state.reset);
 
   const handleClick = useCallback(async () => {
-    const values = getValues() as Setting;
+    const values = getValues() as PluginSetting;
     const updateValues = {
       ...values,
       proxyHostname: getHostName(values.proxyHostname),

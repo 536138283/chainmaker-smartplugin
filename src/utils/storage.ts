@@ -6,7 +6,7 @@
  */
 
 import { default as localforage } from 'localforage';
-import { Account, Chain, Setting, TxLog } from './interface';
+import { Account, Chain, PluginSetting, TxLog } from './interface';
 import { v4 as uuidv4 } from 'uuid';
 import { CreateUserContractRequest, ExtensionResponse, InvokeUserContractRequest } from '../event-page';
 import md5 from 'md5';
@@ -37,7 +37,7 @@ const settingStore = localforage.createInstance({
 /**
  * 默认配置
  */
-export const initSettingValues: Setting = {
+export const initSettingValues: PluginSetting = {
   proxyHostname: 'http://192.168.1.108:9080',
   proxyHostnameTls: 'http://192.168.1.108:9081',
   /**
@@ -261,8 +261,8 @@ export default class chainStorageUtils {
     return (await chainStorageUtils.getData(`active_tab_id`)) as number;
   }
 
-  static async getSetting(): Promise<Setting> {
-    let setting = await chainStorageUtils.getData<Setting>('setting');
+  static async getSetting(): Promise<PluginSetting> {
+    let setting = await chainStorageUtils.getData<PluginSetting>('setting');
     if (setting === null) {
       await chainStorageUtils.setSetting(initSettingValues);
       return initSettingValues;
@@ -270,7 +270,7 @@ export default class chainStorageUtils {
     return setting;
   };
 
-  static async setSetting(setting: Setting) {
+  static async setSetting(setting: PluginSetting) {
     return await chainStorageUtils.setData('setting', setting, false);
   };
 

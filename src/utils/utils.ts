@@ -101,6 +101,16 @@ type CreateUserContractResponse = {
   txId: string;
 };
 
+export async function preCheckForSignature(chain: Chain) {
+  if (chain.tlsEnable && chain.proxyURL && chain.proxyURL !== (await chainStorageUtils.getSetting()).proxyHostnameTls) {
+    message.error({
+      content: 'TLS证书托管代理与当前代理地址TLS不一致，请重新添加该网络',
+    });
+    return false;
+  }
+  return true;
+}
+
 /**
  * @description 发起创建合约
  */
@@ -118,6 +128,8 @@ export async function createContract(chainId: Chain['chainId'],
   });
   let { chain, chainClient } = await initChainSdkFromStorage(chainId, account);
   const userContractFile = await chainStorageUtils.getUploadFile(userContract.contractFile);
+
+
   try {
     const result = await chainClient.userContractMgr.createUserContract({
       ...userContract,
@@ -149,8 +161,6 @@ export async function createContract(chainId: Chain['chainId'],
       eventId,
     });
   } catch (e) {
-    console.log('Class: createContract, Function: createContract, Line 153, Param: e', e);
-
     message.error({
       content: '创建合约失败',
     });

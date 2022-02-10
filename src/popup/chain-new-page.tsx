@@ -12,7 +12,7 @@ import formUtils, { Validator } from '../utils/form-utils';
 import { UploadFile } from '../utils/upload-file';
 import { useNavigate } from 'react-router-dom';
 import chainStorageUtils from '../utils/storage';
-import { Account, AccountForm, Chain, ChainForm } from '../utils/interface';
+import { Account, AccountForm, Chain, ChainForm, PluginSetting } from '../utils/interface';
 import { DetailPage } from '../utils/common';
 import { accountModeOptions, getChainConfig, pick, readNameFromCert, uploadCerts } from '../utils/utils';
 import { useChainStore } from './popup';
@@ -39,6 +39,7 @@ function ChainNewPage() {
   const setSelectedChain = useChainStore(state => state.setSelectedChain);
   const initialized = useChainStore(state => state.initialized);
   const setInitialized = useChainStore(state => state.setInitialized);
+  const [pluginSetting, setPluginSetting] = useState<PluginSetting>();
 
   const tlsEnable: ChainForm['tlsEnable'] = useWatch({ name: 'tlsEnable', control });
   const accountMode: ChainForm['accountMode'] = useWatch({ name: 'accountMode', control });
@@ -48,6 +49,13 @@ function ChainNewPage() {
   }, []);
 
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    chainStorageUtils.getSetting().then(res => {
+      setPluginSetting(res);
+    });
+  }, []);
+
 
   const handleClick = useCallback(async () => {
     setLoading(true);
@@ -71,6 +79,7 @@ function ChainNewPage() {
         const { crtFileName, keyFileName } = await uploadCerts(values.userTLSKeyFile, values.userTLSCrtFile);
         chain.userTLSCrtFile = crtFileName;
         chain.userTLSKeyFile = keyFileName;
+        chain.proxyURL = pluginSetting.proxyHostnameTls;
       }
       const account: Account = {
         userSignKeyFile,
@@ -106,7 +115,7 @@ function ChainNewPage() {
         content: '添加区块链网络失败',
       });
     }
-  }, [initialized]);
+  }, [initialized, pluginSetting]);
 
   useEffect(() => {
     trigger(['userTLSKeyFile', 'userTLSCrtFile', 'hostName']);

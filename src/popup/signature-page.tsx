@@ -12,7 +12,7 @@ import { useAccounts } from '../utils/hooks';
 import { ProductGuideLink, SignatureConfirmModal } from '../utils/common';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { CreateUserContractRequest, ExtensionResponse, InvokeUserContractRequest } from '../event-page';
-import { createContract, invokeContract } from '../utils/utils';
+import { createContract, invokeContract, preCheckForSignature } from '../utils/utils';
 import { useChainStore } from './popup';
 import GlossaryGuide from '../utils/glossary-guide';
 
@@ -46,6 +46,10 @@ function SignaturePage() {
     signatureConfirmRef.current.show({
       confirm: async () => {
         try {
+          if (!await preCheckForSignature(selectedChain)) {
+            debugger;
+            return;
+          }
           if (contractRequest.operation === 'createUserContract') {
             await createContract(selectedChain.chainId,
               accounts[+selectedAccountId], contractRequest.body, contractRequest.eventId);
