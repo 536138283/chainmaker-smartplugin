@@ -84,11 +84,15 @@ export function ChainPage({ ...props }: Page) {
     close();
   }, []);
 
+  const goSignature = useCallback(() => {
+    navigate('/signature');
+  }, []);
+
   const handleChainChange = useCallback((chainId: string) => {
     const chain = chains.find(item => item.chainId === chainId);
     chainStorageUtils.setSelectedChain(chain);
     setSelectedChain(chain);
-    navigate('/signature');
+    goSignature();
   }, [chains]);
 
   if (!props.isLoggedIn) {
@@ -101,7 +105,7 @@ export function ChainPage({ ...props }: Page) {
   return <>
     <div className={`toolbar no-border`}>
       <div>
-        <img src={'/icon48.png'} alt={''} id={'logo'}/>
+        <img src={'/icon48.png'} alt={''} id={'logo'} onClick={goSignature}/>
       </div>
       <div>
         {
