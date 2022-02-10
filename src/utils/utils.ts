@@ -104,7 +104,7 @@ type CreateUserContractResponse = {
 export async function preCheckForSignature(chain: Chain) {
   if (chain.tlsEnable && chain.proxyURL && chain.proxyURL !== (await chainStorageUtils.getSetting()).proxyHostnameTls) {
     message.error({
-      content: 'TLS证书托管代理与当前代理地址TLS不一致，请重新添加该网络',
+      content: '添加该网络时使用的代理与当前代理地址TLS不一致，请重新添加该网络',
     });
     return false;
   }
