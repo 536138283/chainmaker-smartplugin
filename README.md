@@ -28,14 +28,24 @@ $ npm run watch
 
 ### 开发版安装步骤
 
-1. Chrome插件`chrome://extensions/`-开发者模式打开
-   ![](./deploy/doc/screenshot1.png)
-   ![](./deploy/doc/screenshot2.jpeg)
-2. 加载插件文件夹`/dist`
-   ![](./deploy/doc/screenshot3.jpeg)
-   ![](./deploy/doc/screenshot4.jpeg)
+1. 下载插件Zip压缩包
 
-### 代理使用
+2. 解压Zip压缩包
+
+3. 打开Chrome浏览器，进入插件页面`chrome://extensions/`
+   ![](./deploy/doc/screenshot1.png)
+   ![](./deploy/doc/screenshot2.png)
+4. 打开开发者模式
+   ![](./deploy/doc/screenshot3.png)
+
+5. 加载插件文件夹`/dist`
+   ![](./deploy/doc/screenshot4.png)
+   ![](./deploy/doc/screenshot5.png)
+
+   
+
+## 代理使用
+
 由于当前技术限制，插件钱包为了正常使用，会需要借助代理服务，目前插件内置了一套代理服务，如果想要更换，可以自行启动部署一套代理服务。
 
 代理服务部署如下
