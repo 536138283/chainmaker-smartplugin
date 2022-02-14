@@ -35,7 +35,7 @@ $ npm run watch
 3. 打开Chrome浏览器，进入插件页面`chrome://extensions/`
    ![](./deploy/doc/screenshot1.png)
    ![](./deploy/doc/screenshot2.png)
-4. 打开开发者模式
+4. 打开开发者模式，重启浏览器
    ![](./deploy/doc/screenshot3.png)
 
 5. 加载插件文件夹`/dist`
