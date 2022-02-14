@@ -128,7 +128,9 @@ chrome.runtime.onMessageExternal.addListener(async function (
             operation: request.operation,
             eventId,
           });
-          existVid && chrome.windows.remove(existVid);
+          existVid && chrome.windows.get(existVid, window => {
+            window && chrome.windows.remove(existVid);
+          });
         },
       );
     }
