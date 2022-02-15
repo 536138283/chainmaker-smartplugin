@@ -15,6 +15,7 @@ import { CreateUserContractRequest, ExtensionResponse, InvokeUserContractRequest
 import { createContract, invokeContract, preCheckForSignature } from '../utils/utils';
 import { useChainStore } from './popup';
 import GlossaryGuide from '../utils/glossary-guide';
+import chainStorageUtils from '../utils/storage';
 
 function SignaturePage() {
   const location = useLocation();
@@ -31,7 +32,7 @@ function SignaturePage() {
   const selectedAccountId: string = useWatch({ name: 'accountId', control });
   const selectedChain = useChainStore(state => state.selectedChain);
   const accounts = useAccounts(selectedChain?.chainId);
-
+  const [loading, setLoading] = useState(false);
   const accountOptions = useMemo(() => {
     return accounts.map((item, index) => ({
       value: String(index),
@@ -41,27 +42,37 @@ function SignaturePage() {
 
   const signatureConfirmRef = useRef();
 
-  const onSubmit = useCallback(() =>
-    // @ts-ignore
-    signatureConfirmRef.current.show({
-      confirm: async () => {
-        try {
-          if (!await preCheckForSignature(selectedChain)) {
-            debugger;
-            return;
-          }
-          if (contractRequest.operation === 'createUserContract') {
-            await createContract(selectedChain.chainId,
-              accounts[+selectedAccountId], contractRequest.body, contractRequest.eventId);
-          } else {
-            await invokeContract(selectedChain.chainId,
-              accounts[+selectedAccountId], contractRequest.body, contractRequest.eventId);
-          }
-          navigate('/tx-logs');
-        } catch (e) {
+  const onSubmit = useCallback(async () => {
+    const doConfirm = async () => {
+      try {
+        setLoading(true);
+        if (!await preCheckForSignature(selectedChain)) {
+          return;
         }
-      },
-    }), [contractRequest, selectedChain, accounts, selectedAccountId]);
+        if (contractRequest.operation === 'createUserContract') {
+          await createContract(selectedChain.chainId,
+            accounts[+selectedAccountId], contractRequest.body, contractRequest.eventId);
+        } else {
+          await invokeContract(selectedChain.chainId,
+            accounts[+selectedAccountId], contractRequest.body, contractRequest.eventId);
+        }
+        navigate('/tx-logs');
+        chainStorageUtils.setLastTransTime();
+      } catch (e) {
+      } finally {
+        setLoading(false);
+      }
+    };
+    if ((await chainStorageUtils.getLastTransTime())) {
+      doConfirm();
+    } else {
+      // @ts-ignore
+      signatureConfirmRef.current.show({
+        confirm: doConfirm,
+      });
+    }
+
+  }, [contractRequest, selectedChain, accounts, selectedAccountId]);
 
   useEffect(() => {
     setValue('accountId', accounts.length ? String(0) : null, { shouldValidate: true });
@@ -108,7 +119,7 @@ function SignaturePage() {
     <div className={'flex-grow'}/>
     <footer>
       <Button type={'primary'} className={'btn-lg'} disabled={!isValid || !Boolean(contractRequest)}
-              onClick={onSubmit}>发起上链交易</Button>
+              onClick={onSubmit} loading={loading}>发起上链交易</Button>
       <ProductGuideLink/>
     </footer>
     <SignatureConfirmModal ref={signatureConfirmRef}/>

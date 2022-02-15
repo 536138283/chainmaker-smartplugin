@@ -179,6 +179,9 @@ export default class chainStorageUtils {
     return await chainStorageUtils.getData<string>('login_life');
   }
 
+  /**
+   * @description true表示锁屏
+   */
   static async setLoginLock() {
     await chainStorageUtils.setData('login_lock', true, false);
     return;
@@ -192,6 +195,18 @@ export default class chainStorageUtils {
 
   static async getLoginLock() {
     return await chainStorageUtils.getData<boolean>('login_lock');
+  }
+
+  /**
+   * 记录签名记录时间
+   */
+  static async setLastTransTime() {
+    const setting = await chainStorageUtils.getSetting();
+    await chainStorageUtils.setData('last_signature_time', Date.now(), setting.lockLife * 60);
+  }
+
+  static async getLastTransTime() {
+    return await chainStorageUtils.getData('last_signature_time');
   }
 
   static async addChainAccount(chainId: string, account: Account) {
