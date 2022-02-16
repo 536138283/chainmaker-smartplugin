@@ -80,18 +80,12 @@ chrome.runtime.sendMessage(extensionId, { operation: "installCheck" },
 
 与判断插件是否安装方式一致，当前`支持安装合约/调用合约`，具体参数见`src/event-page.ts`
 
-````
 ```shell
-var hasExtension = false;
-const extensionId='bmkmhpkgcbigmdepppdpdhlifcgoibph';
 chrome.runtime.sendMessage(extensionId, { operation: "createUserContract", body:{}  },
     function (reply) {
      
     });
 ```
-````
-
-
 
 ## 代理使用
 
@@ -115,20 +109,7 @@ $ chmod -R 777 nginx/
 2. 对于GRPC的支持，相关包是`google-protobuf，grpc-web`
     - grpc-web为客户端提供协议支持
     - google-protobuf为JS版提供格式支持
-
-## 相关文档
-
-- 参考产品为[metamask](https://metamask.io/download.html)
-- [原型设计](https://modao.cc/app/631f0aea6145369ab194517765cad7dbcaab873e)
-- [UI-蓝狐设计](https://lanhuapp.com/web/?code=011PgE0005VGcN1GQ6100keQjy3PgE0h#/item/project/stage?tid=8224e230-c931-4c77-b70a-86d22936163b&pid=802b1b85-da5d-4c8e-8514-f3450658a357)
-- https://grpc.io/
-- https://tea-design.github.io/component
-- https://github.com/nuysoft/Mock/wiki/Getting-Started
-- https://reactrouter.com/docs/en/v6/getting-started
-- [长安链NodeSDK](https://docs.chainmaker.org.cn/v2.0.0/html/dev/SDK.html#nodejs-sdk)
-- https://github.com/kjur/jsrsasign
-
-### 
+    
 
 ## 常见问题
 
@@ -141,3 +122,16 @@ $ chmod -R 777 nginx/
 ### IDE下提示插件未安装
 - 确定是否安装
 - manifest.json文件下externally_connectable/matches增加站点IP地址链接，或者使用域名形式访问WEB
+
+
+## 相关文档
+
+- 参考产品为[metamask](https://metamask.io/download.html)
+- [原型设计](https://modao.cc/app/631f0aea6145369ab194517765cad7dbcaab873e)
+- [UI-蓝狐设计](https://lanhuapp.com/web/?code=011PgE0005VGcN1GQ6100keQjy3PgE0h#/item/project/stage?tid=8224e230-c931-4c77-b70a-86d22936163b&pid=802b1b85-da5d-4c8e-8514-f3450658a357)
+- https://grpc.io/
+- https://tea-design.github.io/component
+- https://github.com/nuysoft/Mock/wiki/Getting-Started
+- https://reactrouter.com/docs/en/v6/getting-started
+- [长安链NodeSDK](https://docs.chainmaker.org.cn/v2.0.0/html/dev/SDK.html#nodejs-sdk)
+- https://github.com/kjur/jsrsasign
