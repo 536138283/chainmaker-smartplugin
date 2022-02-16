@@ -23,10 +23,9 @@ $ npm run watch
 
 添加节点，test中提供测试节点数据，使用前可使用`telnet 192.168.1.108 16301`测试联通性
 
-## 插件使用
-> 考虑到国内大多数受众，目前采用未封装版即开发版进行发布，用户需要下载插件压缩包，进行解压安装。
+## 安装步骤-开发版
 
-### 开发版安装步骤
+> 考虑到国内大多数受众，目前采用未封装版即开发版进行发布，用户需要下载插件压缩包，进行解压安装。
 
 1. 下载插件Zip压缩包
 
@@ -43,6 +42,56 @@ $ npm run watch
    ![](./deploy/doc/screenshot5.png)
 
    
+
+## dApp接入
+
+### 判断插件是否安装
+
+> 根据hasExtension来确定是否安装插件
+
+```shell
+var hasExtension = false;
+const extensionId='bmkmhpkgcbigmdepppdpdhlifcgoibph';
+chrome.runtime.sendMessage(extensionId, { operation: "installCheck" },
+    function (reply) {
+        if (reply&&reply.data.version) {
+          hasExtension = true;
+        }
+        else {
+          hasExtension = false;
+        }
+    });
+```
+
+### 接收插件发送消息
+
+> 具体logic可根据message消息体进行判断处理。message类型定义，查看`src/event-page.ts/ExtensionResponse`
+
+```javascript
+  window.addEventListener("message", function (event) {
+    if (event.source != window)
+      return;
+    console.log("Page script received: " + event.data)
+    console.log(event.data)
+  }, false);
+```
+
+### 发送消息到插件
+
+与判断插件是否安装方式一致，当前`支持安装合约/调用合约`，具体参数见`src/event-page.ts`
+
+````
+```shell
+var hasExtension = false;
+const extensionId='bmkmhpkgcbigmdepppdpdhlifcgoibph';
+chrome.runtime.sendMessage(extensionId, { operation: "createUserContract", body:{}  },
+    function (reply) {
+     
+    });
+```
+````
+
+
 
 ## 代理使用
 
@@ -79,45 +128,15 @@ $ chmod -R 777 nginx/
 - [长安链NodeSDK](https://docs.chainmaker.org.cn/v2.0.0/html/dev/SDK.html#nodejs-sdk)
 - https://github.com/kjur/jsrsasign
 
-## IDE接入
+### 
 
-### 判断插件是否安装
-
-> 根据hasExtension来确定是否安装插件
-
-```shell
-var hasExtension = false;
-const extensionId='bmkmhpkgcbigmdepppdpdhlifcgoibph';
-chrome.runtime.sendMessage(extensionId, { operation: "installCheck" },
-    function (reply) {
-        if (reply&&reply.data.version) {
-          hasExtension = true;
-        }
-        else {
-          hasExtension = false;
-        }
-    });
-```
-
-### 接收插件发送消息
-> 具体logic可根据message消息体进行判断处理。message类型定义，查看`src/event-page.ts/ExtensionResponse`
-
-```javascript
-  window.addEventListener("message", function (event) {
-    if (event.source != window)
-      return;
-    console.log("Page script received: " + event.data)
-    console.log(event.data)
-  }, false);
-```
+## 常见问题
 
 ### 唯一确定一个事件一直收到的消息集
+
 根据ExtensionResponse.eventId来确定。可以在发起安装合约/部署合约事件时记录事件ID，之后收到消息按照eventId来判断是否是该事件的回复信息。
 
 
-### 发送消息给插件
-
-方式如上，具体字段参数见`src/event-page.ts`
 
 ### IDE下提示插件未安装
 - 确定是否安装
