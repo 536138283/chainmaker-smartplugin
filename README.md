@@ -1,8 +1,10 @@
-# ChainMaker SmartPlugin
-
 > ChainMaker钱包插件，插件支持的是底链V2.1版本即是2.x以上
 
+[TOC]
+
 ## 项目介绍
+
+ChainMaker SmartPlugin
 
 ```
 ├── chainmaker-pb-files # 数据格式PB源文件-只读文件
