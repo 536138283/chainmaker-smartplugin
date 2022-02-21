@@ -71,8 +71,8 @@ chrome.runtime.sendMessage(extensionId, { operation: "createUserContract", body:
 ```shell
 
 # 启动代理服务，Nginx推荐最新版本，最低版本要求1.14.0
-$ docker run --name "smartplug-proxy" -p 9080:9080 -p 9081:9081 -d -v $(pwd)/deploy/nginx/conf.d/default.conf:/etc/nginx/nginx.conf:ro -v $(pwd)/deploy/nginx/log:/var/log/nginx -v $(pwd)/deploy/nginx/ssl:/var/www/ssl -v $(pwd)/deploy/nginx/njs:/etc/nginx/njs -v $(pwd)/deploy/nginx/cert:/etc/nginx/cert nginx
-$ docker rm -f smartplug-proxy
+$ docker run --name "smartplugin-proxy" -p 9080:9080 -p 9081:9081 -d -v $(pwd)/deploy/nginx/conf.d/default.conf:/etc/nginx/nginx.conf:ro -v $(pwd)/deploy/nginx/log:/var/log/nginx -v $(pwd)/deploy/nginx/ssl:/var/www/ssl -v $(pwd)/deploy/nginx/njs:/etc/nginx/njs -v $(pwd)/deploy/nginx/cert:/etc/nginx/cert nginx
+$ docker rm -f smartplugin-proxy
 
 # 挂载目录权限设置
 $ chmod -R 777 nginx/
