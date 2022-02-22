@@ -53,6 +53,8 @@
   "chainMaker": {
     "userGuideURL": "https://docs.chainmaker.org.cn/dev/%E9%95%BF%E5%AE%89%E9%93%BEWEB%E6%8F%92%E4%BB%B6-SmartPlugin.html",
     "helpMeURL": "https://docs.chainmaker.org.cn/dev/%E9%95%BF%E5%AE%89%E9%93%BEWEB%E6%8F%92%E4%BB%B6-SmartPlugin.html",
-    "proxyRepoURL": "https://git.chainmaker.org.cn/chainmaker/chainmaker-smartplugin"
+    "proxyRepoURL": "https://git.chainmaker.org.cn/chainmaker/chainmaker-smartplugin",
+    "proxyServerURL": "https://proxy.chainmaker.org.cn:9080",
+    "proxyServerURL2": "https://proxy.chainmaker.org.cn:9081"
   }
 }

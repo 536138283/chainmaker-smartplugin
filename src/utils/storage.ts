@@ -38,8 +38,8 @@ const settingStore = localforage.createInstance({
  * 默认配置
  */
 export const initSettingValues: PluginSetting = {
-  proxyHostname: 'http://192.168.1.108:9080',
-  proxyHostnameTls: 'http://192.168.1.108:9081',
+  proxyHostname: CHAIN_MAKER.proxyServerURL,
+  proxyHostnameTls: CHAIN_MAKER.proxyServerURL2,
   /**
    * @description 分钟
    */

@@ -11,4 +11,9 @@ declare const CHAIN_MAKER: {
   userGuideURL: string;
   helpMeURL: string;
   proxyRepoURL: string;
+  proxyServerURL: string;
+  /**
+   * TLS节点代理地址
+   */
+  proxyServerURL2: string;
 };
