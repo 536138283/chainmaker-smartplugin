@@ -70,7 +70,7 @@ function SettingPage(props: {
       设置网络转发代理
     </h3>
     <div className={'tea-mt-2n'}>
-      该代理负责将gRPC请求转化成HTTP请求，默认由长安链官方提供代理，您可查看<a href={CHAIN_MAKER.proxyRepoURL} target={'_blank'}>官方代理源码</a>。如需自行部署可查看<a
+      该代理负责将HTTP请求转化为gRPC请求，默认由长安链官方提供代理，您可查看<a href={CHAIN_MAKER.proxyRepoURL} target={'_blank'}>官方代理源码</a>。如需自行部署可查看<a
       href={CHAIN_MAKER.helpMeURL}
       target={'_blank'}>帮助文档</a>。
     </div>

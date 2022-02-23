@@ -32,7 +32,7 @@ $ npm run build
 ## 可行性介绍
 
 1. 基于[NodeJS SDK](https://git.chainmaker.org.cn/chainmaker/sdk-nodejs) 版进行改造，封装为WebSDK
-2. 对于GRPC的支持，相关包是`google-protobuf，grpc-web`
+2. 对于gRPC的支持，相关包是`google-protobuf，grpc-web`
     - grpc-web为客户端提供协议支持
     - google-protobuf为JS版提供格式支持
 
