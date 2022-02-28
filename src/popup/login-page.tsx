@@ -12,6 +12,7 @@ import { Controller, useForm } from 'react-hook-form';
 import chainStorageUtils from '../utils/storage';
 import { ProductGuideLink } from '../utils/common';
 import { useChainStore } from './popup';
+import formUtils from '../utils/form-utils';
 
 const { Password } = Input;
 
@@ -31,7 +32,7 @@ function LoginPage({ onLogged }: {
 
   const {
     control,
-    formState: { isValid },
+    formState: { isValid, isSubmitted, isValidating },
     getValues,
   } = useForm({
     mode: 'onBlur',
@@ -57,7 +58,8 @@ function LoginPage({ onLogged }: {
                   }}
                   name="password"
                   render={({ field, fieldState }) =>
-                    <Form.Item label={'登录密码'} message={fieldState.error?.message}>
+                    <Form.Item label={'登录密码'} message={fieldState.error?.message}
+                               status={formUtils.getStatus({ fieldState, isSubmitted, isValidating })}>
                       <Password placeholder={'请输入6-16位字母和数字组合'} rules={false} size={'l'}
                                 {...field}/>
                     </Form.Item>
@@ -75,7 +77,8 @@ function LoginPage({ onLogged }: {
       }}
                   name="confirmPassword"
                   render={({ field, fieldState }) =>
-                    <Form.Item label={'确认密码'} message={fieldState.error?.message}>
+                    <Form.Item label={'确认密码'} message={fieldState.error?.message}
+                               status={formUtils.getStatus({ fieldState, isSubmitted, isValidating })}>
                       <Password rules={false} onPressEnter={onClick} {...field} size={'l'}/>
                     </Form.Item>
                   }/>
