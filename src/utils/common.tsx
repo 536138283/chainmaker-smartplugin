@@ -52,7 +52,7 @@ export function ChainPage({ ...props }: Page) {
       },
       {
         id: 'tx-logs',
-        title: '签名记录',
+        title: '上链记录',
         icon: 'icon-menu-log.png',
       },
       {
