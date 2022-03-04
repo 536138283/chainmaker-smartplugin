@@ -191,11 +191,9 @@ export default class UserContract {
         const res = await this.callSystemContract.getSyncResult(result.txId);
         result.contractResult = res;
         console.log('Class: UserContract, Function: sendContractManageRequest, Line 188, Param: result', result);
-        debugger;
       }
       return result;
     } catch (e) {
-      debugger;
       throw e;
     }
   }

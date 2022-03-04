@@ -29,7 +29,7 @@ export interface Chain {
   userTLSCrtFile: string;
 
   /**
-   * @description 节点TLS证书
+   * @description 节点TLS证书,当前该证书不需要上传
    */
   nodeTLSCrtFile: string;
 
@@ -62,7 +62,7 @@ export type Account = {
   name: string;
 
   /**
-   * @description 读取crt文件中的名称
+   * @description 读取crt文件中的名称,公钥模式则显示公钥地址
    */
   crtName: string;
 
@@ -75,8 +75,10 @@ export type Account = {
    */
   userSignCrtFile?: string;
 
-  orgId: string;
-
+  /**
+   * 公钥模式没有组织ID
+   */
+  orgId?: string;
 }
 
 

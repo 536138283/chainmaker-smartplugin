@@ -10,7 +10,6 @@ import {loadPublicKeyFromPrivateKey} from "../glue";
 
 export default class UserInfo {
   constructor(orgID, userSignKeyPath, userSignCertPath, authType) {
-    if (typeof (orgID) !== 'string') throw new Error(`[orgID] must be a string: ${orgID}`);
     // if (typeof (userSignKeyPath) !== 'string') throw new Error(`[userSignKeyPath] must be a string: ${userSignKeyPath}`);
     // if (typeof (userSignCertPath) !== 'string') throw new Error(`[userSignCertPath] must be a string: ${userSignCertPath}`);
     this.orgID = orgID;
@@ -23,6 +22,7 @@ export default class UserInfo {
     this.pkByte = null;
     if (authType === AUTH_TYPE.PermissionedWithKey || authType === AUTH_TYPE.Public) {
       this.pkByte = loadPublicKeyFromPrivateKey(userSignKeyPath);
+      debugger;
     }
   }
 }

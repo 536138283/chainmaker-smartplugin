@@ -119,6 +119,10 @@ export default class chainStorageUtils {
     }
   }
 
+  static async setChains(chains: Chain[]) {
+    return (await chainStorageUtils.setData('chain_list', chains, false));
+  }
+
   static async deleteChain(index: number) {
     const chains = (await chainStorageUtils.getData('chain_list') as Chain[]) ?? [];
     const chainsDeleted = chains.splice(index, 1);
@@ -129,6 +133,21 @@ export default class chainStorageUtils {
       ]);
     });
     return chains;
+  }
+
+  static async updateChain(chainId: Chain['chainId'], p: Partial<Chain>) {
+    let chains = (await chainStorageUtils.getData('chain_list') as Chain[]) ?? [];
+    let updatedChain: Chain;
+    chains.forEach(item => {
+      if (item.chainId === chainId) {
+        Object.keys(p).forEach(k => {
+          item[k] = p[k];
+        });
+        updatedChain = item;
+      }
+    });
+    await chainStorageUtils.setChains(chains);
+    return { updatedChain, chains };
   }
 
   static async uploadFile(item: File): Promise<string> {

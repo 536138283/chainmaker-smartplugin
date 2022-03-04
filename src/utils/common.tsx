@@ -333,6 +333,9 @@ export function ReadonlyFormItem({ label, text, theme, copyable = true }: {
   copyable?: boolean;
   label?: React.ReactNode;
 }) {
+  if (!text) {
+    return null;
+  }
   return <Form.Item label={label} className={theme === 'transparent' ? 'bg-transparent' : ''}>
     <Form.Text>
           <span className={'tea-mr-1n'}>
@@ -340,6 +343,6 @@ export function ReadonlyFormItem({ label, text, theme, copyable = true }: {
             text
           }
           </span>
-      {copyable && <Copy text={text}/>}
+      {copyable && text && <Copy text={text}/>}
     </Form.Text></Form.Item>;
 }

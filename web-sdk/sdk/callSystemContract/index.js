@@ -204,11 +204,9 @@ class CallSystemContract {
         try {
           tx = await this.getTxByTxId(txId);
         } catch {
-          debugger;
         }
         console.log('Class: CallSystemContract, Function: , Line 205, Param: ', tx);
         if (tx && tx.transaction && tx.transaction.result && tx.transaction.result.contractResult) {
-          debugger;
           clearInterval(interval);
           resolve(tx.transaction.result.contractResult);
         }

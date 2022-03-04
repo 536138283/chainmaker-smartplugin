@@ -6,12 +6,12 @@
  */
 
 import React, { useCallback, useRef } from 'react';
-import { Button, Icon, List } from 'tea-component';
+import { Button, List } from 'tea-component';
 import { useNavigate } from 'react-router-dom';
 import chainStorageUtils from '../utils/storage';
 import { Chain } from '../utils/interface';
 import { ConfirmModal, DetailPage, ListContainer } from '../utils/common';
-import { deleteUpstreamCerts } from '../utils/utils';
+import { deleteUpstreamCerts, isOfficialChain } from '../utils/utils';
 import { useChainStore } from './popup';
 
 function ChainsPage() {
@@ -54,12 +54,17 @@ function ChainsPage() {
         <List className={'chains'}>
           {
             chains.map((item, index) => {
+              const isOfficial = isOfficialChain(item);
               return <List.Item key={item.chainId}>
                 <div className={'chains-item'}>
                   <div className={'cursor'} onClick={() => gotoDetail(item)}>
                     {item.chainName}
+                    {
+                      isOfficial && <img src={'/img/icon-lock.png'}/>
+                    }
                   </div>
-                  <img src={'/img/icon-delete.png'} onClick={() => handleDeleteChain(index)} title={'删除'}/>
+                  {!isOfficial &&
+                    <img src={'/img/icon-delete.png'} onClick={() => handleDeleteChain(index)} title={'删除'}/>}
                 </div>
               </List.Item>;
             })

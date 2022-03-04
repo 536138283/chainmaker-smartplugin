@@ -14,7 +14,14 @@ import { useNavigate } from 'react-router-dom';
 import chainStorageUtils from '../utils/storage';
 import { Account, AccountForm, Chain, ChainForm, PluginSetting } from '../utils/interface';
 import { DetailPage } from '../utils/common';
-import { accountModeOptions, getChainConfig, pick, readNameFromCert, uploadCerts } from '../utils/utils';
+import {
+  accountModeOptions,
+  getChainConfig,
+  DEFAULT_HOSTNAME,
+  pick,
+  readNameFromCert,
+  uploadCerts,
+} from '../utils/utils';
 import { useChainStore } from './popup';
 import GlossaryGuide from '../utils/glossary-guide';
 
@@ -29,7 +36,7 @@ function ChainNewPage() {
     mode: 'onBlur',
     defaultValues: {
       tlsEnable: true,
-      hostName: 'chainmaker.org',
+      hostName: DEFAULT_HOSTNAME,
       accountMode: 'permissionedWithCert',
     } as any,
   });
@@ -49,13 +56,6 @@ function ChainNewPage() {
   }, []);
 
   const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    chainStorageUtils.getSetting().then(res => {
-      setPluginSetting(res);
-    });
-  }, []);
-
 
   const handleClick = useCallback(async () => {
     setLoading(true);
@@ -81,7 +81,11 @@ function ChainNewPage() {
         chain.userTLSKeyFile = keyFileName;
         chain.proxyURL = pluginSetting.proxyHostnameTls;
       }
-      const account: Account = {
+      const account: Account = values.accountMode === 'public' ? {
+        userSignKeyFile,
+        crtName: 'crtName',
+        name: 'name',
+      } : {
         userSignKeyFile,
         userSignCrtFile,
         crtName: await readNameFromCert(values.userSignCrtFile),
@@ -117,9 +121,20 @@ function ChainNewPage() {
     }
   }, [initialized, pluginSetting]);
 
+
+  useEffect(() => {
+    chainStorageUtils.getSetting().then(res => {
+      setPluginSetting(res);
+    });
+  }, []);
+
   useEffect(() => {
     trigger(['userTLSKeyFile', 'userTLSCrtFile', 'hostName']);
   }, [tlsEnable]);
+
+  useEffect(() => {
+    accountMode === 'public' && setValue('tlsEnable', false);
+  }, [accountMode]);
 
   return <><DetailPage title={'添加区块链网络'} backUrl={'/chains'}>
     <Form layout={'vertical'}>
@@ -226,31 +241,32 @@ function ChainNewPage() {
             />
           </Form.Item>
         )}
-      /> <Controller
-      control={control}
-      rules={{
-        validate: Validator.validateOrgId,
-      }}
-      name="orgId"
-      render={({ field, fieldState }) => (
-        <Form.Item
-          status={formUtils.getStatus({
-            fieldState,
-            isValidating,
-            isSubmitted,
-          })}
-          message={fieldState.error?.message}
-          label={<GlossaryGuide title={'用户所在组织ID'}/>}
-        >
-          <Input
-            size={'full'}
-            {...field}
-          />
-        </Form.Item>
-      )}
-    />
-      {
-        accountMode === 'permissionedWithCert' &&
+      /> {
+      accountMode === 'permissionedWithCert' &&
+      <>
+        <Controller
+          control={control}
+          rules={{
+            validate: Validator.validateOrgId,
+          }}
+          name="orgId"
+          render={({ field, fieldState }) => (
+            <Form.Item
+              status={formUtils.getStatus({
+                fieldState,
+                isValidating,
+                isSubmitted,
+              })}
+              message={fieldState.error?.message}
+              label={<GlossaryGuide title={'用户所在组织ID'}/>}
+            >
+              <Input
+                size={'full'}
+                {...field}
+              />
+            </Form.Item>
+          )}
+        />
         <Controller
           control={control}
           rules={{
@@ -276,8 +292,8 @@ function ChainNewPage() {
               />
             </Form.Item>
           )}
-        />
-      }
+        /></>
+    }
       <Controller
         control={control}
         rules={{

@@ -478,15 +478,17 @@ footer {
 
   > div {
     flex-grow: 1;
+    align-items: center;
+    display: flex;
   }
 
-  img {
+  > img {
     visibility: hidden;
     width: 28px;
   }
 
   &:hover {
-    img {
+    > img {
       visibility: visible;
       .cursor;
     }

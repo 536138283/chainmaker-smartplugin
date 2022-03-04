@@ -9,7 +9,7 @@ import dayjs from 'dayjs';
 
 const { X509 } = require('jsrsasign');
 
-import { Account, Chain, InvokeUserContract, UserContract } from './interface';
+import { Account, AccountForm, Chain, InvokeUserContract, UserContract } from './interface';
 import chainStorageUtils from './storage';
 import * as Sdk from '../../web-sdk';
 import { file2Txt, file2Uint8Array } from '../../web-sdk/glue';
@@ -40,13 +40,13 @@ export function omit<T, K extends keyof T>(obj: T, paths: K[] = []): Exclude<T, 
   );
 }
 
-async function initChainSdk(chain: Chain, userSignKeyFile: File, userSignCrtFile: File, orgId: string) {
+async function initChainSdk(chain: Chain, userSignKeyFile: File, userSignCrtFile?: File, orgId?: string) {
   let setting = await chainStorageUtils.getSetting();
   return new Sdk.default.Sdk(
     chain.chainId,
     orgId,
     await file2Txt(userSignKeyFile),
-    await file2Uint8Array(userSignCrtFile),
+    userSignCrtFile ? await file2Uint8Array(userSignCrtFile) : null,
     [
       {
         nodeAddr: chain.nodeIp,
@@ -86,10 +86,22 @@ async function initChainSdkFromStorage(chainId: string, account: Account) {
 }
 
 
-export async function getChainConfig(chain: Chain, userSignKeyFile: File, userSignCrtFile: File, orgId: string) {
+export async function getChainConfig(chain: Chain, userSignKeyFile: File,
+  userSignCrtFile?: File, orgId?: string): Promise<{ version: string }> {
   const chainClient = await initChainSdk(chain, userSignKeyFile, userSignCrtFile, orgId);
   const chainConfig = await chainClient.chainConfig.getChainConfig();
   return chainConfig;
+}
+
+/**
+ * 初始化官方测试链
+ */
+export async function initOfficialChainConfig(): Promise<Chain[]> {
+  const chainConfig: { version: string } = await getChainConfig(officialChainConfig[0], null);
+  return chainStorageUtils.addChain({
+    ...officialChainConfig[0],
+    version: chainConfig.version,
+  });
 }
 
 type CreateUserContractResponse = {
@@ -235,6 +247,10 @@ export const accountModeOptions = [
     text: 'PermissionedWithCert',
     value: 'permissionedWithCert',
   },
+  {
+    text: 'Public',
+    value: 'public',
+  },
 ];
 
 /**
@@ -300,3 +316,57 @@ export async function readNameFromCert(certFile: File) {
   const x = new X509(certStr);
   return x.getSubjectString().match(/(?<=CN=).+$/)?.[0];
 }
+
+export const DEFAULT_HOSTNAME = 'chainmaker.org';
+/**
+ * 官方内置链
+ */
+export const officialChainConfig: Chain[] = [
+  {
+    accountMode: 'permissionedWithCert',
+    chainId: 'chain108docker',
+    chainName: '长安链开放测试网络',
+    hostName: DEFAULT_HOSTNAME,
+    nodeIp: '192.168.1.108:16303',
+    nodeTLSCrtFile: null,
+    tlsEnable: true,
+    userTLSCrtFile: '_o11fficial_chain_tls.crt',
+    userTLSKeyFile: '_off11icial_chain_tls.key',
+    /**
+     * 官方链版本信息会在添加用户时进行确定
+     */
+    version: null,
+    proxyURL: 'http://192.168.1.108:9081',
+  },
+  {
+    accountMode: 'permissionedWithCert',
+    chainId: 'chain108docker',
+    chainName: '长安链开放测试网络',
+    hostName: DEFAULT_HOSTNAME,
+    nodeIp: '192.168.1.108:16303',
+    nodeTLSCrtFile: null,
+    tlsEnable: true,
+    userTLSCrtFile: '_official_chain_tls.crt',
+    userTLSKeyFile: '_official_chain_tls.key',
+    version: null,
+    proxyURL: 'http://192.168.1.108:9081',
+  }];
+
+export async function retryOfficialChain(values: AccountForm) {
+  let chainConfig = null;
+  let okChain: Chain;
+  for (const officialChain of officialChainConfig) {
+    try {
+      chainConfig = await getChainConfig(officialChain, values.userSignKeyFile, values.userSignCrtFile, values.orgId);
+      okChain = officialChain;
+      break;
+    } catch {
+    }
+  }
+  if (chainConfig !== null) {
+    return await chainStorageUtils.updateChain(okChain.chainId, { version: chainConfig.version });
+  }
+}
+
+
+export const isOfficialChain = (chain: Chain) => officialChainConfig.some(item => item.chainId === chain.chainId);

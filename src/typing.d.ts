@@ -8,7 +8,13 @@
  * @description 具体配置值见Package.json
  */
 declare const CHAIN_MAKER: {
+  /**
+   * 产品使用说明
+   */
   userGuideURL: string;
+  /**
+   * 帮助文档
+   */
   helpMeURL: string;
   proxyRepoURL: string;
   proxyServerURL: string;

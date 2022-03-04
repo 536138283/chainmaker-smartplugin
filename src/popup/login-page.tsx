@@ -5,7 +5,7 @@
  *
  */
 
-import React, { useCallback } from 'react';
+import React, { useCallback, useState } from 'react';
 import { Button, Form, Input } from 'tea-component';
 import { useNavigate } from 'react-router-dom';
 import { Controller, useForm } from 'react-hook-form';
@@ -13,6 +13,7 @@ import chainStorageUtils from '../utils/storage';
 import { ProductGuideLink } from '../utils/common';
 import { useChainStore } from './popup';
 import formUtils from '../utils/form-utils';
+import { officialChainConfig } from '../utils/utils';
 
 const { Password } = Input;
 
@@ -20,13 +21,24 @@ function LoginPage({ onLogged }: {
   onLogged: () => void
 }) {
   const navigate = useNavigate();
+
+  const [loading, setLoading] = useState(false);
   const setInitialized = useChainStore(state => state.setInitialized);
+  const setChains = useChainStore(state => state.setChains);
+  const setSelectedChain = useChainStore(state => state.setSelectedChain);
 
   const onClick = useCallback(() => {
-    chainStorageUtils.setLogin(getValues()['password']).then(() => {
+    setLoading(true);
+    chainStorageUtils.setLogin(getValues()['password']).then(async () => {
       onLogged();
+      const [chains] = await Promise.all([
+        chainStorageUtils.addChain(officialChainConfig[0]),
+        chainStorageUtils.setSelectedChain(officialChainConfig[0])]);
+      setChains(chains);
+      setSelectedChain(chains[0]);
       setInitialized(false);
-      navigate('/chains/new');
+      navigate('/chains');
+      setLoading(false);
     });
   }, []);
 
@@ -85,7 +97,7 @@ function LoginPage({ onLogged }: {
     </Form>
     <div className={'flex-grow'}/>
     <footer>
-      <Button type={'primary'} className={'btn-lg'} onClick={onClick} disabled={!isValid}>下一步</Button>
+      <Button type={'primary'} className={'btn-lg'} onClick={onClick} disabled={!isValid} loading={loading}>下一步</Button>
       <ProductGuideLink/>
     </footer>
   </div>;

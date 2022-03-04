@@ -28,7 +28,6 @@ class ChainConfig {
       sequence: cv.DEFAULT_SEQUENCE,
     });
     let response = await this.sendPayload(payload, [], cv.NEED_SRC_RESPONSE,);
-    debugger;
     response = utils.config.ChainConfig.deserializeBinary(response).toObject();
     return response;
   }

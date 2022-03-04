@@ -7,22 +7,25 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { DetailPage } from '../utils/common';
-import { Button, Form, Input } from 'tea-component';
+import { Button, Form, Input, message } from 'tea-component';
 import { Controller, useForm } from 'react-hook-form';
 import formUtils, { Validator } from '../utils/form-utils';
 import { UploadFile } from '../utils/upload-file';
 import { Account, AccountForm, Chain } from '../utils/interface';
 import chainStorageUtils from '../utils/storage';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { readNameFromCert } from '../utils/utils';
+import { isOfficialChain, readNameFromCert, retryOfficialChain } from '../utils/utils';
 import { useAccounts } from '../utils/hooks';
 import GlossaryGuide from '../utils/glossary-guide';
+import { useChainStore } from './popup';
 
 function AccountNewPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const chain = location.state as Chain;
   const accounts = useAccounts(chain.chainId);
+  const setChains = useChainStore(state => state.setChains);
+  const setSelectedChain = useChainStore(state => state.setSelectedChain);
 
   const {
     control,
@@ -50,6 +53,17 @@ function AccountNewPage() {
       userSignCrtFile,
     };
     await chainStorageUtils.addChainAccount(chain.chainId, account);
+    if (isOfficialChain(chain) && !chain.version) {
+      const res = await retryOfficialChain(values);
+      if (res) {
+        setSelectedChain(res.updatedChain);
+        setChains(res.chains);
+      } else {
+        message.error({
+          content: '开放测试网络连接失败',
+        });
+      }
+    }
     setLoading(false);
     navigate('/accounts');
   }, [chain]);

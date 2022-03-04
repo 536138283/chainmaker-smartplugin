@@ -9,7 +9,7 @@ import { useNavigate } from 'react-router-dom';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Account } from '../utils/interface';
 import chainStorageUtils from '../utils/storage';
-import { Button, Icon, List } from 'tea-component';
+import { Button, List } from 'tea-component';
 import { ConfirmModal, DetailPage, ListContainer } from '../utils/common';
 import { useChainStore } from './popup';
 import { Copy } from 'tea-component/es';
