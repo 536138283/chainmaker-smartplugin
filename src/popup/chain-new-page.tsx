@@ -24,6 +24,11 @@ import {
 } from '../utils/utils';
 import { useChainStore } from './popup';
 import GlossaryGuide from '../utils/glossary-guide';
+import * as utils from '../../web-sdk/utils';
+import * as glue from '../../web-sdk/glue';
+
+const { signDataSha256 } = utils.default;
+const { file2Txt } = glue;
 
 function ChainNewPage() {
   const {
@@ -81,10 +86,11 @@ function ChainNewPage() {
         chain.userTLSKeyFile = keyFileName;
         chain.proxyURL = pluginSetting.proxyHostnameTls;
       }
+      const priKey = await file2Txt(values.userSignKeyFile);
       const account: Account = values.accountMode === 'public' ? {
         userSignKeyFile,
-        crtName: 'crtName',
-        name: 'name',
+        name: values.userSignKeyFile.name,
+        crtName: await signDataSha256(priKey, priKey, 'hex'),
       } : {
         userSignKeyFile,
         userSignCrtFile,
@@ -114,6 +120,7 @@ function ChainNewPage() {
         navigate('/signature');
       }
     } catch (e) {
+      console.error(e);
       setLoading(false);
       message.error({
         content: '添加区块链网络失败',

@@ -101,14 +101,18 @@ const newTxID = () => {
  * 将Uint8Array数据进行私钥签名
  * @param data
  * @param privateKey 私钥字符串
+ * @param format，支持值raw/hex
  * @returns {string | false}
  */
-const signDataSha256 = async (data, privateKey) => {
+const signDataSha256 = async (data, privateKey, format = 'raw') => {
+  if (!isRSA(privateKey) && !isEC(privateKey)) {
+    throw new Error('不支持该算法')
+  }
+  let res;
   if (isRSA(privateKey)) {
     const rsa = new RSAKey();
     rsa.readPrivateKeyFromPEMString(privateKey);
-    let hexString1 = rsa.sign(Uint8ArrayToString(data), 'sha256');
-    return hexStringToUint8Array(hexString1);
+    res = rsa.sign(Uint8ArrayToString(data), 'sha256');
   }
   if (isEC(privateKey)) {
     const privateKeyObj = KEYUTIL.getKey(privateKey);
@@ -117,10 +121,9 @@ const signDataSha256 = async (data, privateKey) => {
     });
     signature.init(privateKeyObj);
     signature.updateHex(uint8Array2hex(data));
-    const hexString = signature.sign();
-    return hexStringToUint8Array(hexString);
+    res = signature.sign();
   }
-  throw new Error('不支持该算法')
+  return format === 'raw' ? hexStringToUint8Array(res) : res;
 };
 
 const newEndorsement = async (orgID, isFullCert, authType, userCertBytes, payload, userPrivateKey, pkByte) => {
