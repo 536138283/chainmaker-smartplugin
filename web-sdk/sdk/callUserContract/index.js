@@ -69,8 +69,10 @@ class CallUserContract {
       this.userInfo.orgID,
       this.userInfo.userSignCertBytes,
       this.userInfo.isFullCert,
+      this.userInfo.authType,
       payload,
       this.userInfo.userSignKeyBytes,
+      this.userInfo.pkByte,
       endorsers,
     );
     return {request, txId: payload.getTxId()};
