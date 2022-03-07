@@ -5,7 +5,7 @@
  *
  */
 
-import {KEYUTIL} from "jsrsasign";
+const forge = require('node-forge');
 
 /**
  * 胶水文件，抹平nodejs/js差异，使得SDK本身支持WEB使用
@@ -112,6 +112,8 @@ export async function delay(milliSeconds) {
 
 
 export const loadPublicKeyFromPrivateKey = (privateKey) => {
-  const privateKeyObj = KEYUTIL.getKey(privateKey);
-  return hexStringToUint8Array(privateKeyObj.pubKeyHex);
+  const forgePriKey = forge.pki.privateKeyFromPem(privateKey);
+  const forgePubKey = forge.pki.setRsaPublicKey(forgePriKey.n, forgePriKey.e);
+  const publicKeyPem = forge.pki.publicKeyToPem(forgePubKey);
+  return stringToUint8Array(publicKeyPem);
 }

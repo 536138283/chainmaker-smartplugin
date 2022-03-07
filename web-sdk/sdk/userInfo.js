@@ -22,7 +22,6 @@ export default class UserInfo {
     this.pkByte = null;
     if (authType === AUTH_TYPE.PermissionedWithKey || authType === AUTH_TYPE.Public) {
       this.pkByte = loadPublicKeyFromPrivateKey(userSignKeyPath);
-      debugger;
     }
   }
 }

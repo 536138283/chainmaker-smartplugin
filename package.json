@@ -18,6 +18,7 @@
     "localforage": "^1.10.0",
     "lodash": "~4.17.15",
     "md5": "^2.3.0",
+    "node-forge": "^1.2.1",
     "react": "^16.13.1",
     "react-dom": "^16.13.1",
     "react-hook-form": "^7.11.0",
@@ -54,7 +55,7 @@
     "userGuideURL": "https://docs.chainmaker.org.cn/dev/%E9%95%BF%E5%AE%89%E9%93%BEWEB%E6%8F%92%E4%BB%B6-SmartPlugin.html",
     "helpMeURL": "https://docs.chainmaker.org.cn/dev/%E9%95%BF%E5%AE%89%E9%93%BEWEB%E6%8F%92%E4%BB%B6-SmartPlugin.html",
     "proxyRepoURL": "https://git.chainmaker.org.cn/chainmaker/chainmaker-smartplugin",
-    "proxyServerURL": "https://proxy.chainmaker.org.cn:9080",
-    "proxyServerURL2": "https://proxy.chainmaker.org.cn:9081"
+    "proxyServerURL": "http://192.168.1.108:9080",
+    "proxyServerURL2": "http://192.168.1.108:9081"
   }
 }
