@@ -108,21 +108,13 @@ const signDataSha256 = async (data, privateKey, format = 'raw') => {
   if (!isRSA(privateKey) && !isEC(privateKey)) {
     throw new Error('不支持该算法')
   }
-  let res;
-  if (isRSA(privateKey)) {
-    const rsa = new RSAKey();
-    rsa.readPrivateKeyFromPEMString(privateKey);
-    res = rsa.sign(Uint8ArrayToString(data), 'sha256');
-  }
-  if (isEC(privateKey)) {
-    const privateKeyObj = KEYUTIL.getKey(privateKey);
-    const signature = new KJUR.crypto.Signature({
-      alg: 'SHA256withECDSA'
-    });
-    signature.init(privateKeyObj);
-    signature.updateHex(uint8Array2hex(data));
-    res = signature.sign();
-  }
+  const privateKeyObj = KEYUTIL.getKey(privateKey);
+  const signature = new KJUR.crypto.Signature({
+    alg: isRSA(privateKey) ? 'SHA256withRSA' : 'SHA256withECDSA'
+  });
+  signature.init(privateKeyObj);
+  signature.updateHex(uint8Array2hex(data));
+  const res = signature.sign();
   return format === 'raw' ? hexStringToUint8Array(res) : res;
 };
 
