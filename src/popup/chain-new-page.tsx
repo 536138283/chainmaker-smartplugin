@@ -24,11 +24,9 @@ import {
 } from '../utils/utils';
 import { useChainStore } from './popup';
 import GlossaryGuide from '../utils/glossary-guide';
-import * as utils from '../../web-sdk/utils';
 import * as glue from '../../web-sdk/glue';
 
-const { signDataSha256 } = utils.default;
-const { file2Txt } = glue;
+const { file2Txt, getAddressFromPublicKey, loadPublicKeyFromPrivateKey } = glue;
 
 function ChainNewPage() {
   const {
@@ -87,10 +85,11 @@ function ChainNewPage() {
         chain.proxyURL = pluginSetting.proxyHostnameTls;
       }
       const priKey = await file2Txt(values.userSignKeyFile);
+      const pubKey = loadPublicKeyFromPrivateKey(priKey, 'text');
       const account: Account = values.accountMode === 'public' ? {
         userSignKeyFile,
         name: values.userSignKeyFile.name,
-        crtName: await signDataSha256(priKey, priKey, 'hex'),
+        crtName: getAddressFromPublicKey(pubKey),
       } : {
         userSignKeyFile,
         userSignCrtFile,
@@ -106,7 +105,7 @@ function ChainNewPage() {
         chainStorageUtils.addChain(chain),
         chainStorageUtils.addChainAccount(chain.chainId, account),
       ]);
-      setChains(chains);
+      setChains(chains as Chain[]);
       // 自动选链
       if (chains.length === 1) {
         setSelectedChain(chains[0]);
