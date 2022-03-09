@@ -14,7 +14,7 @@ import { UploadFile } from '../utils/upload-file';
 import { Account, AccountForm, Chain } from '../utils/interface';
 import chainStorageUtils from '../utils/storage';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { isOfficialChain, readNameFromCert, retryOfficialChain } from '../utils/utils';
+import { isOfficialChain, readNameFromCert, retryOfficialChain, trimFileNameSuffix } from '../utils/utils';
 import { useAccounts } from '../utils/hooks';
 import GlossaryGuide from '../utils/glossary-guide';
 import { useChainStore } from './popup';
@@ -46,7 +46,7 @@ function AccountNewPage() {
       userSignCrtFile,
     ] = await chainStorageUtils.uploadFiles([values.userSignKeyFile, values.userSignCrtFile]);
     const account: Account = {
-      name: values.name || values.userSignCrtFile.name,
+      name: values.name || trimFileNameSuffix(values.userSignCrtFile.name),
       orgId: values.orgId,
       crtName,
       userSignKeyFile,

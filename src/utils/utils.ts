@@ -370,3 +370,9 @@ export async function retryOfficialChain(values: AccountForm) {
 
 
 export const isOfficialChain = (chain: Chain) => officialChainConfig.some(item => item.chainId === chain.chainId);
+
+/**
+ * 文件名称后缀去掉
+ * @param filename
+ */
+export const trimFileNameSuffix = (filename: string) => filename.match(/.+(?=\.\w+$)/)[0];

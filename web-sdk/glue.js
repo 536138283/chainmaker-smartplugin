@@ -124,7 +124,7 @@ export const loadPublicKeyFromPrivateKey = (privateKey, format = 'raw') => {
   return publicKeyPem;
 }
 export const getPemBody = (pem) => {
-  return pem.match(/(?<=KEY-----\n)((.|\n)+)(?=-----END)/)[0];
+  return pem.match(/(?<=KEY-----(\r\n))((.|\n|\r)+)(?=-----END)/g)[0];
 }
 
 /**
@@ -133,8 +133,9 @@ export const getPemBody = (pem) => {
  */
 export function getAddressFromPublicKey(publicKey) {
   const md = new KJUR.crypto.MessageDigest({alg: "sha256"});
-  let pemStrDecoded = Base64.decode(getPemBody(publicKey));
+  const body = getPemBody(publicKey);
+  const pemStrDecoded = Base64.decode(body);
   md.updateString(pemStrDecoded);
   const mdHex = md.digest();
-  return bs58.encode(mdHex).substring(0, 44);
+  return bs58.encode(stringToUint8Array(mdHex)).substring(0, 44);
 }

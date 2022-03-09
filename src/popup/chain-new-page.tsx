@@ -20,7 +20,7 @@ import {
   DEFAULT_HOSTNAME,
   pick,
   readNameFromCert,
-  uploadCerts,
+  uploadCerts, trimFileNameSuffix,
 } from '../utils/utils';
 import { useChainStore } from './popup';
 import GlossaryGuide from '../utils/glossary-guide';
@@ -88,14 +88,14 @@ function ChainNewPage() {
       const pubKey = loadPublicKeyFromPrivateKey(priKey, 'text');
       const account: Account = values.accountMode === 'public' ? {
         userSignKeyFile,
-        name: values.userSignKeyFile.name,
+        name: trimFileNameSuffix(values.userSignKeyFile.name),
         crtName: getAddressFromPublicKey(pubKey),
       } : {
         userSignKeyFile,
         userSignCrtFile,
         crtName: await readNameFromCert(values.userSignCrtFile),
         // 默认为证书文件名
-        name: values.userSignCrtFile.name,
+        name: trimFileNameSuffix(values.userSignCrtFile.name),
         orgId: values.orgId,
       };
       const chainConfig: { version: string } = await getChainConfig(chain, values.userSignKeyFile, values.userSignCrtFile, account.orgId);
