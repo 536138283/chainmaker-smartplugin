@@ -132,7 +132,7 @@ export const getPemBody = (pem) => {
  * @param publicKey
  */
 export function getAddressFromPublicKey(publicKey) {
-  const md = new KJUR.crypto.MessageDigest({alg: "sha256"});
+  const md = new KJUR.crypto.MessageDigest({alg: "sha256", prov: "sjcl"});
   const body = getPemBody(publicKey);
   const pemStrDecoded = Base64.decode(body);
   md.updateString(pemStrDecoded);
