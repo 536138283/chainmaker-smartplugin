@@ -137,5 +137,5 @@ export function getAddressFromPublicKey(publicKey) {
   const pemStrDecoded = Base64.decode(body);
   md.updateString(pemStrDecoded);
   const mdHex = md.digest();
-  return bs58.encode(stringToUint8Array(mdHex)).substring(0, 44);
+  return bs58.encode(stringToUint8Array(mdHex));
 }
