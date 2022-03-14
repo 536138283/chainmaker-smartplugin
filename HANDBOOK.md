@@ -87,7 +87,9 @@ $ chmod -R 777 nginx/
 
 ### IDE下提示插件未安装
 - 确定是否安装
-- manifest.json文件下externally_connectable/matches增加站点IP地址链接，或者使用域名形式访问WEB
+- `manifest.json`文件下`externally_connectable/matches`增加站点IP地址链接，或者使用域名形式访问WEB
+  
+  修改manifest.json后，重启浏览器生效
 
 
 ## 相关文档
