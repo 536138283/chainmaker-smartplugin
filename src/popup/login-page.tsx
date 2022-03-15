@@ -31,13 +31,18 @@ function LoginPage({ onLogged }: {
     setLoading(true);
     chainStorageUtils.setLogin(getValues()['password']).then(async () => {
       onLogged();
-      const [chains] = await Promise.all([
-        chainStorageUtils.addChain(officialChainConfig[0]),
-        chainStorageUtils.setSelectedChain(officialChainConfig[0])]);
-      setChains(chains);
-      setSelectedChain(chains[0]);
       setInitialized(false);
-      navigate('/chains');
+
+      if (officialChainConfig.length) {
+        const [chains] = await Promise.all([
+          chainStorageUtils.addChain(officialChainConfig[0]),
+          chainStorageUtils.setSelectedChain(officialChainConfig[0])]);
+        setChains(chains);
+        setSelectedChain(chains[0]);
+        navigate('/chains');
+      } else {
+        navigate('/chains/new');
+      }
       setLoading(false);
     });
   }, []);
