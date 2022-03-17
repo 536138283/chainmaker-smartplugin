@@ -105,7 +105,7 @@ export function ChainPage({ ...props }: Page) {
   return <>
     <div className={`toolbar no-border`}>
       <div>
-        <img src={'/icon48.png'} alt={''} id={'logo'} onClick={goSignature}/>
+        <img src={'/img/icon48.png'} alt={''} id={'logo'} onClick={goSignature}/>
       </div>
       <div>
         {

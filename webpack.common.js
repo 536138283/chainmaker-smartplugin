@@ -8,7 +8,7 @@
 const path = require("path");
 const webpack = require("webpack");
 const CopyPlugin = require("copy-webpack-plugin");
-
+require(`${__dirname}/development/manifest`);
 module.exports = {
   entry: {
     popup: path.join(__dirname, "src/popup/index.tsx"),
@@ -35,7 +35,9 @@ module.exports = {
   }, resolve: {
     extensions: [".ts", ".tsx", ".js"]
   }, plugins: [new CopyPlugin({
-    patterns: [{from: "node_modules/tea-component/dist/tea.css", to: "../css"},],
+    patterns: [{from: "node_modules/tea-component/dist/tea.css", to: "../css"}, {
+      from: "src/img", to: "../img"
+    }, {from: "src/popup.html", to: "../"}],
   }), new webpack.DefinePlugin({
     CHAIN_MAKER: JSON.stringify(require('./package.json').chainMaker)
   })],

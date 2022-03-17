@@ -1,6 +1,6 @@
 {
   "name": "chainmaker",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "长安链钱包插件，支持链版本2.0及以上",
   "license": "Apache-2.0",
   "author": "Alan He",

@@ -40,7 +40,7 @@ export interface ExtensionResponse {
   /**
    * @description 记录来自哪个操作的响应
    */
-  operation: 'installCheck' | 'createUserContract' | 'invokeUserContract';
+  operation: 'createUserContract' | 'invokeUserContract';
 
   ticket: ChainMakerTicket;
 
