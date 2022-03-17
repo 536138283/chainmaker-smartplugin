@@ -267,7 +267,7 @@ export default class chainStorageUtils {
    * @description 针对创建合约，需要将文件临时存储
    * @param log
    */
-  static async setTempOperation(log: (CreateUserContractRequest | InvokeUserContractRequest) & Pick<ExtensionResponse, 'eventId'>,
+  static async setTempOperation(log: CreateUserContractRequest | InvokeUserContractRequest,
   ) {
     if ('contractFile' in log.body) {
       log.body.contractFile = await chainStorageUtils.uploadFile(binaryStringToFile(log.body.contractFile));
@@ -279,7 +279,7 @@ export default class chainStorageUtils {
    * @description 拿出来之后就删除DB存储，只能消费一次
    */
   static async getTempOperation() {
-    let item = await chainStorageUtils.getData(`temp_operation`) as unknown as (CreateUserContractRequest | InvokeUserContractRequest) & Pick<ExtensionResponse, 'eventId'>;
+    let item = await chainStorageUtils.getData(`temp_operation`) as unknown as (CreateUserContractRequest | InvokeUserContractRequest);
     if (item) {
       await chainStorageUtils.removeData('temp_operation');
     }

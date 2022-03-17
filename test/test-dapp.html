@@ -10,7 +10,7 @@
 <head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>Document</title>
+    <title>Test Dapp</title>
     <style>
         label {
             margin-bottom: 20px;
@@ -26,7 +26,7 @@
     </style>
 </head>
 <body>
-<h1>网页接入插件测试-</h1>
+<h1>Dapp接入插件测试</h1>
 <label for="contractName">
     合约名称
     <input type="text" name="contractName" id="contractName">举例：chainmakerchrome16
@@ -42,42 +42,23 @@
     发起上链
 </button>
 <script>
-  /**
-   * 检测是否安装Chrome拓展
-   */
-  let hasExtension = false;
-  const extensionId = 'bmkmhpkgcbigmdepppdpdhlifcgoibph';
-  chrome.runtime.sendMessage(extensionId, {operation: "installCheck"},
-    function (reply) {
-      if (reply && reply.data.version) {
-        hasExtension = true;
-      } else {
-        hasExtension = false;
-      }
-      document.getElementsByTagName('h1')[0].append(hasExtension ? '已安装' : '未安装')
-    });
-
   async function createUserContract() {
     let contractFile = document.getElementsByName('contractFile')[0].files[0];
     const contractName = document.getElementById('contractName').value;
     if (!contractFile || !contractName) {
       return;
     }
-    let body = {
+    const body = {
       contractName,
       contractVersion: 'v1.0.0',
       contractFile: await file2BinaryString(contractFile),
       runtimeType: 'WASMER',
       params: {}
     };
-    console.log('Class: createUserContract, Function: body, Line 46, Param: body', body);
-    chrome.runtime.sendMessage(extensionId, {
-        operation: "createUserContract",
-        body
-      },
-      function (reply) {
-        console.log(reply);
-      });
+    window.chainMaker.createUserContract({
+      body,
+      ticket: Date.now().toString()
+    })
   }
 
   function invokeUserContract() {
@@ -85,21 +66,18 @@
     if (!contractName) {
       return;
     }
-    chrome.runtime.sendMessage(extensionId, {
-        operation: "invokeUserContract",
-        body: {
-          contractName,
-          params: {
-            file_hash: '1234567890',
-            file_name: 'test.txt',
-            time: Date.now() / 1000 | 0,
-          },
-          method: 'save'
-        }
+    window.chainMaker.invokeUserContract({
+      body: {
+        contractName,
+        params: {
+          file_hash: '1234567890',
+          file_name: 'test.txt',
+          time: Date.now() / 1000 | 0,
+        },
+        method: 'save'
       },
-      function (reply) {
-        console.log(reply);
-      });
+      ticket: Date.now().toString()
+    })
   }
 
   function file2BinaryString(file) {
@@ -118,8 +96,9 @@
    * 接收来自插件发送的反馈消息
    */
   window.addEventListener("message", function (event) {
-    if (event.source !== window)
+    if (event.source !== window || !event.data.data || !event.data.data.status) {
       return;
+    }
     console.log(event.data)
   }, false);
 </script>
