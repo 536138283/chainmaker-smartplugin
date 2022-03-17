@@ -85,11 +85,10 @@ function ChainNewPage() {
         chain.proxyURL = pluginSetting.proxyHostnameTls;
       }
       const priKey = await file2Txt(values.userSignKeyFile);
-      const pubKey = loadPublicKeyFromPrivateKey(priKey, 'text');
       const account: Account = values.accountMode === 'public' ? {
         userSignKeyFile,
         name: trimFileNameSuffix(values.userSignKeyFile.name),
-        crtName: getAddressFromPublicKey(pubKey),
+        crtName: getAddressFromPublicKey(loadPublicKeyFromPrivateKey(priKey, 'text')),
       } : {
         userSignKeyFile,
         userSignCrtFile,

@@ -13,7 +13,7 @@ import { Account, AccountForm, Chain, InvokeUserContract, UserContract } from '.
 import chainStorageUtils from './storage';
 import * as Sdk from '../../web-sdk';
 import { file2Txt, file2Uint8Array } from '../../web-sdk/glue';
-import { ExtensionResponse } from '../event-page';
+import { ChainMakerTicket, ExtensionResponse } from '../event-page';
 import { message } from 'tea-component';
 
 /**
@@ -128,10 +128,10 @@ export async function preCheckForSignature(chain: Chain) {
  */
 export async function createContract(chainId: Chain['chainId'],
   account: Account,
-  userContract: UserContract, eventId: string) {
+  userContract: UserContract, ticket: ChainMakerTicket) {
   sendMessageToContentScript({
     operation: 'createUserContract',
-    eventId,
+    ticket,
     data: {
       status: 'info',
       timestamp: getNowSeconds(),
@@ -170,7 +170,7 @@ export async function createContract(chainId: Chain['chainId'],
         timestamp: getNowSeconds(),
         detail: code === 0 ? '创建合约成功' : result.contractResult.message,
       },
-      eventId,
+      ticket: ticket,
     });
   } catch (e) {
     message.error({
@@ -182,7 +182,7 @@ export async function createContract(chainId: Chain['chainId'],
         status: 'done',
         detail: JSON.stringify(e),
       },
-      eventId,
+      ticket: ticket,
     });
     throw new Error(e);
   }
@@ -194,7 +194,7 @@ export async function createContract(chainId: Chain['chainId'],
 export async function invokeContract(chainId: Chain['chainId'],
   account: Account,
   userContract: InvokeUserContract,
-  eventId: string,
+  ticket: ChainMakerTicket,
 ) {
   let { chain, chainClient } = await initChainSdkFromStorage(chainId, account);
   try {
@@ -219,7 +219,7 @@ export async function invokeContract(chainId: Chain['chainId'],
         timestamp: getNowSeconds(),
         detail: code === 0 ? '发起上链成功' : result.contractResult.message,
       },
-      eventId,
+      ticket,
     });
   } catch (e) {
     message.error({
@@ -231,7 +231,7 @@ export async function invokeContract(chainId: Chain['chainId'],
         status: 'done',
         detail: JSON.stringify(e),
       },
-      eventId,
+      ticket,
     });
     throw new Error(e);
   }

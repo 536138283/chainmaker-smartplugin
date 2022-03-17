@@ -9,22 +9,29 @@
 import chainStorageUtils, { settingStoreUtils } from './utils/storage';
 import { InvokeUserContract, UserContract } from './utils/interface';
 import { getNowSeconds, sendMessageToContentScript } from './utils/utils';
+import { TabIdentifier } from 'chrome-tab-identifier';
+
+export type ChainMakerTicket = any;
+type ChainMakerRequest<T, Y> = {
+  operation: Y;
+  /**
+   * 网页透传票据信息，插件本身不做任何处理，只在消息返回时携带
+   * 记录事件ID，比operation更为精细，一个event可以接收多次response返回
+   */
+  ticket: ChainMakerTicket;
+  body?: T;
+}
 
 /**
  * @description 创建用户合约
  */
-export interface CreateUserContractRequest {
-  operation: 'createUserContract';
-  body?: UserContract;
-}
+export type CreateUserContractRequest = ChainMakerRequest<UserContract, 'createUserContract'>;
+
 
 /**
- * @description 调用用户合约
+ * 调用用户合约
  */
-export interface InvokeUserContractRequest {
-  operation: 'invokeUserContract';
-  body?: InvokeUserContract;
-}
+export type InvokeUserContractRequest = ChainMakerRequest<InvokeUserContract, 'invokeUserContract'>;
 
 /**
  * 拓展程序回复网页消息结构
@@ -34,14 +41,12 @@ export interface ExtensionResponse {
    * @description 记录来自哪个操作的响应
    */
   operation: 'installCheck' | 'createUserContract' | 'invokeUserContract';
-  /**
-   * @description 记录事件ID，比operation更为精细，一个event可以接收多次response返回
-   */
-  eventId: string;
+
+  ticket: ChainMakerTicket;
 
   data: {
     /**
-     * @description 如果是done/error，则为该eventId的最后一条消息，之后不会有任何消息发送
+     * @description 如果是done/error，则为该ticket的最后一条消息，之后不会有任何消息发送
      */
     status: 'info' | 'error' | 'warn' | 'success' | 'done';
 
@@ -57,42 +62,21 @@ export interface ExtensionResponse {
   };
 }
 
-chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+const tabIdentifier = new TabIdentifier();
+
+chrome.runtime.onMessage.addListener(async (request: (CreateUserContractRequest | InvokeUserContractRequest) & {
+  tabId: number
+}, _sender, sendResponse) => {
   // onMessage must return "true" if response is async.
-  let isResponseAsync = false;
-
-  if (request.popupMounted) {
-    console.log('eventPage notified that popup.tsx has mounted.');
-  }
-
-  return isResponseAsync;
-});
-
-chrome.runtime.onMessageExternal.addListener(async function (
-  request:
-    | {
-    operation?: 'installCheck';
-  }
-    | CreateUserContractRequest
-    | InvokeUserContractRequest,
-  sender,
-  sendResponse,
-) {
-  if (request) {
-    await chainStorageUtils.setActiveTabId(sender.tab.id);
-    const eventId = Date.now().toString();
-    if (request.operation === 'installCheck') {
-      const manifestData = chrome.runtime.getManifest();
-      sendResponse({
-        data: { version: manifestData.version, status: 'done' },
-        operation: request.operation,
-        eventId,
-      });
-    } else if (
+  if (!request || !request.tabId) {
+  } else {
+    debugger;
+    await chainStorageUtils.setActiveTabId(request.tabId);
+    if (
       request.operation == 'createUserContract' ||
       request.operation == 'invokeUserContract'
     ) {
-      await chainStorageUtils.setTempOperation({ ...request, eventId: eventId });
+      await chainStorageUtils.setTempOperation(request);
       // 每次开启新窗体，然后将存在的窗体删除
       chrome.windows.create(
         {
@@ -121,12 +105,12 @@ chrome.runtime.onMessageExternal.addListener(async function (
               detail: '插件已唤起，请在插件上选择网络/账户发起上链请求',
               timestamp: getNowSeconds(),
             },
-            eventId,
+            ticket: request.ticket,
           });
           sendResponse({
             data: { status: 'done' },
             operation: request.operation,
-            eventId,
+            ticket: request.ticket,
           });
           existVid && chrome.windows.get(existVid, window => {
             window && chrome.windows.remove(existVid);
@@ -135,6 +119,15 @@ chrome.runtime.onMessageExternal.addListener(async function (
       );
     }
   }
+
+  return true;
+});
+
+chrome.runtime.onMessageExternal.addListener(async function (
+  _request,
+  sender,
+  sendResponse,
+) {
   return true;
 });
 
