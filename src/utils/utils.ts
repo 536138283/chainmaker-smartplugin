@@ -319,7 +319,7 @@ export async function readNameFromCert(certFile: File) {
 
 export const DEFAULT_HOSTNAME = 'chainmaker.org';
 /**
- * 官方内置链
+ * 官方内置链,ChainId需保持一致
  */
 export const officialChainConfig: Chain[] = [
   {
@@ -364,10 +364,12 @@ export async function retryOfficialChain(values: AccountForm) {
     }
   }
   if (chainConfig !== null) {
-    return await chainStorageUtils.updateChain(okChain.chainId, { version: chainConfig.version });
+    return await chainStorageUtils.updateChain(okChain.chainId, {
+      ...okChain,
+      version: chainConfig.version,
+    });
   }
 }
-
 
 export const isOfficialChain = (chain: Chain) => officialChainConfig.some(item => item.chainId === chain.chainId);
 
