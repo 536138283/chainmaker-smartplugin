@@ -70,7 +70,6 @@ chrome.runtime.onMessage.addListener(async (request: (CreateUserContractRequest 
   // onMessage must return "true" if response is async.
   if (!request || !request.tabId) {
   } else {
-    debugger;
     await chainStorageUtils.setActiveTabId(request.tabId);
     if (
       request.operation == 'createUserContract' ||

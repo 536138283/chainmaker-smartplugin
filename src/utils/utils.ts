@@ -173,6 +173,7 @@ export async function createContract(chainId: Chain['chainId'],
       ticket: ticket,
     });
   } catch (e) {
+    console.error(e);
     message.error({
       content: '创建合约失败',
     });
@@ -222,6 +223,7 @@ export async function invokeContract(chainId: Chain['chainId'],
       ticket,
     });
   } catch (e) {
+    console.error(e);
     message.error({
       content: '发起上链失败',
     });
