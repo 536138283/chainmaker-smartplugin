@@ -39,7 +39,7 @@ function LoginPage({ onLogged }: {
           chainStorageUtils.setSelectedChain(officialChainConfig[0])]);
         setChains(chains);
         setSelectedChain(chains[0]);
-        navigate('/chains');
+        navigate('/signature');
       } else {
         navigate('/chains/new');
       }
