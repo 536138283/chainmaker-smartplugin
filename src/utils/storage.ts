@@ -321,12 +321,18 @@ export default class chainStorageUtils {
   }
 }
 
-
 export const settingStoreUtils = {
   getWindowId: () => {
     return localForgeUtils.getData(settingStore, `window_id`);
   },
   setWindowId: (id: number) => {
     return localForgeUtils.setData(settingStore, `window_id`, id, false);
+  },
+
+  setDebug: (debug: boolean) => {
+    localStorage.setItem('debug', String(debug));
+  },
+  getDebug: () => {
+    return localStorage.getItem('debug')==='true';
   },
 };

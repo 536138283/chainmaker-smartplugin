@@ -12,13 +12,13 @@ import { getNowSeconds, sendMessageToContentScript } from './utils/utils';
 import { TabIdentifier } from 'chrome-tab-identifier';
 
 export type ChainMakerTicket = any;
-type ChainMakerRequest<T, Y> = {
+export type ChainMakerRequest<T, Y> = {
   operation: Y;
   /**
    * 网页透传票据信息，插件本身不做任何处理，只在消息返回时携带
    * 记录事件ID，比operation更为精细，一个event可以接收多次response返回
    */
-  ticket: ChainMakerTicket;
+  ticket?: ChainMakerTicket;
   body?: T;
 }
 
@@ -64,61 +64,71 @@ export interface ExtensionResponse {
 
 const tabIdentifier = new TabIdentifier();
 
-chrome.runtime.onMessage.addListener(async (request: (CreateUserContractRequest | InvokeUserContractRequest) & {
+chrome.runtime.onMessage.addListener(async (request: ChainMakerRequest<any, any> & {
   tabId: number
 }, _sender, sendResponse) => {
   // onMessage must return "true" if response is async.
   if (!request || !request.tabId) {
-  } else {
-    await chainStorageUtils.setActiveTabId(request.tabId);
-    if (
-      request.operation == 'createUserContract' ||
-      request.operation == 'invokeUserContract'
-    ) {
-      await chainStorageUtils.setTempOperation(request);
-      // 每次开启新窗体，然后将存在的窗体删除
-      chrome.windows.create(
-        {
-          url: `popup.html`,
-          type: 'popup',
-          height: 600,
-          width: 357,
-          left: 100,
-          top: 100,
-          focused: true,
-        },
-        async function (v) {
-          // HACK
-          chrome.runtime.getPlatformInfo(function (info) {
-            if (info.os === 'win') {
-              // win下窗体宽度初始化时不正确
-              chrome.windows.update(v.id, { width: 357 + 16 });
-            }
-          });
-          const existVid = await settingStoreUtils.getWindowId();
-          await settingStoreUtils.setWindowId(v.id);
-          sendMessageToContentScript({
-            operation: request.operation,
-            data: {
-              status: 'info',
-              detail: '插件已唤起，请在插件上选择网络/账户发起上链请求',
-              timestamp: getNowSeconds(),
-            },
-            ticket: request.ticket,
-          });
-          sendResponse({
-            data: { status: 'done' },
-            operation: request.operation,
-            ticket: request.ticket,
-          });
-          existVid && chrome.windows.get(existVid, window => {
-            window && chrome.windows.remove(existVid);
-          });
-        },
-      );
-    }
+    return true;
   }
-
+  await chainStorageUtils.setActiveTabId(request.tabId);
+  if (request.operation === 'debug' && request.body) {
+    await settingStoreUtils.setDebug(request.body.debug);
+    sendMessageToContentScript({
+      operation: request.operation,
+      data: {
+        status: 'success',
+        detail: 'debug模式开启，请小心操作',
+        timestamp: getNowSeconds(),
+      },
+      ticket: request.ticket,
+    });
+  } else if (
+    request.operation == 'createUserContract' ||
+    request.operation == 'invokeUserContract'
+  ) {
+    await chainStorageUtils.setTempOperation(request);
+    // 每次开启新窗体，然后将存在的窗体删除
+    chrome.windows.create(
+      {
+        url: `popup.html`,
+        type: 'popup',
+        height: 600,
+        width: 357,
+        left: 100,
+        top: 100,
+        focused: true,
+      },
+      async function (v) {
+        // HACK
+        chrome.runtime.getPlatformInfo(function (info) {
+          if (info.os === 'win') {
+            // win下窗体宽度初始化时不正确
+            chrome.windows.update(v.id, { width: 357 + 16 });
+          }
+        });
+        const existVid = await settingStoreUtils.getWindowId();
+        await settingStoreUtils.setWindowId(v.id);
+        sendMessageToContentScript({
+          operation: request.operation,
+          data: {
+            status: 'info',
+            detail: '插件已唤起，请在插件上选择网络/账户发起上链请求',
+            timestamp: getNowSeconds(),
+          },
+          ticket: request.ticket,
+        });
+        sendResponse({
+          data: { status: 'done' },
+          operation: request.operation,
+          ticket: request.ticket,
+        });
+        existVid && chrome.windows.get(existVid, window => {
+          window && chrome.windows.remove(existVid);
+        });
+      },
+    );
+  }
   return true;
 });
 

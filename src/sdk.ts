@@ -5,11 +5,9 @@
  *
  */
 
-import { CreateUserContractRequest, InvokeUserContractRequest } from './event-page';
+import { ChainMakerRequest, CreateUserContractRequest, InvokeUserContractRequest } from './event-page';
 
-async function handler(request:
-  CreateUserContractRequest | InvokeUserContractRequest,
-) {
+async function handler(request: ChainMakerRequest<any, any>) {
   console.log('sdk call, params', request);
   window.postMessage(request, '*');
 }
@@ -26,6 +24,14 @@ window.chainMaker = {
     return handler({
       ...req,
       operation: 'invokeUserContract',
+    });
+  },
+  debug: (debug: boolean) => {
+    return handler({
+      body: {
+        debug,
+      },
+      operation: 'debug',
     });
   },
 };

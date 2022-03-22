@@ -10,7 +10,7 @@ import dayjs from 'dayjs';
 const { X509 } = require('jsrsasign');
 
 import { Account, AccountForm, Chain, InvokeUserContract, UserContract } from './interface';
-import chainStorageUtils from './storage';
+import chainStorageUtils, { settingStoreUtils } from './storage';
 import * as Sdk from '../../web-sdk';
 import { file2Txt, file2Uint8Array } from '../../web-sdk/glue';
 import { ChainMakerTicket, ExtensionResponse } from '../event-page';
@@ -399,7 +399,12 @@ export async function retryOfficialChain(values: AccountForm) {
   }
 }
 
-export const isOfficialChain = (chain: Chain) => officialChainConfig.some(item => item.chainId === chain.chainId);
+export const isOfficialChain = (chain: Chain) => {
+  if (settingStoreUtils.getDebug()) {
+    return false;
+  }
+  return officialChainConfig.some(item => item.chainId === chain.chainId);
+};
 
 /**
  * 文件名称后缀去掉

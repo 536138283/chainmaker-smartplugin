@@ -18,8 +18,14 @@ declare global {
       version: string;
       createUserContract: (req: CreateUserContractRequest) => void;
       invokeUserContract: (req: InvokeUserContractRequest) => void;
+      /**
+       * 开启debug功能，比如解锁测试链不可删除功能
+       * @param debug
+       */
+      debug: (debug: boolean) => void;
     };
   }
+
   /**
    * @description 具体配置值见Package.json
    */
