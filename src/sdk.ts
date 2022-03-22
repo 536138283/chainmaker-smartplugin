@@ -26,8 +26,8 @@ window.chainMaker = {
       operation: 'invokeUserContract',
     });
   },
-  debug: (debug: boolean) => {
-    return handler({
+  set debug(debug: boolean) {
+    handler({
       body: {
         debug,
       },

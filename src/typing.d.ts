@@ -22,7 +22,7 @@ declare global {
        * 开启debug功能，比如解锁测试链不可删除功能
        * @param debug
        */
-      debug: (debug: boolean) => void;
+      debug: boolean;
     };
   }
 
