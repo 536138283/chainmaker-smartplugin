@@ -7,7 +7,7 @@
 
 const forge = require('node-forge');
 const {Base64} = require('js-base64')
-const bs58 = require('bs58')
+const bs58 = require('base-58')
 
 import {KJUR} from "jsrsasign";
 

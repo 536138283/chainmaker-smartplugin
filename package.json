@@ -14,7 +14,7 @@
     "package": "rm -f chainmaker-smartplugin.zip & zip dist/chainmaker-smartplugin.zip -r dist/*"
   },
   "dependencies": {
-    "bs58": "^5.0.0",
+    "base-58": "0.0.1",
     "chrome-tab-identifier": "0.0.1",
     "dayjs": "^1.10.7",
     "google-protobuf": "^3.6.1",
