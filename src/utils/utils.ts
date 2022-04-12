@@ -326,7 +326,7 @@ export const DEFAULT_HOSTNAME = 'chainmaker.org';
 export const officialChainConfig: Chain[] = [
   {
     accountMode: 'permissionedWithCert',
-    chainId: 'chain1',
+    chainId: 'chainmaker_testnet_chain',
     chainName: '长安链开放测试网络',
     hostName: DEFAULT_HOSTNAME,
     nodeIp: '192.168.0.170:12302',
@@ -342,7 +342,7 @@ export const officialChainConfig: Chain[] = [
   },
   {
     accountMode: 'permissionedWithCert',
-    chainId: 'chain1',
+    chainId: 'chainmaker_testnet_chain',
     chainName: '长安链开放测试网络',
     hostName: DEFAULT_HOSTNAME,
     nodeIp: '192.168.0.171:12302',
@@ -355,7 +355,7 @@ export const officialChainConfig: Chain[] = [
   },
   {
     accountMode: 'permissionedWithCert',
-    chainId: 'chain1',
+    chainId: 'chainmaker_testnet_chain',
     chainName: '长安链开放测试网络',
     hostName: DEFAULT_HOSTNAME,
     nodeIp: '192.168.0.172:12302',
@@ -368,7 +368,7 @@ export const officialChainConfig: Chain[] = [
   },
   {
     accountMode: 'permissionedWithCert',
-    chainId: 'chain1',
+    chainId: 'chainmaker_testnet_chain',
     chainName: '长安链开放测试网络',
     hostName: DEFAULT_HOSTNAME,
     nodeIp: '192.168.0.173:12302',
