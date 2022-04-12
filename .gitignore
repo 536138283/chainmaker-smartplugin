@@ -1,8 +1,10 @@
 .DS_Store
+.idea
+
 dist
 !dist/.gitkeeper
 node_modules
-.idea
+
 web-sdk/chainmaker-pb-files/*
 !web-sdk/chainmaker-pb-files/.gitignore
 deploy/nginx/log/*
