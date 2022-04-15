@@ -8,7 +8,7 @@
 import { ChainMakerRequest, CreateUserContractRequest, InvokeUserContractRequest } from './event-page';
 
 async function handler(request: ChainMakerRequest<any, any>) {
-  console.log('sdk call, params', request);
+  request.operation !== 'debug' && console.log('sdk call, params', request);
   window.postMessage(request, '*');
 }
 

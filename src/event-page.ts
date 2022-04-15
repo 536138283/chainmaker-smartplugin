@@ -78,7 +78,7 @@ chrome.runtime.onMessage.addListener(async (request: ChainMakerRequest<any, any>
       operation: request.operation,
       data: {
         status: 'success',
-        detail: 'debug模式开启，请小心操作',
+        detail: request.body.debug ? 'debug模式开启，请小心操作' : 'debug模式已关闭',
         timestamp: getNowSeconds(),
       },
       ticket: request.ticket,

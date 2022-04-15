@@ -5,7 +5,7 @@
  *
  */
 
-import { TabIdentifierClient } from "chrome-tab-identifier";
+import { TabIdentifierClient } from 'chrome-tab-identifier';
 
 console.log('content-script loaded.');
 const tabIdClient = new TabIdentifierClient();
@@ -16,7 +16,11 @@ const tabIdClient = new TabIdentifierClient();
  */
 chrome.runtime.onMessage.addListener(
   (message) => {
-    window.postMessage(message, '*');
+    if (message.operation === 'debug') {
+      console.log(`%c${message.data.detail}`, 'color:red');
+    } else {
+      window.postMessage(message, '*');
+    }
     return true;
   },
 );
