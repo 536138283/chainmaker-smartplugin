@@ -40,13 +40,18 @@ export function omit<T, K extends keyof T>(obj: T, paths: K[] = []): Exclude<T, 
   );
 }
 
-async function initChainSdk(chain: Chain, userSignKeyFile: File, userSignCrtFile?: File, orgId?: string) {
+async function initChainSdk(chain: Chain, account: {
+  userSignKeyFile?: File,
+  userSignCrtFile?: File,
+  userPublicKeyFile?: File,
+  orgId?: string
+} = {}) {
   let setting = await chainStorageUtils.getSetting();
   return new Sdk.default.Sdk(
     chain.chainId,
-    orgId,
-    await file2Txt(userSignKeyFile),
-    userSignCrtFile ? await file2Uint8Array(userSignCrtFile) : null,
+    account.orgId,
+    await file2Txt(account.userSignKeyFile),
+    account.userSignCrtFile ? await file2Uint8Array(account.userSignCrtFile) : null,
     [
       {
         nodeAddr: chain.nodeIp,
@@ -66,7 +71,10 @@ async function initChainSdk(chain: Chain, userSignKeyFile: File, userSignCrtFile
     ],
     30000,
     chain.accountMode,
-    pick(setting, ['proxyHostname', 'proxyHostnameTls']),
+    {
+      ...pick(setting, ['proxyHostname', 'proxyHostnameTls']),
+      userPublicKeyFile: account.userPublicKeyFile ? await file2Uint8Array(account.userPublicKeyFile) : null,
+    },
   );
 }
 
@@ -76,19 +84,29 @@ async function initChainSdk(chain: Chain, userSignKeyFile: File, userSignCrtFile
  */
 async function initChainSdkFromStorage(chainId: string, account: Account) {
   let chain = await chainStorageUtils.getChain(chainId);
-  const [userSignKeyFile, userSignCrtFile,
+  const [userSignKeyFile, userSignCrtFile, userPublicKeyFile,
   ] = await chainStorageUtils.getUploadFiles([
     account.userSignKeyFile,
     account.userSignCrtFile,
+    account.userPublicKeyFile,
   ]);
-  const chainClient = await initChainSdk(chain, userSignKeyFile, userSignCrtFile, account.orgId);
+  const chainClient = await initChainSdk(chain, {
+    userSignKeyFile,
+    userSignCrtFile,
+    userPublicKeyFile,
+    orgId: account.orgId,
+  });
   return { chain, chainClient };
 }
 
 
-export async function getChainConfig(chain: Chain, userSignKeyFile: File,
-  userSignCrtFile?: File, orgId?: string): Promise<{ version: string }> {
-  const chainClient = await initChainSdk(chain, userSignKeyFile, userSignCrtFile, orgId);
+export async function getChainConfig(chain: Chain, account: Parameters<typeof initChainSdk>[1] = {}): Promise<{ version: string }> {
+  const chainClient = await initChainSdk(chain, {
+    userSignKeyFile: account.userSignKeyFile,
+    userSignCrtFile: account.userSignCrtFile,
+    userPublicKeyFile: account.userPublicKeyFile,
+    orgId: account.orgId,
+  });
   const chainConfig = await chainClient.chainConfig.getChainConfig();
   return chainConfig;
 }
@@ -97,7 +115,7 @@ export async function getChainConfig(chain: Chain, userSignKeyFile: File,
  * 初始化官方测试链
  */
 export async function initOfficialChainConfig(): Promise<Chain[]> {
-  const chainConfig: { version: string } = await getChainConfig(officialChainConfig[0], null);
+  const chainConfig: { version: string } = await getChainConfig(officialChainConfig[0]);
   return chainStorageUtils.addChain({
     ...officialChainConfig[0],
     version: chainConfig.version,
@@ -314,6 +332,9 @@ export function formatDate(date, template = 'MM-DD HH:mm:ss') {
 }
 
 export async function readNameFromCert(certFile: File) {
+  if (!certFile) {
+    return null;
+  }
   const certStr = await file2Txt(certFile);
   const x = new X509(certStr);
   return x.getSubjectString().match(/(?<=CN=).+$/)?.[0];
@@ -385,10 +406,15 @@ export async function retryOfficialChain(values: AccountForm) {
   let okChain: Chain;
   for (const officialChain of officialChainConfig) {
     try {
-      chainConfig = await getChainConfig(officialChain, values.userSignKeyFile, values.userSignCrtFile, values.orgId);
+      chainConfig = await getChainConfig(officialChain, {
+        userSignKeyFile: values.userSignKeyFile,
+        userSignCrtFile: values.userSignCrtFile,
+        orgId: values.orgId,
+      });
       okChain = officialChain;
       break;
-    } catch {
+    } catch (e) {
+      console.error(e);
     }
   }
   if (chainConfig !== null) {

@@ -130,7 +130,7 @@ export const loadPublicKeyFromPrivateKey = (privateKey, format = 'raw') => {
   return publicKeyPem;
 }
 export const getPemBody = (pem) => {
-  return pem.match(/(?<=KEY-----(\r\n))((.|\n|\r)+)(?=-----END)/g)[0];
+  return pem.match(/(?<=KEY-----(\r?\n))((.|\n|\r)+)(?=-----END)/g)[0];
 }
 
 /**

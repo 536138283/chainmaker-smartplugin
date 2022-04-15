@@ -16,7 +16,7 @@ export default class UserInfo {
    * @param userSignCertPath
    * @param authType
    */
-  constructor(orgID = '', userSignKeyPath = '', userSignCertPath = '', authType = AUTH_TYPE.PermissionedWithCert) {
+  constructor(orgID = '', userSignKeyPath = '', userSignCertPath = '', authType = AUTH_TYPE.PermissionedWithCert, userPublicKeyFile) {
     // if (typeof (userSignKeyPath) !== 'string') throw new Error(`[userSignKeyPath] must be a string: ${userSignKeyPath}`);
     // if (typeof (userSignCertPath) !== 'string') throw new Error(`[userSignCertPath] must be a string: ${userSignCertPath}`);
     this.orgID = orgID;
@@ -28,7 +28,7 @@ export default class UserInfo {
     this.authType = authType;
     this.pkByte = null;
     if (authType === AUTH_TYPE.PermissionedWithKey || authType === AUTH_TYPE.Public) {
-      this.pkByte = loadPublicKeyFromPrivateKey(userSignKeyPath);
+      this.pkByte = userPublicKeyFile || loadPublicKeyFromPrivateKey(userSignKeyPath);
     }
   }
 }

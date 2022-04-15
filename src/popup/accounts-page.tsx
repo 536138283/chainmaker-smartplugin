@@ -59,10 +59,12 @@ function AccountsPage() {
               </span>
                   {item.name}
                 </div>
-                <div className={'tea-mt-1n'}>
-                  <span className={'tea-mr-1n'}>{item.crtName}</span>
-                  <Copy text={item.crtName}/>
-                </div>
+                {item.crtName &&
+                  <div className={'tea-mt-1n'}>
+                    <span className={'tea-mr-1n'}>{item.crtName}</span>
+                    <Copy text={item.crtName}/>
+                  </div>
+                }
               </div>
               <img src={'/img/icon-delete.png'} onClick={() => handleDeleteChain(index)} title={'删除'}/>
             </List.Item>;

@@ -76,6 +76,11 @@ export type Account = {
   userSignCrtFile?: string;
 
   /**
+   * 用户公钥文件，当前不对外开放用户上传，调试模式下开放
+   */
+  userPublicKeyFile?: string;
+
+  /**
    * 公钥模式没有组织ID
    */
   orgId?: string;
@@ -93,6 +98,7 @@ export type ChainForm = Chain & {
 export type AccountForm = Account & {
   userSignKeyFile: File;
   userSignCrtFile: File;
+  userPublicKeyFile: File;
 };
 
 /**

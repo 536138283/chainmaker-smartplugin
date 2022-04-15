@@ -146,6 +146,7 @@ const newRequest = async (orgID, userCertBytes, isFullCert, authType, payload, u
   }
   let sender = await newEndorsement(orgID, isFullCert, authType, userCertBytes, payload, userPrivateKey, pkByte);
   request.setSender(sender);
+  request.addEndorsers(sender);
   return request;
 };
 

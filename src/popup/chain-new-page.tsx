@@ -11,7 +11,7 @@ import { Controller, useForm, useWatch } from 'react-hook-form';
 import formUtils, { Validator } from '../utils/form-utils';
 import { UploadFile } from '../utils/upload-file';
 import { useNavigate } from 'react-router-dom';
-import chainStorageUtils from '../utils/storage';
+import chainStorageUtils, { settingStoreUtils } from '../utils/storage';
 import { Account, AccountForm, Chain, ChainForm, PluginSetting } from '../utils/interface';
 import { DetailPage } from '../utils/common';
 import {
@@ -27,6 +27,14 @@ import GlossaryGuide from '../utils/glossary-guide';
 import * as glue from '../../web-sdk/glue';
 
 const { file2Txt, getAddressFromPublicKey, loadPublicKeyFromPrivateKey } = glue;
+
+export async function createCrtName(values: AccountForm, mode: Chain['accountMode']) {
+  if (mode === 'permissionedWithCert') {
+    return await readNameFromCert(values.userSignCrtFile);
+  }
+  const priKey = await file2Txt(values.userSignKeyFile);
+  return getAddressFromPublicKey(values.userPublicKeyFile ? await file2Txt(values.userPublicKeyFile) : loadPublicKeyFromPrivateKey(priKey, 'text'));
+}
 
 function ChainNewPage() {
   const {
@@ -65,9 +73,11 @@ function ChainNewPage() {
     const values = getValues() as (ChainForm & AccountForm);
     const [userSignKeyFile,
       userSignCrtFile,
+      userPublicKeyFile,
     ] = await chainStorageUtils.uploadFiles([
       values.userSignKeyFile,
       values.userSignCrtFile,
+      values.userPublicKeyFile,
     ]);
 
     const chain: Chain = {
@@ -84,20 +94,25 @@ function ChainNewPage() {
         chain.userTLSKeyFile = keyFileName;
         chain.proxyURL = pluginSetting.proxyHostnameTls;
       }
-      const priKey = await file2Txt(values.userSignKeyFile);
       const account: Account = values.accountMode === 'public' ? {
         userSignKeyFile,
+        userPublicKeyFile,
         name: trimFileNameSuffix(values.userSignKeyFile.name),
-        crtName: getAddressFromPublicKey(loadPublicKeyFromPrivateKey(priKey, 'text')),
+        crtName: await createCrtName(values, values.accountMode),
       } : {
         userSignKeyFile,
         userSignCrtFile,
-        crtName: await readNameFromCert(values.userSignCrtFile),
+        crtName: await createCrtName(values, values.accountMode),
         // 默认为证书文件名
         name: trimFileNameSuffix(values.userSignCrtFile.name),
         orgId: values.orgId,
       };
-      const chainConfig: { version: string } = await getChainConfig(chain, values.userSignKeyFile, values.userSignCrtFile, account.orgId);
+      const chainConfig: { version: string } = await getChainConfig(chain, {
+        userSignKeyFile: values.userSignKeyFile,
+        userSignCrtFile: values.userSignCrtFile,
+        userPublicKeyFile: values.userPublicKeyFile,
+        orgId: account.orgId,
+      });
 
       chain.version = chainConfig.version;
       const [chains] = await Promise.all([
@@ -326,6 +341,31 @@ function ChainNewPage() {
           </Form.Item>
         )}
       />
+      {
+        accountMode === 'public' && settingStoreUtils.getDebug() &&
+        <Controller
+          control={control}
+          name="userPublicKeyFile"
+          render={({ field, fieldState }) => (
+            <Form.Item
+              status={formUtils.getStatus({
+                fieldState,
+                isValidating,
+                isSubmitted,
+              })}
+              label="用户公钥">
+              <UploadFile
+                {...field}
+                accept=".key,.pem"
+                onSuccess={(key: File | null) => {
+                  setValue(field.name, key, {
+                    shouldValidate: true,
+                  });
+                }}
+              />
+            </Form.Item>
+          )}
+        />}
       {
         accountMode === 'permissionedWithCert' &&
         <Controller
