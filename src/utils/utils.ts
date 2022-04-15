@@ -5,7 +5,7 @@
  *
  */
 
-import dayjs from 'dayjs';
+import moment from 'moment';
 
 const { X509 } = require('jsrsasign');
 
@@ -310,7 +310,7 @@ export function deleteUpstreamCerts(crtFileName: string, keyFileName: string, no
 }
 
 export function formatDate(date, template = 'MM-DD HH:mm:ss') {
-  return dayjs(date).format(template);
+  return moment(date).format(template);
 }
 
 export async function readNameFromCert(certFile: File) {
