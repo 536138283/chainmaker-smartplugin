@@ -8,4 +8,4 @@ const packageJSON = require(`${__dirname}/../package.json`);
 const file = path.join(__dirname, `/../dist/manifest.json`);
 fs.writeFileSync(file, JSON.stringify({
   ...manifestJSON, version: packageJSON.version
-}), {encoding: 'utf8'});
+}, null, 4), {encoding: 'utf8'});
