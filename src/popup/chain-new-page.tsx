@@ -342,9 +342,12 @@ function ChainNewPage() {
         )}
       />
       {
-        accountMode === 'public' && settingStoreUtils.getDebug() &&
+        accountMode === 'public' &&
         <Controller
           control={control}
+          rules={{
+            required: '请输入',
+          }}
           name="userPublicKeyFile"
           render={({ field, fieldState }) => (
             <Form.Item
