@@ -9,6 +9,13 @@ import {AUTH_TYPE} from "../utils/constValue";
 import {loadPublicKeyFromPrivateKey} from "../glue";
 
 export default class UserInfo {
+  /**
+   *
+   * @param orgID
+   * @param userSignKeyPath 私钥文本
+   * @param userSignCertPath
+   * @param authType
+   */
   constructor(orgID = '', userSignKeyPath = '', userSignCertPath = '', authType = AUTH_TYPE.PermissionedWithCert) {
     // if (typeof (userSignKeyPath) !== 'string') throw new Error(`[userSignKeyPath] must be a string: ${userSignKeyPath}`);
     // if (typeof (userSignCertPath) !== 'string') throw new Error(`[userSignCertPath] must be a string: ${userSignCertPath}`);

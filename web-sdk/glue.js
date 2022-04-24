@@ -114,6 +114,12 @@ export async function delay(milliSeconds) {
   }));
 }
 
+/**
+ *
+ * @param privateKey 文本私钥-pem格式
+ * @param format，支持二进制或文本
+ * @returns {Uint8Array|string}
+ */
 export const loadPublicKeyFromPrivateKey = (privateKey, format = 'raw') => {
   const forgePriKey = forge.pki.privateKeyFromPem(privateKey);
   const forgePubKey = forge.pki.setRsaPublicKey(forgePriKey.n, forgePriKey.e);
