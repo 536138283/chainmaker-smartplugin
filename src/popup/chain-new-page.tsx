@@ -121,7 +121,8 @@ function ChainNewPage() {
       console.error(e);
       setLoading(false);
       message.error({
-        content: '添加区块链网络失败',
+        content: '添加区块链网络失败\n' + e,
+        duration: 5000,
       });
     }
   }, [initialized, pluginSetting]);
