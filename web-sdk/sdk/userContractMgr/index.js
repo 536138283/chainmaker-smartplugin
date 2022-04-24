@@ -65,8 +65,6 @@ export default class UserContract {
     });
     const endorsers = await this.getEndorsements(payload, userInfoList);
     const res = await this.sendContractManageRequest(payload, endorsers, withSyncResult);
-    console.log('Class: UserContract, Function: createUserContract, Line 66, Param: res', res);
-
     return res;
   }
 
@@ -168,7 +166,6 @@ export default class UserContract {
         // Do nothing
         break;
     }
-    // console.log(JSON.stringify(payload.toObject(), 4, null));
     const payload = utils.buildPayload({
       parameters, ...this.commonObj, method: utils.enum2str(utils.sysContract.ContractManageFunction, method,),
     });
@@ -190,7 +187,6 @@ export default class UserContract {
       if (withSyncResult) {
         const res = await this.callSystemContract.getSyncResult(result.txId);
         result.contractResult = res;
-        console.log('Class: UserContract, Function: sendContractManageRequest, Line 188, Param: result', result);
       }
       return result;
     } catch (e) {
