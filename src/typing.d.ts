@@ -45,4 +45,9 @@ declare global {
      */
     proxyServerURL2: string;
   };
+
+  /**
+   * 是否是生产打包
+   */
+  const PROD: boolean;
 }

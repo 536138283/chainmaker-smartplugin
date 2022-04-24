@@ -8,7 +8,7 @@
 const path = require("path");
 const webpack = require("webpack");
 const CopyPlugin = require("copy-webpack-plugin");
-module.exports = {
+module.exports = (env = {}) => ({
   entry: {
     popup: path.join(__dirname, "src/popup/index.tsx"),
     eventPage: path.join(__dirname, "src/event-page.ts"),
@@ -38,6 +38,7 @@ module.exports = {
       from: "src/img", to: "../img"
     }, {from: "src/popup.html", to: "../"}],
   }), new webpack.DefinePlugin({
-    CHAIN_MAKER: JSON.stringify(require('./package.json').chainMaker)
+    CHAIN_MAKER: JSON.stringify(require('./package.json').chainMaker),
+    PROD: env.prod
   })],
-};
+});

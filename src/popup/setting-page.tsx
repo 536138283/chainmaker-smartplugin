@@ -157,7 +157,7 @@ function SettingPage(props: {
       <Button type={'primary'} onClick={resetClick} className={'btn-lg mt-8n'}>重置插件</Button>
     </div>
     <footer className={'mt-6n version'}>
-      版本号：v{chrome.runtime.getManifest().version}
+      版本号：v{chrome.runtime.getManifest().version}{!PROD && '（开发版）'}
     </footer>
     <ConfirmModal title={'重置插件'} ref={deleteConfirmRef}>
       {
