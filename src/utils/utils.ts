@@ -73,7 +73,7 @@ async function initChainSdk(chain: Chain, account: {
     chain.accountMode,
     {
       ...pick(setting, ['proxyHostname', 'proxyHostnameTls']),
-      userPublicKeyFile: account.userPublicKeyFile ? await file2Uint8Array(account.userPublicKeyFile) : null,
+      userPublicKeyFile: account.userPublicKeyFile ? await file2Txt(account.userPublicKeyFile) : null,
     },
   );
 }

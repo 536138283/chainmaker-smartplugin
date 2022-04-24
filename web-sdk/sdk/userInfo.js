@@ -6,7 +6,7 @@
  */
 
 import {AUTH_TYPE} from "../utils/constValue";
-import {loadPublicKeyFromPrivateKey} from "../glue";
+import {loadPublicKeyFromPrivateKey, stringToUint8Array} from "../glue";
 
 export default class UserInfo {
   /**
@@ -15,6 +15,7 @@ export default class UserInfo {
    * @param userSignKeyPath 私钥文本
    * @param userSignCertPath
    * @param authType
+   * @param userPublicKeyFile 公钥文本
    */
   constructor(orgID = '', userSignKeyPath = '', userSignCertPath = '', authType = AUTH_TYPE.PermissionedWithCert, userPublicKeyFile) {
     // if (typeof (userSignKeyPath) !== 'string') throw new Error(`[userSignKeyPath] must be a string: ${userSignKeyPath}`);
@@ -28,7 +29,7 @@ export default class UserInfo {
     this.authType = authType;
     this.pkByte = null;
     if (authType === AUTH_TYPE.PermissionedWithKey || authType === AUTH_TYPE.Public) {
-      this.pkByte = userPublicKeyFile || loadPublicKeyFromPrivateKey(userSignKeyPath);
+      this.pkByte = stringToUint8Array(userPublicKeyFile) || loadPublicKeyFromPrivateKey(userSignKeyPath);
     }
   }
 }

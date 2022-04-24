@@ -9,7 +9,7 @@
   "author": "Alan He",
   "scripts": {
     "build": "node development/manifest.js && webpack --config webpack.prod.js",
-    "dev": "webpack --config webpack.dev.js",
+    "dev": "node development/manifest.js && webpack --config webpack.dev.js",
     "watch": "webpack --progress --config webpack.dev.js",
     "package": "rm -f chainmaker-smartplugin.zip & zip dist/chainmaker-smartplugin.zip -r dist/*"
   },
