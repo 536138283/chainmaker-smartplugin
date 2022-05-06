@@ -186,7 +186,7 @@ export async function createContract(chainId: Chain['chainId'],
       data: {
         status: code === 0 ? 'done' : 'error',
         timestamp: getNowSeconds(),
-        detail: code === 0 ? '创建合约成功' : result.contractResult.message,
+        detail: result.contractResult.message,
       },
       ticket: ticket,
     });
@@ -198,7 +198,7 @@ export async function createContract(chainId: Chain['chainId'],
     sendMessageToContentScript({
       operation: 'createUserContract',
       data: {
-        status: 'done',
+        status: 'error',
         detail: JSON.stringify(e),
       },
       ticket: ticket,
@@ -236,7 +236,7 @@ export async function invokeContract(chainId: Chain['chainId'],
       data: {
         status: code === 0 ? 'done' : 'error',
         timestamp: getNowSeconds(),
-        detail: code === 0 ? '发起上链成功' : result.contractResult.message,
+        detail: result.contractResult.message,
       },
       ticket,
     });
@@ -248,7 +248,7 @@ export async function invokeContract(chainId: Chain['chainId'],
     sendMessageToContentScript({
       operation: 'invokeUserContract',
       data: {
-        status: 'done',
+        status: 'error',
         detail: JSON.stringify(e),
       },
       ticket,
