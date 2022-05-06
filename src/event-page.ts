@@ -10,6 +10,7 @@ import chainStorageUtils, { settingStoreUtils } from './utils/storage';
 import { InvokeUserContract, UserContract } from './utils/interface';
 import { getNowSeconds, sendMessageToContentScript } from './utils/utils';
 import { TabIdentifier } from 'chrome-tab-identifier';
+import { TxResponse } from '../web-sdk/grpc-web/common/result_pb';
 
 export type ChainMakerTicket = any;
 export type ChainMakerRequest<T, Y> = {
@@ -23,7 +24,7 @@ export type ChainMakerRequest<T, Y> = {
 }
 
 /**
- * @description 创建用户合约
+ * 创建用户合约
  */
 export type CreateUserContractRequest = ChainMakerRequest<UserContract, 'createUserContract'>;
 
@@ -38,7 +39,7 @@ export type InvokeUserContractRequest = ChainMakerRequest<InvokeUserContract, 'i
  */
 export interface ExtensionResponse {
   /**
-   * @description 记录来自哪个操作的响应
+   * 记录来自哪个操作的响应
    */
   operation: 'createUserContract' | 'invokeUserContract';
 
@@ -46,19 +47,24 @@ export interface ExtensionResponse {
 
   data: {
     /**
-     * @description 如果是done/error，则为该ticket的最后一条消息，之后不会有任何消息发送
+     * 如果是done/error，则为该ticket的最后一条消息，之后不会有任何消息发送
      */
     status: 'info' | 'error' | 'warn' | 'success' | 'done';
 
     /**
-     * @description 单位秒
+     * 单位秒
      */
     timestamp?: number;
 
     /**
-     * @description 详情
+     * 详情，针对status=success时显示的信息为chainNodeResult.contractResult.message
      */
     detail?: string;
+
+    /**
+     * 链节点交易返回完整信息，这里透传暴露给接入dapp
+     */
+    chainNodeResult?: TxResponse.AsObject;
   };
 }
 

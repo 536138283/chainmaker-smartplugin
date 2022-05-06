@@ -15,6 +15,7 @@ import * as Sdk from '../../web-sdk';
 import { file2Txt, file2Uint8Array } from '../../web-sdk/glue';
 import { ChainMakerTicket, ExtensionResponse } from '../event-page';
 import { message } from 'tea-component';
+import { TxResponse } from '../../web-sdk/grpc-web/common/result_pb';
 
 /**
  * @description 代理服务地址
@@ -122,15 +123,6 @@ export async function initOfficialChainConfig(): Promise<Chain[]> {
   });
 }
 
-type CreateUserContractResponse = {
-  code: number;
-  contractResult: {
-    code: number;
-    message: string;
-  };
-  txId: string;
-};
-
 export async function preCheckForSignature(chain: Chain) {
   if (chain.tlsEnable && chain.proxyURL && chain.proxyURL !== (await chainStorageUtils.getSetting()).proxyHostnameTls) {
     message.error({
@@ -170,8 +162,7 @@ export async function createContract(chainId: Chain['chainId'],
       params: userContract.params,
       userInfoList: [chainClient.userInfo],
       withSyncResult: true,
-    }) as CreateUserContractResponse;
-
+    }) as TxResponse.AsObject;
 
     const code = result.contractResult.code;
     await chainStorageUtils.addTxLog({
@@ -187,6 +178,7 @@ export async function createContract(chainId: Chain['chainId'],
         status: code === 0 ? 'done' : 'error',
         timestamp: getNowSeconds(),
         detail: result.contractResult.message,
+        chainNodeResult: result,
       },
       ticket: ticket,
     });
@@ -222,7 +214,7 @@ export async function invokeContract(chainId: Chain['chainId'],
       params: userContract.params,
       method: userContract.method,
       withSyncResult: true,
-    }) as CreateUserContractResponse;
+    }) as TxResponse.AsObject;
     const code = result.contractResult.code;
     await chainStorageUtils.addTxLog({
       txId: result.txId,
@@ -237,6 +229,7 @@ export async function invokeContract(chainId: Chain['chainId'],
         status: code === 0 ? 'done' : 'error',
         timestamp: getNowSeconds(),
         detail: result.contractResult.message,
+        chainNodeResult: result,
       },
       ticket,
     });
