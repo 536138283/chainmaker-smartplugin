@@ -7,8 +7,6 @@
 
 const forge = require('node-forge');
 const {Base64} = require('js-base64')
-const bs58 = require('base-58')
-
 import {KJUR} from "jsrsasign";
 
 /**
@@ -143,5 +141,5 @@ export function getAddressFromPublicKey(publicKey) {
   const md = new KJUR.crypto.MessageDigest({alg: "sha256", prov: "sjcl"});
   md.updateString(pemStrDecoded);
   const mdHex = md.digest();
-  return bs58.encode(hexStringToUint8Array(mdHex));
+  return mdHex.substring(mdHex.length - 20, mdHex.length);
 }
