@@ -52,7 +52,8 @@ export interface ExtensionResponse {
     status: 'info' | 'error' | 'warn' | 'success' | 'done';
 
     /**
-     * 单位秒
+     * 单位秒，针对交易后发回的时间为准确的出块时间等价于如下字段
+     * @see TxLog.timestamp
      */
     timestamp?: number;
 
