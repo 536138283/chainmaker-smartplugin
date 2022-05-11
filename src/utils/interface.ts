@@ -139,7 +139,10 @@ export interface TxLog {
   txId: string;
   chainId: Chain['chainId'];
   accountName: Account['name'];
-  // 交易时间
+  // 交易时间，使用链交易返回的时间
+  /**
+   * @see TransactionInfo.AsObject.blockTimestamp
+   */
   timestamp: number;
   code: number;
 }

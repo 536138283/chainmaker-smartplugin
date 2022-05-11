@@ -6,16 +6,15 @@
  */
 
 import moment from 'moment';
-
-const { X509 } = require('jsrsasign');
-
 import { Account, AccountForm, Chain, InvokeUserContract, UserContract } from './interface';
 import chainStorageUtils, { settingStoreUtils } from './storage';
 import * as Sdk from '../../web-sdk';
 import { file2Txt, file2Uint8Array } from '../../web-sdk/glue';
 import { ChainMakerTicket, ExtensionResponse } from '../event-page';
 import { message } from 'tea-component';
-import { TxResponse } from '../../web-sdk/grpc-web/common/result_pb';
+import { TransactionInfo } from '../../web-sdk/grpc-web/common/transaction_pb';
+
+const { X509 } = require('jsrsasign');
 
 /**
  * @description 代理服务地址
@@ -162,23 +161,24 @@ export async function createContract(chainId: Chain['chainId'],
       params: userContract.params,
       userInfoList: [chainClient.userInfo],
       withSyncResult: true,
-    }) as TxResponse.AsObject;
+    }) as { contractResult: TransactionInfo.AsObject };
 
-    const code = result.contractResult.code;
+    const contractResult = result.contractResult.transaction.result.contractResult;
+    const code = contractResult.code;
     await chainStorageUtils.addTxLog({
-      txId: result.txId,
+      txId: result.contractResult.transaction.payload.txId,
       chainId: chain.chainId,
       accountName: account.name,
-      timestamp: getNowSeconds(),
+      timestamp: result.contractResult.blockTimestamp,
       code,
     });
     sendMessageToContentScript({
       operation: 'createUserContract',
       data: {
         status: code === 0 ? 'done' : 'error',
-        timestamp: getNowSeconds(),
-        detail: result.contractResult.message,
-        chainNodeResult: result,
+        timestamp: result.contractResult.blockTimestamp,
+        detail: contractResult.message,
+        chainNodeResult: contractResult,
       },
       ticket: ticket,
     });
@@ -214,22 +214,25 @@ export async function invokeContract(chainId: Chain['chainId'],
       params: userContract.params,
       method: userContract.method,
       withSyncResult: true,
-    }) as TxResponse.AsObject;
-    const code = result.contractResult.code;
+    }) as { contractResult: TransactionInfo.AsObject };
+
+    const contractResult = result.contractResult.transaction.result.contractResult;
+    const code = contractResult.code;
     await chainStorageUtils.addTxLog({
-      txId: result.txId,
+      txId: result.contractResult.transaction.payload.txId,
       chainId: chain.chainId,
       accountName: account.name,
-      timestamp: getNowSeconds(),
+      timestamp: result.contractResult.blockTimestamp,
       code,
     });
+
     sendMessageToContentScript({
       operation: 'invokeUserContract',
       data: {
         status: code === 0 ? 'done' : 'error',
-        timestamp: getNowSeconds(),
-        detail: result.contractResult.message,
-        chainNodeResult: result,
+        timestamp: result.contractResult.blockTimestamp,
+        detail: contractResult.message,
+        chainNodeResult: contractResult,
       },
       ticket,
     });
