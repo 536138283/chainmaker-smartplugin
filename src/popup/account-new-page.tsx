@@ -191,7 +191,7 @@ function AccountNewPage() {
         )}
       />
       {
-        chain.accountMode === 'public' && settingStoreUtils.getDebug() &&
+        chain.accountMode === 'public' &&
         <Controller
           control={control}
           name="userPublicKeyFile"
