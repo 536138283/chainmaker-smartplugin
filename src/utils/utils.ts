@@ -178,7 +178,7 @@ export async function createContract(chainId: Chain['chainId'],
         status: code === 0 ? 'done' : 'error',
         timestamp: result.contractResult.blockTimestamp,
         detail: contractResult.message,
-        chainNodeResult: contractResult,
+        chainNodeResult: result.contractResult.transaction.result
       },
       ticket: ticket,
     });
@@ -232,7 +232,7 @@ export async function invokeContract(chainId: Chain['chainId'],
         status: code === 0 ? 'done' : 'error',
         timestamp: result.contractResult.blockTimestamp,
         detail: contractResult.message,
-        chainNodeResult: contractResult,
+        chainNodeResult: result.contractResult.transaction.result,
       },
       ticket,
     });

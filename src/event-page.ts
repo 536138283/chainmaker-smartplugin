@@ -10,7 +10,7 @@ import chainStorageUtils, { settingStoreUtils } from './utils/storage';
 import { InvokeUserContract, UserContract } from './utils/interface';
 import { getNowSeconds, sendMessageToContentScript } from './utils/utils';
 import { TabIdentifier } from 'chrome-tab-identifier';
-import { ContractResult, TxResponse } from '../web-sdk/grpc-web/common/result_pb';
+import * as common_result_pb from '../web-sdk/grpc-web/common/result_pb';
 
 export type ChainMakerTicket = any;
 export type ChainMakerRequest<T, Y> = {
@@ -65,7 +65,7 @@ export interface ExtensionResponse {
     /**
      * 链节点交易返回完整信息，这里透传暴露给接入dapp
      */
-    chainNodeResult?: ContractResult.AsObject;
+    chainNodeResult?: common_result_pb.Result.AsObject;
   };
 }
 
