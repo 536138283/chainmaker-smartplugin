@@ -346,7 +346,7 @@ export const officialChainConfig: Chain[] = [
     chainId: 'chainmaker_testnet_chain',
     chainName: '长安链开放测试网络',
     hostName: DEFAULT_HOSTNAME,
-    nodeIp: '192.168.0.170:12302',
+    nodeIp: '152.136.217.46:12302',
     nodeTLSCrtFile: null,
     tlsEnable: true,
     userTLSCrtFile: '_official_chain_tls.crt',
@@ -355,47 +355,48 @@ export const officialChainConfig: Chain[] = [
      * 官方链版本信息会在添加用户时进行确定
      */
     version: null,
-    proxyURL: 'http://192.168.1.108:9081',
+    proxyURL: CHAIN_MAKER.proxyServerURL2,
   },
   {
     accountMode: 'permissionedWithCert',
     chainId: 'chainmaker_testnet_chain',
     chainName: '长安链开放测试网络',
     hostName: DEFAULT_HOSTNAME,
-    nodeIp: '192.168.0.171:12302',
+    nodeIp: '49.232.86.161:12302',
     nodeTLSCrtFile: null,
     tlsEnable: true,
     userTLSCrtFile: '_official_chain_tls.crt',
     userTLSKeyFile: '_official_chain_tls.key',
     version: null,
-    proxyURL: 'http://192.168.1.108:9081',
+    proxyURL: CHAIN_MAKER.proxyServerURL2,
   },
   {
     accountMode: 'permissionedWithCert',
     chainId: 'chainmaker_testnet_chain',
     chainName: '长安链开放测试网络',
     hostName: DEFAULT_HOSTNAME,
-    nodeIp: '192.168.0.172:12302',
+    nodeIp: '82.157.120.56:12302',
     nodeTLSCrtFile: null,
     tlsEnable: true,
     userTLSCrtFile: '_official_chain_tls.crt',
     userTLSKeyFile: '_official_chain_tls.key',
     version: null,
-    proxyURL: 'http://192.168.1.108:9081',
+    proxyURL: CHAIN_MAKER.proxyServerURL2,
   },
   {
     accountMode: 'permissionedWithCert',
     chainId: 'chainmaker_testnet_chain',
     chainName: '长安链开放测试网络',
     hostName: DEFAULT_HOSTNAME,
-    nodeIp: '192.168.0.173:12302',
+    nodeIp: '152.136.210.129:12302',
     nodeTLSCrtFile: null,
     tlsEnable: true,
     userTLSCrtFile: '_official_chain_tls.crt',
     userTLSKeyFile: '_official_chain_tls.key',
     version: null,
-    proxyURL: 'http://192.168.1.108:9081',
-  }];
+    proxyURL: CHAIN_MAKER.proxyServerURL2,
+  }
+];
 
 export async function retryOfficialChain(values: AccountForm) {
   let chainConfig = null;
