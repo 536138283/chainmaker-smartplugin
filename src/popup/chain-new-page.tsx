@@ -24,16 +24,12 @@ import {
 } from '../utils/utils';
 import { useChainStore } from './popup';
 import GlossaryGuide from '../utils/glossary-guide';
-import * as glue from '../../web-sdk/glue';
-
-const { file2Txt, getAddressFromPublicKey, loadPublicKeyFromPrivateKey } = glue;
 
 export async function createCrtName(values: AccountForm, mode: Chain['accountMode']) {
   if (mode === 'permissionedWithCert') {
     return await readNameFromCert(values.userSignCrtFile);
   }
-  const priKey = await file2Txt(values.userSignKeyFile);
-  return getAddressFromPublicKey(values.userPublicKeyFile ? await file2Txt(values.userPublicKeyFile) : loadPublicKeyFromPrivateKey(priKey, 'text'));
+ return null;
 }
 
 function ChainNewPage() {
