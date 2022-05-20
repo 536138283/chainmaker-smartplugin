@@ -331,9 +331,14 @@ export async function readNameFromCert(certFile: File) {
   if (!certFile) {
     return null;
   }
-  const certStr = await file2Txt(certFile);
-  const x = new X509(certStr);
-  return x.getSubjectString().match(/(?<=CN=).+$/)?.[0];
+  try {
+    const certStr = await file2Txt(certFile);
+    const x = new X509(certStr);
+    return x.getSubjectString().match(/(?<=CN=).+$/)?.[0];
+  } catch (e) {
+    console.error(e);
+    return null;
+  }
 }
 
 export const DEFAULT_HOSTNAME = 'chainmaker.org';
