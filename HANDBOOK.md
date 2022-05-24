@@ -71,7 +71,12 @@ var hasExtension = Boolean(chainMaker);
 ```shell
 
 # 启动代理服务，Nginx推荐最新版本，最低版本要求1.14.0
-$ docker run --name "smartplugin-proxy" -p 9080:9080 -p 9081:9081 -d -v $(pwd)/deploy/nginx/conf.d/default.conf:/etc/nginx/nginx.conf:ro -v $(pwd)/deploy/nginx/log:/var/log/nginx -v $(pwd)/deploy/nginx/ssl:/var/www/ssl -v $(pwd)/deploy/nginx/njs:/etc/nginx/njs -v $(pwd)/deploy/nginx/cert:/etc/nginx/cert nginx
+$ docker run --name "smartplugin-proxy" -p 9080:9080 -p 9081:9081 -d -v $(pwd)/deploy/nginx/conf.d/default.conf:/etc/nginx/nginx.conf:ro -v $(pwd)/deploy/nginx/log:/var/log/nginx -v $(pwd)/deploy/nginx/ssl:/var/www/ssl -v $(pwd)/deploy/nginx/njs:/etc/nginx/njs -v $(pwd)/deploy/nginx/cert:/etc/nginx/cert nginx 
+
+# 如果需要开机自动启动该容器服务，docker run时增加--restart=always，同时docker服务确保开机自启动
+$ systemctl enable docker.service
+
+# 删除代理服务
 $ docker rm -f smartplugin-proxy
 
 # 挂载目录权限设置
