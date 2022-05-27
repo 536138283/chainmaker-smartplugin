@@ -15,6 +15,7 @@ import * as Sdk from '../../web-sdk';
 import { file2Txt, file2Uint8Array } from '../../web-sdk/glue';
 import { ExtensionResponse } from '../event-page';
 import { message } from 'tea-component';
+import { TransactionInfo } from "../../web-sdk/grpc-web/common/transaction_pb";
 
 /**
  * @description 代理服务地址
@@ -140,15 +141,16 @@ export async function createContract(chainId: Chain['chainId'],
       params: userContract.params,
       userInfoList: [chainClient.userInfo],
       withSyncResult: true,
-    }) as CreateUserContractResponse;
+    })  as { contractResult: TransactionInfo.AsObject };
 
+    const contractResult = result.contractResult.transaction.result.contractResult;
+    const code = contractResult.code;
 
-    const code = result.contractResult.code;
     await chainStorageUtils.addTxLog({
-      txId: result.txId,
+      txId: result.contractResult.transaction.payload.txId,
       chainId: chain.chainId,
       accountName: account.name,
-      timestamp: getNowSeconds(),
+      timestamp: result.contractResult.blockTimestamp,
       code,
     });
     sendMessageToContentScript({
@@ -156,7 +158,7 @@ export async function createContract(chainId: Chain['chainId'],
       data: {
         status: code === 0 ? 'done' : 'error',
         timestamp: getNowSeconds(),
-        detail: code === 0 ? '创建合约成功' : result.contractResult.message,
+        detail: contractResult.message,
       },
       eventId,
     });
@@ -191,13 +193,14 @@ export async function invokeContract(chainId: Chain['chainId'],
       params: userContract.params,
       method: userContract.method,
       withSyncResult: true,
-    }) as CreateUserContractResponse;
-    const code = result.contractResult.code;
+    }) as { contractResult: TransactionInfo.AsObject };
+    const contractResult = result.contractResult.transaction.result.contractResult;
+    const code = contractResult.code;
     await chainStorageUtils.addTxLog({
-      txId: result.txId,
+      txId: result.contractResult.transaction.payload.txId,
       chainId: chain.chainId,
       accountName: account.name,
-      timestamp: getNowSeconds(),
+      timestamp: result.contractResult.blockTimestamp,
       code,
     });
     sendMessageToContentScript({
@@ -205,7 +208,7 @@ export async function invokeContract(chainId: Chain['chainId'],
       data: {
         status: code === 0 ? 'done' : 'error',
         timestamp: getNowSeconds(),
-        detail: code === 0 ? '发起上链成功' : result.contractResult.message,
+        detail: contractResult.message,
       },
       eventId,
     });

@@ -32,7 +32,6 @@ class CallSystemContract {
     });
     let response = await this.sendSystemContractPayload(payload, true);
     response = utils.common.TransactionInfo.deserializeBinary(response).toObject();
-    console.log('Class: CallSystemContract, Function: getTxByTxId, Line 33, Param: response', response);
     return response;
   }
 
@@ -206,11 +205,11 @@ class CallSystemContract {
         } catch {
           debugger;
         }
-        console.log('Class: CallSystemContract, Function: , Line 205, Param: ', tx);
+        console.log(`交易ID：${txId}，交易详情：`, tx);
         if (tx && tx.transaction && tx.transaction.result && tx.transaction.result.contractResult) {
           debugger;
           clearInterval(interval);
-          resolve(tx.transaction.result.contractResult);
+          resolve(tx);
         }
         if (count === 0) {
           clearInterval(interval);
