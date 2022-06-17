@@ -46,13 +46,5 @@
         "js/contentScript.js"
       ]
     }
-  ],
-  "options_ui": {
-    "page": "options.html",
-    "open_in_tab": true
-  },
-  "optional_permissions": [
-    "http://*/*",
-    "https://*/*"
   ]
 }
