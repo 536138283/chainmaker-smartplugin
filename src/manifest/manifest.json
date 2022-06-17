@@ -49,5 +49,13 @@
   "web_accessible_resources": [
     "js/sdk.js",
     "popup.html"
+  ],
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "optional_permissions": [
+    "http://*/*",
+    "https://*/*"
   ]
 }
