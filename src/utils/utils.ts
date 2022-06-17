@@ -65,7 +65,7 @@ async function initChainSdk(chain: Chain, userSignKeyFile: File, userSignCrtFile
         ),
       },
     ],
-    30000,
+    5 * 60 * 1000, // 5min
     chain.accountMode,
     pick(setting, ['proxyHostname', 'proxyHostnameTls']),
   );
