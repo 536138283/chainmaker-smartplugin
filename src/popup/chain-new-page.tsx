@@ -110,6 +110,7 @@ function ChainNewPage() {
         navigate('/signature');
       }
     } catch (e) {
+      console.error(e);
       setLoading(false);
       message.error({
         content: '添加区块链网络失败',
