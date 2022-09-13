@@ -36,7 +36,10 @@ module.exports = (env = {}) => ({
   }, plugins: [new CopyPlugin({
     patterns: [{from: "node_modules/tea-component/dist/tea.css", to: "../css"}, {
       from: "src/img", to: "../img"
-    }, {from: "src/popup.html", to: "../"}],
+    }, {from: "src/popup.html", to: "../"}, {from: "src/options.html", to: "../"}, {
+      from: "src/options-container.html",
+      to: "../"
+    }],
   }), new webpack.DefinePlugin({
     CHAIN_MAKER: JSON.stringify(require('./package.json').chainMaker),
     PROD: env.prod
