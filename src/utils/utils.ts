@@ -178,14 +178,14 @@ export async function createContract(chainId: Chain['chainId'],
         status: code === 0 ? 'done' : 'error',
         timestamp: result.contractResult.blockTimestamp,
         detail: contractResult.message,
-        chainNodeResult: result.contractResult.transaction.result
+        chainNodeResult: result.contractResult.transaction.result,
       },
       ticket: ticket,
     });
   } catch (e) {
     console.error(e);
     message.error({
-      content: '创建合约失败',
+      content: '创建合约失败' + e.toString(),
     });
     sendMessageToContentScript({
       operation: 'createUserContract',
@@ -239,7 +239,7 @@ export async function invokeContract(chainId: Chain['chainId'],
   } catch (e) {
     console.error(e);
     message.error({
-      content: '发起上链失败',
+      content: '发起上链失败' + e.toString(),
     });
     sendMessageToContentScript({
       operation: 'invokeUserContract',
@@ -400,7 +400,7 @@ export const officialChainConfig: Chain[] = [
     userTLSKeyFile: '_official_chain_tls.key',
     version: null,
     proxyURL: CHAIN_MAKER.proxyServerURL2,
-  }
+  },
 ];
 
 export async function retryOfficialChain(values: AccountForm) {
