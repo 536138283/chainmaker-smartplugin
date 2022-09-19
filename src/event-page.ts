@@ -9,132 +9,141 @@
 import chainStorageUtils, { settingStoreUtils } from './utils/storage';
 import { InvokeUserContract, UserContract } from './utils/interface';
 import { getNowSeconds, sendMessageToContentScript } from './utils/utils';
+import { TabIdentifier } from 'chrome-tab-identifier';
+import * as common_result_pb from '../web-sdk/grpc-web/common/result_pb';
 
-/**
- * @description 创建用户合约
- */
-export interface CreateUserContractRequest {
-  operation: 'createUserContract';
-  body?: UserContract;
+export type ChainMakerTicket = any;
+export type ChainMakerRequest<T, Y> = {
+  operation: Y;
+  /**
+   * 网页透传票据信息，插件本身不做任何处理，只在消息返回时携带
+   * 记录事件ID，比operation更为精细，一个event可以接收多次response返回
+   */
+  ticket?: ChainMakerTicket;
+  body?: T;
 }
 
 /**
- * @description 调用用户合约
+ * 创建用户合约
  */
-export interface InvokeUserContractRequest {
-  operation: 'invokeUserContract';
-  body?: InvokeUserContract;
-}
+export type CreateUserContractRequest = ChainMakerRequest<UserContract, 'createUserContract'>;
+
+
+/**
+ * 调用用户合约
+ */
+export type InvokeUserContractRequest = ChainMakerRequest<InvokeUserContract, 'invokeUserContract'>;
 
 /**
  * 拓展程序回复网页消息结构
  */
 export interface ExtensionResponse {
   /**
-   * @description 记录来自哪个操作的响应
+   * 记录来自哪个操作的响应
    */
-  operation: 'installCheck' | 'createUserContract' | 'invokeUserContract';
-  /**
-   * @description 记录事件ID，比operation更为精细，一个event可以接收多次response返回
-   */
-  eventId: string;
+  operation: 'createUserContract' | 'invokeUserContract';
+
+  ticket: ChainMakerTicket;
 
   data: {
     /**
-     * @description 如果是done/error，则为该eventId的最后一条消息，之后不会有任何消息发送
+     * 如果是done/error，则为该ticket的最后一条消息，之后不会有任何消息发送
      */
     status: 'info' | 'error' | 'warn' | 'success' | 'done';
 
     /**
-     * @description 单位秒
+     * 单位秒，针对交易后发回的时间为准确的出块时间等价于如下字段
+     * @see TxLog.timestamp
      */
     timestamp?: number;
 
     /**
-     * @description 详情
+     * 详情，针对status=success时显示的信息为chainNodeResult.contractResult.message
      */
     detail?: string;
+
+    /**
+     * 链节点交易返回完整信息，这里透传暴露给接入dapp
+     */
+    chainNodeResult?: common_result_pb.Result.AsObject;
   };
 }
 
-chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+const tabIdentifier = new TabIdentifier();
+
+chrome.runtime.onMessage.addListener(async (request: ChainMakerRequest<any, any> & {
+  tabId: number
+}, _sender, sendResponse) => {
   // onMessage must return "true" if response is async.
-  let isResponseAsync = false;
-
-  if (request.popupMounted) {
-    console.log('eventPage notified that popup.tsx has mounted.');
+  if (!request || !request.tabId) {
+    return true;
   }
-
-  return isResponseAsync;
+  await chainStorageUtils.setActiveTabId(request.tabId);
+  if (request.operation === 'debug' && request.body) {
+    await settingStoreUtils.setDebug(request.body.debug);
+    sendMessageToContentScript({
+      operation: request.operation,
+      data: {
+        status: 'success',
+        detail: request.body.debug ? 'debug模式开启，请小心操作' : 'debug模式已关闭',
+        timestamp: getNowSeconds(),
+      },
+      ticket: request.ticket,
+    });
+  } else if (
+    request.operation == 'createUserContract' ||
+    request.operation == 'invokeUserContract'
+  ) {
+    await chainStorageUtils.setTempOperation(request);
+    // 每次开启新窗体，然后将存在的窗体删除
+    chrome.windows.create(
+      {
+        url: `popup.html`,
+        type: 'popup',
+        height: 600,
+        width: 357,
+        left: 100,
+        top: 100,
+        focused: true,
+      },
+      async function (v) {
+        // HACK
+        chrome.runtime.getPlatformInfo(function (info) {
+          if (info.os === 'win') {
+            // win下窗体宽度初始化时不正确
+            chrome.windows.update(v.id, { width: 357 + 16 });
+          }
+        });
+        const existVid = await settingStoreUtils.getWindowId();
+        await settingStoreUtils.setWindowId(v.id);
+        sendMessageToContentScript({
+          operation: request.operation,
+          data: {
+            status: 'info',
+            detail: '插件已唤起，请在插件上选择网络/账户发起上链请求',
+            timestamp: getNowSeconds(),
+          },
+          ticket: request.ticket,
+        });
+        sendResponse({
+          data: { status: 'done' },
+          operation: request.operation,
+          ticket: request.ticket,
+        });
+        existVid && chrome.windows.get(existVid, window => {
+          window && chrome.windows.remove(existVid);
+        });
+      },
+    );
+  }
+  return true;
 });
 
 chrome.runtime.onMessageExternal.addListener(async function (
-  request:
-    | {
-    operation?: 'installCheck';
-  }
-    | CreateUserContractRequest
-    | InvokeUserContractRequest,
+  _request,
   sender,
   sendResponse,
 ) {
-  if (request) {
-    await chainStorageUtils.setActiveTabId(sender.tab.id);
-    const eventId = Date.now().toString();
-    if (request.operation === 'installCheck') {
-      const manifestData = chrome.runtime.getManifest();
-      sendResponse({
-        data: { version: manifestData.version, status: 'done' },
-        operation: request.operation,
-        eventId,
-      });
-    } else if (
-      request.operation == 'createUserContract' ||
-      request.operation == 'invokeUserContract'
-    ) {
-      await chainStorageUtils.setTempOperation({ ...request, eventId: eventId });
-      // 每次开启新窗体，然后将存在的窗体删除
-      chrome.windows.create(
-        {
-          url: `popup.html`,
-          type: 'popup',
-          height: 600,
-          width: 357,
-          left: 100,
-          top: 100,
-          focused: true,
-        },
-        async function (v) {
-          // HACK
-          chrome.runtime.getPlatformInfo(function (info) {
-            if (info.os === 'win') {
-              // win下窗体宽度初始化时不正确
-              chrome.windows.update(v.id, { width: 357 + 16 });
-            }
-          });
-          const existVid = await settingStoreUtils.getWindowId();
-          await settingStoreUtils.setWindowId(v.id);
-          sendMessageToContentScript({
-            operation: request.operation,
-            data: {
-              status: 'info',
-              detail: '插件已唤起，请在插件上选择网络/账户发起上链请求',
-              timestamp: getNowSeconds(),
-            },
-            eventId,
-          });
-          sendResponse({
-            data: { status: 'done' },
-            operation: request.operation,
-            eventId,
-          });
-          existVid && chrome.windows.get(existVid, window => {
-            window && chrome.windows.remove(existVid);
-          });
-        },
-      );
-    }
-  }
   return true;
 });
 

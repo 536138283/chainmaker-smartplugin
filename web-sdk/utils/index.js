@@ -101,26 +101,21 @@ const newTxID = () => {
  * 将Uint8Array数据进行私钥签名
  * @param data
  * @param privateKey 私钥字符串
+ * @param format，支持值raw/hex
  * @returns {string | false}
  */
-const signDataSha256 = async (data, privateKey) => {
-  if (isRSA(privateKey)) {
-    const rsa = new RSAKey();
-    rsa.readPrivateKeyFromPEMString(privateKey);
-    let hexString1 = rsa.sign(Uint8ArrayToString(data), 'sha256');
-    return hexStringToUint8Array(hexString1);
+const signDataSha256 = async (data, privateKey, format = 'raw') => {
+  if (!isRSA(privateKey) && !isEC(privateKey)) {
+    throw new Error('不支持该算法')
   }
-  if (isEC(privateKey)) {
-    const privateKeyObj = KEYUTIL.getKey(privateKey);
-    const signature = new KJUR.crypto.Signature({
-      alg: 'SHA256withECDSA'
-    });
-    signature.init(privateKeyObj);
-    signature.updateHex(uint8Array2hex(data));
-    const hexString = signature.sign();
-    return hexStringToUint8Array(hexString);
-  }
-  throw new Error('不支持该算法')
+  const privateKeyObj = KEYUTIL.getKey(privateKey);
+  const signature = new KJUR.crypto.Signature({
+    alg: isRSA(privateKey) ? 'SHA256withRSA' : 'SHA256withECDSA'
+  });
+  signature.init(privateKeyObj);
+  signature.updateHex(uint8Array2hex(data));
+  const res = signature.sign();
+  return format === 'raw' ? hexStringToUint8Array(res) : res;
 };
 
 const newEndorsement = async (orgID, isFullCert, authType, userCertBytes, payload, userPrivateKey, pkByte) => {
@@ -151,6 +146,7 @@ const newRequest = async (orgID, userCertBytes, isFullCert, authType, payload, u
   }
   let sender = await newEndorsement(orgID, isFullCert, authType, userCertBytes, payload, userPrivateKey, pkByte);
   request.setSender(sender);
+  request.addEndorsers(sender);
   return request;
 };
 

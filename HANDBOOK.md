@@ -20,22 +20,15 @@
 
 ## dApp接入
 
+完整例子，见`test/test-dapp.html`
+
 ### 判断插件是否安装
 
 > 根据hasExtension来确定是否安装插件
 
 ```shell
-var hasExtension = false;
-const extensionId='bmkmhpkgcbigmdepppdpdhlifcgoibph';
-chrome.runtime.sendMessage(extensionId, { operation: "installCheck" },
-    function (reply) {
-        if (reply&&reply.data.version) {
-          hasExtension = true;
-        }
-        else {
-          hasExtension = false;
-        }
-    });
+var hasExtension = Boolean(chainMaker);
+// 通过chainMaker.version也可以获取具体版本信息
 ```
 
 ### 接收插件发送消息
@@ -44,9 +37,9 @@ chrome.runtime.sendMessage(extensionId, { operation: "installCheck" },
 
 ```javascript
   window.addEventListener("message", function (event) {
-  if (event.source != window)
+  if (event.source !== window || !event.data.data || !event.data.data.status) {
     return;
-  console.log("Page script received: " + event.data)
+  }
   console.log(event.data)
 }, false);
 ```
@@ -56,10 +49,17 @@ chrome.runtime.sendMessage(extensionId, { operation: "installCheck" },
 与判断插件是否安装方式一致，当前`支持安装合约/调用合约`，具体参数见`src/event-page.ts`
 
 ```shell
-chrome.runtime.sendMessage(extensionId, { operation: "createUserContract", body:{}  },
-    function (reply) {
-     
-    });
+    const body = {
+      contractName,
+      contractVersion: 'v1.0.0',
+      contractFile: await file2BinaryString(contractFile),
+      runtimeType: 'WASMER',
+      params: {}
+    };
+    window.chainMaker.createUserContract({
+      body,
+      ticket: Date.now().toString()
+    })
 ```
 
 ## 代理使用
@@ -71,7 +71,12 @@ chrome.runtime.sendMessage(extensionId, { operation: "createUserContract", body:
 ```shell
 
 # 启动代理服务，Nginx推荐最新版本，最低版本要求1.14.0
-$ docker run --name "smartplugin-proxy" -p 9080:9080 -p 9081:9081 -d -v $(pwd)/deploy/nginx/conf.d/default.conf:/etc/nginx/nginx.conf:ro -v $(pwd)/deploy/nginx/log:/var/log/nginx -v $(pwd)/deploy/nginx/ssl:/var/www/ssl -v $(pwd)/deploy/nginx/njs:/etc/nginx/njs -v $(pwd)/deploy/nginx/cert:/etc/nginx/cert nginx
+$ docker run --name "smartplugin-proxy" -p 9080:9080 -p 9081:9081 -d -v $(pwd)/deploy/nginx/conf.d/default.conf:/etc/nginx/nginx.conf:ro -v $(pwd)/deploy/nginx/log:/var/log/nginx -v $(pwd)/deploy/nginx/ssl:/var/www/ssl -v $(pwd)/deploy/nginx/njs:/etc/nginx/njs -v $(pwd)/deploy/nginx/cert:/etc/nginx/cert nginx 
+
+# 如果需要开机自动启动该容器服务，docker run时增加--restart=always，同时docker服务确保开机自启动
+$ systemctl enable docker.service
+
+# 删除代理服务
 $ docker rm -f smartplugin-proxy
 
 # 挂载目录权限设置
@@ -82,13 +87,12 @@ $ chmod -R 777 nginx/
 
 ### 唯一确定一个事件一直收到的消息集
 
-根据ExtensionResponse.eventId来确定。可以在发起安装合约/部署合约事件时记录事件ID，之后收到消息按照eventId来判断是否是该事件的回复信息。
-
+根据ExtensionResponse.ticket来确定。可以在发起安装合约/部署合约事件时记录事件ID，之后收到消息按照ticket来判断是否是该事件的回复信息。
 
 ### IDE下提示插件未安装
-- 确定是否安装
-- manifest.json文件下externally_connectable/matches增加站点IP地址链接，或者使用域名形式访问WEB
 
+- 确定是否安装
+- 网页注入chainMaker脚本需要时间，因此建议异步获取
 
 ## 相关文档
 

@@ -3,17 +3,16 @@
   "minimum_chrome_version": "72",
   "content_security_policy": "script-src 'self' 'unsafe-eval'; object-src 'self'",
   "name": "ChainMaker SmartPlugin",
-  "description": "长安链插件钱包",
-  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3LZ+MTnUVxY2VlSENfeDd/3Yv2zQLI3cm33jO9/czLfJ3WxxhaynddvBxKoGrmMK/JKzglyhncAopIVA8vMsOuBqpG0f2iE8Twy/bKNv9sxQd7G6XBGMPIzGNBxvF9XUuPzathH7d9I0us7niuAElGayoJ0D0yHTFRm8rBzOw2f5AAoiresIHQPWi6GIQ5ZCeAv9f3vVZrGqJAAfKgXyq1vpCN9l9zSoMNRndcJ0AC3/vYkaO/FszXIuuqFXBcBSum5sUtbQV0UdH+2m6b20P+m8R/803CsuG8ftoSwhpZ1G9cNdBX7OzWpsNUuyCKagz7pNwARmo98AM9XGY4/igwIDAQAB",
-  "version": "1.0.2",
+  "description": "Dapp for ChainMaker",
+  "version": "1.0.0",
   "browser_action": {
-    "default_icon": "icon16.png",
+    "default_icon": "img/icon16.png",
     "default_popup": "popup.html"
   },
   "icons": {
-    "16": "icon16.png",
-    "48": "icon48.png",
-    "128": "icon128.png"
+    "16": "img/icon16.png",
+    "48": "img/icon48.png",
+    "128": "img/icon128.png"
   },
   "permissions": [
     "storage",
@@ -46,5 +45,17 @@
         "js/contentScript.js"
       ]
     }
+  ],
+  "web_accessible_resources": [
+    "js/sdk.js",
+    "popup.html"
+  ],
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "optional_permissions": [
+    "http://*/*",
+    "https://*/*"
   ]
 }

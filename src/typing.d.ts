@@ -4,16 +4,50 @@
  *  SPDX-License-Identifier: Apache-2.0
  *
  */
-/**
- * @description 具体配置值见Package.json
- */
-declare const CHAIN_MAKER: {
-  userGuideURL: string;
-  helpMeURL: string;
-  proxyRepoURL: string;
-  proxyServerURL: string;
+
+import { CreateUserContractRequest, InvokeUserContractRequest } from './event-page';
+
+declare global {
+
   /**
-   * TLS节点代理地址
+   * 注入网页的插件SDK，使用window.chainMakerSdk进行调用
+   * 注意：所有交易方法都不没有返回信息，需要使用window.addEventListener("message")进行消息监听
    */
-  proxyServerURL2: string;
-};
+  interface Window {
+    chainMaker: {
+      version: string;
+      createUserContract: (req: CreateUserContractRequest) => void;
+      invokeUserContract: (req: InvokeUserContractRequest) => void;
+      /**
+       * 开启debug功能，比如解锁测试链不可删除功能
+       * @param debug
+       */
+      debug: boolean;
+    };
+  }
+
+  /**
+   * @description 具体配置值见Package.json
+   */
+  const CHAIN_MAKER: {
+    /**
+     * 产品使用说明
+     */
+    userGuideURL: string;
+    /**
+     * 帮助文档
+     */
+    helpMeURL: string;
+    proxyRepoURL: string;
+    proxyServerURL: string;
+    /**
+     * TLS节点代理地址
+     */
+    proxyServerURL2: string;
+  };
+
+  /**
+   * 是否是生产打包
+   */
+  const PROD: boolean;
+}

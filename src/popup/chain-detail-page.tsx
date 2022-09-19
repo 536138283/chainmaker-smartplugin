@@ -10,18 +10,21 @@ import { useLocation } from 'react-router-dom';
 import { Chain } from '../utils/interface';
 import { DetailPage, ReadonlyFormItem } from '../utils/common';
 import { Form } from 'tea-component';
-import { accountModeOptions } from '../utils/utils';
+import { accountModeOptions, isOfficialChain } from '../utils/utils';
 import GlossaryGuide from '../utils/glossary-guide';
 
 function ChainDetailPage() {
   const location = useLocation();
   const chain = location.state as Chain;
+  const isOfficial = isOfficialChain(chain);
+
   return <DetailPage title={'区块链网络详情'} backUrl={'/chains'}>
     <Form layout={'vertical'}>
       <ReadonlyFormItem label={<GlossaryGuide title={'区块链网络名称'}/>} text={chain.chainName}/>
       <ReadonlyFormItem label={<GlossaryGuide title={'区块链ID'}/>} text={chain.chainId}/>
       <ReadonlyFormItem label={'区块链版本'} text={chain.version}/>
-      <ReadonlyFormItem label={<GlossaryGuide title={'节点IP和端口'}/>} text={chain.nodeIp}/>
+      {
+        !isOfficial && <ReadonlyFormItem label={<GlossaryGuide title={'节点IP和端口'}/>} text={chain.nodeIp}/>}
       <ReadonlyFormItem label={'账户模式'} text={accountModeOptions.find(item => item.value === chain.accountMode).text}
                         copyable={false}/>
       <ReadonlyFormItem label={'是否开启TLS'} text={chain.tlsEnable ? '开启' : '关闭'} copyable={false}/>

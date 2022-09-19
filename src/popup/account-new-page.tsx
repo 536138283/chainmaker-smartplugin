@@ -7,22 +7,26 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { DetailPage } from '../utils/common';
-import { Button, Form, Input } from 'tea-component';
+import { Button, Form, Input, message } from 'tea-component';
 import { Controller, useForm } from 'react-hook-form';
 import formUtils, { Validator } from '../utils/form-utils';
 import { UploadFile } from '../utils/upload-file';
 import { Account, AccountForm, Chain } from '../utils/interface';
-import chainStorageUtils from '../utils/storage';
+import chainStorageUtils, { settingStoreUtils } from '../utils/storage';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { readNameFromCert } from '../utils/utils';
+import { isOfficialChain, retryOfficialChain, trimFileNameSuffix } from '../utils/utils';
 import { useAccounts } from '../utils/hooks';
 import GlossaryGuide from '../utils/glossary-guide';
+import { useChainStore } from './popup';
+import { createCrtName } from './chain-new-page';
 
 function AccountNewPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const chain = location.state as Chain;
   const accounts = useAccounts(chain.chainId);
+  const setChains = useChainStore(state => state.setChains);
+  const setSelectedChain = useChainStore(state => state.setSelectedChain);
 
   const {
     control,
@@ -38,18 +42,38 @@ function AccountNewPage() {
   const handleClick = useCallback(async () => {
     setLoading(true);
     const values = getValues() as AccountForm;
-    const crtName = await readNameFromCert(values.userSignCrtFile);
+    const crtName = await createCrtName(values, chain.accountMode);
     const [userSignKeyFile,
       userSignCrtFile,
-    ] = await chainStorageUtils.uploadFiles([values.userSignKeyFile, values.userSignCrtFile]);
-    const account: Account = {
-      name: values.name || values.userSignCrtFile.name,
-      orgId: values.orgId,
+      userPublicKeyFile
+    ] = await chainStorageUtils.uploadFiles([values.userSignKeyFile,
+      values.userSignCrtFile, values.userPublicKeyFile]);
+
+    const account: Account = chain.accountMode === 'public' ? {
+      userSignKeyFile,
+      userPublicKeyFile,
+      name: trimFileNameSuffix(values.userSignKeyFile.name),
       crtName,
+    } : {
       userSignKeyFile,
       userSignCrtFile,
+      crtName,
+      // 默认为证书文件名
+      name: trimFileNameSuffix(values.userSignCrtFile.name),
+      orgId: values.orgId,
     };
     await chainStorageUtils.addChainAccount(chain.chainId, account);
+    if (isOfficialChain(chain) && !chain.version) {
+      const res = await retryOfficialChain(values);
+      if (res) {
+        setSelectedChain(res.updatedChain);
+        setChains(res.chains);
+      } else {
+        message.error({
+          content: '开放测试网络连接失败',
+        });
+      }
+    }
     setLoading(false);
     navigate('/accounts');
   }, [chain]);
@@ -166,6 +190,31 @@ function AccountNewPage() {
           </Form.Item>
         )}
       />
+      {
+        chain.accountMode === 'public' &&
+        <Controller
+          control={control}
+          name="userPublicKeyFile"
+          render={({ field, fieldState }) => (
+            <Form.Item
+              status={formUtils.getStatus({
+                fieldState,
+                isValidating,
+                isSubmitted,
+              })}
+              label="用户公钥">
+              <UploadFile
+                {...field}
+                accept=".key,.pem"
+                onSuccess={(key: File | null) => {
+                  setValue(field.name, key, {
+                    shouldValidate: true,
+                  });
+                }}
+              />
+            </Form.Item>
+          )}
+        />}
     </Form>
     <footer className={'mt-12n btn-group'}>
       <Button type={'weak'} onClick={handleCancel}>

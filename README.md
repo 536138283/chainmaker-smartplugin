@@ -4,12 +4,11 @@
 
 ## 项目介绍
 
-ChainMaker SmartPlugin
-
 ```
-├── chainmaker-pb-files # 数据格式PB源文件-只读文件
-├── grpc-web # PB文件生成的JS-只读文件
-├── sdk # 长安链Web SDK
+├── src #插件
+├── web-sdk
+│   ├── chainmaker-pb-files #PB文件生成的JS-只读文件
+│   ├── sdk #长安链Web SDK
 ```
 
 ## 开发

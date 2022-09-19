@@ -9,7 +9,7 @@ import { useNavigate } from 'react-router-dom';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Account } from '../utils/interface';
 import chainStorageUtils from '../utils/storage';
-import { Button, Icon, List } from 'tea-component';
+import { Button, List } from 'tea-component';
 import { ConfirmModal, DetailPage, ListContainer } from '../utils/common';
 import { useChainStore } from './popup';
 import { Copy } from 'tea-component/es';
@@ -59,10 +59,12 @@ function AccountsPage() {
               </span>
                   {item.name}
                 </div>
-                <div className={'tea-mt-1n'}>
-                  <span className={'tea-mr-1n'}>{item.crtName}</span>
-                  <Copy text={item.crtName}/>
-                </div>
+                {item.crtName &&
+                  <div className={'tea-mt-1n'}>
+                    <span className={'tea-mr-1n'}>{item.crtName}</span>
+                    <Copy text={item.crtName}/>
+                  </div>
+                }
               </div>
               <img src={'/img/icon-delete.png'} onClick={() => handleDeleteChain(index)} title={'删除'}/>
             </List.Item>;

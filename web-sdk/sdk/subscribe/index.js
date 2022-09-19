@@ -127,7 +127,6 @@ export default class Subscribe {
       payload,
       this.userInfo.userSignKeyBytes,
     );
-    // console.log(JSON.stringify(request.toObject(), null, 4));
     return this.node.subscribe(request);
   }
 }

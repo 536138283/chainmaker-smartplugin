@@ -65,9 +65,9 @@ export class Validator {
     if (!orgId || !orgId.length) {
       return '请输入组织ID';
     }
-    const exp = /^[\w\-.]{1,30}$/;
+    const exp = /^[\w\-.]{1,100}$/;
     if (!exp.test(orgId)) {
-      return '请输入30位以内字母、数字、中横线、下划线、小数点组合';
+      return '请输入100位以内字母、数字、中横线、下划线、小数点组合';
     }
     return undefined;
   }

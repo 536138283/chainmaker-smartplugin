@@ -10,6 +10,7 @@ const logger = utils.createLogger('node');
 export default class Node {
   constructor(nodeConfigArray, requestTimeout, additionalSetting) {
     logger.debug(`Create node pool: ${JSON.stringify(nodeConfigArray, null, 4)}`);
+    // 单次请求如果超过requestTimeout，则前端提示超时
     if (!requestTimeout) this.requestTimeout = 30000; else this.requestTimeout = requestTimeout;
     this.client = {};
     nodeConfigArray.forEach((config) => {

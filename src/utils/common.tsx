@@ -52,7 +52,7 @@ export function ChainPage({ ...props }: Page) {
       },
       {
         id: 'tx-logs',
-        title: '签名记录',
+        title: '上链记录',
         icon: 'icon-menu-log.png',
       },
       {
@@ -105,7 +105,7 @@ export function ChainPage({ ...props }: Page) {
   return <>
     <div className={`toolbar no-border`}>
       <div>
-        <img src={'/icon48.png'} alt={''} id={'logo'} onClick={goSignature}/>
+        <img src={'/img/icon48.png'} alt={''} id={'logo'} onClick={goSignature}/>
       </div>
       <div>
         {
@@ -333,6 +333,9 @@ export function ReadonlyFormItem({ label, text, theme, copyable = true }: {
   copyable?: boolean;
   label?: React.ReactNode;
 }) {
+  if (!text) {
+    return null;
+  }
   return <Form.Item label={label} className={theme === 'transparent' ? 'bg-transparent' : ''}>
     <Form.Text>
           <span className={'tea-mr-1n'}>
@@ -340,6 +343,6 @@ export function ReadonlyFormItem({ label, text, theme, copyable = true }: {
             text
           }
           </span>
-      {copyable && <Copy text={text}/>}
+      {copyable && text && <Copy text={text}/>}
     </Form.Text></Form.Item>;
 }

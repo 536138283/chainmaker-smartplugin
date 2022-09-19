@@ -29,7 +29,6 @@ export function useTxLogs(chainSelected: Chain['chainId']) {
       //   ...res[0],
       //   txId: String(index),
       // }));
-      // console.log('Class: useTxLogs, Function: map, Line 25, Param: ', map);
       setLogs(res);
     });
   }, [chainSelected]);

@@ -5,17 +5,16 @@
  *
  */
 
-import dayjs from 'dayjs';
-
-const { X509 } = require('jsrsasign');
-
-import { Account, Chain, InvokeUserContract, UserContract } from './interface';
-import chainStorageUtils from './storage';
+import moment from 'moment';
+import { Account, AccountForm, Chain, InvokeUserContract, UserContract } from './interface';
+import chainStorageUtils, { settingStoreUtils } from './storage';
 import * as Sdk from '../../web-sdk';
 import { file2Txt, file2Uint8Array } from '../../web-sdk/glue';
-import { ExtensionResponse } from '../event-page';
+import { ChainMakerTicket, ExtensionResponse } from '../event-page';
 import { message } from 'tea-component';
-import { TransactionInfo } from "../../web-sdk/grpc-web/common/transaction_pb";
+import { TransactionInfo } from '../../web-sdk/grpc-web/common/transaction_pb';
+
+const { X509 } = require('jsrsasign');
 
 /**
  * @description 代理服务地址
@@ -41,13 +40,18 @@ export function omit<T, K extends keyof T>(obj: T, paths: K[] = []): Exclude<T, 
   );
 }
 
-async function initChainSdk(chain: Chain, userSignKeyFile: File, userSignCrtFile: File, orgId: string) {
+async function initChainSdk(chain: Chain, account: {
+  userSignKeyFile?: File,
+  userSignCrtFile?: File,
+  userPublicKeyFile?: File,
+  orgId?: string
+} = {}) {
   let setting = await chainStorageUtils.getSetting();
   return new Sdk.default.Sdk(
     chain.chainId,
-    orgId,
-    await file2Txt(userSignKeyFile),
-    await file2Uint8Array(userSignCrtFile),
+    account.orgId,
+    await file2Txt(account.userSignKeyFile),
+    account.userSignCrtFile ? await file2Uint8Array(account.userSignCrtFile) : null,
     [
       {
         nodeAddr: chain.nodeIp,
@@ -67,7 +71,10 @@ async function initChainSdk(chain: Chain, userSignKeyFile: File, userSignCrtFile
     ],
     5 * 60 * 1000, // 5min
     chain.accountMode,
-    pick(setting, ['proxyHostname', 'proxyHostnameTls']),
+    {
+      ...pick(setting, ['proxyHostname', 'proxyHostnameTls']),
+      userPublicKeyFile: account.userPublicKeyFile ? await file2Txt(account.userPublicKeyFile) : null,
+    },
   );
 }
 
@@ -77,30 +84,43 @@ async function initChainSdk(chain: Chain, userSignKeyFile: File, userSignCrtFile
  */
 async function initChainSdkFromStorage(chainId: string, account: Account) {
   let chain = await chainStorageUtils.getChain(chainId);
-  const [userSignKeyFile, userSignCrtFile,
+  const [userSignKeyFile, userSignCrtFile, userPublicKeyFile,
   ] = await chainStorageUtils.getUploadFiles([
     account.userSignKeyFile,
     account.userSignCrtFile,
+    account.userPublicKeyFile,
   ]);
-  const chainClient = await initChainSdk(chain, userSignKeyFile, userSignCrtFile, account.orgId);
+  const chainClient = await initChainSdk(chain, {
+    userSignKeyFile,
+    userSignCrtFile,
+    userPublicKeyFile,
+    orgId: account.orgId,
+  });
   return { chain, chainClient };
 }
 
 
-export async function getChainConfig(chain: Chain, userSignKeyFile: File, userSignCrtFile: File, orgId: string) {
-  const chainClient = await initChainSdk(chain, userSignKeyFile, userSignCrtFile, orgId);
+export async function getChainConfig(chain: Chain, account: Parameters<typeof initChainSdk>[1] = {}): Promise<{ version: string }> {
+  const chainClient = await initChainSdk(chain, {
+    userSignKeyFile: account.userSignKeyFile,
+    userSignCrtFile: account.userSignCrtFile,
+    userPublicKeyFile: account.userPublicKeyFile,
+    orgId: account.orgId,
+  });
   const chainConfig = await chainClient.chainConfig.getChainConfig();
   return chainConfig;
 }
 
-type CreateUserContractResponse = {
-  code: number;
-  contractResult: {
-    code: number;
-    message: string;
-  };
-  txId: string;
-};
+/**
+ * 初始化官方测试链
+ */
+export async function initOfficialChainConfig(): Promise<Chain[]> {
+  const chainConfig: { version: string } = await getChainConfig(officialChainConfig[0]);
+  return chainStorageUtils.addChain({
+    ...officialChainConfig[0],
+    version: chainConfig.version,
+  });
+}
 
 export async function preCheckForSignature(chain: Chain) {
   if (chain.tlsEnable && chain.proxyURL && chain.proxyURL !== (await chainStorageUtils.getSetting()).proxyHostnameTls) {
@@ -117,10 +137,10 @@ export async function preCheckForSignature(chain: Chain) {
  */
 export async function createContract(chainId: Chain['chainId'],
   account: Account,
-  userContract: UserContract, eventId: string) {
+  userContract: UserContract, ticket: ChainMakerTicket) {
   sendMessageToContentScript({
     operation: 'createUserContract',
-    eventId,
+    ticket,
     data: {
       status: 'info',
       timestamp: getNowSeconds(),
@@ -141,11 +161,10 @@ export async function createContract(chainId: Chain['chainId'],
       params: userContract.params,
       userInfoList: [chainClient.userInfo],
       withSyncResult: true,
-    })  as { contractResult: TransactionInfo.AsObject };
+    }) as { contractResult: TransactionInfo.AsObject };
 
     const contractResult = result.contractResult.transaction.result.contractResult;
     const code = contractResult.code;
-
     await chainStorageUtils.addTxLog({
       txId: result.contractResult.transaction.payload.txId,
       chainId: chain.chainId,
@@ -157,23 +176,24 @@ export async function createContract(chainId: Chain['chainId'],
       operation: 'createUserContract',
       data: {
         status: code === 0 ? 'done' : 'error',
-        timestamp: getNowSeconds(),
+        timestamp: result.contractResult.blockTimestamp,
         detail: contractResult.message,
+        chainNodeResult: result.contractResult.transaction.result,
       },
-      eventId,
+      ticket: ticket,
     });
   } catch (e) {
     console.error(e);
     message.error({
-      content: '创建合约失败',
+      content: '创建合约失败' + e.toString(),
     });
     sendMessageToContentScript({
       operation: 'createUserContract',
       data: {
-        status: 'done',
+        status: 'error',
         detail: JSON.stringify(e),
       },
-      eventId,
+      ticket: ticket,
     });
     throw new Error(e);
   }
@@ -185,7 +205,7 @@ export async function createContract(chainId: Chain['chainId'],
 export async function invokeContract(chainId: Chain['chainId'],
   account: Account,
   userContract: InvokeUserContract,
-  eventId: string,
+  ticket: ChainMakerTicket,
 ) {
   let { chain, chainClient } = await initChainSdkFromStorage(chainId, account);
   try {
@@ -195,6 +215,7 @@ export async function invokeContract(chainId: Chain['chainId'],
       method: userContract.method,
       withSyncResult: true,
     }) as { contractResult: TransactionInfo.AsObject };
+
     const contractResult = result.contractResult.transaction.result.contractResult;
     const code = contractResult.code;
     await chainStorageUtils.addTxLog({
@@ -204,27 +225,29 @@ export async function invokeContract(chainId: Chain['chainId'],
       timestamp: result.contractResult.blockTimestamp,
       code,
     });
+
     sendMessageToContentScript({
       operation: 'invokeUserContract',
       data: {
         status: code === 0 ? 'done' : 'error',
-        timestamp: getNowSeconds(),
+        timestamp: result.contractResult.blockTimestamp,
         detail: contractResult.message,
+        chainNodeResult: result.contractResult.transaction.result,
       },
-      eventId,
+      ticket,
     });
   } catch (e) {
     console.error(e);
     message.error({
-      content: '发起上链失败',
+      content: '发起上链失败' + e.toString(),
     });
     sendMessageToContentScript({
       operation: 'invokeUserContract',
       data: {
-        status: 'done',
+        status: 'error',
         detail: JSON.stringify(e),
       },
-      eventId,
+      ticket,
     });
     throw new Error(e);
   }
@@ -239,6 +262,10 @@ export const accountModeOptions = [
   {
     text: 'PermissionedWithCert',
     value: 'permissionedWithCert',
+  },
+  {
+    text: 'Public',
+    value: 'public',
   },
 ];
 
@@ -297,11 +324,118 @@ export function deleteUpstreamCerts(crtFileName: string, keyFileName: string, no
 }
 
 export function formatDate(date, template = 'MM-DD HH:mm:ss') {
-  return dayjs(date).format(template);
+  return moment(date).format(template);
 }
 
 export async function readNameFromCert(certFile: File) {
-  const certStr = await file2Txt(certFile);
-  const x = new X509(certStr);
-  return x.getSubjectString().match(/(?<=CN=).+$/)?.[0];
+  if (!certFile) {
+    return null;
+  }
+  try {
+    const certStr = await file2Txt(certFile);
+    const x = new X509(certStr);
+    return x.getSubjectString().match(/(?<=CN=).+$/)?.[0];
+  } catch (e) {
+    console.error(e);
+    return null;
+  }
 }
+
+export const DEFAULT_HOSTNAME = 'chainmaker.org';
+/**
+ * 官方内置链,ChainId需保持一致
+ */
+export const officialChainConfig: Chain[] = [
+  {
+    accountMode: 'permissionedWithCert',
+    chainId: 'chainmaker_testnet_chain',
+    chainName: '长安链开放测试网络',
+    hostName: DEFAULT_HOSTNAME,
+    nodeIp: '152.136.217.46:12302',
+    nodeTLSCrtFile: null,
+    tlsEnable: true,
+    userTLSCrtFile: '_official_chain_tls.crt',
+    userTLSKeyFile: '_official_chain_tls.key',
+    /**
+     * 官方链版本信息会在添加用户时进行确定
+     */
+    version: null,
+    proxyURL: CHAIN_MAKER.proxyServerURL2,
+  },
+  {
+    accountMode: 'permissionedWithCert',
+    chainId: 'chainmaker_testnet_chain',
+    chainName: '长安链开放测试网络',
+    hostName: DEFAULT_HOSTNAME,
+    nodeIp: '49.232.86.161:12302',
+    nodeTLSCrtFile: null,
+    tlsEnable: true,
+    userTLSCrtFile: '_official_chain_tls.crt',
+    userTLSKeyFile: '_official_chain_tls.key',
+    version: null,
+    proxyURL: CHAIN_MAKER.proxyServerURL2,
+  },
+  {
+    accountMode: 'permissionedWithCert',
+    chainId: 'chainmaker_testnet_chain',
+    chainName: '长安链开放测试网络',
+    hostName: DEFAULT_HOSTNAME,
+    nodeIp: '82.157.120.56:12302',
+    nodeTLSCrtFile: null,
+    tlsEnable: true,
+    userTLSCrtFile: '_official_chain_tls.crt',
+    userTLSKeyFile: '_official_chain_tls.key',
+    version: null,
+    proxyURL: CHAIN_MAKER.proxyServerURL2,
+  },
+  {
+    accountMode: 'permissionedWithCert',
+    chainId: 'chainmaker_testnet_chain',
+    chainName: '长安链开放测试网络',
+    hostName: DEFAULT_HOSTNAME,
+    nodeIp: '152.136.210.129:12302',
+    nodeTLSCrtFile: null,
+    tlsEnable: true,
+    userTLSCrtFile: '_official_chain_tls.crt',
+    userTLSKeyFile: '_official_chain_tls.key',
+    version: null,
+    proxyURL: CHAIN_MAKER.proxyServerURL2,
+  },
+];
+
+export async function retryOfficialChain(values: AccountForm) {
+  let chainConfig = null;
+  let okChain: Chain;
+  for (const officialChain of officialChainConfig) {
+    try {
+      chainConfig = await getChainConfig(officialChain, {
+        userSignKeyFile: values.userSignKeyFile,
+        userSignCrtFile: values.userSignCrtFile,
+        orgId: values.orgId,
+      });
+      okChain = officialChain;
+      break;
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  if (chainConfig !== null) {
+    return await chainStorageUtils.updateChain(okChain.chainId, {
+      ...okChain,
+      version: chainConfig.version,
+    });
+  }
+}
+
+export const isOfficialChain = (chain: Chain) => {
+  if (settingStoreUtils.getDebug()) {
+    return false;
+  }
+  return officialChainConfig.some(item => item.chainId === chain.chainId);
+};
+
+/**
+ * 文件名称后缀去掉
+ * @param filename
+ */
+export const trimFileNameSuffix = (filename: string) => filename.match(/.+(?=\.\w+$)/)[0];

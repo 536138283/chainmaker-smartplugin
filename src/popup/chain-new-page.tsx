@@ -11,12 +11,26 @@ import { Controller, useForm, useWatch } from 'react-hook-form';
 import formUtils, { Validator } from '../utils/form-utils';
 import { UploadFile } from '../utils/upload-file';
 import { useNavigate } from 'react-router-dom';
-import chainStorageUtils from '../utils/storage';
+import chainStorageUtils, { settingStoreUtils } from '../utils/storage';
 import { Account, AccountForm, Chain, ChainForm, PluginSetting } from '../utils/interface';
 import { DetailPage } from '../utils/common';
-import { accountModeOptions, getChainConfig, pick, readNameFromCert, uploadCerts } from '../utils/utils';
+import {
+  accountModeOptions,
+  getChainConfig,
+  DEFAULT_HOSTNAME,
+  pick,
+  readNameFromCert,
+  uploadCerts, trimFileNameSuffix,
+} from '../utils/utils';
 import { useChainStore } from './popup';
 import GlossaryGuide from '../utils/glossary-guide';
+
+export async function createCrtName(values: AccountForm, mode: Chain['accountMode']) {
+  if (mode === 'permissionedWithCert') {
+    return await readNameFromCert(values.userSignCrtFile);
+  }
+ return null;
+}
 
 function ChainNewPage() {
   const {
@@ -29,7 +43,7 @@ function ChainNewPage() {
     mode: 'onBlur',
     defaultValues: {
       tlsEnable: true,
-      hostName: 'chainmaker.org',
+      hostName: DEFAULT_HOSTNAME,
       accountMode: 'permissionedWithCert',
     } as any,
   });
@@ -50,21 +64,16 @@ function ChainNewPage() {
 
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    chainStorageUtils.getSetting().then(res => {
-      setPluginSetting(res);
-    });
-  }, []);
-
-
   const handleClick = useCallback(async () => {
     setLoading(true);
     const values = getValues() as (ChainForm & AccountForm);
     const [userSignKeyFile,
       userSignCrtFile,
+      userPublicKeyFile,
     ] = await chainStorageUtils.uploadFiles([
       values.userSignKeyFile,
       values.userSignCrtFile,
+      values.userPublicKeyFile,
     ]);
 
     const chain: Chain = {
@@ -81,22 +90,32 @@ function ChainNewPage() {
         chain.userTLSKeyFile = keyFileName;
         chain.proxyURL = pluginSetting.proxyHostnameTls;
       }
-      const account: Account = {
+      const account: Account = values.accountMode === 'public' ? {
+        userSignKeyFile,
+        userPublicKeyFile,
+        name: trimFileNameSuffix(values.userSignKeyFile.name),
+        crtName: await createCrtName(values, values.accountMode),
+      } : {
         userSignKeyFile,
         userSignCrtFile,
-        crtName: await readNameFromCert(values.userSignCrtFile),
+        crtName: await createCrtName(values, values.accountMode),
         // 默认为证书文件名
-        name: values.userSignCrtFile.name,
+        name: trimFileNameSuffix(values.userSignCrtFile.name),
         orgId: values.orgId,
       };
-      const chainConfig: { version: string } = await getChainConfig(chain, values.userSignKeyFile, values.userSignCrtFile, account.orgId);
+      const chainConfig: { version: string } = await getChainConfig(chain, {
+        userSignKeyFile: values.userSignKeyFile,
+        userSignCrtFile: values.userSignCrtFile,
+        userPublicKeyFile: values.userPublicKeyFile,
+        orgId: account.orgId,
+      });
 
       chain.version = chainConfig.version;
       const [chains] = await Promise.all([
         chainStorageUtils.addChain(chain),
         chainStorageUtils.addChainAccount(chain.chainId, account),
       ]);
-      setChains(chains);
+      setChains(chains as Chain[]);
       // 自动选链
       if (chains.length === 1) {
         setSelectedChain(chains[0]);
@@ -113,14 +132,26 @@ function ChainNewPage() {
       console.error(e);
       setLoading(false);
       message.error({
-        content: '添加区块链网络失败',
+        content: '添加区块链网络失败\n' + e,
+        duration: 5000,
       });
     }
   }, [initialized, pluginSetting]);
 
+
+  useEffect(() => {
+    chainStorageUtils.getSetting().then(res => {
+      setPluginSetting(res);
+    });
+  }, []);
+
   useEffect(() => {
     trigger(['userTLSKeyFile', 'userTLSCrtFile', 'hostName']);
   }, [tlsEnable]);
+
+  useEffect(() => {
+    accountMode === 'public' && setValue('tlsEnable', false);
+  }, [accountMode]);
 
   return <><DetailPage title={'添加区块链网络'} backUrl={'/chains'}>
     <Form layout={'vertical'}>
@@ -227,31 +258,32 @@ function ChainNewPage() {
             />
           </Form.Item>
         )}
-      /> <Controller
-      control={control}
-      rules={{
-        validate: Validator.validateOrgId,
-      }}
-      name="orgId"
-      render={({ field, fieldState }) => (
-        <Form.Item
-          status={formUtils.getStatus({
-            fieldState,
-            isValidating,
-            isSubmitted,
-          })}
-          message={fieldState.error?.message}
-          label={<GlossaryGuide title={'用户所在组织ID'}/>}
-        >
-          <Input
-            size={'full'}
-            {...field}
-          />
-        </Form.Item>
-      )}
-    />
-      {
-        accountMode === 'permissionedWithCert' &&
+      /> {
+      accountMode === 'permissionedWithCert' &&
+      <>
+        <Controller
+          control={control}
+          rules={{
+            validate: Validator.validateOrgId,
+          }}
+          name="orgId"
+          render={({ field, fieldState }) => (
+            <Form.Item
+              status={formUtils.getStatus({
+                fieldState,
+                isValidating,
+                isSubmitted,
+              })}
+              message={fieldState.error?.message}
+              label={<GlossaryGuide title={'用户所在组织ID'}/>}
+            >
+              <Input
+                size={'full'}
+                {...field}
+              />
+            </Form.Item>
+          )}
+        />
         <Controller
           control={control}
           rules={{
@@ -277,8 +309,8 @@ function ChainNewPage() {
               />
             </Form.Item>
           )}
-        />
-      }
+        /></>
+    }
       <Controller
         control={control}
         rules={{
@@ -305,6 +337,34 @@ function ChainNewPage() {
           </Form.Item>
         )}
       />
+      {
+        accountMode === 'public' &&
+        <Controller
+          control={control}
+          rules={{
+            required: '请输入',
+          }}
+          name="userPublicKeyFile"
+          render={({ field, fieldState }) => (
+            <Form.Item
+              status={formUtils.getStatus({
+                fieldState,
+                isValidating,
+                isSubmitted,
+              })}
+              label="用户公钥">
+              <UploadFile
+                {...field}
+                accept=".key,.pem"
+                onSuccess={(key: File | null) => {
+                  setValue(field.name, key, {
+                    shouldValidate: true,
+                  });
+                }}
+              />
+            </Form.Item>
+          )}
+        />}
       {
         accountMode === 'permissionedWithCert' &&
         <Controller

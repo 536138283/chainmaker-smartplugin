@@ -32,7 +32,7 @@ class Sdk {
     /* nodeList 是node类的数组 */
     this.node = new Node(nodeConfigArray, timeout, additionalSetting);
 
-    this.userInfo = new UserInfo(orgID, userSignKeyPath, userSignCertPath, authType);
+    this.userInfo = new UserInfo(orgID, userSignKeyPath, userSignCertPath, authType, additionalSetting.userPublicKeyFile);
 
     this.callSystemContract = new CallSystemContract(chainID, this.userInfo, this.node);
 

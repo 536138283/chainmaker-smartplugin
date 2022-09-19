@@ -5,7 +5,9 @@
  *
  */
 
-import {KEYUTIL} from "jsrsasign";
+const forge = require('node-forge');
+const {Base64} = require('js-base64')
+import {KJUR} from "jsrsasign";
 
 /**
  * 胶水文件，抹平nodejs/js差异，使得SDK本身支持WEB使用
@@ -110,8 +112,34 @@ export async function delay(milliSeconds) {
   }));
 }
 
+/**
+ *
+ * @param privateKey 文本私钥-pem格式
+ * @param format，支持二进制或文本
+ * @returns {Uint8Array|string}
+ */
+export const loadPublicKeyFromPrivateKey = (privateKey, format = 'raw') => {
+  const forgePriKey = forge.pki.privateKeyFromPem(privateKey);
+  const forgePubKey = forge.pki.setRsaPublicKey(forgePriKey.n, forgePriKey.e);
+  const publicKeyPem = forge.pki.publicKeyToPem(forgePubKey);
+  if (format === 'raw') {
+    return stringToUint8Array(publicKeyPem);
+  }
+  return publicKeyPem;
+}
+export const getPemBody = (pem) => {
+  return pem.match(/(?<=KEY-----(\r?\n))((.|\n|\r)+)(?=-----END)/g)[0];
+}
 
-export const loadPublicKeyFromPrivateKey = (privateKey) => {
-  const privateKeyObj = KEYUTIL.getKey(privateKey);
-  return hexStringToUint8Array(privateKeyObj.pubKeyHex);
+/**
+ * 计算出钱包地址
+ * @param publicKey
+ */
+export function getAddressFromPublicKey(publicKey) {
+  const body = getPemBody(publicKey);
+  const pemStrDecoded = Base64.decode(body);
+  const md = new KJUR.crypto.MessageDigest({alg: "sha256", prov: "sjcl"});
+  md.updateString(pemStrDecoded);
+  const mdHex = md.digest();
+  return mdHex.substring(mdHex.length - 20, mdHex.length);
 }

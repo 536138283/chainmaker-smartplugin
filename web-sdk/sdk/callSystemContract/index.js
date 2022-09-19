@@ -203,11 +203,9 @@ class CallSystemContract {
         try {
           tx = await this.getTxByTxId(txId);
         } catch {
-          debugger;
         }
         console.log(`交易ID：${txId}，交易详情：`, tx);
         if (tx && tx.transaction && tx.transaction.result && tx.transaction.result.contractResult) {
-          debugger;
           clearInterval(interval);
           resolve(tx);
         }

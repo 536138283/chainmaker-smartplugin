@@ -5,13 +5,15 @@
  *
  */
 
-import React, { useCallback } from 'react';
+import React, { useCallback, useState } from 'react';
 import { Button, Form, Input } from 'tea-component';
 import { useNavigate } from 'react-router-dom';
 import { Controller, useForm } from 'react-hook-form';
 import chainStorageUtils from '../utils/storage';
 import { ProductGuideLink } from '../utils/common';
 import { useChainStore } from './popup';
+import formUtils from '../utils/form-utils';
+import { officialChainConfig } from '../utils/utils';
 
 const { Password } = Input;
 
@@ -19,19 +21,35 @@ function LoginPage({ onLogged }: {
   onLogged: () => void
 }) {
   const navigate = useNavigate();
+
+  const [loading, setLoading] = useState(false);
   const setInitialized = useChainStore(state => state.setInitialized);
+  const setChains = useChainStore(state => state.setChains);
+  const setSelectedChain = useChainStore(state => state.setSelectedChain);
 
   const onClick = useCallback(() => {
-    chainStorageUtils.setLogin(getValues()['password']).then(() => {
+    setLoading(true);
+    chainStorageUtils.setLogin(getValues()['password']).then(async () => {
       onLogged();
       setInitialized(false);
-      navigate('/chains/new');
+
+      if (officialChainConfig.length) {
+        const [chains] = await Promise.all([
+          chainStorageUtils.addChain(officialChainConfig[0]),
+          chainStorageUtils.setSelectedChain(officialChainConfig[0])]);
+        setChains(chains);
+        setSelectedChain(chains[0]);
+        navigate('/signature');
+      } else {
+        navigate('/chains/new');
+      }
+      setLoading(false);
     });
   }, []);
 
   const {
     control,
-    formState: { isValid },
+    formState: { isValid, isSubmitted, isValidating },
     getValues,
   } = useForm({
     mode: 'onBlur',
@@ -57,7 +75,8 @@ function LoginPage({ onLogged }: {
                   }}
                   name="password"
                   render={({ field, fieldState }) =>
-                    <Form.Item label={'登录密码'} message={fieldState.error?.message}>
+                    <Form.Item label={'登录密码'} message={fieldState.error?.message}
+                               status={formUtils.getStatus({ fieldState, isSubmitted, isValidating })}>
                       <Password placeholder={'请输入6-16位字母和数字组合'} rules={false} size={'l'}
                                 {...field}/>
                     </Form.Item>
@@ -75,14 +94,15 @@ function LoginPage({ onLogged }: {
       }}
                   name="confirmPassword"
                   render={({ field, fieldState }) =>
-                    <Form.Item label={'确认密码'} message={fieldState.error?.message}>
+                    <Form.Item label={'确认密码'} message={fieldState.error?.message}
+                               status={formUtils.getStatus({ fieldState, isSubmitted, isValidating })}>
                       <Password rules={false} onPressEnter={onClick} {...field} size={'l'}/>
                     </Form.Item>
                   }/>
     </Form>
     <div className={'flex-grow'}/>
     <footer>
-      <Button type={'primary'} className={'btn-lg'} onClick={onClick} disabled={!isValid}>下一步</Button>
+      <Button type={'primary'} className={'btn-lg'} onClick={onClick} disabled={!isValid} loading={loading}>下一步</Button>
       <ProductGuideLink/>
     </footer>
   </div>;

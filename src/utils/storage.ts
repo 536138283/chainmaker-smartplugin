@@ -119,6 +119,10 @@ export default class chainStorageUtils {
     }
   }
 
+  static async setChains(chains: Chain[]) {
+    return (await chainStorageUtils.setData('chain_list', chains, false));
+  }
+
   static async deleteChain(index: number) {
     const chains = (await chainStorageUtils.getData('chain_list') as Chain[]) ?? [];
     const chainsDeleted = chains.splice(index, 1);
@@ -129,6 +133,21 @@ export default class chainStorageUtils {
       ]);
     });
     return chains;
+  }
+
+  static async updateChain(chainId: Chain['chainId'], p: Partial<Chain>) {
+    let chains = (await chainStorageUtils.getData('chain_list') as Chain[]) ?? [];
+    let updatedChain: Chain;
+    chains.forEach(item => {
+      if (item.chainId === chainId) {
+        Object.keys(p).forEach(k => {
+          item[k] = p[k];
+        });
+        updatedChain = item;
+      }
+    });
+    await chainStorageUtils.setChains(chains);
+    return { updatedChain, chains };
   }
 
   static async uploadFile(item: File): Promise<string> {
@@ -248,7 +267,7 @@ export default class chainStorageUtils {
    * @description 针对创建合约，需要将文件临时存储
    * @param log
    */
-  static async setTempOperation(log: (CreateUserContractRequest | InvokeUserContractRequest) & Pick<ExtensionResponse, 'eventId'>,
+  static async setTempOperation(log: CreateUserContractRequest | InvokeUserContractRequest,
   ) {
     if ('contractFile' in log.body) {
       log.body.contractFile = await chainStorageUtils.uploadFile(binaryStringToFile(log.body.contractFile));
@@ -260,7 +279,7 @@ export default class chainStorageUtils {
    * @description 拿出来之后就删除DB存储，只能消费一次
    */
   static async getTempOperation() {
-    let item = await chainStorageUtils.getData(`temp_operation`) as unknown as (CreateUserContractRequest | InvokeUserContractRequest) & Pick<ExtensionResponse, 'eventId'>;
+    let item = await chainStorageUtils.getData(`temp_operation`) as unknown as (CreateUserContractRequest | InvokeUserContractRequest);
     if (item) {
       await chainStorageUtils.removeData('temp_operation');
     }
@@ -302,12 +321,18 @@ export default class chainStorageUtils {
   }
 }
 
-
 export const settingStoreUtils = {
   getWindowId: () => {
     return localForgeUtils.getData(settingStore, `window_id`);
   },
   setWindowId: (id: number) => {
     return localForgeUtils.setData(settingStore, `window_id`, id, false);
+  },
+
+  setDebug: (debug: boolean) => {
+    localStorage.setItem('debug', String(debug));
+  },
+  getDebug: () => {
+    return localStorage.getItem('debug')==='true';
   },
 };

@@ -89,6 +89,10 @@
   }
 }
 
+.tea-toast{
+  white-space: pre-wrap;
+  height: auto;
+}
 
 .tea-dialog {
   padding-left: 30px;
@@ -364,6 +368,10 @@ footer {
     width: 320px;
     height: 44px;
   }
+
+  .tea-form .tea-form__controls > .tea-icon-valid {
+    display: none;
+  }
 }
 
 .signature {
@@ -474,15 +482,17 @@ footer {
 
   > div {
     flex-grow: 1;
+    align-items: center;
+    display: flex;
   }
 
-  img {
+  > img {
     visibility: hidden;
     width: 28px;
   }
 
   &:hover {
-    img {
+    > img {
       visibility: visible;
       .cursor;
     }
@@ -495,6 +505,7 @@ footer {
   padding: 12px 0;
   font-size: @labelFontSize;
   display: flex;
+  word-break: break-all;
 
   img {
     visibility: hidden;

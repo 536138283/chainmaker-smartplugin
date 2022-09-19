@@ -8,12 +8,12 @@
 const path = require("path");
 const webpack = require("webpack");
 const CopyPlugin = require("copy-webpack-plugin");
-
-module.exports = {
+module.exports = (env = {}) => ({
   entry: {
     popup: path.join(__dirname, "src/popup/index.tsx"),
     eventPage: path.join(__dirname, "src/event-page.ts"),
     contentScript: path.join(__dirname, "src/content-script.ts"),
+    sdk: path.join(__dirname, "src/sdk.ts"),
   }, output: {
     path: path.join(__dirname, "dist/js"), filename: "[name].js"
   }, module: {
@@ -34,8 +34,14 @@ module.exports = {
   }, resolve: {
     extensions: [".ts", ".tsx", ".js"]
   }, plugins: [new CopyPlugin({
-    patterns: [{from: "node_modules/tea-component/dist/tea.css", to: "../css"},],
+    patterns: [{from: "node_modules/tea-component/dist/tea.css", to: "../css"}, {
+      from: "src/img", to: "../img"
+    }, {from: "src/popup.html", to: "../"}, {from: "src/options.html", to: "../"}, {
+      from: "src/options-container.html",
+      to: "../"
+    }],
   }), new webpack.DefinePlugin({
-    CHAIN_MAKER: JSON.stringify(require('./package.json').chainMaker)
+    CHAIN_MAKER: JSON.stringify(require('./package.json').chainMaker),
+    PROD: env.prod
   })],
-};
+});
