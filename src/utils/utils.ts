@@ -69,7 +69,7 @@ async function initChainSdk(chain: Chain, account: {
         ),
       },
     ],
-    30000,
+    5 * 60 * 1000, // 5min
     chain.accountMode,
     {
       ...pick(setting, ['proxyHostname', 'proxyHostnameTls']),

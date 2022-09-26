@@ -71,6 +71,7 @@ export default class Node {
       }, this.requestTimeout);
       client.sendRequest(request, meta).then((response) => {
         const res = response.toObject();
+        clearTimeout(sendTimeout);
         console.log('get sendRequest response:', res);
         if (response.getCode() !== 0) {
           reject(response);
