@@ -1,10 +1,3 @@
-/*
- *
- *  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
- *  SPDX-License-Identifier: Apache-2.0
- *
- */
-
 import * as jspb from 'google-protobuf'
 
 import * as accesscontrol_member_pb from '../accesscontrol/member_pb';
@@ -91,6 +84,32 @@ export class AdditionalData extends jspb.Message {
 export namespace AdditionalData {
   export type AsObject = {
     extraDataMap: Array<[string, Uint8Array | string]>,
+  }
+}
+
+export class TxBatchInfo extends jspb.Message {
+  getBatchIdsList(): Array<string>;
+  setBatchIdsList(value: Array<string>): TxBatchInfo;
+  clearBatchIdsList(): TxBatchInfo;
+  addBatchIds(value: string, index?: number): TxBatchInfo;
+
+  getIndexList(): Array<number>;
+  setIndexList(value: Array<number>): TxBatchInfo;
+  clearIndexList(): TxBatchInfo;
+  addIndex(value: number, index?: number): TxBatchInfo;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): TxBatchInfo.AsObject;
+  static toObject(includeInstance: boolean, msg: TxBatchInfo): TxBatchInfo.AsObject;
+  static serializeBinaryToWriter(message: TxBatchInfo, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): TxBatchInfo;
+  static deserializeBinaryFromReader(message: TxBatchInfo, reader: jspb.BinaryReader): TxBatchInfo;
+}
+
+export namespace TxBatchInfo {
+  export type AsObject = {
+    batchIdsList: Array<string>,
+    indexList: Array<number>,
   }
 }
 
@@ -225,7 +244,7 @@ export namespace DAG {
 
 }
 
-export enum BlockType {
+export enum BlockType { 
   NORMAL_BLOCK = 0,
   CONFIG_BLOCK = 1,
   CONTRACT_MGR_BLOCK = 2,

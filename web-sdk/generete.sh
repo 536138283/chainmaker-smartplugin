@@ -6,9 +6,13 @@
 #
 
 # 拉取指定版本的PB文件，生成grpc-web代码
+rm -rf chainmaker-pb-files grpc-web
 
-git clone git@git.code.tencent.com:ChainMaker/pb.git chainmaker-pb-files
-git checkout tags/v2.1.0
+git clone https://git.chainmaker.org.cn/chainmaker/pb.git chainmaker-pb-files
+cd chainmaker-pb-files
+git checkout tags/v2.3.0
+cd ../
+cp -r google chainmaker-pb-files
 
 # 只读文件夹
 src_path=chainmaker-pb-files
@@ -36,3 +40,8 @@ rm -rf $out_path?
 rm -rf $src_path?
 mkdir $out_path
 gen_proto_js_all
+
+
+# protoc --proto_path=/Users/liman/Desktop/chainmaker/chainmaker-smartplugin/web-sdk/chainmaker-pb-files/accesscontrol/ member.proto \
+#     --js_out=import_style=commonjs:~/Desktop \
+#     --grpc-web_out=import_style=commonjs,mode=grpcwebtext:~/Desktop

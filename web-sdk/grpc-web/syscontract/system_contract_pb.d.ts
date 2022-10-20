@@ -1,15 +1,8 @@
-/*
- *
- *  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
- *  SPDX-License-Identifier: Apache-2.0
- *
- */
-
 import * as jspb from 'google-protobuf'
 
 
 
-export enum SystemContract {
+export enum SystemContract { 
   CHAIN_CONFIG = 0,
   CHAIN_QUERY = 1,
   CERT_MANAGE = 2,
@@ -23,4 +16,6 @@ export enum SystemContract {
   ARCHIVE_MANAGE = 10,
   CROSS_TRANSACTION = 11,
   PUBKEY_MANAGE = 12,
+  ACCOUNT_MANAGER = 13,
+  T = 99,
 }

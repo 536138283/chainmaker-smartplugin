@@ -1,10 +1,3 @@
-/*
- *
- *  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
- *  SPDX-License-Identifier: Apache-2.0
- *
- */
-
 // source: net/net.proto
 /**
  * @fileoverview
@@ -20,7 +13,7 @@
 
 var jspb = require('google-protobuf');
 var goog = jspb;
-var global = Function('return this')();
+var global = (function() { return this || window || global || self || Function('return this')(); }).call(null);
 
 goog.exportSymbol('proto.net.Msg', null, global);
 goog.exportSymbol('proto.net.NetMsg', null, global);
@@ -424,7 +417,8 @@ proto.net.NetMsg.MsgType = {
   BLOCK: 3,
   BLOCKS: 4,
   CONSENSUS_MSG: 5,
-  SYNC_BLOCK_MSG: 6
+  SYNC_BLOCK_MSG: 6,
+  CONSISTENT_MSG: 7
 };
 
 /**

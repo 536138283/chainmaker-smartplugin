@@ -1,10 +1,3 @@
-/*
- *
- *  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
- *  SPDX-License-Identifier: Apache-2.0
- *
- */
-
 import * as jspb from 'google-protobuf'
 
 
@@ -24,6 +17,12 @@ export class TxResponse extends jspb.Message {
   getTxId(): string;
   setTxId(value: string): TxResponse;
 
+  getTxTimestamp(): number;
+  setTxTimestamp(value: number): TxResponse;
+
+  getTxBlockHeight(): number;
+  setTxBlockHeight(value: number): TxResponse;
+
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): TxResponse.AsObject;
   static toObject(includeInstance: boolean, msg: TxResponse): TxResponse.AsObject;
@@ -38,6 +37,8 @@ export namespace TxResponse {
     message: string,
     contractResult?: ContractResult.AsObject,
     txId: string,
+    txTimestamp: number,
+    txBlockHeight: number,
   }
 }
 
@@ -329,7 +330,85 @@ export namespace ContractEventInfoList {
   }
 }
 
-export enum TxStatusCode {
+export class AliasInfo extends jspb.Message {
+  getAlias(): string;
+  setAlias(value: string): AliasInfo;
+
+  getNowCert(): AliasCertInfo | undefined;
+  setNowCert(value?: AliasCertInfo): AliasInfo;
+  hasNowCert(): boolean;
+  clearNowCert(): AliasInfo;
+
+  getHisCertsList(): Array<AliasCertInfo>;
+  setHisCertsList(value: Array<AliasCertInfo>): AliasInfo;
+  clearHisCertsList(): AliasInfo;
+  addHisCerts(value?: AliasCertInfo, index?: number): AliasCertInfo;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): AliasInfo.AsObject;
+  static toObject(includeInstance: boolean, msg: AliasInfo): AliasInfo.AsObject;
+  static serializeBinaryToWriter(message: AliasInfo, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): AliasInfo;
+  static deserializeBinaryFromReader(message: AliasInfo, reader: jspb.BinaryReader): AliasInfo;
+}
+
+export namespace AliasInfo {
+  export type AsObject = {
+    alias: string,
+    nowCert?: AliasCertInfo.AsObject,
+    hisCertsList: Array<AliasCertInfo.AsObject>,
+  }
+}
+
+export class AliasInfos extends jspb.Message {
+  getAliasInfosList(): Array<AliasInfo>;
+  setAliasInfosList(value: Array<AliasInfo>): AliasInfos;
+  clearAliasInfosList(): AliasInfos;
+  addAliasInfos(value?: AliasInfo, index?: number): AliasInfo;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): AliasInfos.AsObject;
+  static toObject(includeInstance: boolean, msg: AliasInfos): AliasInfos.AsObject;
+  static serializeBinaryToWriter(message: AliasInfos, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): AliasInfos;
+  static deserializeBinaryFromReader(message: AliasInfos, reader: jspb.BinaryReader): AliasInfos;
+}
+
+export namespace AliasInfos {
+  export type AsObject = {
+    aliasInfosList: Array<AliasInfo.AsObject>,
+  }
+}
+
+export class AliasCertInfo extends jspb.Message {
+  getHash(): string;
+  setHash(value: string): AliasCertInfo;
+
+  getCert(): Uint8Array | string;
+  getCert_asU8(): Uint8Array;
+  getCert_asB64(): string;
+  setCert(value: Uint8Array | string): AliasCertInfo;
+
+  getBlockHeight(): number;
+  setBlockHeight(value: number): AliasCertInfo;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): AliasCertInfo.AsObject;
+  static toObject(includeInstance: boolean, msg: AliasCertInfo): AliasCertInfo.AsObject;
+  static serializeBinaryToWriter(message: AliasCertInfo, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): AliasCertInfo;
+  static deserializeBinaryFromReader(message: AliasCertInfo, reader: jspb.BinaryReader): AliasCertInfo;
+}
+
+export namespace AliasCertInfo {
+  export type AsObject = {
+    hash: string,
+    cert: Uint8Array | string,
+    blockHeight: number,
+  }
+}
+
+export enum TxStatusCode { 
   SUCCESS = 0,
   TIMEOUT = 1,
   INVALID_PARAMETER = 2,
@@ -366,4 +445,6 @@ export enum TxStatusCode {
   CONTRACT_INVOKE_METHOD_FAILED = 39,
   ARCHIVED_TX = 40,
   ARCHIVED_BLOCK = 41,
+  GAS_BALANCE_NOT_ENOUGH_FAILED = 42,
+  GAS_LIMIT_NOT_SET = 43,
 }

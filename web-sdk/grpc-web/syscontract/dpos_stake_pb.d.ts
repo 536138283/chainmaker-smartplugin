@@ -1,10 +1,3 @@
-/*
- *
- *  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
- *  SPDX-License-Identifier: Apache-2.0
- *
- */
-
 import * as jspb from 'google-protobuf'
 
 
@@ -207,7 +200,7 @@ export namespace DelegationInfo {
   }
 }
 
-export enum DPoSStakeFunction {
+export enum DPoSStakeFunction { 
   GET_ALL_CANDIDATES = 0,
   GET_VALIDATOR_BY_ADDRESS = 1,
   DELEGATE = 2,
@@ -227,7 +220,7 @@ export enum DPoSStakeFunction {
   READ_COMPLETE_UNBOUNDING_EPOCH_NUMBER = 16,
   READ_SYSTEM_CONTRACT_ADDR = 18,
 }
-export enum BondStatus {
+export enum BondStatus { 
   BONDED = 0,
   UNBONDING = 1,
   UNBONDED = 2,

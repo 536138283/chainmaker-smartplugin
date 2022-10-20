@@ -1,10 +1,3 @@
-/*
- *
- *  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
- *  SPDX-License-Identifier: Apache-2.0
- *
- */
-
 import * as jspb from 'google-protobuf'
 
 import * as common_contract_pb from '../common/contract_pb';
@@ -23,7 +16,7 @@ export namespace InitContract {
   export type AsObject = {
   }
 
-  export enum Parameter {
+  export enum Parameter { 
     CONTRACT_NAME = 0,
     CONTRACT_RUNTIME_TYPE = 1,
     CONTRACT_VERSION = 2,
@@ -44,7 +37,7 @@ export namespace UpgradeContract {
   export type AsObject = {
   }
 
-  export enum Parameter {
+  export enum Parameter { 
     CONTRACT_NAME = 0,
     CONTRACT_RUNTIME_TYPE = 1,
     CONTRACT_VERSION = 2,
@@ -65,7 +58,7 @@ export namespace FreezeContract {
   export type AsObject = {
   }
 
-  export enum Parameter {
+  export enum Parameter { 
     CONTRACT_NAME = 0,
   }
 }
@@ -83,7 +76,7 @@ export namespace UnfreezeContract {
   export type AsObject = {
   }
 
-  export enum Parameter {
+  export enum Parameter { 
     CONTRACT_NAME = 0,
   }
 }
@@ -101,7 +94,7 @@ export namespace RevokeContract {
   export type AsObject = {
   }
 
-  export enum Parameter {
+  export enum Parameter { 
     CONTRACT_NAME = 0,
   }
 }
@@ -119,7 +112,7 @@ export namespace GetContractInfo {
   export type AsObject = {
   }
 
-  export enum Parameter {
+  export enum Parameter { 
     CONTRACT_NAME = 0,
   }
 }
@@ -137,7 +130,7 @@ export namespace ContractAccess {
   export type AsObject = {
   }
 
-  export enum Parameter {
+  export enum Parameter { 
     NATIVE_CONTRACT_NAME = 0,
   }
 }
@@ -186,7 +179,7 @@ export namespace ContractTransaction {
   }
 }
 
-export enum ContractManageFunction {
+export enum ContractManageFunction { 
   INIT_CONTRACT = 0,
   UPGRADE_CONTRACT = 1,
   FREEZE_CONTRACT = 2,
@@ -195,8 +188,9 @@ export enum ContractManageFunction {
   GRANT_CONTRACT_ACCESS = 5,
   REVOKE_CONTRACT_ACCESS = 6,
   VERIFY_CONTRACT_ACCESS = 7,
+  INIT_NEW_NATIVE_CONTRACT = 8,
 }
-export enum ContractQueryFunction {
+export enum ContractQueryFunction { 
   GET_CONTRACT_INFO = 0,
   GET_CONTRACT_BYTECODE = 1,
   GET_CONTRACT_LIST = 2,

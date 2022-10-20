@@ -1,10 +1,3 @@
-/*
- *
- *  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
- *  SPDX-License-Identifier: Apache-2.0
- *
- */
-
 import * as jspb from 'google-protobuf'
 
 import * as consensus_consensus_pb from '../consensus/consensus_pb';
@@ -106,6 +99,11 @@ export class ChainConfig extends jspb.Message {
   clearDisabledNativeContractList(): ChainConfig;
   addDisabledNativeContract(value: string, index?: number): ChainConfig;
 
+  getAccountConfig(): GasAccountConfig | undefined;
+  setAccountConfig(value?: GasAccountConfig): ChainConfig;
+  hasAccountConfig(): boolean;
+  clearAccountConfig(): ChainConfig;
+
   getVm(): Vm | undefined;
   setVm(value?: Vm): ChainConfig;
   hasVm(): boolean;
@@ -137,6 +135,7 @@ export namespace ChainConfig {
     scheduler?: SchedulerConfig.AsObject,
     context?: ContextConfig.AsObject,
     disabledNativeContractList: Array<string>,
+    accountConfig?: GasAccountConfig.AsObject,
     vm?: Vm.AsObject,
   }
 }
@@ -199,6 +198,9 @@ export class BlockConfig extends jspb.Message {
   getBlockInterval(): number;
   setBlockInterval(value: number): BlockConfig;
 
+  getTxParameterSize(): number;
+  setTxParameterSize(value: number): BlockConfig;
+
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): BlockConfig.AsObject;
   static toObject(includeInstance: boolean, msg: BlockConfig): BlockConfig.AsObject;
@@ -214,6 +216,7 @@ export namespace BlockConfig {
     blockTxCapacity: number,
     blockSize: number,
     blockInterval: number,
+    txParameterSize: number,
   }
 }
 
@@ -232,6 +235,36 @@ export class SchedulerConfig extends jspb.Message {
 export namespace SchedulerConfig {
   export type AsObject = {
     enableEvidence: boolean,
+  }
+}
+
+export class GasAccountConfig extends jspb.Message {
+  getGasAdminAddress(): string;
+  setGasAdminAddress(value: string): GasAccountConfig;
+
+  getGasCount(): number;
+  setGasCount(value: number): GasAccountConfig;
+
+  getEnableGas(): boolean;
+  setEnableGas(value: boolean): GasAccountConfig;
+
+  getDefaultGas(): number;
+  setDefaultGas(value: number): GasAccountConfig;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): GasAccountConfig.AsObject;
+  static toObject(includeInstance: boolean, msg: GasAccountConfig): GasAccountConfig.AsObject;
+  static serializeBinaryToWriter(message: GasAccountConfig, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): GasAccountConfig;
+  static deserializeBinaryFromReader(message: GasAccountConfig, reader: jspb.BinaryReader): GasAccountConfig;
+}
+
+export namespace GasAccountConfig {
+  export type AsObject = {
+    gasAdminAddress: string,
+    gasCount: number,
+    enableGas: boolean,
+    defaultGas: number,
   }
 }
 
@@ -309,6 +342,15 @@ export class CoreConfig extends jspb.Message {
   hasConsensusTurboConfig(): boolean;
   clearConsensusTurboConfig(): CoreConfig;
 
+  getEnableSenderGroup(): boolean;
+  setEnableSenderGroup(value: boolean): CoreConfig;
+
+  getEnableConflictsBitWindow(): boolean;
+  setEnableConflictsBitWindow(value: boolean): CoreConfig;
+
+  getEnableOptimizeChargeGas(): boolean;
+  setEnableOptimizeChargeGas(value: boolean): CoreConfig;
+
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): CoreConfig.AsObject;
   static toObject(includeInstance: boolean, msg: CoreConfig): CoreConfig.AsObject;
@@ -322,6 +364,9 @@ export namespace CoreConfig {
     txSchedulerTimeout: number,
     txSchedulerValidateTimeout: number,
     consensusTurboConfig?: ConsensusTurboConfig.AsObject,
+    enableSenderGroup: boolean,
+    enableConflictsBitWindow: boolean,
+    enableOptimizeChargeGas: boolean,
   }
 }
 
@@ -475,6 +520,9 @@ export class Vm extends jspb.Message {
   clearSupportListList(): Vm;
   addSupportList(value: string, index?: number): Vm;
 
+  getAddrType(): AddrType;
+  setAddrType(value: AddrType): Vm;
+
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): Vm.AsObject;
   static toObject(includeInstance: boolean, msg: Vm): Vm.AsObject;
@@ -486,6 +534,12 @@ export class Vm extends jspb.Message {
 export namespace Vm {
   export type AsObject = {
     supportListList: Array<string>,
+    addrType: AddrType,
   }
 }
 
+export enum AddrType { 
+  CHAINMAKER = 0,
+  ZXL = 1,
+  ETHEREUM = 2,
+}

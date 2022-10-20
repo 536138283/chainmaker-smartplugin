@@ -1,17 +1,9 @@
-/*
- *
- *  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
- *  SPDX-License-Identifier: Apache-2.0
- *
- */
-
 import * as jspb from 'google-protobuf'
 
 import * as accesscontrol_member_pb from '../accesscontrol/member_pb';
 
 
-export class
-Contract extends jspb.Message {
+export class Contract extends jspb.Message {
   getName(): string;
   setName(value: string): Contract;
 
@@ -24,10 +16,13 @@ Contract extends jspb.Message {
   getStatus(): ContractStatus;
   setStatus(value: ContractStatus): Contract;
 
-  getCreator(): accesscontrol_member_pb.Member | undefined;
-  setCreator(value?: accesscontrol_member_pb.Member): Contract;
+  getCreator(): accesscontrol_member_pb.MemberFull | undefined;
+  setCreator(value?: accesscontrol_member_pb.MemberFull): Contract;
   hasCreator(): boolean;
   clearCreator(): Contract;
+
+  getAddress(): string;
+  setAddress(value: string): Contract;
 
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): Contract.AsObject;
@@ -43,11 +38,12 @@ export namespace Contract {
     version: string,
     runtimeType: RuntimeType,
     status: ContractStatus,
-    creator?: accesscontrol_member_pb.Member.AsObject,
+    creator?: accesscontrol_member_pb.MemberFull.AsObject,
+    address: string,
   }
 }
 
-export enum RuntimeType {
+export enum RuntimeType { 
   INVALID = 0,
   NATIVE = 1,
   WASMER = 2,
@@ -55,9 +51,10 @@ export enum RuntimeType {
   GASM = 4,
   EVM = 5,
   DOCKER_GO = 6,
-  DOCKER_JAVA = 7,
+  JAVA = 7,
+  GO = 8,
 }
-export enum ContractStatus {
+export enum ContractStatus { 
   NORMAL = 0,
   FROZEN = 1,
   REVOKED = 2,

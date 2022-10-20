@@ -1,15 +1,9 @@
-/*
- *
- *  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
- *  SPDX-License-Identifier: Apache-2.0
- *
- */
-
 import * as jspb from 'google-protobuf'
 
 import * as common_block_pb from '../common/block_pb';
 import * as common_rwset_pb from '../common/rwset_pb';
 import * as common_result_pb from '../common/result_pb';
+import * as common_transaction_pb from '../common/transaction_pb';
 
 
 export class SerializedBlock extends jspb.Message {
@@ -82,7 +76,81 @@ export namespace BlockWithRWSet {
   }
 }
 
-export enum DbType {
+export class TransactionStoreInfo extends jspb.Message {
+  getTransaction(): common_transaction_pb.Transaction | undefined;
+  setTransaction(value?: common_transaction_pb.Transaction): TransactionStoreInfo;
+  hasTransaction(): boolean;
+  clearTransaction(): TransactionStoreInfo;
+
+  getBlockHeight(): number;
+  setBlockHeight(value: number): TransactionStoreInfo;
+
+  getBlockHash(): Uint8Array | string;
+  getBlockHash_asU8(): Uint8Array;
+  getBlockHash_asB64(): string;
+  setBlockHash(value: Uint8Array | string): TransactionStoreInfo;
+
+  getTxIndex(): number;
+  setTxIndex(value: number): TransactionStoreInfo;
+
+  getBlockTimestamp(): number;
+  setBlockTimestamp(value: number): TransactionStoreInfo;
+
+  getTransactionStoreInfo(): StoreInfo | undefined;
+  setTransactionStoreInfo(value?: StoreInfo): TransactionStoreInfo;
+  hasTransactionStoreInfo(): boolean;
+  clearTransactionStoreInfo(): TransactionStoreInfo;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): TransactionStoreInfo.AsObject;
+  static toObject(includeInstance: boolean, msg: TransactionStoreInfo): TransactionStoreInfo.AsObject;
+  static serializeBinaryToWriter(message: TransactionStoreInfo, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): TransactionStoreInfo;
+  static deserializeBinaryFromReader(message: TransactionStoreInfo, reader: jspb.BinaryReader): TransactionStoreInfo;
+}
+
+export namespace TransactionStoreInfo {
+  export type AsObject = {
+    transaction?: common_transaction_pb.Transaction.AsObject,
+    blockHeight: number,
+    blockHash: Uint8Array | string,
+    txIndex: number,
+    blockTimestamp: number,
+    transactionStoreInfo?: StoreInfo.AsObject,
+  }
+}
+
+export class StoreInfo extends jspb.Message {
+  getStoreType(): DataStoreType;
+  setStoreType(value: DataStoreType): StoreInfo;
+
+  getFileName(): string;
+  setFileName(value: string): StoreInfo;
+
+  getOffset(): number;
+  setOffset(value: number): StoreInfo;
+
+  getByteLen(): number;
+  setByteLen(value: number): StoreInfo;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): StoreInfo.AsObject;
+  static toObject(includeInstance: boolean, msg: StoreInfo): StoreInfo.AsObject;
+  static serializeBinaryToWriter(message: StoreInfo, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): StoreInfo;
+  static deserializeBinaryFromReader(message: StoreInfo, reader: jspb.BinaryReader): StoreInfo;
+}
+
+export namespace StoreInfo {
+  export type AsObject = {
+    storeType: DataStoreType,
+    fileName: string,
+    offset: number,
+    byteLen: number,
+  }
+}
+
+export enum DbType { 
   INVALID_DB = 0,
   BLOCK_DB = 1,
   BLOCK_INDEX_DB = 2,
@@ -91,4 +159,9 @@ export enum DbType {
   SOFT_DB = 5,
   STATE_DB = 6,
   READ_WRITE_DB = 7,
+}
+export enum DataStoreType { 
+  FILE_STORE = 0,
+  SQL_STORE = 1,
+  COS = 2,
 }
