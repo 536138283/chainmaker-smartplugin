@@ -43,6 +43,8 @@ function ChainNewPage() {
     mode: 'onBlur',
     defaultValues: {
       tlsEnable: true,
+      httpSupport: false,
+      TLS_Host_Name: 'chainmaker.org',
       hostName: DEFAULT_HOSTNAME,
       accountMode: 'permissionedWithCert',
     } as any,
@@ -77,7 +79,7 @@ function ChainNewPage() {
     ]);
 
     const chain: Chain = {
-      ...pick(values, ['chainId', 'chainName', 'nodeIp', 'tlsEnable', 'accountMode', 'hostName']),
+      ...pick(values, ['chainId', 'chainName', 'nodeIp', 'tlsEnable', 'accountMode', 'hostName', 'httpSupport', 'TLS_Host_Name']),
       userTLSKeyFile: null,
       userTLSCrtFile: null,
       nodeTLSCrtFile: null,
@@ -233,7 +235,20 @@ function ChainNewPage() {
           </Form.Item>
         )}
       />
-
+      <Controller
+          control={control}
+          name="httpSupport"
+          render={({ field }) => (
+            <Form.Item
+              label="是否支持HTTP协议">
+              <Switch
+                {
+                  ...field
+                }
+              />
+            </Form.Item>
+          )}
+        />
       <Controller
         control={control}
         rules={{
@@ -385,6 +400,29 @@ function ChainNewPage() {
 
       {
         accountMode === 'permissionedWithCert' && tlsEnable && <>
+          <Controller
+            control={control}
+            rules={{
+              validate: Validator.validateOrgId,
+            }}
+            name="TLS_Host_Name"
+            render={({ field, fieldState }) => (
+              <Form.Item
+                status={formUtils.getStatus({
+                  fieldState,
+                  isValidating,
+                  isSubmitted,
+                })}
+                message={fieldState.error?.message}
+                label={<GlossaryGuide title={'TLS_Host_Name'}/>}
+              >
+                <Input
+                  size={'full'}
+                  {...field}
+                />
+              </Form.Item>
+            )}
+          />
           <Controller
             control={control}
             rules={{

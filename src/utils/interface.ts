@@ -53,6 +53,16 @@ export interface Chain {
    * 记录TLS证书托管代理所在服务地址
    */
   proxyURL?: string;
+
+  /**
+   * @description  是否支持http协议
+   */
+  httpSupport?: boolean
+
+  /**
+   * @description  证书的颁发组织
+   */
+  TLS_Host_Name?: string;
 }
 
 export type Account = {
