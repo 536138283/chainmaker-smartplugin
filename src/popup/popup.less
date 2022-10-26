@@ -746,3 +746,53 @@ footer {
     background-color: inherit !important;
   }
 }
+
+
+.home-t{
+  font-size: @baseFontSize;
+  .home-status{
+    margin-top:20px;
+    display: flex;
+    align-items: center;
+    color: #999999;
+    .icon{
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border:1px solid #999999;
+      margin-right: 10px;
+    }
+    &.link{
+      color: #333;
+      .icon{
+        background-color: #349F30;
+        border:1px solid #349F30;
+      }
+    }
+  }
+  .home-user{
+    height:150px;
+    box-shadow: 0px 1px 4px #ccc;
+    overflow: hidden;
+    margin-top:20px;
+    .home-header{
+      display: block;
+      margin: 20px auto 0;
+    }
+    .home-account{
+      font-size: @tipFontSize;
+      text-align: center;
+      color:#666;
+      margin-top:10px;
+      span{
+        color:#0f40f5;
+        cursor: pointer;
+      }
+    }
+    .home-account-code{
+      font-size: @tipFontSize;
+      text-align: center;;
+      color:#999;
+    }
+  }
+}
