@@ -20,7 +20,7 @@ import {
   DEFAULT_HOSTNAME,
   pick,
   readNameFromCert,
-  uploadCerts, trimFileNameSuffix,
+  uploadCerts, trimFileNameSuffix, getChainVersion,
 } from '../utils/utils';
 import { useChainStore } from './popup';
 import GlossaryGuide from '../utils/glossary-guide';
@@ -44,7 +44,6 @@ function ChainNewPage() {
     defaultValues: {
       tlsEnable: true,
       httpSupport: false,
-      TLS_Host_Name: 'chainmaker.org',
       hostName: DEFAULT_HOSTNAME,
       accountMode: 'permissionedWithCert',
     } as any,
@@ -79,7 +78,7 @@ function ChainNewPage() {
     ]);
 
     const chain: Chain = {
-      ...pick(values, ['chainId', 'chainName', 'nodeIp', 'tlsEnable', 'accountMode', 'hostName', 'httpSupport', 'TLS_Host_Name']),
+      ...pick(values, ['chainId', 'chainName', 'nodeIp', 'tlsEnable', 'accountMode', 'hostName', 'httpSupport', 'hostName']),
       userTLSKeyFile: null,
       userTLSCrtFile: null,
       nodeTLSCrtFile: null,
@@ -105,13 +104,31 @@ function ChainNewPage() {
         name: trimFileNameSuffix(values.userSignCrtFile.name),
         orgId: values.orgId,
       };
+
+      if(values.httpSupport){
+        try {
+          console.log("检测是否http")
+          await getChainVersion(`http${chain.tlsEnable?'s':''}://${chain.nodeIp}`)
+        } catch (e) {
+          console.log("getChainVersion error", e)
+          if(e.code === 0 && values.tlsEnable){
+            alert(`https请求失败，请检测tls证书是否被信任`)
+          }else{
+            alert("添加链配置失败，请检测长安链节点配置是否支持http协议且tls使用单项验证模式oneway")
+          }
+          setLoading(false);
+          return
+        }
+      }
+
       const chainConfig: { version: string } = await getChainConfig(chain, {
         userSignKeyFile: values.userSignKeyFile,
         userSignCrtFile: values.userSignCrtFile,
         userPublicKeyFile: values.userPublicKeyFile,
         orgId: account.orgId,
       });
-
+      console.log("chainConfig",chainConfig)
+      
       chain.version = chainConfig.version;
       const [chains] = await Promise.all([
         chainStorageUtils.addChain(chain),
@@ -405,7 +422,7 @@ function ChainNewPage() {
             rules={{
               validate: Validator.validateOrgId,
             }}
-            name="TLS_Host_Name"
+            name="hostName"
             render={({ field, fieldState }) => (
               <Form.Item
                 status={formUtils.getStatus({
@@ -414,7 +431,7 @@ function ChainNewPage() {
                   isSubmitted,
                 })}
                 message={fieldState.error?.message}
-                label={<GlossaryGuide title={'TLS_Host_Name'}/>}
+                label={<GlossaryGuide title={'hostName'}/>}
               >
                 <Input
                   size={'full'}

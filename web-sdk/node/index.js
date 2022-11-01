@@ -6,7 +6,8 @@
  */
 import utils from "../utils";
 import chainStorageUtils from '../../src/utils/storage';
-
+import { sendHttpsRequest } from "./httpRequest"
+import {hexStringToUint8Array, isEC, isRSA, stringToUint8Array, uint8Array2hex, Uint8ArrayToString} from "../glue";
 const logger = utils.createLogger('node');
 export default class Node {
   constructor(nodeConfigArray, requestTimeout, additionalSetting) {
@@ -48,27 +49,6 @@ export default class Node {
     if (this.clientIndex + 1 >= this.clientNum) this.clientIndex = 0; else this.clientIndex += 1;
     return client;
   }
-  sendHttpsRequest(request, meta){
-    return new Promise((resolve, reject) => {
-      const xhr = new XMLHttpRequest();
-      xhr.open('post', `${meta.hostname}/v1/sendrequest`, true);
-      xhr.setRequestHeader('content-type', 'application/json');
-      xhr.send(JSON.stringify(request.toObject()));;
-      xhr.onload = function () {
-        if (xhr.status === 200) {
-          resolve(JSON.parse(xhr.responseText));
-          // code: TxStatusCode,
-          // message: string,
-          // contractResult?: ContractResult.AsObject,
-          // txId: string,
-          // txTimestamp: number,
-          // txBlockHeight: number,
-        } else {
-          reject();
-        }
-      };
-    });
-  }
 
   /**
    * code为0代表成功
@@ -76,24 +56,23 @@ export default class Node {
    */
    async sendRequest(request, srcRes = false, nodeAddr) {
     logger.debug(`sendRequest: ${request}`);
-    let nodeConfig = this.nodeConfigArray[this.clientIndex];
+    var nodeConfig = this.nodeConfigArray[this.clientIndex];
     const client = this.getClient(nodeAddr);
-    let mete, sendRequest
-     
+    const meta  = {
+      'X-Grpc-node': nodeConfig.nodeAddr, ...(nodeConfig.tlsEnable ? {
+        'X-Grpc-ssl-cert': nodeConfig.certFileName,
+        'X-Grpc-ssl-cert-key': nodeConfig.certKeyFileName
+      } : {})
+    };
+    var sendRequest; 
     const disableProxy = await chainStorageUtils.getData("disableProxy")
-    const httpEnable =  disableProxy || nodeConfig.httpEnable
-    if(httpEnable){
+    const httpSupport =  disableProxy && nodeConfig.httpSupport
+    if(httpSupport){
       console.log('nodeConfig:', nodeConfig,request,client);
-      mete.hostname = `http${nodeConfig.tlsEnable?"s":''}://${nodeConfig.nodeAddr}`
-      sendRequest = this.sendHttpsRequest.bind(this)
+      meta.url = `http${nodeConfig.tlsEnable?"s":''}://${nodeConfig.nodeAddr}/v1/sendrequest`
+      sendRequest = sendHttpsRequest
       
     }else {
-      meta = {
-        'X-Grpc-node': nodeConfig.nodeAddr, ...(nodeConfig.tlsEnable ? {
-          'X-Grpc-ssl-cert': nodeConfig.certFileName,
-          'X-Grpc-ssl-cert-key': nodeConfig.certKeyFileName
-        } : {})
-      };
       client.hostname_ = nodeConfig.tlsEnable ? this.proxy_hostname_tls : this.proxy_hostname;
       sendRequest = client.sendRequest.bind(client)
     }
@@ -104,18 +83,17 @@ export default class Node {
       }, this.requestTimeout);
 
       sendRequest(request, meta).then((response) => {
-       
         clearTimeout(sendTimeout);
-        if(httpEnable){
-          if (srcRes) {
-            resolve(response.contractResult);
+        if(httpSupport){
+          if (srcRes && response.contractResult && response.contractResult.result) {
+            resolve(response.contractResult.result);
           }else {
             resolve(response) 
           }
         
         }else {
           const res = response.toObject();
-          console.log('get sendRequest response:', res);
+          console.log('get sendRequest response:', res,JSON.stringify(res));
       
           if (response.getCode() !== 0) {
             reject(response);
@@ -123,7 +101,9 @@ export default class Node {
           }
           if (srcRes) {
             if (response.getContractResult() && response.getContractResult().getResult()) {
+              console.log("getContractResult", response.getContractResult(), response.getContractResult().getResult(),response.getContractResult().getResult()+"")
               resolve(response.getContractResult().getResult());
+              //result.txId
               return
             }
           }
