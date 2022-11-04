@@ -399,7 +399,7 @@ function ChainNewPage() {
                   isSubmitted,
                 })}
                 message={fieldState.error?.message}
-                label={<GlossaryGuide title={'LTS_Host_Name'}/>}
+                label={<GlossaryGuide title={'tls_host_name'}/>}
               >
                 <Input
                   size={'full'}
