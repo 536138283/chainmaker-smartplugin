@@ -23,6 +23,8 @@ import { Chain } from '../utils/interface';
 import { ChainPage } from '../utils/common';
 import create from 'zustand';
 import AboutPage from './about-page';
+import SubscribeContractPage from './subscribe-contract-page';
+
 
 /**
  * @description
@@ -142,6 +144,8 @@ function CustomRoutes() {
           </Route>
           <Route path={'setting'} element={<SettingPage onReset={() => setIsLoggedIn(false)}/>}/>
           <Route path={'about-us'} element={<AboutPage/>}/>
+          <Route path={'subscribe-contract'} element={<SubscribeContractPage/>}/>
+          
         </Routes>
       </ChainPage>
     </AppContext.Provider>

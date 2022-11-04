@@ -75,6 +75,11 @@ export function ChainPage({ ...props }: Page) {
         title: disableProxy?'开启代理':'禁用代理',
         icon: 'icon-menu-about.png',
       },
+      {
+        id: 'subContract',
+        title: '订阅合约',
+        icon: 'icon-menu-about.png',
+      },
     ];
   }, [disableProxy]);
 
@@ -91,6 +96,8 @@ export function ChainPage({ ...props }: Page) {
         chainStorageUtils.setData("disableProxy",!disableProxy,99999)
         setDisableProxy(!disableProxy)
       })
+    } else if (id === 'subContract') {
+      navigate('/subscribe-contract');
     } else if (id === 'reset') {
 
     } else if (id === 'help') {
