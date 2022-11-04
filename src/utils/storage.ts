@@ -34,6 +34,16 @@ const settingStore = localforage.createInstance({
   driver: localforage.INDEXEDDB,
 });
 
+
+/**
+ * setting用于非跟链有直接关系，不考虑存储周期的数据，比如窗体ID缓存
+ */
+ const contractStore = localforage.createInstance({
+  name: 'contract',
+  version: 1.0,
+  driver: localforage.INDEXEDDB,
+});
+
 /**
  * 默认配置
  */
@@ -334,5 +344,178 @@ export const settingStoreUtils = {
   },
   getDebug: () => {
     return localStorage.getItem('debug')==='true';
+  },
+};
+
+type ContractType = "FT" | "NFT" | "OTHER"
+
+//contractIcon
+const getRandom = (start, end, precision)=>{
+  const num = Math.random()*end + start
+ return  Math.round(num* Math.pow(10,precision)) / Math.pow(10,precision)
+}
+const createTokenIcon = () => {
+  const num = Math.random()*4+2
+  const result = [];
+  for (let i = 0; i<num; i++){
+    result.push(getRandom(0,255,0)+","+getRandom(0,255,0)+","+getRandom(0,255,0)+","+ getRandom(0.2,0.5,2))
+  }
+  return result.join("-")
+}
+export const renderTokenIcon = (parent,tokenIcon, size) => {
+  if(!tokenIcon) {
+    tokenIcon = createTokenIcon()
+  }
+  const arr = tokenIcon.split("-")
+  arr.forEach((color, index)=>{
+    const ele = document.createElement("div")
+    ele.className = "token-icon-per"
+    ele.style.width=size+"px"
+    ele.style.height=size/2+"px"
+    ele.style["background-color"] = `rgba(${color})`
+    ele.style.transform=`rotate(${index * 360/arr.length}deg)`
+    parent.appendChild(ele)
+  })
+ return tokenIcon
+}
+
+export interface SubscribeContractItem {
+  accountId?: string;
+  contractName:string;
+  contractIcon:string;
+  contractType:ContractType;
+  FTPerName?:string;
+  FTMinPrecision?:number
+}
+
+export interface ContractTxItem {
+  txId:string;
+  method:string;
+  txType?:string
+  timestamp?:number;
+  from?:string;
+  to?:string;
+  amount?:string;
+  height?:number;
+}
+export  interface OtherTxItem extends ContractTxItem {
+  method:string;
+}
+export interface FTTxItem extends ContractTxItem {
+  sum:number;
+}
+export interface NFTTxItem extends ContractTxItem {
+  auther:string;
+  productName:string;
+  productUrl:string;
+  productDesc:string;
+  productHash:string;
+  orgName:string
+}
+
+
+
+// 删除用户、删除链，添加订阅数据时发现账户不存在， 则取消当前账号下的订阅
+// 取消订阅时 keys
+const txMaxLength = 100
+export const contractStoreUtils = {
+  async getSubscribeContractType(accountId:string, contractName?:string){
+
+  },
+  async getSubscribe (accountId:string, contractName?:string){
+    const subscribeList: SubscribeContractItem[]  = await contractStore.getItem(`${accountId}_subscribe_list`) || [];
+    if(contractName){
+      return subscribeList.filter((ele)=>{
+        return ele.contractName === contractName
+      })
+    }
+    return subscribeList
+  },
+  async setSubscribe (accountId:string, contractInfo:SubscribeContractItem) {
+    //{contractName,contractType,FTPerName,FTMinPrecision}
+    const subscribeList = this.getSubscribe(accountId)
+    let repeat = false
+    subscribeList.forEach((ele,index)=>{
+      if(ele.contractName === contractInfo.contractName){
+        console.warn("合约名称重复: contractName", contractInfo.contractName)
+        repeat = true
+      }
+    })
+    if(repeat) {
+      return false
+    }
+    subscribeList.push(contractInfo)
+
+    return contractStore.setItem(`${accountId}_subscribe_list`, subscribeList);
+  },
+  async abortSubscribe (accountId:string,contractName?: string) {
+    // 取消合约订阅
+    if(contractName){
+      const subscribeList = this.getSubscribe(accountId, contractName)
+      let has,index
+      subscribeList.forEach((ele,i)=>{
+        if(ele.contractName === contractName){
+          has = true
+          index = i
+        }
+      })
+      if(!has) {
+        return  console.warn("合不存在: contractName", contractName)
+      }
+      subscribeList.splice(index,1)
+      contractStore.setItem(`${accountId}_subscribe_list`, subscribeList);
+      // 清除账号合约数据
+      await contractStore.removeItem(`${accountId}_${contractName}_txs`)
+      // 更新订阅列表
+      return contractStore.setItem(`${accountId}_subscribe_list`, subscribeList);
+    }else {
+       //清除账号，订阅数据， 所有合约数据
+      await contractStore.removeItem(`${accountId}_subscribe_list`)
+      const keys = await contractStore.keys()
+      keys.forEach(async (key)=>{
+        if(new RegExp(`\^${accountId}_{1}\.+_txs\$`).test(key)){
+          await contractStore.removeItem(key)
+        }
+      })
+    }
+  },
+  // 账户
+  async getContractTxs< T extends ContractTxItem>({
+    contractName,
+    accountId,
+    pageSize, 
+    pageIndex
+  }:{
+    contractName:string, 
+    accountId:string,
+    pageSize?:number, 
+    pageIndex?:number, 
+  }){
+    const list: T[] = await contractStore.getItem(`${accountId}_${contractName}_txs`) || [];
+    if(pageIndex===undefined){
+      return list
+    }
+    return list.splice(pageSize*pageIndex, pageSize)
+  },
+  async addContractTx<T extends ContractTxItem> ({contractName, accountId, txList}:{
+    contractName:string, accountId:string, txList:T[]
+  }) {
+
+    // 判断是否已经订阅
+    const keys = await contractStore.keys()
+    if( keys.indexOf(`${accountId}_subscribe_list`) ===-1){
+      console.log(`addContractTx 合约${contractName} 未订阅。accountId, txList：`,accountId, txList)
+      return
+    }
+    
+    const txSourceList:T[] = await this.getTxs({contractName, accountId})
+    txList.forEach((ele)=>{
+      const repeat = txSourceList.some(item => item.txId ===ele.txId)
+      if(!repeat){
+        txSourceList.unshift(ele)
+        if(txSourceList.length>txMaxLength) txSourceList.pop()
+      }
+    })
+    return contractStore.setItem(`${accountId}_${contractName}_txs`, txSourceList);
   },
 };

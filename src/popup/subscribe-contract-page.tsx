@@ -15,7 +15,7 @@ import { CreateUserContractRequest, InvokeUserContractRequest } from '../event-p
 import { createContract, initChainSdkFromStorage, invokeContract, preCheckForSignature } from '../utils/utils';
 import { useChainStore } from './popup';
 import GlossaryGuide from '../utils/glossary-guide';
-import chainStorageUtils from '../utils/storage';
+import { contractStoreUtils, SubscribeContractItem } from '../utils/storage';
 import { DetailPage } from '../utils/common';
 
 const ContractTypeFT = "FT";
@@ -52,94 +52,12 @@ function SignaturePage() {
       text: item.name,
     }));
   }, [accounts]);
-
-  const signatureConfirmRef = useRef();
-
   const onSubmit = useCallback(async () => {
     // setLoading(true);
-    const values = getValues() 
-    let { chain, chainClient } = await initChainSdkFromStorage(selectedChain.chainId, accounts[+selectedAccountId]);
-    //find_by_file_hash
-    const result = await chainClient.callUserContract.queryContract({
-      contractName:values.contractName || "test.txt", method: "find_by_file_hash", params:{"file_hash":"1234567890"}
-    })
-    // 订阅合约，交易成百上千怎么办
-    // 方案1 订阅合约后， 查询该链最新区块，根据最新区块反查交易数据至初始区块，筛选当前合约，当前用户交易记录。
-    //    1. 当前显示数据小于10时， 并发5，无间隔
-    //    2. 数据大于10时， 并发2， 间隔10s
-    // 方案2 ：
-    // a 订阅
-    //      1. FT: 订阅合约后， 查询该链最新区块，记录为订阅起始区块，
-            // FT: 进入列表：①调用合约方法获取余额，②主动触发一次合约bg交易查询查询
-    //      2. NFT: 订阅合约后， 查询该合约下所以NFT(方法待定)
-    //      // 进入列表：查询该合约下所以NFT(方法待定)
-    //      3. other: 订阅合约后，  查询该链最新区块，记录为订阅起始区块，
-    //      // FT: 进入列表：①调用合约方法获取余额，②主动触发一次合约bg交易查询查询
-
-    // b bg: 轮询(30s)所有"ft\other"订阅合约，查询最新区块
-    //     轮询最新区块>起始区块，合约同步pedding,生产补偿队列、待补偿队列（maxlength:100， 支持暂停、重启、终止）
-    //    ①根据区块获取交易（并发5，无间隔 ）=> ②筛选当前合约用户=> 
-    //    ③解析参数得到交易方法、类型=> ft，出入; other：method，id
-    ///   ④入出则推进size100队列=>  ft，出入，other：all
-    //    数据结构： { height, time, txType, detail, e，txID, method}
-    //    
-
-    console.log("queryContract result", result)
-    // 创建合约
-    // {"contractName":"textContract","contractVersion":"v1.0.0","contractFile":"c8016ff9-e3be-4e8b-9b69-a5580ce110b4","runtimeType":"WASMER","params":{}}
-    // 执行合约
-    // {"contractName":"textContract","params":{"file_hash":"1234567890","file_name":"test.txt","time":1666943188},"method":"save"}
-
-    // 获取合约数据, method是怎么确认：find_by_file_hash？
-    /// 3种合约数据获取的接口和参数， 交易记录列表和交易详情的数据 
-      // FT类则需要在列表展示该账户目前在该合约里持有的token数量、余额？ 交易列表（保留的小数点位数为订阅合约时配置的精度）， 
-      // nft列表？
-      // other 合约方法名？
-      // 创建这个3个类型的合约并验证。？？？
-       // 只有监听合约事件才能获取交易列表、？？、
-
-    // 接口是否可校验合约类型错误
-
-
-    // 存储值订阅列表
-    // const [userSignKeyFile,
-    //   userSignCrtFile,
-    //   userPublicKeyFile,
-    // ] = await chainStorageUtils.uploadFiles([
-    //   values.userSignKeyFile,
-    //   values.userSignCrtFile,
-    //   values.userPublicKeyFile,
-    // ]);
-
-    // const doConfirm = async () => {
-    //   try {
-    //     //setLoading(true);
-    //     if (!await preCheckForSignature(selectedChain)) {
-    //       return;
-    //     }
-    //     if (contractRequest.operation === 'createUserContract') {
-    //       await createContract(selectedChain.chainId,
-    //         accounts[+selectedAccountId], contractRequest.body, contractRequest.ticket);
-    //     } else {
-    //       await invokeContract(selectedChain.chainId,
-    //         accounts[+selectedAccountId], contractRequest.body, contractRequest.ticket);
-    //     }
-    //     navigate('/tx-logs');
-    //     chainStorageUtils.setLastTransTime();
-    //   } catch (e) {
-    //   } finally {
-    //     setLoading(false);
-    //   }
-    // };
-    // if ((await chainStorageUtils.getLastTransTime())) {
-    //   doConfirm();
-    // } else {
-    //   // @ts-ignore
-    //   signatureConfirmRef.current.show({
-    //     confirm: doConfirm,
-    //   });
-    // }
-
+    const values:SubscribeContractItem = getValues() 
+    contractStoreUtils.setSubscribe(
+      selectedAccountId, values
+    )
   }, [contractRequest, selectedChain, accounts, selectedAccountId]);
 
   useEffect(() => {

@@ -15,7 +15,17 @@ import { CreateUserContractRequest, InvokeUserContractRequest } from '../event-p
 import { createContract, invokeContract, preCheckForSignature } from '../utils/utils';
 import { useChainStore } from './popup';
 import GlossaryGuide from '../utils/glossary-guide';
-import chainStorageUtils from '../utils/storage';
+import chainStorageUtils, { contractStoreUtils, ContractTxItem, renderTokenIcon } from '../utils/storage';
+
+
+function TokenIcon({token}){
+  const icon = useRef(null);
+  // renderTokenIcon(token)
+  useEffect(() => {
+    renderTokenIcon(icon.current,token, 20);
+  },[token])
+  return <div ref={icon} style={{width:"20px", height:"20px", position:"relative", borderRadius:"50%", overflow: "hidden"}}></div>
+}
 
 function SignaturePage() {
   const location = useLocation();
@@ -28,7 +38,7 @@ function SignaturePage() {
   } = useForm({
     mode: 'onBlur',
   });
-
+  const [contractList, setContractList] = useState([])
   const selectedAccountId: string = useWatch({ name: 'accountId', control });
   const selectedChain = useChainStore(state => state.selectedChain);
   const accounts = useAccounts(selectedChain?.chainId);
@@ -41,7 +51,16 @@ function SignaturePage() {
   }, [accounts]);
 
   const signatureConfirmRef = useRef();
-
+  useMemo(async ()=>{
+    const contractList = [
+      {contractName:"c1", contractType:"FT", FTMinPrecision:4, FTPerName:"bt"},
+      {contractName:"c2", contractType:"FT", FTMinPrecision:4, FTPerName:"bt"},
+      {contractName:"c3", contractType:"FT", FTMinPrecision:4, FTPerName:"bt"},
+      {contractName:"c4", contractType:"FT", FTMinPrecision:4, FTPerName:"bt"}
+      
+    ] //await contractStoreUtils.getSubscribe(selectedAccountId)
+    setContractList(contractList)
+  },[selectedAccountId])
   const onSubmit = useCallback(async () => {
     const doConfirm = async () => {
       try {
@@ -55,6 +74,9 @@ function SignaturePage() {
         } else {
           await invokeContract(selectedChain.chainId,
             accounts[+selectedAccountId], contractRequest.body, contractRequest.ticket);
+          // 检查加入订阅
+          console.log("contractRequest.body",contractRequest.body, selectedAccountId)
+       
         }
         navigate('/tx-logs');
         chainStorageUtils.setLastTransTime();
@@ -86,6 +108,22 @@ function SignaturePage() {
 
   return <div className={'login signature'}>
     <img className={'login-img'} src={'./img/logo.png'} alt={''}/>
+    <div>
+      {
+        contractList.map((contract,index)=>{
+          return  <div key={index} className={'cursor'} onClick={() => {
+            navigate(`/contract/${contract.contractName}`, {
+              state: contract,
+            });
+          }}>
+          <div className="flex-grow">
+            <div> {contract.contractName}</div>
+            <TokenIcon token={contract.tokenIcon} />
+          </div>
+        </div>
+        })
+      }
+    </div>
     <Form layout={'vertical'} className={'mt-4n'}>
       <Form.Item
         label={<GlossaryGuide title={'待上链信息'}/>}>
@@ -123,6 +161,7 @@ function SignaturePage() {
       <ProductGuideLink/>
     </footer>
     <SignatureConfirmModal ref={signatureConfirmRef}/>
+   
   </div>;
 }
 
