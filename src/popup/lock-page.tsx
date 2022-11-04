@@ -5,24 +5,41 @@
  *
  */
 
-import React, { useCallback } from 'react';
-import { Button, Form, Input, message } from 'tea-component';
+import React, { useCallback, useRef, useState } from 'react';
+import { Button, Form, Input, message , Modal, ModalConfirm} from 'tea-component';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Controller, useForm } from 'react-hook-form';
 import chainStorageUtils from '../utils/storage';
 import md5 from 'md5';
-import { ProductGuideLink } from '../utils/common';
+import { ConfirmModal, ProductGuideLink } from '../utils/common';
 import GlossaryGuide from '../utils/glossary-guide';
+import { useChainStore } from './popup';
 
 const { Password } = Input;
 
 function LoginLockPage(props: {
   onClocked: () => void
+  onReset:()=> void
 }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const tempOperationRes = location.state;
 
+  const tempOperationRes = location.state;
+  const deleteConfirmRef = useRef<typeof ConfirmModal>();
+
+  const resetStore = useChainStore(state => state.reset);
+  const resetClick = useCallback(() => {
+    // @ts-ignore
+    deleteConfirmRef.current.show({
+      confirm: () => {
+        chainStorageUtils.clearData().then(() => {
+          props.onReset();
+          resetStore();
+          navigate('/login');
+        });
+      },
+    });
+  }, []);
   const onClick = useCallback(async () => {
     let realPass = await chainStorageUtils.getLogin();
     if (md5(getValues()['password']) !== realPass) {
@@ -46,7 +63,7 @@ function LoginLockPage(props: {
     formState: { isValid },
     getValues,
   } = useForm({
-    mode: 'onBlur',
+    mode: 'onChange',
   });
 
   return <div className={'login lock'}>
@@ -73,8 +90,13 @@ function LoginLockPage(props: {
     <div className={'flex-grow'}/>
     <footer>
       <Button type={'primary'} className={'btn-lg'} onClick={onClick} disabled={!isValid}>解锁</Button>
-      <ProductGuideLink/>
+      <div className="tea-mt-3n">忘记密码？<Button type="link" onClick={resetClick}>重置插件</Button></div>
     </footer>
+      <ConfirmModal title={'重置插件'} ref={deleteConfirmRef}>
+        {
+          '重置后，将复位到初始化状态，并清空已连接的区块链网络，以及链账户信息'
+        }
+      </ConfirmModal>
   </div>;
 }
 
