@@ -7,7 +7,8 @@
 
 const forge = require('node-forge');
 const {Base64} = require('js-base64')
-import {KJUR} from "jsrsasign";
+import {KJUR,X509,KEYUTIL,hextoArrayBuffer,b64toBA} from "jsrsasign";
+import {keccak256} from 'js-sha3';
 
 /**
  * 胶水文件，抹平nodejs/js差异，使得SDK本身支持WEB使用
@@ -154,4 +155,42 @@ export function getAddressFromPublicKey(publicKey) {
   md.updateString(pemStrDecoded);
   const mdHex = md.digest();
   return mdHex.substring(mdHex.length - 20, mdHex.length);
+}
+/**
+ * 通过证计算公钥
+ * @param {*} cert 
+ * @returns 
+ */
+export function getPbKeyFromCertPem(cert){
+  var c = new X509();
+  c.readCertPEM(cert);
+  const pubHex = c.getPublicKeyHex();
+  const pub64 = hex2b64(pubHex);
+  return `-----BEGIN PUBLIC KEY-----
+${pub64}
+-----END PUBLIC KEY-----`
+}
+/**
+ * 通过正式计算用户地址
+ * @param {} cert 
+ */
+export function getAddressFromCertPem(cert){
+  var c = new X509();
+  c.readCertPEM(cert);
+  const pub = c.getPublicKey();
+  const bf = hextoArrayBuffer(pub.pubKeyHex);
+  console.log(bf);
+  const bf2 = bf.slice(1);
+  console.log(bf2)
+  const add = keccak256(bf2);
+  return add.slice(-40);
+}
+
+
+export function getAddressFromKeyPem(puKey){
+  const publicKeyObj = KEYUTIL.getKey(puKey);
+  const bf = hextoArrayBuffer(publicKeyObj.pubKeyHex);
+  const bf2 = bf.slice(1);
+  const add = keccak256(bf2);
+  return add.slice(-40);
 }
