@@ -109,9 +109,13 @@ function CustomRoutes() {
           });
         }
         setIsLoggedIn(true);
-        return navigate('/', {
-          state: tempOperationRes,
-        });
+        if(tempOperationRes){
+          return navigate('/signature', {
+            state: tempOperationRes,
+          });
+        }else{
+          return navigate('/');
+        }
       }
     };
     Promise.all([chainStorageUtils.getChains(), chainStorageUtils.getSelectedChain()]).then(([chains, selectedChain]) => {
