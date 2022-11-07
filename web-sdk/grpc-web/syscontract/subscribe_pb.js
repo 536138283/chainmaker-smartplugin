@@ -1,10 +1,3 @@
-/*
- *
- *  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
- *  SPDX-License-Identifier: Apache-2.0
- *
- */
-
 // source: syscontract/subscribe.proto
 /**
  * @fileoverview
@@ -20,7 +13,7 @@
 
 var jspb = require('google-protobuf');
 var goog = jspb;
-var global = Function('return this')();
+var global = (function() { return this || window || global || self || Function('return this')(); }).call(null);
 
 goog.exportSymbol('proto.syscontract.SubscribeBlock', null, global);
 goog.exportSymbol('proto.syscontract.SubscribeBlock.Parameter', null, global);
@@ -420,7 +413,9 @@ proto.syscontract.SubscribeContractEvent.serializeBinaryToWriter = function(mess
  */
 proto.syscontract.SubscribeContractEvent.Parameter = {
   TOPIC: 0,
-  CONTRACT_NAME: 1
+  CONTRACT_NAME: 1,
+  START_BLOCK: 2,
+  END_BLOCK: 3
 };
 
 /**

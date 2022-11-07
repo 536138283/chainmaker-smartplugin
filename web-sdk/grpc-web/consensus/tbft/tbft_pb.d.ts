@@ -1,14 +1,8 @@
-/*
- *
- *  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
- *  SPDX-License-Identifier: Apache-2.0
- *
- */
-
 import * as jspb from 'google-protobuf'
 
 import * as common_block_pb from '../../common/block_pb';
 import * as common_request_pb from '../../common/request_pb';
+import * as common_rwset_pb from '../../common/rwset_pb';
 
 
 export class ValidatorSet extends jspb.Message {
@@ -78,6 +72,14 @@ export class Proposal extends jspb.Message {
   hasEndorsement(): boolean;
   clearEndorsement(): Proposal;
 
+  getTxsRwSetMap(): jspb.Map<string, common_rwset_pb.TxRWSet>;
+  clearTxsRwSetMap(): Proposal;
+
+  getQcList(): Array<Vote>;
+  setQcList(value: Array<Vote>): Proposal;
+  clearQcList(): Proposal;
+  addQc(value?: Vote, index?: number): Vote;
+
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): Proposal.AsObject;
   static toObject(includeInstance: boolean, msg: Proposal): Proposal.AsObject;
@@ -94,6 +96,8 @@ export namespace Proposal {
     polRound: number,
     block?: common_block_pb.Block.AsObject,
     endorsement?: common_request_pb.EndorsementEntry.AsObject,
+    txsRwSetMap: Array<[string, common_rwset_pb.TxRWSet.AsObject]>,
+    qcList: Array<Vote.AsObject>,
   }
 }
 
@@ -120,6 +124,11 @@ export class Vote extends jspb.Message {
   hasEndorsement(): boolean;
   clearEndorsement(): Vote;
 
+  getInvalidtxsList(): Array<string>;
+  setInvalidtxsList(value: Array<string>): Vote;
+  clearInvalidtxsList(): Vote;
+  addInvalidtxs(value: string, index?: number): Vote;
+
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): Vote.AsObject;
   static toObject(includeInstance: boolean, msg: Vote): Vote.AsObject;
@@ -136,6 +145,7 @@ export namespace Vote {
     round: number,
     hash: Uint8Array | string,
     endorsement?: common_request_pb.EndorsementEntry.AsObject,
+    invalidtxsList: Array<string>,
   }
 }
 
@@ -325,6 +335,64 @@ export namespace ConsensusState {
   }
 }
 
+export class FetchRoundQC extends jspb.Message {
+  getId(): string;
+  setId(value: string): FetchRoundQC;
+
+  getHeight(): number;
+  setHeight(value: number): FetchRoundQC;
+
+  getRound(): number;
+  setRound(value: number): FetchRoundQC;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): FetchRoundQC.AsObject;
+  static toObject(includeInstance: boolean, msg: FetchRoundQC): FetchRoundQC.AsObject;
+  static serializeBinaryToWriter(message: FetchRoundQC, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): FetchRoundQC;
+  static deserializeBinaryFromReader(message: FetchRoundQC, reader: jspb.BinaryReader): FetchRoundQC;
+}
+
+export namespace FetchRoundQC {
+  export type AsObject = {
+    id: string,
+    height: number,
+    round: number,
+  }
+}
+
+export class RoundQC extends jspb.Message {
+  getId(): string;
+  setId(value: string): RoundQC;
+
+  getHeight(): number;
+  setHeight(value: number): RoundQC;
+
+  getRound(): number;
+  setRound(value: number): RoundQC;
+
+  getQc(): VoteSet | undefined;
+  setQc(value?: VoteSet): RoundQC;
+  hasQc(): boolean;
+  clearQc(): RoundQC;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): RoundQC.AsObject;
+  static toObject(includeInstance: boolean, msg: RoundQC): RoundQC.AsObject;
+  static serializeBinaryToWriter(message: RoundQC, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): RoundQC;
+  static deserializeBinaryFromReader(message: RoundQC, reader: jspb.BinaryReader): RoundQC;
+}
+
+export namespace RoundQC {
+  export type AsObject = {
+    id: string,
+    height: number,
+    round: number,
+    qc?: VoteSet.AsObject,
+  }
+}
+
 export class GossipState extends jspb.Message {
   getId(): string;
   setId(value: string): GossipState;
@@ -407,9 +475,6 @@ export class WalEntry extends jspb.Message {
   getHeight(): number;
   setHeight(value: number): WalEntry;
 
-  getHeightFirstIndex(): number;
-  setHeightFirstIndex(value: number): WalEntry;
-
   getType(): WalEntryType;
   setType(value: WalEntryType): WalEntry;
 
@@ -429,23 +494,24 @@ export class WalEntry extends jspb.Message {
 export namespace WalEntry {
   export type AsObject = {
     height: number,
-    heightFirstIndex: number,
     type: WalEntryType,
     data: Uint8Array | string,
   }
 }
 
-export enum TBFTMsgType {
+export enum TBFTMsgType { 
   MSG_PROPOSE = 0,
   MSG_PREVOTE = 1,
   MSG_PRECOMMIT = 2,
   MSG_STATE = 3,
+  MSG_FETCH_ROUNDQC = 4,
+  MSG_SEND_ROUND_QC = 5,
 }
-export enum VoteType {
+export enum VoteType { 
   VOTE_PREVOTE = 0,
   VOTE_PRECOMMIT = 1,
 }
-export enum Step {
+export enum Step { 
   NEW_HEIGHT = 0,
   NEW_ROUND = 1,
   PROPOSE = 2,
@@ -455,8 +521,9 @@ export enum Step {
   PRECOMMIT_WAIT = 6,
   COMMIT = 7,
 }
-export enum WalEntryType {
+export enum WalEntryType { 
   TIMEOUT_ENTRY = 0,
   PROPOSAL_ENTRY = 1,
   VOTE_ENTRY = 2,
+  PROPOSAL_VOTE_ENTRY = 3,
 }

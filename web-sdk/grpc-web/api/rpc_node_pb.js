@@ -1,10 +1,3 @@
-/*
- *
- *  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
- *  SPDX-License-Identifier: Apache-2.0
- *
- */
-
 // source: api/rpc_node.proto
 /**
  * @fileoverview
@@ -20,7 +13,7 @@
 
 var jspb = require('google-protobuf');
 var goog = jspb;
-var global = Function('return this')();
+var global = (function() { return this || window || global || self || Function('return this')(); }).call(null);
 
 var common_request_pb = require('../common/request_pb.js');
 goog.object.extend(proto, common_request_pb);
@@ -32,3 +25,7 @@ var config_log_config_pb = require('../config/log_config_pb.js');
 goog.object.extend(proto, config_log_config_pb);
 var config_chainmaker_server_pb = require('../config/chainmaker_server_pb.js');
 goog.object.extend(proto, config_chainmaker_server_pb);
+var google_api_annotations_pb = require('../google/api/annotations_pb.js');
+goog.object.extend(proto, google_api_annotations_pb);
+var txpool_transaction_pool_pb = require('../txpool/transaction_pool_pb.js');
+goog.object.extend(proto, txpool_transaction_pool_pb);

@@ -1,10 +1,3 @@
-/*
- *
- *  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
- *  SPDX-License-Identifier: Apache-2.0
- *
- */
-
 import * as jspb from 'google-protobuf'
 
 
@@ -34,6 +27,46 @@ export namespace Member {
     orgId: string,
     memberType: MemberType,
     memberInfo: Uint8Array | string,
+  }
+}
+
+export class MemberFull extends jspb.Message {
+  getOrgId(): string;
+  setOrgId(value: string): MemberFull;
+
+  getMemberType(): MemberType;
+  setMemberType(value: MemberType): MemberFull;
+
+  getMemberInfo(): Uint8Array | string;
+  getMemberInfo_asU8(): Uint8Array;
+  getMemberInfo_asB64(): string;
+  setMemberInfo(value: Uint8Array | string): MemberFull;
+
+  getMemberId(): string;
+  setMemberId(value: string): MemberFull;
+
+  getRole(): string;
+  setRole(value: string): MemberFull;
+
+  getUid(): string;
+  setUid(value: string): MemberFull;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): MemberFull.AsObject;
+  static toObject(includeInstance: boolean, msg: MemberFull): MemberFull.AsObject;
+  static serializeBinaryToWriter(message: MemberFull, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): MemberFull;
+  static deserializeBinaryFromReader(message: MemberFull, reader: jspb.BinaryReader): MemberFull;
+}
+
+export namespace MemberFull {
+  export type AsObject = {
+    orgId: string,
+    memberType: MemberType,
+    memberInfo: Uint8Array | string,
+    memberId: string,
+    role: string,
+    uid: string,
   }
 }
 
@@ -109,18 +142,20 @@ export namespace PKInfo {
   }
 }
 
-export enum MemberType {
+export enum MemberType { 
   CERT = 0,
   CERT_HASH = 1,
   PUBLIC_KEY = 2,
   DID = 3,
+  ALIAS = 4,
+  ADDR = 5,
 }
-export enum MemberStatus {
+export enum MemberStatus { 
   NORMAL = 0,
   INVALID = 1,
   REVOKED = 2,
   FROZEN = 3,
 }
-export enum VerifyType {
+export enum VerifyType { 
   CRL = 0,
 }

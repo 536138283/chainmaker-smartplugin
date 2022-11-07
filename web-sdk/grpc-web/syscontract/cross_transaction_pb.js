@@ -1,10 +1,3 @@
-/*
- *
- *  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
- *  SPDX-License-Identifier: Apache-2.0
- *
- */
-
 // source: syscontract/cross_transaction.proto
 /**
  * @fileoverview
@@ -20,9 +13,11 @@
 
 var jspb = require('google-protobuf');
 var goog = jspb;
-var global = Function('return this')();
+var global = (function() { return this || window || global || self || Function('return this')(); }).call(null);
 
+goog.exportSymbol('proto.syscontract.CallType', null, global);
 goog.exportSymbol('proto.syscontract.CrossArbitrateCmd', null, global);
+goog.exportSymbol('proto.syscontract.CrossParams', null, global);
 goog.exportSymbol('proto.syscontract.CrossState', null, global);
 goog.exportSymbol('proto.syscontract.CrossTransactionFunction', null, global);
 goog.exportSymbol('proto.syscontract.CrossTxState', null, global);
@@ -212,6 +207,23 @@ proto.syscontract.CrossArbitrateCmd = {
   EXECUTE_CMD: 1,
   COMMIT_CMD: 2,
   ROLLBACK_CMD: 3
+};
+
+/**
+ * @enum {number}
+ */
+proto.syscontract.CallType = {
+  DIRECT: 0,
+  CROSS: 1
+};
+
+/**
+ * @enum {number}
+ */
+proto.syscontract.CrossParams = {
+  CREATOR: 0,
+  SENDER: 1,
+  CALL_TYPE: 2
 };
 
 goog.object.extend(exports, proto.syscontract);

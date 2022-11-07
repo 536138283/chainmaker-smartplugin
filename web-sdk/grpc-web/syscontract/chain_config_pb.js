@@ -1,10 +1,3 @@
-/*
- *
- *  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
- *  SPDX-License-Identifier: Apache-2.0
- *
- */
-
 // source: syscontract/chain_config.proto
 /**
  * @fileoverview
@@ -20,7 +13,7 @@
 
 var jspb = require('google-protobuf');
 var goog = jspb;
-var global = Function('return this')();
+var global = (function() { return this || window || global || self || Function('return this')(); }).call(null);
 
 goog.exportSymbol('proto.syscontract.ChainConfigFunction', null, global);
 /**
@@ -51,7 +44,13 @@ proto.syscontract.ChainConfigFunction = {
   NODE_ID_DELETE: 21,
   TRUST_MEMBER_ADD: 22,
   TRUST_MEMBER_UPDATE: 23,
-  TRUST_MEMBER_DELETE: 24
+  TRUST_MEMBER_DELETE: 24,
+  ALTER_ADDR_TYPE: 25,
+  ENABLE_OR_DISABLE_GAS: 26,
+  SET_INVOKE_BASE_GAS: 27,
+  SET_ACCOUNT_MANAGER_ADMIN: 28,
+  PERMISSION_LIST: 29,
+  UPDATE_VERSION: 30
 };
 
 goog.object.extend(exports, proto.syscontract);

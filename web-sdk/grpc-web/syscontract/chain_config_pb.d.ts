@@ -1,15 +1,8 @@
-/*
- *
- *  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
- *  SPDX-License-Identifier: Apache-2.0
- *
- */
-
 import * as jspb from 'google-protobuf'
 
 
 
-export enum ChainConfigFunction {
+export enum ChainConfigFunction { 
   GET_CHAIN_CONFIG = 0,
   GET_CHAIN_CONFIG_AT = 1,
   CORE_UPDATE = 2,
@@ -35,4 +28,10 @@ export enum ChainConfigFunction {
   TRUST_MEMBER_ADD = 22,
   TRUST_MEMBER_UPDATE = 23,
   TRUST_MEMBER_DELETE = 24,
+  ALTER_ADDR_TYPE = 25,
+  ENABLE_OR_DISABLE_GAS = 26,
+  SET_INVOKE_BASE_GAS = 27,
+  SET_ACCOUNT_MANAGER_ADMIN = 28,
+  PERMISSION_LIST = 29,
+  UPDATE_VERSION = 30,
 }

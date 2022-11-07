@@ -1,10 +1,3 @@
-/*
- *
- *  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
- *  SPDX-License-Identifier: Apache-2.0
- *
- */
-
 import * as jspb from 'google-protobuf'
 
 import * as common_block_pb from '../common/block_pb';
@@ -26,6 +19,11 @@ export class VerifyResult extends jspb.Message {
   getTxsRwSetMap(): jspb.Map<string, common_rwset_pb.TxRWSet>;
   clearTxsRwSetMap(): VerifyResult;
 
+  getRwSetVerifyFailTxs(): RwSetVerifyFailTxs | undefined;
+  setRwSetVerifyFailTxs(value?: RwSetVerifyFailTxs): VerifyResult;
+  hasRwSetVerifyFailTxs(): boolean;
+  clearRwSetVerifyFailTxs(): VerifyResult;
+
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): VerifyResult.AsObject;
   static toObject(includeInstance: boolean, msg: VerifyResult): VerifyResult.AsObject;
@@ -40,11 +38,36 @@ export namespace VerifyResult {
     code: VerifyResult.Code,
     msg: string,
     txsRwSetMap: Array<[string, common_rwset_pb.TxRWSet.AsObject]>,
+    rwSetVerifyFailTxs?: RwSetVerifyFailTxs.AsObject,
   }
 
-  export enum Code {
+  export enum Code { 
     SUCCESS = 0,
     FAIL = 1,
+  }
+}
+
+export class RwSetVerifyFailTxs extends jspb.Message {
+  getBlockHeight(): number;
+  setBlockHeight(value: number): RwSetVerifyFailTxs;
+
+  getTxIdsList(): Array<string>;
+  setTxIdsList(value: Array<string>): RwSetVerifyFailTxs;
+  clearTxIdsList(): RwSetVerifyFailTxs;
+  addTxIds(value: string, index?: number): RwSetVerifyFailTxs;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): RwSetVerifyFailTxs.AsObject;
+  static toObject(includeInstance: boolean, msg: RwSetVerifyFailTxs): RwSetVerifyFailTxs.AsObject;
+  static serializeBinaryToWriter(message: RwSetVerifyFailTxs, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): RwSetVerifyFailTxs;
+  static deserializeBinaryFromReader(message: RwSetVerifyFailTxs, reader: jspb.BinaryReader): RwSetVerifyFailTxs;
+}
+
+export namespace RwSetVerifyFailTxs {
+  export type AsObject = {
+    blockHeight: number,
+    txIdsList: Array<string>,
   }
 }
 
@@ -56,6 +79,11 @@ export class ProposalBlock extends jspb.Message {
 
   getTxsRwSetMap(): jspb.Map<string, common_rwset_pb.TxRWSet>;
   clearTxsRwSetMap(): ProposalBlock;
+
+  getCutBlock(): common_block_pb.Block | undefined;
+  setCutBlock(value?: common_block_pb.Block): ProposalBlock;
+  hasCutBlock(): boolean;
+  clearCutBlock(): ProposalBlock;
 
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): ProposalBlock.AsObject;
@@ -69,6 +97,7 @@ export namespace ProposalBlock {
   export type AsObject = {
     block?: common_block_pb.Block.AsObject,
     txsRwSetMap: Array<[string, common_rwset_pb.TxRWSet.AsObject]>,
+    cutBlock?: common_block_pb.Block.AsObject,
   }
 }
 
@@ -79,8 +108,8 @@ export class BlockHeaderConsensusArgs extends jspb.Message {
   getRound(): number;
   setRound(value: number): BlockHeaderConsensusArgs;
 
-  getLevel(): number;
-  setLevel(value: number): BlockHeaderConsensusArgs;
+  getView(): number;
+  setView(value: number): BlockHeaderConsensusArgs;
 
   getConsensusData(): common_rwset_pb.TxRWSet | undefined;
   setConsensusData(value?: common_rwset_pb.TxRWSet): BlockHeaderConsensusArgs;
@@ -99,7 +128,7 @@ export namespace BlockHeaderConsensusArgs {
   export type AsObject = {
     consensusType: number,
     round: number,
-    level: number,
+    view: number,
     consensusData?: common_rwset_pb.TxRWSet.AsObject,
   }
 }
@@ -184,11 +213,11 @@ export class GovernanceContract extends jspb.Message {
   getLastMinQuorumForQc(): number;
   setLastMinQuorumForQc(value: number): GovernanceContract;
 
-  getHotstuffRoundTimeoutMill(): number;
-  setHotstuffRoundTimeoutMill(value: number): GovernanceContract;
+  getMaxbftRoundTimeoutMill(): number;
+  setMaxbftRoundTimeoutMill(value: number): GovernanceContract;
 
-  getHotstuffRoundTimeoutIntervalMill(): number;
-  setHotstuffRoundTimeoutIntervalMill(value: number): GovernanceContract;
+  getMaxbftRoundTimeoutIntervalMill(): number;
+  setMaxbftRoundTimeoutIntervalMill(value: number): GovernanceContract;
 
   getLastValidatorsList(): Array<GovernanceMember>;
   setLastValidatorsList(value: Array<GovernanceMember>): GovernanceContract;
@@ -222,17 +251,17 @@ export namespace GovernanceContract {
     validatorsList: Array<GovernanceMember.AsObject>,
     nextValidatorsList: Array<GovernanceMember.AsObject>,
     lastMinQuorumForQc: number,
-    hotstuffRoundTimeoutMill: number,
-    hotstuffRoundTimeoutIntervalMill: number,
+    maxbftRoundTimeoutMill: number,
+    maxbftRoundTimeoutIntervalMill: number,
     lastValidatorsList: Array<GovernanceMember.AsObject>,
   }
 }
 
-export enum ConsensusType {
+export enum ConsensusType { 
   SOLO = 0,
   TBFT = 1,
   MBFT = 2,
-  HOTSTUFF = 3,
+  MAXBFT = 3,
   RAFT = 4,
   DPOS = 5,
   POW = 10,

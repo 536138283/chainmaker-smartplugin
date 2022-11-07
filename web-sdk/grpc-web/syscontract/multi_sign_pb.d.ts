@@ -1,10 +1,3 @@
-/*
- *
- *  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
- *  SPDX-License-Identifier: Apache-2.0
- *
- */
-
 import * as jspb from 'google-protobuf'
 
 import * as common_request_pb from '../common/request_pb';
@@ -30,6 +23,14 @@ export class MultiSignInfo extends jspb.Message {
   clearVoteInfosList(): MultiSignInfo;
   addVoteInfos(value?: MultiSignVoteInfo, index?: number): MultiSignVoteInfo;
 
+  getMessage(): string;
+  setMessage(value: string): MultiSignInfo;
+
+  getResult(): Uint8Array | string;
+  getResult_asU8(): Uint8Array;
+  getResult_asB64(): string;
+  setResult(value: Uint8Array | string): MultiSignInfo;
+
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): MultiSignInfo.AsObject;
   static toObject(includeInstance: boolean, msg: MultiSignInfo): MultiSignInfo.AsObject;
@@ -45,6 +46,8 @@ export namespace MultiSignInfo {
     method: string,
     status: MultiSignStatus,
     voteInfosList: Array<MultiSignVoteInfo.AsObject>,
+    message: string,
+    result: Uint8Array | string,
   }
 }
 
@@ -85,7 +88,7 @@ export namespace MultiReq {
   export type AsObject = {
   }
 
-  export enum Parameter {
+  export enum Parameter { 
     SYS_CONTRACT_NAME = 0,
     SYS_METHOD = 1,
   }
@@ -104,7 +107,7 @@ export namespace MultiVote {
   export type AsObject = {
   }
 
-  export enum Parameter {
+  export enum Parameter { 
     VOTE_INFO = 0,
     TX_ID = 1,
   }
@@ -123,27 +126,27 @@ export namespace MultiQuery {
   export type AsObject = {
   }
 
-  export enum Parameter {
+  export enum Parameter { 
     TX_ID = 0,
   }
 }
 
-export enum MultiSignFunction {
+export enum MultiSignFunction { 
   REQ = 0,
   VOTE = 1,
   QUERY = 2,
 }
-export enum VoteStatus {
+export enum VoteStatus { 
   AGREE = 0,
   REJECT = 1,
 }
-export enum MultiSignStatus {
+export enum MultiSignStatus { 
   PROCESSING = 0,
   ADOPTED = 1,
   REFUSED = 2,
   FAILED = 3,
 }
-export enum ContractStatus {
+export enum ContractStatus { 
   NORMAL = 0,
   FROZEN = 1,
   REVOKED = 2,

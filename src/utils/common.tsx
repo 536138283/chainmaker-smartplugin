@@ -5,7 +5,7 @@
  *
  */
 
-import React, { useCallback, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useImperativeHandle, useMemo, useRef, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button, Copy, Dropdown, Form, Input, List, message, Modal, Select } from 'tea-component';
 import chainStorageUtils from './storage';
@@ -36,9 +36,9 @@ export function ChainPage({ ...props }: Page) {
       text: item.chainName,
     }));
   }, [chains]);
-
+  const [disableProxy, setDisableProxy] = useState(false)
   const navigate = useNavigate();
-
+   
   const menus = useMemo<{ id: string; title: string; icon: string }[]>(() => {
     return [{
       id: 'chains',
@@ -70,11 +70,28 @@ export function ChainPage({ ...props }: Page) {
         title: '关于我们',
         icon: 'icon-menu-about.png',
       },
+      {
+        id: 'disableProxy',
+        title: disableProxy?'开启代理':'禁用代理',
+        icon: 'icon-menu-about.png',
+      },
     ];
-  }, []);
+  }, [disableProxy]);
+
+  useEffect(() => {
+    chainStorageUtils.getData("disableProxy").then((disableProxy) => {
+      console.log(disableProxy);
+      setDisableProxy(disableProxy)
+    })
+  },[])
   const onMenuClick = useCallback((e, close) => {
     const id = e.target.dataset.id;
-    if (id === 'reset') {
+    if (id === 'disableProxy') {
+      chainStorageUtils.getData("disableProxy").then((disableProxy) => {
+        chainStorageUtils.setData("disableProxy",!disableProxy,99999)
+        setDisableProxy(!disableProxy)
+      })
+    } else if (id === 'reset') {
 
     } else if (id === 'help') {
       window.open('https://docs.chainmaker.org.cn', '_blank');

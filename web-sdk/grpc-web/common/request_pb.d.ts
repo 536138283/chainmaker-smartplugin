@@ -1,10 +1,3 @@
-/*
- *
- *  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
- *  SPDX-License-Identifier: Apache-2.0
- *
- */
-
 import * as jspb from 'google-protobuf'
 
 import * as accesscontrol_member_pb from '../accesscontrol/member_pb';
@@ -42,6 +35,26 @@ export namespace TxRequest {
   }
 }
 
+export class RawTxRequest extends jspb.Message {
+  getRawtx(): Uint8Array | string;
+  getRawtx_asU8(): Uint8Array;
+  getRawtx_asB64(): string;
+  setRawtx(value: Uint8Array | string): RawTxRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): RawTxRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: RawTxRequest): RawTxRequest.AsObject;
+  static serializeBinaryToWriter(message: RawTxRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): RawTxRequest;
+  static deserializeBinaryFromReader(message: RawTxRequest, reader: jspb.BinaryReader): RawTxRequest;
+}
+
+export namespace RawTxRequest {
+  export type AsObject = {
+    rawtx: Uint8Array | string,
+  }
+}
+
 export class Payload extends jspb.Message {
   getChainId(): string;
   setChainId(value: string): Payload;
@@ -72,10 +85,10 @@ export class Payload extends jspb.Message {
   getSequence(): number;
   setSequence(value: number): Payload;
 
-  getLimit(): Uint8Array | string;
-  getLimit_asU8(): Uint8Array;
-  getLimit_asB64(): string;
-  setLimit(value: Uint8Array | string): Payload;
+  getLimit(): Limit | undefined;
+  setLimit(value?: Limit): Payload;
+  hasLimit(): boolean;
+  clearLimit(): Payload;
 
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): Payload.AsObject;
@@ -96,7 +109,7 @@ export namespace Payload {
     method: string,
     parametersList: Array<KeyValuePair.AsObject>,
     sequence: number,
-    limit: Uint8Array | string,
+    limit?: Limit.AsObject,
   }
 }
 
@@ -150,7 +163,25 @@ export namespace KeyValuePair {
   }
 }
 
-export enum TxType {
+export class Limit extends jspb.Message {
+  getGasLimit(): number;
+  setGasLimit(value: number): Limit;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): Limit.AsObject;
+  static toObject(includeInstance: boolean, msg: Limit): Limit.AsObject;
+  static serializeBinaryToWriter(message: Limit, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): Limit;
+  static deserializeBinaryFromReader(message: Limit, reader: jspb.BinaryReader): Limit;
+}
+
+export namespace Limit {
+  export type AsObject = {
+    gasLimit: number,
+  }
+}
+
+export enum TxType { 
   INVOKE_CONTRACT = 0,
   QUERY_CONTRACT = 1,
   SUBSCRIBE = 2,

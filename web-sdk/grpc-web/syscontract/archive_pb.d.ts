@@ -1,10 +1,3 @@
-/*
- *
- *  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
- *  SPDX-License-Identifier: Apache-2.0
- *
- */
-
 import * as jspb from 'google-protobuf'
 
 
@@ -22,7 +15,7 @@ export namespace ArchiveBlock {
   export type AsObject = {
   }
 
-  export enum Parameter {
+  export enum Parameter { 
     BLOCK_HEIGHT = 0,
   }
 }
@@ -40,12 +33,12 @@ export namespace RestoreBlock {
   export type AsObject = {
   }
 
-  export enum Parameter {
+  export enum Parameter { 
     FULL_BLOCK = 0,
   }
 }
 
-export enum ArchiveFunction {
+export enum ArchiveFunction { 
   ARCHIVE_BLOCK = 0,
   RESTORE_BLOCK = 1,
 }

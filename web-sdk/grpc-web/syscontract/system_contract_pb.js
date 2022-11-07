@@ -1,10 +1,3 @@
-/*
- *
- *  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
- *  SPDX-License-Identifier: Apache-2.0
- *
- */
-
 // source: syscontract/system_contract.proto
 /**
  * @fileoverview
@@ -20,7 +13,7 @@
 
 var jspb = require('google-protobuf');
 var goog = jspb;
-var global = Function('return this')();
+var global = (function() { return this || window || global || self || Function('return this')(); }).call(null);
 
 goog.exportSymbol('proto.syscontract.SystemContract', null, global);
 /**
@@ -39,7 +32,9 @@ proto.syscontract.SystemContract = {
   SUBSCRIBE_MANAGE: 9,
   ARCHIVE_MANAGE: 10,
   CROSS_TRANSACTION: 11,
-  PUBKEY_MANAGE: 12
+  PUBKEY_MANAGE: 12,
+  ACCOUNT_MANAGER: 13,
+  T: 99
 };
 
 goog.object.extend(exports, proto.syscontract);

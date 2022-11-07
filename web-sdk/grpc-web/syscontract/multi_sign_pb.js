@@ -1,10 +1,3 @@
-/*
- *
- *  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
- *  SPDX-License-Identifier: Apache-2.0
- *
- */
-
 // source: syscontract/multi_sign.proto
 /**
  * @fileoverview
@@ -20,7 +13,7 @@
 
 var jspb = require('google-protobuf');
 var goog = jspb;
-var global = Function('return this')();
+var global = (function() { return this || window || global || self || Function('return this')(); }).call(null);
 
 var common_request_pb = require('../common/request_pb.js');
 goog.object.extend(proto, common_request_pb);
@@ -185,7 +178,9 @@ proto.syscontract.MultiSignInfo.toObject = function(includeInstance, msg) {
     method: jspb.Message.getFieldWithDefault(msg, 3, ""),
     status: jspb.Message.getFieldWithDefault(msg, 4, 0),
     voteInfosList: jspb.Message.toObjectList(msg.getVoteInfosList(),
-    proto.syscontract.MultiSignVoteInfo.toObject, includeInstance)
+    proto.syscontract.MultiSignVoteInfo.toObject, includeInstance),
+    message: jspb.Message.getFieldWithDefault(msg, 6, ""),
+    result: msg.getResult_asB64()
   };
 
   if (includeInstance) {
@@ -243,6 +238,14 @@ proto.syscontract.MultiSignInfo.deserializeBinaryFromReader = function(msg, read
       var value = new proto.syscontract.MultiSignVoteInfo;
       reader.readMessage(value,proto.syscontract.MultiSignVoteInfo.deserializeBinaryFromReader);
       msg.addVoteInfos(value);
+      break;
+    case 6:
+      var value = /** @type {string} */ (reader.readString());
+      msg.setMessage(value);
+      break;
+    case 7:
+      var value = /** @type {!Uint8Array} */ (reader.readBytes());
+      msg.setResult(value);
       break;
     default:
       reader.skipField();
@@ -308,6 +311,20 @@ proto.syscontract.MultiSignInfo.serializeBinaryToWriter = function(message, writ
       5,
       f,
       proto.syscontract.MultiSignVoteInfo.serializeBinaryToWriter
+    );
+  }
+  f = message.getMessage();
+  if (f.length > 0) {
+    writer.writeString(
+      6,
+      f
+    );
+  }
+  f = message.getResult_asU8();
+  if (f.length > 0) {
+    writer.writeBytes(
+      7,
+      f
     );
   }
 };
@@ -439,6 +456,66 @@ proto.syscontract.MultiSignInfo.prototype.addVoteInfos = function(opt_value, opt
  */
 proto.syscontract.MultiSignInfo.prototype.clearVoteInfosList = function() {
   return this.setVoteInfosList([]);
+};
+
+
+/**
+ * optional string message = 6;
+ * @return {string}
+ */
+proto.syscontract.MultiSignInfo.prototype.getMessage = function() {
+  return /** @type {string} */ (jspb.Message.getFieldWithDefault(this, 6, ""));
+};
+
+
+/**
+ * @param {string} value
+ * @return {!proto.syscontract.MultiSignInfo} returns this
+ */
+proto.syscontract.MultiSignInfo.prototype.setMessage = function(value) {
+  return jspb.Message.setProto3StringField(this, 6, value);
+};
+
+
+/**
+ * optional bytes result = 7;
+ * @return {!(string|Uint8Array)}
+ */
+proto.syscontract.MultiSignInfo.prototype.getResult = function() {
+  return /** @type {!(string|Uint8Array)} */ (jspb.Message.getFieldWithDefault(this, 7, ""));
+};
+
+
+/**
+ * optional bytes result = 7;
+ * This is a type-conversion wrapper around `getResult()`
+ * @return {string}
+ */
+proto.syscontract.MultiSignInfo.prototype.getResult_asB64 = function() {
+  return /** @type {string} */ (jspb.Message.bytesAsB64(
+      this.getResult()));
+};
+
+
+/**
+ * optional bytes result = 7;
+ * Note that Uint8Array is not supported on all browsers.
+ * @see http://caniuse.com/Uint8Array
+ * This is a type-conversion wrapper around `getResult()`
+ * @return {!Uint8Array}
+ */
+proto.syscontract.MultiSignInfo.prototype.getResult_asU8 = function() {
+  return /** @type {!Uint8Array} */ (jspb.Message.bytesAsU8(
+      this.getResult()));
+};
+
+
+/**
+ * @param {!(string|Uint8Array)} value
+ * @return {!proto.syscontract.MultiSignInfo} returns this
+ */
+proto.syscontract.MultiSignInfo.prototype.setResult = function(value) {
+  return jspb.Message.setProto3BytesField(this, 7, value);
 };
 
 

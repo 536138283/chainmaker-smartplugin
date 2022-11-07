@@ -5,6 +5,7 @@
  *
  */
 import utils from "../utils";
+import chainStorageUtils from '../../src/utils/storage';
 
 const logger = utils.createLogger('node');
 export default class Node {
@@ -52,7 +53,7 @@ export default class Node {
    * code为0代表成功
    * 请求地址切换到代理服务器
    */
-  sendRequest(request, srcRes = false, nodeAddr) {
+   async sendRequest(request, srcRes = false, nodeAddr) {
     logger.debug(`sendRequest: ${request}`);
     let nodeConfig = this.nodeConfigArray[this.clientIndex];
     const client = this.getClient(nodeAddr);
@@ -62,8 +63,31 @@ export default class Node {
         'X-Grpc-ssl-cert-key': nodeConfig.certKeyFileName
       } : {})
     };
-    client.hostname_ = nodeConfig.tlsEnable ? this.proxy_hostname_tls : this.proxy_hostname;
-
+   const disableProxy = await chainStorageUtils.getData("disableProxy")
+ 
+    if(disableProxy){
+      console.log('nodeConfig:', nodeConfig,request,client);
+      client.hostname_ = "https://"+nodeConfig.nodeAddr
+      return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('get', `${client.hostname_}/v1/getversion`, true);
+        xhr.send()
+        // xhr.open('post', `${client.hostname_}/v1/sendrequest`, true);
+        // xhr.setRequestHeader('content-type', 'application/json');
+        // const sendData = request.toObject()
+        // console.log(sendData)
+        // xhr.send(JSON.stringify(sendData));;
+        xhr.onload = function () {
+          if (xhr.status === 200) {
+            resolve(JSON.parse(xhr.responseText));
+          } else {
+            reject();
+          }
+        };
+      });
+    }else {
+      client.hostname_ = nodeConfig.tlsEnable ? this.proxy_hostname_tls : this.proxy_hostname;
+    }
     return new Promise(((resolve, reject) => {
       const sendTimeout = setTimeout(() => {
         clearTimeout(sendTimeout);
