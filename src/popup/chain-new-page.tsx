@@ -14,6 +14,7 @@ import { useNavigate } from 'react-router-dom';
 import chainStorageUtils, { settingStoreUtils } from '../utils/storage';
 import { Account, AccountForm, Chain, ChainForm, PluginSetting } from '../utils/interface';
 import { DetailPage } from '../utils/common';
+import {getAddressFromKeyPemFile} from '../../web-sdk/glue';
 import {
   accountModeOptions,
   getChainConfig,
@@ -54,6 +55,7 @@ function ChainNewPage() {
   const initialized = useChainStore(state => state.initialized);
   const setInitialized = useChainStore(state => state.setInitialized);
   const [pluginSetting, setPluginSetting] = useState<PluginSetting>();
+  const [address,setAddress] =  useState('');
 
   const tlsEnable: ChainForm['tlsEnable'] = useWatch({ name: 'tlsEnable', control });
   const accountMode: ChainForm['accountMode'] = useWatch({ name: 'accountMode', control });
@@ -95,6 +97,7 @@ function ChainNewPage() {
         userPublicKeyFile,
         name: trimFileNameSuffix(values.userSignKeyFile.name),
         crtName: await createCrtName(values, values.accountMode),
+        address,
       } : {
         userSignKeyFile,
         userSignCrtFile,
@@ -102,6 +105,7 @@ function ChainNewPage() {
         // 默认为证书文件名
         name: trimFileNameSuffix(values.userSignCrtFile.name),
         orgId: values.orgId,
+        address,
       };
       const chainConfig: { version: string } = await getChainConfig(chain, {
         userSignKeyFile: values.userSignKeyFile,
@@ -136,9 +140,13 @@ function ChainNewPage() {
         duration: 5000,
       });
     }
-  }, [initialized, pluginSetting]);
+  }, [initialized, pluginSetting, address]);
 
 
+  const updateAddressByPuKeyFile = useCallback(async (file)=>{
+    const addr = await getAddressFromKeyPemFile(file);
+    setAddress(addr);
+  },[]);
   useEffect(() => {
     chainStorageUtils.getSetting().then(res => {
       setPluginSetting(res);
@@ -332,6 +340,7 @@ function ChainNewPage() {
                 setValue(field.name, key, {
                   shouldValidate: true,
                 });
+                updateAddressByPuKeyFile(key);
               }}
             />
           </Form.Item>
@@ -360,6 +369,7 @@ function ChainNewPage() {
                   setValue(field.name, key, {
                     shouldValidate: true,
                   });
+                  updateAddressByPuKeyFile(key);
                 }}
               />
             </Form.Item>

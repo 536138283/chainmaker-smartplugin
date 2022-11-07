@@ -19,7 +19,7 @@ import { useAccounts } from '../utils/hooks';
 import GlossaryGuide from '../utils/glossary-guide';
 import { useChainStore } from './popup';
 import { createCrtName } from './chain-new-page';
-import {file2Txt, getAddressFromCertPem,getAddressFromKeyPemFile} from '../../web-sdk/glue';
+import {getAddressFromKeyPemFile} from '../../web-sdk/glue';
 
 function AccountNewPage() {
   const navigate = useNavigate();
