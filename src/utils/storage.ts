@@ -349,35 +349,6 @@ export const settingStoreUtils = {
 
 type ContractType = "FT" | "NFT" | "OTHER"
 
-//contractIcon
-const getRandom = (start, end, precision)=>{
-  const num = Math.random()*end + start
- return  Math.round(num* Math.pow(10,precision)) / Math.pow(10,precision)
-}
-const createTokenIcon = () => {
-  const num = Math.random()*4+2
-  const result = [];
-  for (let i = 0; i<num; i++){
-    result.push(getRandom(0,255,0)+","+getRandom(0,255,0)+","+getRandom(0,255,0)+","+ getRandom(0.2,0.5,2))
-  }
-  return result.join("-")
-}
-export const renderTokenIcon = (parent,tokenIcon, size) => {
-  if(!tokenIcon) {
-    tokenIcon = createTokenIcon()
-  }
-  const arr = tokenIcon.split("-")
-  arr.forEach((color, index)=>{
-    const ele = document.createElement("div")
-    ele.className = "token-icon-per"
-    ele.style.width=size+"px"
-    ele.style.height=size/2+"px"
-    ele.style["background-color"] = `rgba(${color})`
-    ele.style.transform=`rotate(${index * 360/arr.length}deg)`
-    parent.appendChild(ele)
-  })
- return tokenIcon
-}
 
 export interface SubscribeContractItem {
   accountId?: string;

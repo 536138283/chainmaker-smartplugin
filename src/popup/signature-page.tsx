@@ -15,17 +15,10 @@ import { CreateUserContractRequest, InvokeUserContractRequest } from '../event-p
 import { createContract, invokeContract, preCheckForSignature } from '../utils/utils';
 import { useChainStore } from './popup';
 import GlossaryGuide from '../utils/glossary-guide';
-import chainStorageUtils, { contractStoreUtils, ContractTxItem, renderTokenIcon } from '../utils/storage';
+import chainStorageUtils from '../utils/storage';
+import { ContractLogo } from '../components/contract-logo';
 
 
-function TokenIcon({token}){
-  const icon = useRef(null);
-  // renderTokenIcon(token)
-  useEffect(() => {
-    renderTokenIcon(icon.current,token, 20);
-  },[token])
-  return <div ref={icon} style={{width:"20px", height:"20px", position:"relative", borderRadius:"50%", overflow: "hidden"}}></div>
-}
 
 function SignaturePage() {
   const location = useLocation();
@@ -53,10 +46,10 @@ function SignaturePage() {
   const signatureConfirmRef = useRef();
   useMemo(async ()=>{
     const contractList = [
-      {contractName:"c1", contractType:"FT", FTMinPrecision:4, FTPerName:"bt"},
-      {contractName:"c2", contractType:"FT", FTMinPrecision:4, FTPerName:"bt"},
-      {contractName:"c3", contractType:"FT", FTMinPrecision:4, FTPerName:"bt"},
-      {contractName:"c4", contractType:"FT", FTMinPrecision:4, FTPerName:"bt"}
+      {contractName:"contractTest", contractType:"FT", FTMinPrecision:4, FTPerName:"bt"},
+      {contractName:"contractTestOther", contractType:"OTHER"},
+      {contractName:"contractTestFT", contractType:"FT", FTMinPrecision:4, FTPerName:"bt"},
+      {contractName:"contractTestNFT", contractType:"NFT"}
       
     ] //await contractStoreUtils.getSubscribe(selectedAccountId)
     setContractList(contractList)
@@ -75,7 +68,7 @@ function SignaturePage() {
           await invokeContract(selectedChain.chainId,
             accounts[+selectedAccountId], contractRequest.body, contractRequest.ticket);
           // 检查加入订阅
-          console.log("contractRequest.body",contractRequest.body, selectedAccountId)
+          console.log("contractRequest.body",contractRequest.body, contractRequest.ticket)
        
         }
         navigate('/tx-logs');
@@ -112,13 +105,13 @@ function SignaturePage() {
       {
         contractList.map((contract,index)=>{
           return  <div key={index} className={'cursor'} onClick={() => {
-            navigate(`/contract/${contract.contractName}`, {
+            navigate(`/subscribe-contract/contract-detail`, {
               state: contract,
             });
           }}>
           <div className="flex-grow">
             <div> {contract.contractName}</div>
-            <TokenIcon token={contract.tokenIcon} />
+            <ContractLogo logoToken={contract.tokenIcon} size={20} />
           </div>
         </div>
         })

@@ -97,7 +97,7 @@ export function ChainPage({ ...props }: Page) {
         setDisableProxy(!disableProxy)
       })
     } else if (id === 'subContract') {
-      navigate('/subscribe-contract');
+      navigate('/subscribe-contract/new');
     } else if (id === 'reset') {
 
     } else if (id === 'help') {
