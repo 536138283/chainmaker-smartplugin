@@ -385,29 +385,6 @@ function ChainNewPage() {
 
       {
         accountMode === 'permissionedWithCert' && tlsEnable && <>
-         <Controller
-            control={control}
-            rules={{
-              required: '请输入',
-            }}
-            name="hostName"
-            render={({ field, fieldState }) => (
-              <Form.Item
-                status={formUtils.getStatus({
-                  fieldState,
-                  isValidating,
-                  isSubmitted,
-                })}
-                message={fieldState.error?.message}
-                label={<GlossaryGuide title={'tls_host_name'}/>}
-              >
-                <Input
-                  size={'full'}
-                  {...field}
-                />
-              </Form.Item>
-            )}
-          />
           <Controller
             control={control}
             rules={{
