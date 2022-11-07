@@ -94,6 +94,11 @@ export type Account = {
    * 公钥模式没有组织ID
    */
   orgId?: string;
+
+  /**
+   * 用户地址
+   */
+  address?: string;
 }
 
 

@@ -19,6 +19,7 @@ import SignaturePage from './signature-page';
 import TxLogsPage from './tx-logs-page';
 import SettingPage from './setting-page';
 import LoginLockPage from './lock-page';
+import HomePage from './home-page';
 import { Chain } from '../utils/interface';
 import { ChainPage } from '../utils/common';
 import create from 'zustand';
@@ -111,7 +112,7 @@ function CustomRoutes() {
           });
         }
         setIsLoggedIn(true);
-        return navigate('/signature', {
+        return navigate('/', {
           state: tempOperationRes,
         });
       }
@@ -129,9 +130,11 @@ function CustomRoutes() {
     }}>
       <ChainPage isLoggedIn={isLoggedIn}>
         <Routes>
+          <Route path={'/'} element={<HomePage/>}/>
+          <Route index element={<HomePage/>}/>
           <Route path={'login'} element={<LoginPage onLogged={() => setIsLoggedIn(true)}/>}/>
           <Route path={'login-lock'} element={<LoginLockPage onClocked={() => setIsLoggedIn(true)}/>}/>
-          <Route index element={<SignaturePage/>}/>
+          {/* <Route index element={<SignaturePage/>}/> */}
           <Route path={'signature'} element={<SignaturePage/>}/>
           <Route path={'tx-logs'} element={<TxLogsPage/>}/>
           <Route path={'chains'}>
