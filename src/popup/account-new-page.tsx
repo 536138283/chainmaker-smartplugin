@@ -19,7 +19,7 @@ import { useAccounts } from '../utils/hooks';
 import GlossaryGuide from '../utils/glossary-guide';
 import { useChainStore } from './popup';
 import { createCrtName } from './chain-new-page';
-import {file2Txt, getAddressFromCertPem,getAddressFromPbKeyPem} from '../../web-sdk/glue';
+import {file2Txt, getAddressFromCertPem,getAddressFromKeyPemFile} from '../../web-sdk/glue';
 
 function AccountNewPage() {
   const navigate = useNavigate();
@@ -56,10 +56,12 @@ function AccountNewPage() {
       userPublicKeyFile,
       name: trimFileNameSuffix(values.userSignKeyFile.name),
       crtName,
+      address,
     } : {
       userSignKeyFile,
       userSignCrtFile,
       crtName,
+      address,
       // 默认为证书文件名
       name: trimFileNameSuffix(values.userSignCrtFile.name),
       orgId: values.orgId,
@@ -78,25 +80,21 @@ function AccountNewPage() {
     }
     setLoading(false);
     navigate('/accounts');
-  }, [chain]);
+  }, [chain,address]);
 
   const handleCancel = useCallback(() => {
     navigate('/accounts');
   }, []);
 
-  const updateAddressByCertFile = useCallback(async (file)=>{
-    if(!file){
-      return;
-    }
-    const cert = await file2Txt(file);
-    setAddress(getAddressFromCertPem(cert));
-  },[]);
+  // const updateAddressByCertFile = useCallback(async (file)=>{
+  //   if(!file){
+  //     return;
+  //   }
+  //   const cert = await file2Txt(file);
+  //   setAddress(getAddressFromCertPem(cert));
+  // },[]);
   const updateAddressByPuKeyFile = useCallback(async (file)=>{
-    if(!file){
-      return;
-    }
-    const cert = await file2Txt(file);
-    const addr = getAddressFromPbKeyPem(cert);
+    const addr = await getAddressFromKeyPemFile(file);
     setAddress(addr);
   },[]);
 
@@ -176,7 +174,6 @@ function AccountNewPage() {
                   setValue(field.name, key, {
                     shouldValidate: true,
                   });
-                  updateAddressByCertFile(key);
                 }}
               />
             </Form.Item>
@@ -199,7 +196,7 @@ function AccountNewPage() {
             label="用户签名私钥">
             <UploadFile
               {...field}
-              accept=".key,.pem"
+              accept=".key"
               onSuccess={(key: File | null) => {
                 setValue(field.name, key, {
                   shouldValidate: true,
@@ -230,6 +227,7 @@ function AccountNewPage() {
                   setValue(field.name, key, {
                     shouldValidate: true,
                   });
+                  updateAddressByPuKeyFile(key);
                 }}
               />
             </Form.Item>

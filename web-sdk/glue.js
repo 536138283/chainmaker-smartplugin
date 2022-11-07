@@ -179,9 +179,7 @@ export function getAddressFromCertPem(cert){
   c.readCertPEM(cert);
   const pub = c.getPublicKey();
   const bf = hextoArrayBuffer(pub.pubKeyHex);
-  console.log(bf);
   const bf2 = bf.slice(1);
-  console.log(bf2)
   const add = keccak256(bf2);
   return add.slice(-40);
 }
@@ -193,4 +191,12 @@ export function getAddressFromKeyPem(puKey){
   const bf2 = bf.slice(1);
   const add = keccak256(bf2);
   return add.slice(-40);
+}
+
+export const getAddressFromKeyPemFile = async function(file){
+    if(!file){
+      return;
+    }
+    const cert = await file2Txt(file);
+    return getAddressFromKeyPem(cert);
 }
