@@ -52,7 +52,7 @@ function LoginPage({ onLogged }: {
     formState: { isValid, isSubmitted, isValidating },
     getValues,
   } = useForm({
-    mode: 'onBlur',
+    mode: 'onChange',
   });
 
   return <div className={'login'}>

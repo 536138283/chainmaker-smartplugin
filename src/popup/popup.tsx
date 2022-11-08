@@ -137,7 +137,7 @@ function CustomRoutes() {
           <Route path={'/'} element={<HomePage/>}/>
           <Route index element={<HomePage/>}/>
           <Route path={'login'} element={<LoginPage onLogged={() => setIsLoggedIn(true)}/>}/>
-          <Route path={'login-lock'} element={<LoginLockPage onClocked={() => setIsLoggedIn(true)}/>}/>
+          <Route path={'login-lock'} element={<LoginLockPage onClocked={() => setIsLoggedIn(true)} onReset={() => setIsLoggedIn(false)}/>}/>
           {/* <Route index element={<SignaturePage/>}/> */}
           <Route path={'signature'} element={<SignaturePage/>}/>
           <Route path={'tx-logs'} element={<TxLogsPage/>}/>
