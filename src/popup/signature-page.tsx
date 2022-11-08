@@ -47,9 +47,9 @@ function SignaturePage() {
   useMemo(async ()=>{
     const contractList = [
       {contractName:"contractTest", contractType:"FT", FTMinPrecision:4, FTPerName:"bt"},
-      {contractName:"contractTestOther", contractType:"OTHER"},
-      {contractName:"contractTestFT", contractType:"FT", FTMinPrecision:4, FTPerName:"bt"},
-      {contractName:"contractTestNFT", contractType:"NFT"}
+      // {contractName:"contractTestOther", contractType:"OTHER"},
+      // {contractName:"contractTestFT", contractType:"FT", FTMinPrecision:4, FTPerName:"bt"},
+      // {contractName:"contractTestNFT", contractType:"NFT"}
       
     ] //await contractStoreUtils.getSubscribe(selectedAccountId)
     setContractList(contractList)
@@ -101,22 +101,6 @@ function SignaturePage() {
 
   return <div className={'login signature'}>
     <img className={'login-img'} src={'./img/logo.png'} alt={''}/>
-    <div>
-      {
-        contractList.map((contract,index)=>{
-          return  <div key={index} className={'cursor'} onClick={() => {
-            navigate(`/subscribe-contract/contract-detail`, {
-              state: contract,
-            });
-          }}>
-          <div className="flex-grow">
-            <div> {contract.contractName}</div>
-            <ContractLogo logoToken={contract.tokenIcon} size={20} />
-          </div>
-        </div>
-        })
-      }
-    </div>
     <Form layout={'vertical'} className={'mt-4n'}>
       <Form.Item
         label={<GlossaryGuide title={'待上链信息'}/>}>

@@ -7,17 +7,17 @@ const getRandom = (start, end, precision)=>{
     const num = Math.random()*end + start
    return  Math.round(num* Math.pow(10,precision)) / Math.pow(10,precision)
   }
-  const createTokenIcon = () => {
-    const num = Math.random()*4+2
+export const createIconToken = () => {
+    const num = Math.random()*3+2
     const result = [];
     for (let i = 0; i<num; i++){
-      result.push(getRandom(0,255,0)+","+getRandom(0,255,0)+","+getRandom(0,255,0)+","+ getRandom(0.2,0.5,2))
+      result.push(getRandom(30,255,0)+","+getRandom(30,255,0)+","+getRandom(30,255,0)+","+ getRandom(0.2,0.5,2))
     }
     return result.join("-")
   }
   export const renderTokenIcon = (parent,tokenIcon, size) => {
     if(!tokenIcon) {
-      tokenIcon = createTokenIcon()
+      tokenIcon = createIconToken()
     }
     const arr = tokenIcon.split("-")
     arr.forEach((color, index)=>{
@@ -39,6 +39,7 @@ export function ContractLogo({logoToken,size}:{logoToken:string,size:number}){
       renderTokenIcon(icon.current, logoToken, size);
     },[logoToken])
     return <div 
+        className="contract-logo"
         ref={icon} 
         style={{width:`${size}px`, height:`${size}px`}}>
     </div>

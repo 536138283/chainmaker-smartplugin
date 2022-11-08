@@ -229,8 +229,8 @@ export async function invokeContract(chainId: Chain['chainId'],
    
     const {contractName,params, method } = userContract;
     
-
-    const subList = await contractStoreUtils.getSubscribe(account.name,contractName)
+    const accountId = account.address
+    const subList = await contractStoreUtils.getSubscribe(accountId,contractName)
     const {contractType} = subList[0] || {}
     let txInfo = {
       txId: result.contractResult.transaction.payload.txId,
@@ -240,26 +240,33 @@ export async function invokeContract(chainId: Chain['chainId'],
     }
     switch (contractType){
       case "FT":
-        Object.assign(txInfo,{
-          txType: params.to ? "-" : "+",
-          from: method === "transferFrom" ? String(params.owner) : account.name,
-          to: String(params.to),
-          amount:String(params.amount),
-        })
+        // 只记录转账类型的交易
+        if(method ==="transfer" || method ==="transferFrom"){
+          Object.assign(txInfo,{
+            txType: params.to ? "-" : "+",
+            from: method === "transferFrom" ? String(params.owner) : accountId,
+            to: String(params.to),
+            amount:String(params.amount),
+          })
+        }else{
+          txInfo = null
+        }
+       
         break;
-      case "NFT":
-        Object.assign(txInfo,{
-          from: method === "transferFrom" ? String(params.owner) : account.name,
-          to: String(params.to),
-        })
-        break;
+      // nft 不通过直上链交易存储
+      // case "NFT":
+      //   Object.assign(txInfo,{
+      //     from: method === "transferFrom" ? String(params.owner) : accountId,
+      //     to: String(params.to),
+      //   })
+      //   break;
       case "OTHER":
         break;
       default:
         txInfo = null
     }
     if(txInfo){
-      await contractStoreUtils.addContractTx({contractName, accountId:account.name, txList:[txInfo]})
+      await contractStoreUtils.addContractTx({contractName, accountId, txList:[txInfo]})
     }
    
       // 检查加入订阅

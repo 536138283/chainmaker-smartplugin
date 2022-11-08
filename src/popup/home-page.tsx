@@ -7,6 +7,7 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import {Text} from 'tea-component';
+import { ContractList } from "../components/contract-list";
 
 export default function HomePage(){
 
@@ -24,7 +25,9 @@ export default function HomePage(){
                 <div className="home-account">asdfadfasdfad</div>
                 <div className="home-account-code"><Text copyable>asdfadfasdfad</Text></div>
             </div>
-            <div className=""></div>
+            <div className="">
+                <ContractList />
+            </div>
         </div>
     </div>
 }
