@@ -91,6 +91,8 @@ export function ChainPage({ ...props }: Page) {
         chainStorageUtils.setData("disableProxy", !disableProxy, 99999)
         setDisableProxy(!disableProxy)
       })
+    } else if (id === 'subContract') {
+      navigate('/subscribe-contract/new');
     } else if (id === 'reset') {
 
     } else if (id === 'help') {

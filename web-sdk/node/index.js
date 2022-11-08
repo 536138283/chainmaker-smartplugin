@@ -6,7 +6,8 @@
  */
 import utils from "../utils";
 import chainStorageUtils from '../../src/utils/storage';
-
+import { sendHttpsRequest } from "./httpRequest"
+import {hexStringToUint8Array, isEC, isRSA, stringToUint8Array, uint8Array2hex, Uint8ArrayToString} from "../glue";
 const logger = utils.createLogger('node');
 export default class Node {
   constructor(nodeConfigArray, requestTimeout, additionalSetting) {
@@ -55,58 +56,59 @@ export default class Node {
    */
    async sendRequest(request, srcRes = false, nodeAddr) {
     logger.debug(`sendRequest: ${request}`);
-    let nodeConfig = this.nodeConfigArray[this.clientIndex];
+    var nodeConfig = this.nodeConfigArray[this.clientIndex];
     const client = this.getClient(nodeAddr);
-    const meta = {
+    const meta  = {
       'X-Grpc-node': nodeConfig.nodeAddr, ...(nodeConfig.tlsEnable ? {
         'X-Grpc-ssl-cert': nodeConfig.certFileName,
         'X-Grpc-ssl-cert-key': nodeConfig.certKeyFileName
       } : {})
     };
-   const disableProxy = await chainStorageUtils.getData("disableProxy")
- 
-    if(disableProxy){
+    var sendRequest; 
+    const disableProxy = await chainStorageUtils.getData("disableProxy")
+    const httpSupport =  disableProxy && nodeConfig.httpSupport
+    if(httpSupport){
       console.log('nodeConfig:', nodeConfig,request,client);
-      client.hostname_ = "https://"+nodeConfig.nodeAddr
-      return new Promise((resolve, reject) => {
-        const xhr = new XMLHttpRequest();
-        xhr.open('get', `${client.hostname_}/v1/getversion`, true);
-        xhr.send()
-        // xhr.open('post', `${client.hostname_}/v1/sendrequest`, true);
-        // xhr.setRequestHeader('content-type', 'application/json');
-        // const sendData = request.toObject()
-        // console.log(sendData)
-        // xhr.send(JSON.stringify(sendData));;
-        xhr.onload = function () {
-          if (xhr.status === 200) {
-            resolve(JSON.parse(xhr.responseText));
-          } else {
-            reject();
-          }
-        };
-      });
+      meta.url = `http${nodeConfig.tlsEnable?"s":''}://${nodeConfig.nodeAddr}/v1/sendrequest`
+      sendRequest = sendHttpsRequest
+      
     }else {
       client.hostname_ = nodeConfig.tlsEnable ? this.proxy_hostname_tls : this.proxy_hostname;
+      sendRequest = client.sendRequest.bind(client)
     }
     return new Promise(((resolve, reject) => {
       const sendTimeout = setTimeout(() => {
         clearTimeout(sendTimeout);
         return reject(new Error('REQUEST_TIMEOUT'));
       }, this.requestTimeout);
-      client.sendRequest(request, meta).then((response) => {
-        const res = response.toObject();
+
+      sendRequest(request, meta).then((response) => {
         clearTimeout(sendTimeout);
-        console.log('get sendRequest response:', res);
-        if (response.getCode() !== 0) {
-          reject(response);
-          return;
-        }
-        if (srcRes) {
-          if (response.getContractResult() && response.getContractResult().getResult()) {
-            resolve(response.getContractResult().getResult());
+        if(httpSupport){
+          if (srcRes && response.contractResult && response.contractResult.result) {
+            resolve(response.contractResult.result);
+          }else {
+            resolve(response) 
           }
+        
+        }else {
+          const res = response.toObject();
+          console.log('get sendRequest response:', res,JSON.stringify(res));
+      
+          if (response.getCode() !== 0) {
+            reject(response);
+            return;
+          }
+          if (srcRes) {
+            if (response.getContractResult() && response.getContractResult().getResult()) {
+              console.log("getContractResult", response.getContractResult(), response.getContractResult().getResult(),response.getContractResult().getResult()+"")
+              resolve(response.getContractResult().getResult());
+              //result.txId
+              return
+            }
+          }
+          resolve(res);
         }
-        resolve(res);
       }).catch((err) => {
         const errorInfo = `call sendRequest error: ${err}`;
         reject(errorInfo);

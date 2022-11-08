@@ -22,6 +22,10 @@
   font-size: @baseFontSize;
 }
 
+.tea-status{
+  padding:80px 0;
+}
+
 .tea-status__title {
   font-size: @baseFontSize;
 }
@@ -309,6 +313,7 @@ main {
   height: calc(@height - 80px);
   padding: 0 20px;
   margin-top: 60px;
+  overflow: auto;
 }
 
 .login-img {
@@ -747,7 +752,6 @@ footer {
   }
 }
 
-
 .home-t{
   font-size: @tipFontSize;
   .home-status{
@@ -811,3 +815,39 @@ footer {
   margin:10px -20px 0;
   border-top:1px solid #EEEEEE;
 }
+
+.token-icon-per {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform-origin: 50% 0;
+  border-radius: 20% 20% 100% 100%;
+  height:6px;
+  width: 12px;
+}
+
+.contract-header {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  border: 1px solid #ddd;
+  padding:12px;
+}
+
+.contract-header-logo {
+  margin-bottom: 8px;
+} 
+
+.contract-header-title {
+  font-size: 24px;
+  line-height: 33px;
+}
+
+.contract-logo {
+  position:relative; 
+  border-radius:50%; 
+  overflow: hidden
+}
+

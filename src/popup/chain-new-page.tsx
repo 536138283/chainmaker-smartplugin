@@ -21,7 +21,7 @@ import {
   DEFAULT_HOSTNAME,
   pick,
   readNameFromCert,
-  uploadCerts, trimFileNameSuffix,
+  uploadCerts, trimFileNameSuffix, getChainVersion,
 } from '../utils/utils';
 import { useChainStore } from './popup';
 import GlossaryGuide from '../utils/glossary-guide';
@@ -44,6 +44,7 @@ function ChainNewPage() {
     mode: 'onBlur',
     defaultValues: {
       tlsEnable: true,
+      httpSupport: false,
       hostName: DEFAULT_HOSTNAME,
       accountMode: 'permissionedWithCert',
     } as any,
@@ -79,7 +80,7 @@ function ChainNewPage() {
     ]);
 
     const chain: Chain = {
-      ...pick(values, ['chainId', 'chainName', 'nodeIp', 'tlsEnable', 'accountMode', 'hostName']),
+      ...pick(values, ['chainId', 'chainName', 'nodeIp', 'tlsEnable', 'accountMode', 'hostName', 'httpSupport', 'hostName']),
       userTLSKeyFile: null,
       userTLSCrtFile: null,
       nodeTLSCrtFile: null,
@@ -107,13 +108,31 @@ function ChainNewPage() {
         orgId: values.orgId,
         address,
       };
+
+      if(values.httpSupport){
+        try {
+          console.log("检测是否http")
+          await getChainVersion(`http${chain.tlsEnable?'s':''}://${chain.nodeIp}`)
+        } catch (e) {
+          console.log("getChainVersion error", e)
+          if(e.code === 0 && values.tlsEnable){
+            alert(`https请求失败，请检测tls证书是否被信任`)
+          }else{
+            alert("添加链配置失败，请检测长安链节点配置是否支持http协议且tls使用单项验证模式oneway")
+          }
+          setLoading(false);
+          return
+        }
+      }
+
       const chainConfig: { version: string } = await getChainConfig(chain, {
         userSignKeyFile: values.userSignKeyFile,
         userSignCrtFile: values.userSignCrtFile,
         userPublicKeyFile: values.userPublicKeyFile,
         orgId: account.orgId,
       });
-
+      console.log("chainConfig",chainConfig)
+      
       chain.version = chainConfig.version;
       const [chains] = await Promise.all([
         chainStorageUtils.addChain(chain),
@@ -241,7 +260,20 @@ function ChainNewPage() {
           </Form.Item>
         )}
       />
-
+      <Controller
+          control={control}
+          name="httpSupport"
+          render={({ field }) => (
+            <Form.Item
+              label="是否支持HTTP协议">
+              <Switch
+                {
+                  ...field
+                }
+              />
+            </Form.Item>
+          )}
+        />
       <Controller
         control={control}
         rules={{
@@ -395,6 +427,29 @@ function ChainNewPage() {
 
       {
         accountMode === 'permissionedWithCert' && tlsEnable && <>
+          <Controller
+            control={control}
+            rules={{
+              validate: Validator.validateOrgId,
+            }}
+            name="hostName"
+            render={({ field, fieldState }) => (
+              <Form.Item
+                status={formUtils.getStatus({
+                  fieldState,
+                  isValidating,
+                  isSubmitted,
+                })}
+                message={fieldState.error?.message}
+                label={<GlossaryGuide title={'hostName'}/>}
+              >
+                <Input
+                  size={'full'}
+                  {...field}
+                />
+              </Form.Item>
+            )}
+          />
           <Controller
             control={control}
             rules={{

@@ -7,7 +7,7 @@
 
 import moment from 'moment';
 import { Account, AccountForm, Chain, InvokeUserContract, UserContract } from './interface';
-import chainStorageUtils, { settingStoreUtils } from './storage';
+import chainStorageUtils, { contractStoreUtils, settingStoreUtils } from './storage';
 import * as Sdk from '../../web-sdk';
 import { file2Txt, file2Uint8Array } from '../../web-sdk/glue';
 import { ChainMakerTicket, ExtensionResponse } from '../event-page';
@@ -56,6 +56,7 @@ async function initChainSdk(chain: Chain, account: {
       {
         nodeAddr: chain.nodeIp,
         tlsEnable: chain.tlsEnable,
+        httpSupport: chain.httpSupport,
         ...(
           chain.tlsEnable ? {
             // TLS的需要代理服务处理证书问题，因此需要传文件名参
@@ -82,7 +83,7 @@ async function initChainSdk(chain: Chain, account: {
 /**
  * @description 初始化SDK Client
  */
-async function initChainSdkFromStorage(chainId: string, account: Account) {
+export async function initChainSdkFromStorage(chainId: string, account: Account) {
   let chain = await chainStorageUtils.getChain(chainId);
   const [userSignKeyFile, userSignCrtFile, userPublicKeyFile,
   ] = await chainStorageUtils.getUploadFiles([
@@ -225,6 +226,77 @@ export async function invokeContract(chainId: Chain['chainId'],
       timestamp: result.contractResult.blockTimestamp,
       code,
     });
+   
+    const {contractName,params, method } = userContract;
+    
+
+    const subList = await contractStoreUtils.getSubscribe(account.name,contractName)
+    const {contractType} = subList[0] || {}
+    let txInfo = {
+      txId: result.contractResult.transaction.payload.txId,
+      method,
+      timestamp: result.contractResult.blockTimestamp,
+      height: result.contractResult.blockHeight,
+    }
+    switch (contractType){
+      case "FT":
+        Object.assign(txInfo,{
+          txType: params.to ? "-" : "+",
+          from: method === "transferFrom" ? String(params.owner) : account.name,
+          to: String(params.to),
+          amount:String(params.amount),
+        })
+        break;
+      case "NFT":
+        Object.assign(txInfo,{
+          from: method === "transferFrom" ? String(params.owner) : account.name,
+          to: String(params.to),
+        })
+        break;
+      case "OTHER":
+        break;
+      default:
+        txInfo = null
+    }
+    if(txInfo){
+      await contractStoreUtils.addContractTx({contractName, accountId:account.name, txList:[txInfo]})
+    }
+   
+      // 检查加入订阅
+      // console.log("contractRequest.body",contractRequest.body)
+      // const {contractName,method} = contractRequest.body
+      // contractName
+      //   : 
+      //   "contractTest"
+      //   method
+      //   : 
+      //   "save"
+      //   params
+      //   : 
+      //   file_hash
+      //   : 
+      //   "1234567890"
+      //   file_name
+      //   : 
+      //   "test.txt"
+      //   time
+      //   : 
+      //   1667305922
+      // const subscribeList = await contractStoreUtils.getSubscribe(selectedAccountId)
+      // subscribeList.forEach(async ({contractName,contractType})=>{
+      //   if(contractName==="1"){
+      //     const txInfo:ContractTxItem = {
+      //       txId:"string",
+      //       txType:"string",
+      //       timestamp:"string",
+      //       from:"string",
+      //       to:"string",
+      //       height:1
+      //     }
+      //     await contractStoreUtils.addContractTx({contractType, accountId:selectedAccountId, txList:[txInfo]})
+      //   }
+      // })
+
 
     sendMessageToContentScript({
       operation: 'invokeUserContract',
@@ -439,3 +511,28 @@ export const isOfficialChain = (chain: Chain) => {
  * @param filename
  */
 export const trimFileNameSuffix = (filename: string) => filename.match(/.+(?=\.\w+$)/)[0];
+
+export async function getChainVersion (hostName) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('get', `${hostName}/v1/getversion`, true);
+    xhr.send()
+    xhr.onerror = (err) => {
+       console.log("onerror",err)
+       reject({code:0})
+    }
+    xhr.onabort = (err) => {
+      console.log("onabort",err)
+   }
+   xhr.onreadystatechange = () =>{
+      console.log(xhr)
+   }
+    xhr.onload = function () {
+      if (xhr.status === 200) {
+        resolve(JSON.parse(xhr.responseText));
+      } else {
+        reject({code: xhr.status});
+      }
+    };
+  });
+}

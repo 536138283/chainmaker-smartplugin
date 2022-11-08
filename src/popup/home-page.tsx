@@ -7,7 +7,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {Text} from 'tea-component';
-import { ListContainer } from '../utils/common';
+import { ListContainer, ProductGuideLink } from '../utils/common';
 
 export default function HomePage(){
 
@@ -40,6 +40,11 @@ export default function HomePage(){
                     })}
                 </ListContainer>
             </div>
+            <div className="contract-ls-"></div>
         </div>
+
+        <footer>
+            <ProductGuideLink/>
+        </footer>
     </div>
 }

@@ -16,6 +16,9 @@ import { createContract, invokeContract, preCheckForSignature } from '../utils/u
 import { useChainStore } from './popup';
 import GlossaryGuide from '../utils/glossary-guide';
 import chainStorageUtils from '../utils/storage';
+import { ContractLogo } from '../components/contract-logo';
+
+
 
 function SignaturePage() {
   const location = useLocation();
@@ -28,7 +31,7 @@ function SignaturePage() {
   } = useForm({
     mode: 'onBlur',
   });
-
+  const [contractList, setContractList] = useState([])
   const selectedAccountId: string = useWatch({ name: 'accountId', control });
   const selectedChain = useChainStore(state => state.selectedChain);
   const accounts = useAccounts(selectedChain?.chainId);
@@ -41,7 +44,16 @@ function SignaturePage() {
   }, [accounts]);
 
   const signatureConfirmRef = useRef();
-
+  useMemo(async ()=>{
+    const contractList = [
+      {contractName:"contractTest", contractType:"FT", FTMinPrecision:4, FTPerName:"bt"},
+      {contractName:"contractTestOther", contractType:"OTHER"},
+      {contractName:"contractTestFT", contractType:"FT", FTMinPrecision:4, FTPerName:"bt"},
+      {contractName:"contractTestNFT", contractType:"NFT"}
+      
+    ] //await contractStoreUtils.getSubscribe(selectedAccountId)
+    setContractList(contractList)
+  },[selectedAccountId])
   const onSubmit = useCallback(async () => {
     const doConfirm = async () => {
       try {
@@ -55,6 +67,9 @@ function SignaturePage() {
         } else {
           await invokeContract(selectedChain.chainId,
             accounts[+selectedAccountId], contractRequest.body, contractRequest.ticket);
+          // 检查加入订阅
+          console.log("contractRequest.body",contractRequest.body, contractRequest.ticket)
+       
         }
         navigate('/tx-logs');
         chainStorageUtils.setLastTransTime();
@@ -86,6 +101,22 @@ function SignaturePage() {
 
   return <div className={'login signature'}>
     <img className={'login-img'} src={'./img/logo.png'} alt={''}/>
+    <div>
+      {
+        contractList.map((contract,index)=>{
+          return  <div key={index} className={'cursor'} onClick={() => {
+            navigate(`/subscribe-contract/contract-detail`, {
+              state: contract,
+            });
+          }}>
+          <div className="flex-grow">
+            <div> {contract.contractName}</div>
+            <ContractLogo logoToken={contract.tokenIcon} size={20} />
+          </div>
+        </div>
+        })
+      }
+    </div>
     <Form layout={'vertical'} className={'mt-4n'}>
       <Form.Item
         label={<GlossaryGuide title={'待上链信息'}/>}>
@@ -123,6 +154,7 @@ function SignaturePage() {
       <ProductGuideLink/>
     </footer>
     <SignatureConfirmModal ref={signatureConfirmRef}/>
+   
   </div>;
 }
 

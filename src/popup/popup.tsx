@@ -24,6 +24,9 @@ import { Chain } from '../utils/interface';
 import { ChainPage } from '../utils/common';
 import create from 'zustand';
 import AboutPage from './about-page';
+import SubscribeContractPage from './subscribe-contract-page';
+import { ContractDetailPage } from './subscribe-detail/contract-detail';
+import { TransactionDetailPage } from './subscribe-detail/transaction-detail';
 
 /**
  * @description
@@ -50,9 +53,9 @@ export const useChainStore = create<{
   chains: Chain[];
   selectedChain: Chain;
   initialized: boolean;
-  setChains: (chains: Chain[]) => void,
-  setSelectedChain: (chains: Chain) => void,
-  reset: () => void,
+  setChains: (chains: Chain[]) => void;
+  setSelectedChain: (chains: Chain) => void;
+  reset: () => void;
   setInitialized: (b: Boolean) => void
 }>((set: any) => ({
     ...initState,
@@ -149,6 +152,13 @@ function CustomRoutes() {
           </Route>
           <Route path={'setting'} element={<SettingPage onReset={() => setIsLoggedIn(false)}/>}/>
           <Route path={'about-us'} element={<AboutPage/>}/>
+       
+          <Route path={'subscribe-contract'}>
+            <Route path={'new'} element={<SubscribeContractPage/>}/>
+            <Route path={'contract-detail'} element={<ContractDetailPage/>}/>
+            <Route path={'transaction-detail'} element={<TransactionDetailPage/>}/>
+          </Route>
+          
         </Routes>
       </ChainPage>
     </AppContext.Provider>
