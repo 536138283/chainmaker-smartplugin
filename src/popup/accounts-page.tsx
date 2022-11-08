@@ -59,10 +59,10 @@ function AccountsPage() {
               </span>
                   {item.name}
                 </div>
-                {item.crtName &&
+                {item.address &&
                   <div className={'tea-mt-1n'}>
-                    <span className={'tea-mr-1n'}>{item.crtName}</span>
-                    <Copy text={item.crtName}/>
+                    <span className={'tea-mr-1n'}>{item.address}</span>
+                    <Copy text={item.address}/>
                   </div>
                 }
               </div>

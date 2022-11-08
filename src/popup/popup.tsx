@@ -53,9 +53,9 @@ export const useChainStore = create<{
   chains: Chain[];
   selectedChain: Chain;
   initialized: boolean;
-  setChains: (chains: Chain[]) => void,
-  setSelectedChain: (chains: Chain) => void,
-  reset: () => void,
+  setChains: (chains: Chain[]) => void;
+  setSelectedChain: (chains: Chain) => void;
+  reset: () => void;
   setInitialized: (b: Boolean) => void
 }>((set: any) => ({
     ...initState,
@@ -112,9 +112,13 @@ function CustomRoutes() {
           });
         }
         setIsLoggedIn(true);
-        return navigate('/', {
-          state: tempOperationRes,
-        });
+        if(tempOperationRes){
+          return navigate('/signature', {
+            state: tempOperationRes,
+          });
+        }else{
+          return navigate('/');
+        }
       }
     };
     Promise.all([chainStorageUtils.getChains(), chainStorageUtils.getSelectedChain()]).then(([chains, selectedChain]) => {

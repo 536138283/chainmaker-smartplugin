@@ -22,6 +22,10 @@
   font-size: @baseFontSize;
 }
 
+.tea-status{
+  padding:80px 0;
+}
+
 .tea-status__title {
   font-size: @baseFontSize;
 }
@@ -314,6 +318,7 @@ main {
   height: calc(@height - 80px);
   padding: 0 20px;
   margin-top: 60px;
+  overflow: auto;
 }
 
 .login-img {
@@ -753,18 +758,18 @@ footer {
 }
 
 .home-t{
-  font-size: @baseFontSize;
+  font-size: @tipFontSize;
   .home-status{
     margin-top:20px;
     display: flex;
     align-items: center;
-    color: #999999;
+    color: #666;
     .icon{
-      width: 16px;
-      height: 16px;
+      width: 10px;
+      height: 10px;
       border-radius: 50%;
-      border:1px solid #999999;
-      margin-right: 10px;
+      border:1px solid #666;
+      margin-right: 8px;
     }
     &.link{
       color: #333;
@@ -776,12 +781,13 @@ footer {
   }
   .home-user{
     height:150px;
-    box-shadow: 0px 1px 4px #ccc;
     overflow: hidden;
     margin-top:20px;
     .home-header{
       display: block;
       margin: 20px auto 0;
+      width: 70px;
+      height: 70px;
     }
     .home-account{
       font-size: @tipFontSize;
@@ -799,6 +805,20 @@ footer {
       color:#999;
     }
   }
+}
+.contract-ls-t{
+  display: flex;
+  justify-content: space-between;
+  font-size: @labelFontSize;
+  color:#333;
+}
+.contract-ls-take{
+  font-size: @baseFontSize;
+  color:#2C81E5;
+}
+.contract-ls-l{
+  margin:10px -20px 0;
+  border-top:1px solid #EEEEEE;
 }
 
 .token-icon-per {

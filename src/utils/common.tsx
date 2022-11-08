@@ -38,48 +38,43 @@ export function ChainPage({ ...props }: Page) {
   }, [chains]);
   const [disableProxy, setDisableProxy] = useState(false)
   const navigate = useNavigate();
-   
+
   const menus = useMemo<{ id: string; title: string; icon: string }[]>(() => {
     return [{
       id: 'chains',
       title: '区块链管理',
       icon: 'icon-menu-chain.png',
     },
-      {
-        id: 'accounts',
-        title: '链账户管理',
-        icon: 'icon-menu-account.png',
-      },
-      {
-        id: 'tx-logs',
-        title: '上链记录',
-        icon: 'icon-menu-log.png',
-      },
-      {
-        id: 'help',
-        title: '帮助文档',
-        icon: 'icon-menu-help.png',
-      },
-      {
-        id: 'setting',
-        title: '系统设置',
-        icon: 'icon-menu-setting.png',
-      },
-      {
-        id: 'about-us',
-        title: '关于我们',
-        icon: 'icon-menu-about.png',
-      },
-      {
-        id: 'disableProxy',
-        title: disableProxy?'开启代理':'禁用代理',
-        icon: 'icon-menu-about.png',
-      },
-      {
-        id: 'subContract',
-        title: '订阅合约',
-        icon: 'icon-menu-about.png',
-      },
+    {
+      id: 'accounts',
+      title: '链账户管理',
+      icon: 'icon-menu-account.png',
+    },
+    {
+      id: 'tx-logs',
+      title: '上链记录',
+      icon: 'icon-menu-log.png',
+    },
+    {
+      id: 'help',
+      title: '帮助文档',
+      icon: 'icon-menu-help.png',
+    },
+    {
+      id: 'setting',
+      title: '系统设置',
+      icon: 'icon-menu-setting.png',
+    },
+    {
+      id: 'about-us',
+      title: '关于我们',
+      icon: 'icon-menu-about.png',
+    },
+    {
+      id: 'disableProxy',
+      title: disableProxy ? '开启代理' : '禁用代理',
+      icon: 'icon-menu-about.png',
+    },
     ];
   }, [disableProxy]);
 
@@ -88,12 +83,12 @@ export function ChainPage({ ...props }: Page) {
       console.log(disableProxy);
       setDisableProxy(disableProxy)
     })
-  },[])
+  }, [])
   const onMenuClick = useCallback((e, close) => {
     const id = e.target.dataset.id;
     if (id === 'disableProxy') {
       chainStorageUtils.getData("disableProxy").then((disableProxy) => {
-        chainStorageUtils.setData("disableProxy",!disableProxy,99999)
+        chainStorageUtils.setData("disableProxy", !disableProxy, 99999)
         setDisableProxy(!disableProxy)
       })
     } else if (id === 'subContract') {
@@ -109,7 +104,7 @@ export function ChainPage({ ...props }: Page) {
   }, []);
 
   const goSignature = useCallback(() => {
-    navigate('/signature');
+    navigate('/');  //signature
   }, []);
 
   const handleChainChange = useCallback((chainId: string) => {
@@ -129,13 +124,13 @@ export function ChainPage({ ...props }: Page) {
   return <>
     <div className={`toolbar no-border`}>
       <div>
-        <img src={'/img/icon48.png'} alt={''} id={'logo'} onClick={goSignature}/>
+        <img src={'/img/icon48.png'} alt={''} id={'logo'} onClick={goSignature} />
       </div>
       <div>
         {
           options.length === 0 ? <span className={'title'}>
-              SmartPlugin
-            </span> :
+            SmartPlugin
+          </span> :
             <Select
               appearance="button"
               options={options}
@@ -147,14 +142,14 @@ export function ChainPage({ ...props }: Page) {
             />}
       </div>
       <div>
-        <Dropdown button={<img src={'/img/icon-menu.png'} className={'menu-icon'}/>} appearance="pure"
-                  clickClose={false}>
+        <Dropdown button={<img src={'/img/icon-menu.png'} className={'menu-icon'} />} appearance="pure"
+          clickClose={false}>
           {close => (
             <List type="option" className={'menu-list'}>
               {
                 menus.map(m => (
                   <List.Item data-id={m.id} onClick={(e) => onMenuClick(e, close)} key={m.title}>
-                    <img src={`/img/${m.icon}`} className={'tea-mr-2n'}/>
+                    <img src={`/img/${m.icon}`} className={'tea-mr-2n'} />
                     {m.title}
                   </List.Item>
                 ))
@@ -238,7 +233,7 @@ export const ConfirmModal = React.forwardRef(ConfirmModalComponent);
 /**
  * 签名确认组件，用户输入密码正确后可以继续执行
  */
-export const SignatureConfirmModalContainer = ({}, ref) => {
+export const SignatureConfirmModalContainer = ({ }, ref) => {
   const signatureConfirmRef = useRef();
 
   const {
@@ -278,20 +273,20 @@ export const SignatureConfirmModalContainer = ({}, ref) => {
   return <ConfirmModal ref={signatureConfirmRef} title={'确认上链'}>
     <Form layout={'vertical'} className={'mt-2n signature-confirm-form'}>
       <Controller control={control}
-                  rules={{
-                    required: '请输入',
-                    validate: (password: string) => {
-                      if (!password || !password.length) {
-                        return '请输入密码';
-                      }
-                    },
-                  }}
-                  name="password"
-                  render={({ field, fieldState }) =>
-                    <Form.Item label={<GlossaryGuide title={'交易密码'}/>} message={fieldState.error?.message}>
-                      <Input type={'password'} size={'full'} {...field}/>
-                    </Form.Item>
-                  }/>
+        rules={{
+          required: '请输入',
+          validate: (password: string) => {
+            if (!password || !password.length) {
+              return '请输入密码';
+            }
+          },
+        }}
+        name="password"
+        render={({ field, fieldState }) =>
+          <Form.Item label={<GlossaryGuide title={'交易密码'} />} message={fieldState.error?.message}>
+            <Input type={'password'} size={'full'} {...field} />
+          </Form.Item>
+        } />
     </Form>
   </ConfirmModal>;
 };
@@ -314,7 +309,7 @@ export function DetailPage({ ...props }: {
       <div className={'flex-item-1'}>
         {props.title}
       </div>
-      <img src={'/img/icon-back.png'} className={'back-icon'} onClick={handleBack}/>
+      <img src={'/img/icon-back.png'} className={'back-icon'} onClick={handleBack} />
     </h3>
     <div className={'inner-content'}>
       {
@@ -362,11 +357,11 @@ export function ReadonlyFormItem({ label, text, theme, copyable = true }: {
   }
   return <Form.Item label={label} className={theme === 'transparent' ? 'bg-transparent' : ''}>
     <Form.Text>
-          <span className={'tea-mr-1n'}>
-          {
-            text
-          }
-          </span>
-      {copyable && text && <Copy text={text}/>}
+      <span className={'tea-mr-1n'}>
+        {
+          text
+        }
+      </span>
+      {copyable && text && <Copy text={text} />}
     </Form.Text></Form.Item>;
 }

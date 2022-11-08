@@ -184,10 +184,14 @@ export function getAddressFromCertPem(cert){
   return add.slice(-40);
 }
 
-
-export function getAddressFromKeyPem(puKey){
-  const publicKeyObj = KEYUTIL.getKey(puKey);
-  const bf = hextoArrayBuffer(publicKeyObj.pubKeyHex);
+/**
+ * 通过公私钥获取用户地址
+ * @param {} key 
+ * @returns 
+ */
+export function getAddressFromKeyPem(key){
+  const keyObj = KEYUTIL.getKey(key);
+  const bf = hextoArrayBuffer(keyObj.pubKeyHex);
   const bf2 = bf.slice(1);
   const add = keccak256(bf2);
   return add.slice(-40);

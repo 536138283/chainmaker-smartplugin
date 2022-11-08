@@ -99,6 +99,11 @@ export type Account = {
    * 用户地址
    */
   address?: string;
+
+  /**
+   * 是否为登录账户
+   */
+  isLog?: boolean;
 }
 
 

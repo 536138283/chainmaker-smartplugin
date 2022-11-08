@@ -260,6 +260,35 @@ export default class chainStorageUtils {
     return (await chainStorageUtils.getData(`chain_account_${chainId}`) as Account[]) ?? [];
   }
 
+  static async getLogAccount(){
+    const chain = (await chainStorageUtils.getData(`active_chain_id`)) as Chain;
+    const chainId = chain.chainId;
+    const accounts = (await chainStorageUtils.getData(`chain_account_${chainId}`) as Account[]) ?? [];
+    const account = accounts.filter(ac=>ac.isLog);
+    if(account.length===1){
+      return account;
+    }else{
+      accounts[0].isLog = true;
+      await chainStorageUtils.setData(`chain_account_${chainId}`, accounts, false);
+      return account[0];
+    }
+  }
+  
+  // 根据addr设置当前链帐号
+  static async setLogAccount(address:string){
+    const chain = (await chainStorageUtils.getData(`active_chain_id`)) as Chain;
+    const chainId = chain.chainId;
+    const accounts = (await chainStorageUtils.getData(`chain_account_${chainId}`) as Account[]) ?? [];
+    const account = accounts.filter(ac=>ac.address===address)
+    if(account[0]){
+      // await chainStorageUtils.setData('log_account',account[0],false);
+      return account[0];
+    }else{
+      console.error('当前链不存在这个用户！');    
+      return;
+    }
+  }
+
   static async getTxLogs(chainId: Chain['chainId']) {
     return (await chainStorageUtils.getData(`tx_logs_${chainId}`) as TxLog[]) ?? [];
   }

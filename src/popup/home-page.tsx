@@ -4,18 +4,20 @@
  *  SPDX-License-Identifier: Apache-2.0
  *
  */
-import React from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {Text} from 'tea-component';
 import { ContractList } from "../components/contract-list";
+import { ListContainer, ProductGuideLink } from '../utils/common';
 
 export default function HomePage(){
 
     const navigate = useNavigate();
+    const [contracts ,setContracts] = useState([]);
 
     return <div>
         <div className="home-t">
-            <div className="home-status link">
+            <div className="home-status">
                 <div className="icon"></div>
                 {`未`}链接
             </div>
@@ -25,9 +27,19 @@ export default function HomePage(){
                 <div className="home-account">asdfadfasdfad</div>
                 <div className="home-account-code"><Text copyable>asdfadfasdfad</Text></div>
             </div>
-            <div className="">
+        </div>
+        <div>
+            <div className="contract-ls-t">
+                <div>合约列表</div>
+                <div className="contract-ls-take">订阅</div>
+            </div>
+            <div className="contract-ls-">
                 <ContractList />
             </div>
         </div>
+
+        <footer>
+            <ProductGuideLink/>
+        </footer>
     </div>
 }

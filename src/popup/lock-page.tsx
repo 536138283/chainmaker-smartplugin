@@ -38,7 +38,7 @@ function LoginLockPage(props: {
         state: tempOperationRes,
       });
     }
-    navigate('/chains');
+    navigate('/');
   }, []);
 
   const {
