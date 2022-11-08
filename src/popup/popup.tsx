@@ -20,7 +20,7 @@ import TxLogsPage from './tx-logs-page';
 import SettingPage from './setting-page';
 import LoginLockPage from './lock-page';
 import HomePage from './home-page';
-import { Chain } from '../utils/interface';
+import { Account, Chain } from '../utils/interface';
 import { ChainPage } from '../utils/common';
 import create from 'zustand';
 import AboutPage from './about-page';
@@ -36,10 +36,12 @@ chrome.runtime.connect({ name: 'popup' });
 const initState: {
   chains: Chain[];
   selectedChain: Chain;
+  logAccount: Account;
   initialized: boolean;
 } = {
   chains: [],
   selectedChain: null,
+  logAccount: null,
   /**
    *@description 初始化完成标记位，用户从登录页进入添加网络页面，完成首次网络添加后，标记位恢复为true
    */
@@ -52,9 +54,11 @@ const initState: {
 export const useChainStore = create<{
   chains: Chain[];
   selectedChain: Chain;
+  logAccount: Account;
   initialized: boolean;
   setChains: (chains: Chain[]) => void;
   setSelectedChain: (chains: Chain) => void;
+  setLogAccount:(account:Account)=>void;
   reset: () => void;
   setInitialized: (b: Boolean) => void
 }>((set: any) => ({
@@ -66,6 +70,10 @@ export const useChainStore = create<{
     setSelectedChain: (chain) => set(state => ({
       ...state,
       selectedChain: chain,
+    })),
+    setLogAccount:(account) => set(state=>({
+      ...state,
+      logAccount:account,
     })),
     reset: () => set(() => initState),
     setInitialized: (b: boolean) => set(state => ({
@@ -92,6 +100,7 @@ function CustomRoutes() {
 
   const setSelectedChain = useChainStore(state => state.setSelectedChain);
   const setChains = useChainStore(state => state.setChains);
+  const setLogAccount = useChainStore(state => state.setLogAccount);
 
 
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
@@ -105,6 +114,8 @@ function CustomRoutes() {
       if (!loginRes) {
         return navigate('/login');
       } else {
+        const account = await chainStorageUtils.getLogAccount();
+        setLogAccount(account);
         if (!loginLifeRes) {
           chainStorageUtils.setLoginLock();
           return navigate('/login-lock', {

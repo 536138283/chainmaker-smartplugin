@@ -260,32 +260,49 @@ export default class chainStorageUtils {
     return (await chainStorageUtils.getData(`chain_account_${chainId}`) as Account[]) ?? [];
   }
 
+  /**
+   * 获取当前登录的账号，默认为链的第一个
+   * @returns 
+   */
   static async getLogAccount(){
     const chain = (await chainStorageUtils.getData(`active_chain_id`)) as Chain;
+    if(!chain?.chainId){
+      return undefined;
+    }
     const chainId = chain.chainId;
     const accounts = (await chainStorageUtils.getData(`chain_account_${chainId}`) as Account[]) ?? [];
     const account = accounts.filter(ac=>ac.isLog);
     if(account.length===1){
-      return account;
-    }else{
+      return account[0];
+    }else if(accounts[0]){
       accounts[0].isLog = true;
       await chainStorageUtils.setData(`chain_account_${chainId}`, accounts, false);
       return account[0];
+    }else{
+      return undefined;
     }
   }
   
   // 根据addr设置当前链帐号
   static async setLogAccount(address:string){
     const chain = (await chainStorageUtils.getData(`active_chain_id`)) as Chain;
+    if(!chain?.chainId){
+      return undefined;
+    }
     const chainId = chain.chainId;
     const accounts = (await chainStorageUtils.getData(`chain_account_${chainId}`) as Account[]) ?? [];
-    const account = accounts.filter(ac=>ac.address===address)
-    if(account[0]){
+    accounts.forEach(ac=>{
+      ac.isLog = ac.address===address;
+    })
+    const account = accounts.filter(ac=>ac.isLog)
+    if(account.length===1){
       // await chainStorageUtils.setData('log_account',account[0],false);
       return account[0];
     }else{
+      accounts[0].isLog = true;
+      await chainStorageUtils.setData(`chain_account_${chainId}`, accounts, false);
       console.error('当前链不存在这个用户！');    
-      return;
+      return accounts[0];
     }
   }
 

@@ -50,9 +50,12 @@ function ChainNewPage() {
     } as any,
   });
   const navigate = useNavigate();
-  const chains = useChainStore(state => state.chains);
-  const setChains = useChainStore(state => state.setChains);
-  const setSelectedChain = useChainStore(state => state.setSelectedChain);
+  const {
+    chains,setChains,setSelectedChain,setLogAccount
+  } =  useChainStore(state => state);
+  // const chains = useChainStore(state => state.chains);
+  // const setChains = useChainStore(state => state.setChains);
+  // const setSelectedChain = useChainStore(state => state.setSelectedChain);
   const initialized = useChainStore(state => state.initialized);
   const setInitialized = useChainStore(state => state.setInitialized);
   const [pluginSetting, setPluginSetting] = useState<PluginSetting>();
@@ -142,7 +145,9 @@ function ChainNewPage() {
       // 自动选链
       if (chains.length === 1) {
         setSelectedChain(chains[0]);
-        chainStorageUtils.setSelectedChain(chains[0]);
+        await chainStorageUtils.setSelectedChain(chains[0]);
+        const account = await chainStorageUtils.getLogAccount();
+        setLogAccount(account);
       }
       setLoading(false);
       if (initialized) {
