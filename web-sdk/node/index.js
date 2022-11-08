@@ -61,7 +61,8 @@ export default class Node {
     const meta  = {
       'X-Grpc-node': nodeConfig.nodeAddr, ...(nodeConfig.tlsEnable ? {
         'X-Grpc-ssl-cert': nodeConfig.certFileName,
-        'X-Grpc-ssl-cert-key': nodeConfig.certKeyFileName
+        'X-Grpc-ssl-cert-key': nodeConfig.certKeyFileName,
+        'X-Grpc-ssl_target_name_override': nodeConfig.options.hostName
       } : {})
     };
     var sendRequest; 
@@ -93,7 +94,7 @@ export default class Node {
         
         }else {
           const res = response.toObject();
-          console.log('get sendRequest response:', res,JSON.stringify(res));
+          console.log('get sendRequest response:', res);
       
           if (response.getCode() !== 0) {
             reject(response);
@@ -101,7 +102,6 @@ export default class Node {
           }
           if (srcRes) {
             if (response.getContractResult() && response.getContractResult().getResult()) {
-              console.log("getContractResult", response.getContractResult(), response.getContractResult().getResult(),response.getContractResult().getResult()+"")
               resolve(response.getContractResult().getResult());
               //result.txId
               return

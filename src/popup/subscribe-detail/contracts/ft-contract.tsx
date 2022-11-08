@@ -59,11 +59,11 @@ const Row = (list, contract) => memo(({ index, style }: { index: number; style: 
   const location = useLocation();
   const contractInfo = location.state as SubscribeContractItem 
   const [txList, setTxsList] = useState([]);
-  const {accountId, contractName, FTPerName, FTMinPrecision, contractIcon } = contractInfo
-
-  const selectedAccountId: string = "ec47ae0f0d6a0e952c240383d70ab43b19997a9f"
+  const {contractName, FTPerName, FTMinPrecision, contractIcon } = contractInfo
   const selectedChain = useChainStore(state => state.selectedChain);
-  const accounts = useAccounts(selectedChain?.chainId);
+  // TODO: 待获取当前account
+  const account = useAccounts(selectedChain?.chainId)[0];
+  const accountId = account?.address;
 
  
 
@@ -72,21 +72,20 @@ const Row = (list, contract) => memo(({ index, style }: { index: number; style: 
     const queryContract = {
       "contractName":contractName,
       "params":{
-        "account": "ec47ae0f0d6a0e952c240383d70ab43b19997a9f", //selectedAccountId
+        "account": accountId, //selectedAccountId
         "time": Math.round(Date.now()/ 1000)
       },
       "method":"balanceOf"
     }
     const ticket= String(Date.now())
-    // invokeContract(
-    //   selectedChain.chainId,
-    //   accounts[+selectedAccountId], 
-    //   queryContract, 
-    //   ticket
-    //   ).then((res)=>{
-    //     console.log("queryContract res",res)
-    //   })
-    
+    invokeContract(
+      selectedChain.chainId,
+      account, 
+      queryContract, 
+      ticket
+      ).then((res)=>{
+        console.log("queryContract res",res)
+      })
     // 查询转账交易
     contractStoreUtils.getContractTxs({
         contractName,
@@ -94,7 +93,7 @@ const Row = (list, contract) => memo(({ index, style }: { index: number; style: 
     }).then((res) =>{
         setTxsList(txList)
     })
-  },[])
+  },[accountId, contractName])
  
   return <DetailPage title={contractName} backUrl={'/'}>
     <div className="contract-header">

@@ -6,7 +6,8 @@
  */
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Text } from 'tea-component';
+import {Text} from 'tea-component';
+import { ContractList } from "../components/contract-list";
 import { ListContainer, ProductGuideLink } from '../utils/common';
 import { useChainStore } from './popup';
 
@@ -39,15 +40,9 @@ export default function HomePage() {
                 <div>合约列表</div>
                 <div className="contract-ls-take">订阅</div>
             </div>
-            <div className="contract-ls-l"></div>
-            <div className="contract-ls-c">
-                <ListContainer items={contracts} notFound="暂无数据">
-                    {contracts.map((cont) => {
-
-                    })}
-                </ListContainer>
+            <div className="contract-ls-">
+                <ContractList />
             </div>
-            <div className="contract-ls-"></div>
         </div>
 
         <footer>

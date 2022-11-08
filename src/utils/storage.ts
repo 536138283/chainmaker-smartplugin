@@ -399,7 +399,7 @@ type ContractType = "FT" | "NFT" | "OTHER"
 export interface SubscribeContractItem {
   accountId?: string;
   contractName:string;
-  contractIcon:string;
+  contractIcon?:string;
   contractType:ContractType;
   FTPerName?:string;
   FTMinPrecision?:number
@@ -436,9 +436,6 @@ export interface NFTTxItem extends ContractTxItem {
 // 取消订阅时 keys
 const txMaxLength = 100
 export const contractStoreUtils = {
-  async getSubscribeContractType(accountId:string, contractName?:string){
-
-  },
   async getSubscribe (accountId:string, contractName?:string){
     const subscribeList: SubscribeContractItem[]  = await contractStore.getItem(`${accountId}_subscribe_list`) || [];
     if(contractName){
@@ -450,16 +447,16 @@ export const contractStoreUtils = {
   },
   async setSubscribe (accountId:string, contractInfo:SubscribeContractItem) {
     //{contractName,contractType,FTPerName,FTMinPrecision}
-    const subscribeList = this.getSubscribe(accountId)
-    let repeat = false
+    const subscribeList = await this.getSubscribe(accountId)
+    let repeat = ""
     subscribeList.forEach((ele,index)=>{
       if(ele.contractName === contractInfo.contractName){
         console.warn("合约名称重复: contractName", contractInfo.contractName)
-        repeat = true
+        repeat =  contractInfo.contractName
       }
     })
     if(repeat) {
-      return false
+      throw new Error("合约名称重复,contractName:" + repeat)
     }
     subscribeList.push(contractInfo)
 
@@ -468,7 +465,7 @@ export const contractStoreUtils = {
   async abortSubscribe (accountId:string,contractName?: string) {
     // 取消合约订阅
     if(contractName){
-      const subscribeList = this.getSubscribe(accountId, contractName)
+      const subscribeList = await this.getSubscribe(accountId, contractName)
       let has,index
       subscribeList.forEach((ele,i)=>{
         if(ele.contractName === contractName){
@@ -525,7 +522,7 @@ export const contractStoreUtils = {
       return
     }
     
-    const txSourceList:T[] = await this.getTxs({contractName, accountId})
+    const txSourceList:T[] = await this.getContractTxs({contractName, accountId})
     txList.forEach((ele)=>{
       const repeat = txSourceList.some(item => item.txId ===ele.txId)
       if(!repeat){
