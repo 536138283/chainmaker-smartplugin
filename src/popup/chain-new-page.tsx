@@ -51,7 +51,7 @@ function ChainNewPage() {
   });
   const navigate = useNavigate();
   const {
-    chains,setChains,setSelectedChain,setLogAccount
+    chains,setChains,setSelectedChain,setCurrentAccount
   } =  useChainStore(state => state);
   // const chains = useChainStore(state => state.chains);
   // const setChains = useChainStore(state => state.setChains);
@@ -146,8 +146,8 @@ function ChainNewPage() {
       if (chains.length === 1) {
         setSelectedChain(chains[0]);
         await chainStorageUtils.setSelectedChain(chains[0]);
-        const account = await chainStorageUtils.getLogAccount();
-        setLogAccount(account);
+        const account = await chainStorageUtils.getCurrentAccount();
+        setCurrentAccount(account);
       }
       setLoading(false);
       if (initialized) {
