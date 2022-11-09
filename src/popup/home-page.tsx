@@ -31,7 +31,7 @@ export default function HomePage(){
         <div>
             <div className="contract-ls-t">
                 <div>合约列表</div>
-                <div className="contract-ls-take">订阅</div>
+                <div className="contract-ls-take" onClick={()=>navigate('/subscribe-contract/new')}>订阅</div>
             </div>
             <div className="contract-ls-">
                 <ContractList />
