@@ -27,6 +27,7 @@ import AboutPage from './about-page';
 import SubscribeContractPage from './subscribe-contract-page';
 import { ContractDetailPage } from './subscribe-detail/contract-detail';
 import { TransactionDetailPage } from './subscribe-detail/transaction-detail';
+import '../iconsvg/index';
 
 /**
  * @description
@@ -36,12 +37,12 @@ chrome.runtime.connect({ name: 'popup' });
 const initState: {
   chains: Chain[];
   selectedChain: Chain;
-  logAccount: Account;
+  currentAccount: Account;
   initialized: boolean;
 } = {
   chains: [],
   selectedChain: null,
-  logAccount: null,
+  currentAccount: null,
   /**
    *@description 初始化完成标记位，用户从登录页进入添加网络页面，完成首次网络添加后，标记位恢复为true
    */
@@ -54,11 +55,11 @@ const initState: {
 export const useChainStore = create<{
   chains: Chain[];
   selectedChain: Chain;
-  logAccount: Account;
+  currentAccount: Account;
   initialized: boolean;
   setChains: (chains: Chain[]) => void;
   setSelectedChain: (chains: Chain) => void;
-  setLogAccount:(account:Account)=>void;
+  setCurrentAccount:(account:Account)=>void;
   reset: () => void;
   setInitialized: (b: Boolean) => void
 }>((set: any) => ({
@@ -71,9 +72,9 @@ export const useChainStore = create<{
       ...state,
       selectedChain: chain,
     })),
-    setLogAccount:(account) => set(state=>({
+    setCurrentAccount:(account) => set(state=>({
       ...state,
-      logAccount:account,
+      currentAccount:account,
     })),
     reset: () => set(() => initState),
     setInitialized: (b: boolean) => set(state => ({
@@ -100,7 +101,7 @@ function CustomRoutes() {
 
   const setSelectedChain = useChainStore(state => state.setSelectedChain);
   const setChains = useChainStore(state => state.setChains);
-  const setLogAccount = useChainStore(state => state.setLogAccount);
+  const setCurrentAccount = useChainStore(state => state.setCurrentAccount);
 
 
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
@@ -114,8 +115,8 @@ function CustomRoutes() {
       if (!loginRes) {
         return navigate('/login');
       } else {
-        const account = await chainStorageUtils.getLogAccount();
-        setLogAccount(account);
+        const account = await chainStorageUtils.getCurrentAccount();
+        setCurrentAccount(account);
         if (!loginLifeRes) {
           chainStorageUtils.setLoginLock();
           return navigate('/login-lock', {

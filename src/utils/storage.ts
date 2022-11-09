@@ -264,7 +264,7 @@ export default class chainStorageUtils {
    * 获取当前登录的账号，默认为链的第一个
    * @returns 
    */
-  static async getLogAccount(){
+  static async getCurrentAccount(){
     const chain = (await chainStorageUtils.getData(`active_chain_id`)) as Chain;
     if(!chain?.chainId){
       return undefined;
@@ -284,7 +284,7 @@ export default class chainStorageUtils {
   }
   
   // 根据addr设置当前链帐号
-  static async setLogAccount(address:string){
+  static async setCurrentAccount(address:string){
     const chain = (await chainStorageUtils.getData(`active_chain_id`)) as Chain;
     if(!chain?.chainId){
       return undefined;
