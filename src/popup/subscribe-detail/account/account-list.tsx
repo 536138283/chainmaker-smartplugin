@@ -1,27 +1,57 @@
-import React, { useEffect, useState } from "react"
+import React, { forwardRef, Ref, useCallback, useEffect, useImperativeHandle, useState } from "react"
 import { Account } from "../../../utils/interface";
 import chainStorageUtils from "../../../utils/storage";
 import { useChainStore } from "../../popup";
-import HeaderIcon from "./heaeder";
+import HeaderIcon from "./heaederIcon";
+import { shortStr } from "../../../utils/utils";
 
-export default function AccountList(props:{
-    options:(account:Account)=>React.ReactNode;
-}){
+function AccountListComponent(props:{
+    options?:(account:Account)=>React.ReactNode;
+    accountClick?:(account:Account)=>void;
+}, ref: Ref<any>){
 
-  const [accounts, setAccounts] = useState<Account[]>([]);
-  const chainSelected = useChainStore(state => state.selectedChain);
+    const [accounts, setAccounts] = useState<Account[]>([]);
+    const chainSelected = useChainStore(state => state.selectedChain);
 
-  useEffect(() => {
-    if (!chainSelected) {
-      return;
-    }
-    chainStorageUtils.getChainAccounts(chainSelected.chainId).then(res => {
-      setAccounts(res);
-    });
-  }, [chainSelected]);
-    return <div className="account_ls">
-       {accounts?.map(ac=> (<div className="account_item">
-            <HeaderIcon/>
-       </div>))}
+    useImperativeHandle(ref, ()=>({ 
+        update : () => {
+            if (!chainSelected) {
+                return;
+            }
+            chainStorageUtils.getChainAccounts(chainSelected.chainId).then(res => {
+                setAccounts(res);
+            });
+        }
+    }));
+    useEffect(()=>{
+        if (!chainSelected) {
+            return;
+        }
+        chainStorageUtils.getChainAccounts(chainSelected.chainId).then(res => {
+            setAccounts(res);
+        });
+    },[])
+    return <div className="account-ls">
+       {accounts?.map(ac=> (
+        <div key={ac.address} className="account-ls-i">
+            <HeaderIcon style={{
+                cursor:props.accountClick?'pointer':'auto'
+            }} onClick={()=>props.accountClick?.(ac)} color={ac.color} classN="account-ls-header" width={40} height={40}/>
+            <div style={{
+                cursor:props.accountClick?'pointer':'auto'
+            }} onClick={()=>props.accountClick?.(ac)} className="account-ls-info">
+                <div className="account-ls-name">
+                    {ac.name}
+                    {ac.isLog&&<span className="account-ls-log">当前</span>}
+                </div>
+                <p>
+                    <span className="account-ls-addr">{shortStr(ac.address)}</span>
+                    {/* <Copy text={ac.address} /> */}
+                </p>
+            </div>
+            {props.options?.(ac)}
+        </div>))}
     </div>
 }
+const AccountList = forwardRef(AccountListComponent);
+export default AccountList;

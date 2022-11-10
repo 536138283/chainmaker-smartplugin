@@ -4,19 +4,38 @@
  *  SPDX-License-Identifier: Apache-2.0
  *
  */
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {Text} from 'tea-component';
 import { ContractList } from "../components/contract-list";
 import { ListContainer, ProductGuideLink } from '../utils/common';
+import { Account } from "../utils/interface";
+import chainStorageUtils from "../utils/storage";
 import { useChainStore } from './popup';
+import { AccountSelect } from "./subscribe-detail/account/account-select";
+import HeaderIcon from "./subscribe-detail/account/heaederIcon";
 
 export default function HomePage() {
 
     const navigate = useNavigate();
     const [contracts, setContracts] = useState([]);
-    const { selectedChain, currentAccount } = useChainStore(state => state);
-
+    const [accountSelectVisible,setAccountSelectVisible] = useState(false);
+    const { selectedChain, currentAccount,setCurrentAccount } = useChainStore(state => state);
+    const openSelect = useCallback(()=>{
+        if(currentAccount){
+            setAccountSelectVisible(true);
+        }
+    },[currentAccount]);
+    const selectAccount = useCallback(async (ac:Account)=>{
+        const account = await chainStorageUtils.setCurrentAccount(ac.address)
+        setCurrentAccount(account);
+        setAccountSelectVisible(false);
+    },[]);
+    useEffect(()=>{
+        chainStorageUtils.getCurrentAccount().then(account=>{
+            setCurrentAccount(account);
+        });
+    },[])
     return <div>
         <div className="home-t">
             <div className="home-status">
@@ -24,7 +43,7 @@ export default function HomePage() {
                 {`未`}链接
             </div>
             <div className="home-user">
-                <img className="home-header" src="/img/icon48.png" />
+                <HeaderIcon color={currentAccount?.color} onClick={openSelect} classN='home-header' width={70} height={70}/>
                 {
                     currentAccount ? <>
                         <div className="home-account">{currentAccount.name}</div>
@@ -48,5 +67,6 @@ export default function HomePage() {
         <footer>
             <ProductGuideLink />
         </footer>
+        <AccountSelect onSelect={selectAccount} visible={accountSelectVisible} onClose={()=>setAccountSelectVisible(false)}/>
     </div>
 }

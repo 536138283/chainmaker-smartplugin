@@ -213,7 +213,7 @@ function ConfirmModalComponent({ title, children, ...props }: {
     setVisible(false);
   }, [conf]);
 
-  return <Modal visible={visible} caption={title} onClose={onCancel} disableCloseIcon>
+  return <Modal className='confirm-model' visible={visible} caption={title} onClose={onCancel} disableCloseIcon>
     <Modal.Body>{children} </Modal.Body>
     <Modal.Footer>
       <Button type="weak" onClick={onCancel}>

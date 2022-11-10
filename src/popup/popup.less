@@ -32,7 +32,6 @@
 
 .tea-btn {
   font-size: @baseFontSize;
-  border-radius: 20px;
 }
 
 .tea-form {
@@ -78,12 +77,6 @@
   width: 100%;
 }
 
-.tea-dialog__inner {
-  min-width: auto;
-  width: 100%;
-  padding: 25px 0;
-}
-
 .tea-form--vertical .tea-form__label {
   label {
     display: flex;
@@ -103,11 +96,11 @@
   padding-right: 30px;
 }
 
-.tea-dialog__header {
+.confirm-model .tea-dialog__header {
   text-align: center;
 }
 
-.tea-dialog__body {
+.confirm-model .tea-dialog__body {
   padding: 0 20px;
 
   .tea-form .tea-form__controls {
@@ -115,6 +108,8 @@
   }
 
 }
+
+
 
 .tea-input.size-full-width {
   height: 44px;
@@ -124,19 +119,33 @@
   height: 44px;
 }
 
-.tea-dialog__headertitle {
+.tea-dialog__inner {
+  min-width: auto;
+  padding:20px;
+  width: 100%;
+  .tea-btn--icon{
+    padding:0;
+  }
+}
+
+.confirm-model .tea-dialog__inner {
+  width: 100%;
+  padding: 25px 0;
+}
+
+.confirm-model .tea-dialog__headertitle {
   font-size: 20px;
 }
 
-.tea-dialog__body {
+.confirm-model .tea-dialog__body {
   font-size: @baseFontSize;
 }
 
-.tea-dialog__footer {
+.confirm-model .tea-dialog__footer {
   font-size: @baseFontSize;
 }
 
-.tea-dialog__btnwrap > .tea-btn {
+.confirm-model .tea-dialog__btnwrap > .tea-btn {
   margin: 0 5px;
   width: 120px;
   height: 40px;
@@ -786,8 +795,6 @@ footer {
     .home-header{
       display: block;
       margin: 20px auto 0;
-      width: 70px;
-      height: 70px;
     }
     .home-account{
       font-size: @tipFontSize;

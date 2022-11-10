@@ -13,7 +13,7 @@ import { Button, List } from 'tea-component';
 import { ConfirmModal, DetailPage, ListContainer } from '../utils/common';
 import { useChainStore } from './popup';
 import { Copy } from 'tea-component/es';
-import HeaderIcon from './subscribe-detail/account/heaeder';
+import HeaderIcon from './subscribe-detail/account/heaederIcon';
 
 function AccountsPage() {
   const navigate = useNavigate();
