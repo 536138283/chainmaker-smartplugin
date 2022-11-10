@@ -7,6 +7,7 @@
 
 import React, { useEffect, useState } from 'react';
 import './popup.less';
+import './account.less';
 import ChainsPage from './chains-page';
 import { MemoryRouter as Router, Route, Routes, useNavigate } from 'react-router-dom';
 import LoginPage from './login-page';
@@ -101,7 +102,6 @@ function CustomRoutes() {
 
   const setSelectedChain = useChainStore(state => state.setSelectedChain);
   const setChains = useChainStore(state => state.setChains);
-  const setCurrentAccount = useChainStore(state => state.setCurrentAccount);
 
 
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
@@ -115,8 +115,6 @@ function CustomRoutes() {
       if (!loginRes) {
         return navigate('/login');
       } else {
-        const account = await chainStorageUtils.getCurrentAccount();
-        setCurrentAccount(account);
         if (!loginLifeRes) {
           chainStorageUtils.setLoginLock();
           return navigate('/login-lock', {

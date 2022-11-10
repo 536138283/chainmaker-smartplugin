@@ -10,6 +10,7 @@ import { Account, Chain, PluginSetting, TxLog } from './interface';
 import { v4 as uuidv4 } from 'uuid';
 import { CreateUserContractRequest, ExtensionResponse, InvokeUserContractRequest } from '../event-page';
 import md5 from 'md5';
+import Color from 'color';
 
 function binaryStringToFile(fileStr: string) {
   const array = new Uint8Array(fileStr.length);
@@ -44,6 +45,21 @@ const settingStore = localforage.createInstance({
   driver: localforage.INDEXEDDB,
 });
 
+export const getColor = async ()=>{
+  const color = await settingStoreUtils.getColor();
+  let newColor;
+  if(!color){
+    const colorNumber1 = Math.floor(Math.random()*255);
+    const colorNumber2 = Math.floor(Math.random()*255);
+    const colorNumber3 = Math.floor(Math.random()*255);
+    newColor = Color.rgb(colorNumber1,colorNumber2,colorNumber3).hex();
+  }else{
+    const arr = Color(color).rgb().array()
+    newColor = Color.rgb((arr[0]+115)%255,(arr[1]+121)%255,(arr[2]+127)%255).hex();
+  }
+  settingStoreUtils.setColor(newColor);
+  return newColor;
+}
 /**
  * 默认配置
  */
@@ -239,6 +255,7 @@ export default class chainStorageUtils {
   }
 
   static async addChainAccount(chainId: string, account: Account) {
+    account.color = await getColor();
     const accounts = await chainStorageUtils.getChainAccounts(chainId);
     let newAccounts = [account, ...accounts];
     await chainStorageUtils.setData(`chain_account_${chainId}`, newAccounts, false);
@@ -291,19 +308,21 @@ export default class chainStorageUtils {
     }
     const chainId = chain.chainId;
     const accounts = (await chainStorageUtils.getData(`chain_account_${chainId}`) as Account[]) ?? [];
+    let resAccount;
     accounts.forEach(ac=>{
       ac.isLog = ac.address===address;
     })
     const account = accounts.filter(ac=>ac.isLog)
     if(account.length===1){
       // await chainStorageUtils.setData('log_account',account[0],false);
-      return account[0];
+      resAccount = account[0];
     }else{
       accounts[0].isLog = true;
-      await chainStorageUtils.setData(`chain_account_${chainId}`, accounts, false);
       console.error('当前链不存在这个用户！');    
-      return accounts[0];
+      resAccount = accounts[0];
     }
+    await chainStorageUtils.setData(`chain_account_${chainId}`, accounts, false);
+    return resAccount;
   }
 
   static async getTxLogs(chainId: Chain['chainId']) {
@@ -390,6 +409,12 @@ export const settingStoreUtils = {
   },
   getDebug: () => {
     return localStorage.getItem('debug')==='true';
+  },
+  getColor: () => {
+    return localForgeUtils.getData(settingStore, `account-color`);
+  },
+  setColor: (color: string) => {
+    return localForgeUtils.setData(settingStore, `account-color`, color, false);
   },
 };
 

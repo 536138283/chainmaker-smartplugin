@@ -536,3 +536,10 @@ export async function getChainVersion (hostName) {
     };
   });
 }
+export const shortStr = (str:string,start=10,end=12)=>{
+  if(str.length>start+end){
+    return str.slice(0,10)+'......'+str.slice(-12);
+  }else{
+    return str;
+  }
+}

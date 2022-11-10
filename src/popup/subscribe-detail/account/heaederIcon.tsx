@@ -6,16 +6,26 @@ export default function HeaderIcon({
     width=40,
     height=40,
     color='white',
+    classN,
+    onClick,
+    style={},
 }:{
     width?:number;
     height?:number;
     color?: string;
+    classN?: string;
+    onClick?:()=>void;
+    style?:React.CSSProperties;
 }){
     const bgColor:string = useMemo(()=>{
         const fillcolor = Color(color);
-        return fillcolor.negate();
+        return Color.rgb(fillcolor.rgb().array().map(numb=>{
+            const newnumb = numb+128;
+            return newnumb>255?newnumb-255:newnumb;
+        })).hex();
     },[color])
-    return <span style={{
+    return <span className={classN} onClick={onClick} style={{
+        ...style,
         width,
         height,
         display:'block',
