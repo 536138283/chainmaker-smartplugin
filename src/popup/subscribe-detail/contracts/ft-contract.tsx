@@ -80,15 +80,15 @@ const Row = (list, contract) => memo(({ index, style }: { index: number; style: 
     })
   },[accountId, contractName])
  
-  return <DetailPage title={contractName} backUrl={'/'}>
+  return <DetailPage title={contractName} className="free-width" backUrl={'/'}>
     <div className="contract-header">
         <div className="contract-header-logo">
           <ContractLogo logoToken={contractIcon} size={40} />
         </div>
         <div  className="contract-header-title">{sum} {FTPerName}</div>
     </div>
-    <div className="tx-title tea-mt-4n">交易记录</div>
-    <div className="tx-list">
+    <div className="txs-h2 tea-mt-4n">交易记录</div>
+    <div className="txs-list">
     {
         txList.length === 0 ? <Status
             icon={'blank'}

@@ -47,7 +47,7 @@ import { TextInfo, TextInfoItem } from '../../../components/text-info';
      
    ]
   return <DetailPage title="详情" backUrl={'/subscribe-contract/contract-detail'} backState={contractInfo}>
-    <div className="txs-block text-center">
+    <div className="split-line-bottom text-center">
       <Text className="txs-h1" theme={txType === "+" ? 'success' : 'danger'}>
         {txType} {amount}
       </Text>

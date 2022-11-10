@@ -39,7 +39,7 @@ export function TxsItem (props:TsxItemProps) {
       onClick,
       copyable=true,
   } = props;
-    return  <div className={'txs-block '+className} onClick={onClick}>
+    return  <div className={'txs-item '+className} onClick={onClick}>
        
        {
         contractType==="FT"? <FtTxHeader  {...props} />:<div className="txs-h3">
