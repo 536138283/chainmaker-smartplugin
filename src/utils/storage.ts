@@ -418,7 +418,7 @@ export const settingStoreUtils = {
   },
 };
 
-type ContractType = "FT" | "NFT" | "OTHER"
+export type ContractType = "FT" | "NFT" | "OTHER"
 
 
 export interface SubscribeContractItem {
@@ -439,13 +439,9 @@ export interface ContractTxItem {
   to?:string;
   amount?:string;
   height?:number;
+  params?:string;
 }
-export  interface OtherTxItem extends ContractTxItem {
-  method:string;
-}
-export interface FTTxItem extends ContractTxItem {
-  sum:number;
-}
+
 export interface NFTTxItem extends ContractTxItem {
   auther:string;
   productName:string;
@@ -461,18 +457,39 @@ export interface NFTTxItem extends ContractTxItem {
 // 取消订阅时 keys
 const txMaxLength = 100
 export const contractStoreUtils = {
-  async getSubscribe (accountId:string, contractName?:string){
-    const subscribeList: SubscribeContractItem[]  = await contractStore.getItem(`${accountId}_subscribe_list`) || [];
-    if(contractName){
-      return subscribeList.filter((ele)=>{
-        return ele.contractName === contractName
-      })
+  async getSubscribe ({accountId, contractName}:{accountId?:string, contractName?:string}){
+    if(!accountId) {
+      if(!contractName) {
+        console.warn("获取订阅合约必须提供accountId或contractName")
+        return []
+      }
+      const keys = await contractStore.keys()
+      const results = []
+      for(let i =0; i < keys.length; i++) {
+        if(/_subscribe_list$/.test(keys[i])){
+          const contractList:SubscribeContractItem[] = await contractStore.getItem(keys[i])
+            contractList.forEach(ele=>{
+            if(ele.contractName === contractName){
+              results.push(ele)
+            }
+          })
+        }
+      }
+      return results
+    }else {
+      const subscribeList: SubscribeContractItem[]  = await contractStore.getItem(`${accountId}_subscribe_list`) || [];
+      if(contractName){
+        return subscribeList.filter((ele)=>{
+          return ele.contractName === contractName
+        })
+      }
+      return subscribeList
     }
-    return subscribeList
+   
   },
   async setSubscribe (accountId:string, contractInfo:SubscribeContractItem) {
     //{contractName,contractType,FTPerName,FTMinPrecision}
-    const subscribeList = await this.getSubscribe(accountId)
+    const subscribeList = await this.getSubscribe({accountId})
     let repeat = ""
     subscribeList.forEach((ele,index)=>{
       if(ele.contractName === contractInfo.contractName){
@@ -490,7 +507,7 @@ export const contractStoreUtils = {
   async abortSubscribe (accountId:string,contractName?: string) {
     // 取消合约订阅
     if(contractName){
-      const subscribeList = await this.getSubscribe(accountId, contractName)
+      const subscribeList = await this.getSubscribe({accountId})
       let has,index
       subscribeList.forEach((ele,i)=>{
         if(ele.contractName === contractName){
@@ -530,6 +547,10 @@ export const contractStoreUtils = {
     pageSize?:number, 
     pageIndex?:number, 
   }){
+    console.log(contractName,
+      accountId,
+      pageSize, 
+      pageIndex)
     const list: T[] = await contractStore.getItem(`${accountId}_${contractName}_txs`) || [];
     if(pageIndex===undefined){
       return list

@@ -27,6 +27,7 @@
 </head>
 <body>
 <h1>Dapp接入插件测试</h1>
+<h2>基础合约</h2>
 <label for="contractName">
     合约名称
     <input type="text" name="contractName" id="contractName">举例：chainmakerchrome16
@@ -41,6 +42,50 @@
 <button class="mt" onclick="invokeUserContract()">
     发起上链
 </button>
+
+<br />
+<hr />
+<br />
+
+<h2>erc20</h2>
+<label for="erc20ContractName">
+  合约名称
+  <input type="text" name="erc20ContractName" id="erc20ContractName" value="erc20">举例：erc20
+</label>
+<label for="erc20To">
+  目标账户
+  <input type="text" name="erc20To" id="erc20To" value="b55ba7b2922bf8e3f69197603fe011578f5c0789">举例：b55ba7b2922bf8e3f69197603fe011578f5c0789
+</label>
+<label for="erc20ToSum">
+  转账数量
+  <input type="number" name="erc20ToSum" id="erc20ToSum" value="100">举例：100
+</label>
+<button class="mt" onclick="transfer()">
+  转账
+</button>
+
+
+<br />
+<hr />
+<br />
+
+<h2>nft</h2>
+<label for="nftContractName">
+  合约名称
+  <input type="text" name="nftContractName" id="nftContractName" value="erc20">举例：erc20
+</label>
+<label for="erc20To">
+  目标账户
+  <input type="text" name="nftTo" id="nftTo" >举例：075c22b39f9a7bc1af488b1086010ce9a3b8222a
+</label>
+<label for="tokenId">
+  藏品id
+  <input type="text" name="tokenId" id="tokenId">举例：111111111111111111111112
+</label>
+<button class="mt" onclick="invokeUserContract('nft')">
+  发行
+</button>
+
 <script>
   async function createUserContract() {
     let contractFile = document.getElementsByName('contractFile')[0].files[0];
@@ -61,7 +106,26 @@
     })
   }
 
-  function invokeUserContract() {
+
+  function transfer() {
+    const erc20ContractName = document.getElementById('erc20ContractName').value;
+    const erc20To = document.getElementById('erc20To').value;
+    const erc20ToSum = document.getElementById('erc20ToSum').value;
+    window.chainMaker.invokeUserContract({
+      body: {
+        contractName:erc20ContractName,
+        params: {
+          amount: erc20ToSum,
+          to: erc20To,
+          time: Date.now() / 1000 | 0,
+        },
+        method: 'transfer'
+      },
+      ticket: Date.now().toString()
+    })
+  }
+
+  function invokeUserContract(type) {
     const contractName = document.getElementById('contractName').value;
     if (!contractName) {
       return;

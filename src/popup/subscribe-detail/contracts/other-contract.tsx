@@ -14,29 +14,17 @@ import { Form, Status, Text } from 'tea-component';
 import { FixedSizeList } from 'react-window';
 import { formatDate } from '../../../utils/utils';
 import { contractStoreUtils, SubscribeContractItem } from '../../../utils/storage';
+import { useChainStore } from '../../popup';
+import { useAccounts } from '../../../utils/hooks';
+import { TxsItem } from '../../../components/txs-item';
 
 
 
 const Row = (logs, contract) => memo(({ index, style }: { index: number; style: CSSProperties }) => {
     const item = logs[index];
+    console.log(logs, contract)
     return <div key={index} style={style}>
-      <div className={'txlogs-item'}>
-        <div className={'flex meta-layout'}>
-          <div >
-            {item.method}
-          </div>
-          <div className={'datetime'}>
-            {
-              formatDate(new Date(item.timestamp * 1000))
-            }
-          </div>
-        </div>
-        <div className={'flex meta-layout'}>
-          <div>
-            <ReadonlyFormItem text={item.txId} theme={'transparent'}/></div>
-          </div>
-        </div>
-       
+      <TxsItem {...item} {...contract} />
     </div>;
   });
   
@@ -45,18 +33,23 @@ const Row = (logs, contract) => memo(({ index, style }: { index: number; style: 
   const location = useLocation();
   const contractInfo = location.state as SubscribeContractItem 
   const [txList, setTxsList] = useState([]);
-  const {accountId, contractName} = contractInfo
-  console.log("contractInfo",contractInfo)
+  const {contractName} = contractInfo
+  const selectedChain = useChainStore(state => state.selectedChain);
+  const account = useAccounts(selectedChain?.chainId)[0];
+  const accountId = account?.address;
+  
   useEffect(()=>{
+    if(!accountId) return;
     contractStoreUtils.getContractTxs({
         contractName,
         accountId,
     }).then((res) =>{
-        setTxsList(txList)
+      console.log(res)
+        setTxsList(res)
     })
-  },[])
- 
-  return <DetailPage title={'ohter-20'} backUrl={'/'}>
+  },[accountId, contractName])
+  console.log(txList)
+  return <DetailPage title={contractName} backUrl={'/'}>
  
     <div className="tx-list">
     {
@@ -68,7 +61,7 @@ const Row = (logs, contract) => memo(({ index, style }: { index: number; style: 
           : <FixedSizeList 
             height={430}
             itemCount={txList.length}
-            itemSize={132}
+            itemSize={77}
             width={'100%'}
             className={'txlogs-vtable'}>
             {Row(txList, contractInfo)}

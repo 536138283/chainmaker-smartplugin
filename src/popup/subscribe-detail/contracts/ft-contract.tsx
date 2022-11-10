@@ -12,12 +12,13 @@ import { DetailPage, ReadonlyFormItem } from '../../../utils/common';
 import { Form, Status, Text } from 'tea-component';
 
 import { FixedSizeList } from 'react-window';
-import { formatDate, invokeContract } from '../../../utils/utils';
+import { balanceOf, formatDate, invokeContract } from '../../../utils/utils';
 import { contractStoreUtils, SubscribeContractItem } from '../../../utils/storage';
 import { useWatch } from 'react-hook-form';
 import { useAccounts } from '../../../utils/hooks';
 import { useChainStore } from '../../popup';
 import { ContractLogo } from '../../../components/contract-logo';
+import { TxsItem } from '../../../components/txs-item';
 
 
 
@@ -25,32 +26,13 @@ const Row = (list, contract) => memo(({ index, style }: { index: number; style: 
     const item = list[index];
     const navigate = useNavigate();
     return <div key={index} style={style}>
-      <div className={'txlogs-item'} onClick={()=>navigate("/transaction-detail", {
-        state: item
-      })}>
-        <div className={'flex meta-layout'}>
-          <div className={'status'}>
-            <Text theme={item.txType === "+" ? 'success' : 'danger'}>
-              {item.txType === "+" ? '转入' : '转出'}
-            </Text>
-          </div>
-          <div className={'datetime'}>
-            {
-             `${item.txType} ${item.amount} ${contract.FTPerName}`
-            }
-          </div>
-        </div>
-        <div className={'flex meta-layout'}>
-          <div>
-            <ReadonlyFormItem text={item.txId} theme={'transparent'}/></div>
-          </div>
-          <div>
-            {
-              formatDate(new Date(item.timestamp * 1000))
-            }
-          </div>
-        </div>
-       
+      <TxsItem {...item} {...contract} copyable={false}  onClick={()=>navigate("/subscribe-contract/transaction-detail", {
+        state: {
+          txInfo:item,
+          contractInfo: contract
+        }
+      })} />
+     
     </div>;
   });
   
@@ -59,6 +41,7 @@ const Row = (list, contract) => memo(({ index, style }: { index: number; style: 
   const location = useLocation();
   const contractInfo = location.state as SubscribeContractItem 
   const [txList, setTxsList] = useState([]);
+  const [sum, setSum] = useState(null);
   const {contractName, FTPerName, FTMinPrecision, contractIcon } = contractInfo
   const selectedChain = useChainStore(state => state.selectedChain);
   // TODO: 待获取当前account
@@ -69,6 +52,7 @@ const Row = (list, contract) => memo(({ index, style }: { index: number; style: 
 
   useEffect(()=>{
       // 查询合约余额
+    if(!accountId) return;
     const queryContract = {
       "contractName":contractName,
       "params":{
@@ -78,20 +62,21 @@ const Row = (list, contract) => memo(({ index, style }: { index: number; style: 
       "method":"balanceOf"
     }
     const ticket= String(Date.now())
-    invokeContract(
+    balanceOf(
       selectedChain.chainId,
       account, 
       queryContract, 
       ticket
       ).then((res)=>{
-        console.log("queryContract res",res)
+        setSum(Number(res).toFixed(FTMinPrecision))
       })
     // 查询转账交易
     contractStoreUtils.getContractTxs({
         contractName,
         accountId,
     }).then((res) =>{
-        setTxsList(txList)
+      console.log(res)
+        setTxsList(res)
     })
   },[accountId, contractName])
  
@@ -100,7 +85,7 @@ const Row = (list, contract) => memo(({ index, style }: { index: number; style: 
         <div className="contract-header-logo">
           <ContractLogo logoToken={contractIcon} size={40} />
         </div>
-        <div  className="contract-header-title">123456.1234 {FTPerName}</div>
+        <div  className="contract-header-title">{sum} {FTPerName}</div>
     </div>
     <div className="tx-title tea-mt-4n">交易记录</div>
     <div className="tx-list">
@@ -113,7 +98,7 @@ const Row = (list, contract) => memo(({ index, style }: { index: number; style: 
           : <FixedSizeList 
             height={430}
             itemCount={txList.length}
-            itemSize={132}
+            itemSize={77}
             width={'100%'}
             className={'txlogs-vtable'}>
             {Row(txList, contractInfo)}

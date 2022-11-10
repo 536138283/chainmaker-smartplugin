@@ -63,7 +63,7 @@ function AccountNewPage() {
       crtName,
       address,
       // 默认为证书文件名
-      name: trimFileNameSuffix(values.userSignCrtFile.name),
+      name:values.name || trimFileNameSuffix(values.userSignCrtFile.name),
       orgId: values.orgId,
     };
     await chainStorageUtils.addChainAccount(chain.chainId, account);
