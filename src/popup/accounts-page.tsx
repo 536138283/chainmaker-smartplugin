@@ -13,6 +13,7 @@ import { Button, List } from 'tea-component';
 import { ConfirmModal, DetailPage, ListContainer } from '../utils/common';
 import { useChainStore } from './popup';
 import { Copy } from 'tea-component/es';
+import HeaderIcon from './subscribe-detail/account/heaeder';
 
 function AccountsPage() {
   const navigate = useNavigate();
@@ -53,33 +54,34 @@ function AccountsPage() {
           accounts.map((item, index) => {
             return <List.Item key={item.userSignCrtFile} className={'account-item'}>
               <div className={'flex-grow'}>
-                <div className={'flex-grow'}><span
-                  className={`${chainSelected.accountMode === 'permissionedWithCert' ? 'avatar-certificate' : 'avatar-public-key'} tea-mr-3n`}>
-                {chainSelected.accountMode === 'permissionedWithCert' ? 'C' : 'P'}
-              </span>
+                <div className={'flex-grow'}>
+                  <HeaderIcon/>
+                  <span className={`${chainSelected.accountMode === 'permissionedWithCert' ? 'avatar-certificate' : 'avatar-public-key'} tea-mr-3n`}>
+                    {chainSelected.accountMode === 'permissionedWithCert' ? 'C' : 'P'}
+                  </span>
                   {item.name}
                 </div>
                 {item.address &&
                   <div className={'tea-mt-1n'}>
                     <span className={'tea-mr-1n'}>{item.address}</span>
-                    <Copy text={item.address}/>
+                    <Copy text={item.address} />
                   </div>
                 }
               </div>
-              <img src={'/img/icon-delete.png'} onClick={() => handleDeleteChain(index)} title={'删除'}/>
+              <img src={'/img/icon-delete.png'} onClick={() => handleDeleteChain(index)} title={'删除'} />
             </List.Item>;
           })
         }
       </List>
     </ListContainer>
     <ConfirmModal title={'删除确认'}
-                  ref={deleteConfirmRef}>
+      ref={deleteConfirmRef}>
       {'删除链账号后，将无法使用该账号进行交易签名，请确认是否删除该账号。'}
     </ConfirmModal>
   </DetailPage>
     <footer>
       <Button onClick={gotoClick} type={'primary'} className={'btn-lg'}
-              disabled={chainSelected === null}>添加链账户</Button>
+        disabled={chainSelected === null}>添加链账户</Button>
     </footer>
   </>;
 }

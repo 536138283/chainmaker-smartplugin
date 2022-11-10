@@ -51,3 +51,8 @@ declare global {
    */
   const PROD: boolean;
 }
+
+declare module "*.svg" {
+  const content: any;
+  export default content;
+}
