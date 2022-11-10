@@ -1,0 +1,62 @@
+
+import React, { useCallback, useImperativeHandle, useMemo, useRef, useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Button, Copy, Dropdown, Form, Input, List, message, Modal, Select, StyledProps, Text } from 'tea-component';
+import { ContractTxItem, ContractType, SubscribeContractItem } from '../utils/storage';
+import { formatDate } from '../utils/utils';
+
+
+export interface TsxItemProps extends ContractTxItem, SubscribeContractItem, StyledProps {
+    onClick?:() =>void,
+    copyable?:boolean
+}
+
+
+const FtTxHeader = (props) => {
+  const {txType, FTPerName, amount, FTMinPrecision} = props;
+  return <div className={'flex-space-between'}>
+  <div className={'txs-h3'}>
+      {txType === "+" ? '转入' : '转出'}
+  </div>
+  <div className={'txs-h2'}>
+  <Text theme={txType === "+" ? 'success' : 'danger'}>
+  {
+  `${txType} ${Number(amount).toFixed(FTMinPrecision)} ${FTPerName}`
+  }
+  </Text>
+  </div>
+</div>
+}
+
+
+export function TxsItem (props:TsxItemProps) {
+    const {
+      txId,
+      contractType,
+      timestamp,
+      className,
+      method,
+      onClick,
+      copyable=true,
+  } = props;
+    return  <div className={'txs-block '+className} onClick={onClick}>
+       
+       {
+        contractType==="FT"? <FtTxHeader  {...props} />:<div className="txs-h3">
+          {method}
+        </div>
+       }
+        <div className="flex-space-between tea-mt-2n">
+          <div>
+            <span>{`${txId.substring(0,10)}...${txId.substring(txId.length-10)}`} </span>
+            {copyable && <Copy text={txId} onCopy={()=>false} />}
+          </div>
+          <div>
+            {
+              formatDate(new Date(timestamp * 1000))
+            }
+          </div>
+        </div>
+      </div>
+  }
+  

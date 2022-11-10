@@ -10,7 +10,7 @@ import { useLocation } from 'react-router-dom';
 import { DetailPage, ReadonlyFormItem } from '../../../utils/common';
 import {  Text } from 'tea-component';
 import { formatDate } from '../../../utils/utils';
-import { contractStoreUtils, FTTxItem, NFTTxItem } from '../../../utils/storage';
+import { contractStoreUtils, NFTTxItem } from '../../../utils/storage';
 import { useChainStore } from '../../popup';
 import { NFTImage } from '../../../components/nft-image';
 

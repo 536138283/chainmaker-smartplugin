@@ -200,6 +200,35 @@ export async function createContract(chainId: Chain['chainId'],
   }
 }
 
+
+export async function balanceOf(chainId: Chain['chainId'],
+account: Account,
+userContract: InvokeUserContract,
+ticket?: ChainMakerTicket
+){
+  let { chain, chainClient } = await initChainSdkFromStorage(chainId, account);
+  try {
+    const result = await chainClient.callUserContract.invokeUserContract({
+      contractName: userContract.contractName,
+      params: userContract.params,
+      method: userContract.method,
+      withSyncResult: true,
+    }) as { contractResult: TransactionInfo.AsObject };
+    const txResults = result.contractResult.transaction.result.contractResult
+    const balanceOfResult = typeof txResults.result==="string"?atob(txResults.result):txResults.result;
+    if(txResults.code ===0){
+      return balanceOfResult
+    }else{
+      throw new Error("查询余额失败"+ balanceOfResult)
+    }
+  } catch (e) {
+      console.error(e);
+      message.error({
+        content: '查询余额失败' + e.toString(),
+      });
+    }
+}
+
 /**
  * @description 上链
  */
@@ -230,7 +259,7 @@ export async function invokeContract(chainId: Chain['chainId'],
     const {contractName,params, method } = userContract;
     
     const accountId = account.address
-    const subList = await contractStoreUtils.getSubscribe(accountId,contractName)
+    const subList = await contractStoreUtils.getSubscribe({contractName})
     const {contractType} = subList[0] || {}
     let txInfo = {
       txId: result.contractResult.transaction.payload.txId,
@@ -268,43 +297,6 @@ export async function invokeContract(chainId: Chain['chainId'],
     if(txInfo){
       await contractStoreUtils.addContractTx({contractName, accountId, txList:[txInfo]})
     }
-   
-      // 检查加入订阅
-      // console.log("contractRequest.body",contractRequest.body)
-      // const {contractName,method} = contractRequest.body
-      // contractName
-      //   : 
-      //   "contractTest"
-      //   method
-      //   : 
-      //   "save"
-      //   params
-      //   : 
-      //   file_hash
-      //   : 
-      //   "1234567890"
-      //   file_name
-      //   : 
-      //   "test.txt"
-      //   time
-      //   : 
-      //   1667305922
-      // const subscribeList = await contractStoreUtils.getSubscribe(selectedAccountId)
-      // subscribeList.forEach(async ({contractName,contractType})=>{
-      //   if(contractName==="1"){
-      //     const txInfo:ContractTxItem = {
-      //       txId:"string",
-      //       txType:"string",
-      //       timestamp:"string",
-      //       from:"string",
-      //       to:"string",
-      //       height:1
-      //     }
-      //     await contractStoreUtils.addContractTx({contractType, accountId:selectedAccountId, txList:[txInfo]})
-      //   }
-      // })
-
-
     sendMessageToContentScript({
       operation: 'invokeUserContract',
       data: {
@@ -315,6 +307,7 @@ export async function invokeContract(chainId: Chain['chainId'],
       },
       ticket,
     });
+    return contractResult
   } catch (e) {
     console.error(e);
     message.error({

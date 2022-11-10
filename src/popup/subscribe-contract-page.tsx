@@ -41,6 +41,7 @@ function SubScribeContractPage() {
   const selectedChain = useChainStore(state => state.selectedChain);
   // TODO: 待获取当前account
   const accounts = useAccounts(selectedChain?.chainId)
+  
   const accountId = accounts[0]?.address;
   const [loading, setLoading] = useState(false);
   const [contractType, setContractType] = useState(ContractTypeFT)

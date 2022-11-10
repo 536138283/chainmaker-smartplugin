@@ -296,12 +296,15 @@ export function DetailPage({ ...props }: {
   children: React.ReactNode;
   title: string;
   backUrl: string;
+  backState?: any;
   className?: string;
 }) {
   const navigate = useNavigate();
 
   const handleBack = useCallback(() => {
-    navigate(props.backUrl);
+    if(props.backUrl){
+      navigate(props.backUrl,{ state: props.backState});
+    }
   }, []);
 
   return <div className={`chain-content ${props.className ?? ''}`}>
