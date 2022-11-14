@@ -12,7 +12,7 @@ import { DetailPage, ReadonlyFormItem } from '../../../utils/common';
 import { Form, Status, Text } from 'tea-component';
 
 import { FixedSizeList } from 'react-window';
-import { formatDate, invokeContract } from '../../../utils/utils';
+import { formatDate, invokeContract, queryNFTList } from '../../../utils/utils';
 import { contractStoreUtils, SubscribeContractItem } from '../../../utils/storage';
 import { useWatch } from 'react-hook-form';
 import { useAccounts } from '../../../utils/hooks';
@@ -49,60 +49,42 @@ const Row = (list, contract) => memo(({ index, style }: { index: number; style: 
   export function NftContractPage() {
   const location = useLocation();
   const contractInfo = location.state as SubscribeContractItem 
-  const [txList, setTxsList] = useState([]);
-  const {accountId, contractName, FTPerName, FTMinPrecision } = contractInfo
+  const [NFTList, setNFTList] = useState([]);
+  const {contractName } = contractInfo
+  const { selectedChain, currentAccount } = useChainStore();
+  const accountId = currentAccount?.address;
 
-  const selectedAccountId: string = "ec47ae0f0d6a0e952c240383d70ab43b19997a9f"
-  const selectedChain = useChainStore(state => state.selectedChain);
-  const accounts = useAccounts(selectedChain?.chainId);
 
  
 
   useEffect(()=>{
-      // 查询合约余额
-    const queryContract = {
-      "contractName":contractName,
-      "params":{
-        "account": "ec47ae0f0d6a0e952c240383d70ab43b19997a9f", //selectedAccountId
-        "time": Math.round(Date.now()/ 1000)
-      },
-      "method":"balanceOf"
-    }
-    const ticket= String(Date.now())
-    // invokeContract(
-    //   selectedChain.chainId,
-    //   accounts[+selectedAccountId], 
-    //   queryContract, 
-    //   ticket
-    //   ).then((res)=>{
-    //     console.log("queryContract res",res)
-    //   })
-    
-    // 查询转账交易
-    contractStoreUtils.getContractTxs({
-        contractName,
-        accountId,
-    }).then((res) =>{
-        setTxsList(txList)
-    })
+      // 查询tokens
+      if(!accountId) return
+       queryNFTList({
+        chainId:selectedChain.chainId,
+        account:currentAccount,
+        contractName:contractName
+      }).then(NFTList=>{
+        setNFTList(NFTList)
+      })
   },[])
  
   return <DetailPage title={contractName} backUrl={'/'}>
  
     <div className="nft-list">
     {
-        txList.length === 0 ? <Status
+        NFTList.length === 0 ? <Status
             icon={'blank'}
             size={'l'}
             title={'暂无转账记录'}
           />
           : <FixedSizeList 
             height={430}
-            itemCount={txList.length}
+            itemCount={NFTList.length}
             itemSize={132}
             width={'100%'}
             className={'txlogs-vtable'}>
-            {Row(txList, contractInfo)}
+            {Row(NFTList, contractInfo)}
           </FixedSizeList>
       }
        

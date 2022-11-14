@@ -38,11 +38,9 @@ function SubScribeContractPage() {
     } as any
   });
 
-  const selectedChain = useChainStore(state => state.selectedChain);
-  // TODO: 待获取当前account
-  const accounts = useAccounts(selectedChain?.chainId)
+  const { selectedChain, currentAccount } = useChainStore();
   
-  const accountId = accounts[0]?.address;
+  const accountId = currentAccount?.address;
   const [loading, setLoading] = useState(false);
   const [contractType, setContractType] = useState(ContractTypeFT)
   const [FTPerName, setFTPerName] = useState("")

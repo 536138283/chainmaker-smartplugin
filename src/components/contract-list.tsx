@@ -21,10 +21,8 @@ export function ContractList() {
   const navigate = useNavigate();
 
   const [contractList, setContractList] = useState([])
-  const selectedChain = useChainStore(state => state.selectedChain);
-  const account = useAccounts(selectedChain?.chainId)[0];
-  const accountId = account?.address   
-  console.log(selectedChain,account)
+  const { selectedChain, currentAccount } = useChainStore();
+  const accountId = currentAccount?.address   
   useEffect(()=>{
      if(!accountId) return
      contractStoreUtils.getSubscribe({accountId}).then(contractList=>{
@@ -46,7 +44,7 @@ export function ContractList() {
             const ticket= String(Date.now())
             balanceOf(
               selectedChain.chainId,
-              account, 
+              currentAccount, 
               queryContract, 
               ticket
               ).then((res)=>{

@@ -429,7 +429,14 @@ export interface SubscribeContractItem {
   FTPerName?:string;
   FTMinPrecision?:number
 }
-
+export interface NFTTxItem extends ContractTxItem {
+  auther:string;
+  productName:string;
+  productUrl:string;
+  productDesc:string;
+  productHash:string;
+  orgName:string
+}
 export interface ContractTxItem {
   txId:string;
   method:string;
@@ -442,13 +449,38 @@ export interface ContractTxItem {
   params?:string;
 }
 
-export interface NFTTxItem extends ContractTxItem {
-  auther:string;
-  productName:string;
-  productUrl:string;
-  productDesc:string;
-  productHash:string;
-  orgName:string
+
+
+export interface NFTMetaData {
+  /**
+   * @description 作者名称
+   */
+  auther?:string;
+   /**
+   * @description 发行机构
+   */ 
+  orgName?:string;
+   /**
+   * @description 发行品名称
+   */
+  seriesName?:string;
+    /**
+   * @description 发行品描述
+   */
+  seriesDesc?:string; 
+   /**
+   * @description 发行品地址
+   */
+  seriesUrl:string;
+   /**
+   * @description 发行品hash
+   */ 
+  seriesHash?:string;
+
+}
+
+export interface ContractNFTItem extends NFTMetaData {
+  tokenId:string;
 }
 
 
@@ -522,6 +554,8 @@ export const contractStoreUtils = {
       contractStore.setItem(`${accountId}_subscribe_list`, subscribeList);
       // 清除账号合约数据
       await contractStore.removeItem(`${accountId}_${contractName}_txs`)
+       // 清除账号合约数据
+      await contractStore.removeItem(`${accountId}_${contractName}_nft`)
       // 更新订阅列表
       return contractStore.setItem(`${accountId}_subscribe_list`, subscribeList);
     }else {
@@ -529,7 +563,7 @@ export const contractStoreUtils = {
       await contractStore.removeItem(`${accountId}_subscribe_list`)
       const keys = await contractStore.keys()
       keys.forEach(async (key)=>{
-        if(new RegExp(`\^${accountId}_{1}\.+_txs\$`).test(key)){
+        if(new RegExp(`\^${accountId}_{1}\.+_(txs|nft)\$`).test(key)){
           await contractStore.removeItem(key)
         }
       })
@@ -578,4 +612,15 @@ export const contractStoreUtils = {
     })
     return contractStore.setItem(`${accountId}_${contractName}_txs`, txSourceList);
   },
+  async getContractNFT({accountId, contractName}){
+     const results: ContractNFTItem[] = await contractStore.getItem(`${accountId}_${contractName}_nft`) || []
+     return results
+  },
+  async setContractNFT({accountId, contractName, NFTList}: {
+    accountId:string;
+    contractName:string; 
+    NFTList:ContractNFTItem[]
+  }){
+    return await contractStore.setItem(`${accountId}_${contractName}_nft`, NFTList) 
+  }
 };

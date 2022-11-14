@@ -7,7 +7,7 @@
 
 import moment from 'moment';
 import { Account, AccountForm, Chain, InvokeUserContract, UserContract } from './interface';
-import chainStorageUtils, { contractStoreUtils, settingStoreUtils } from './storage';
+import chainStorageUtils, { ContractNFTItem, contractStoreUtils, settingStoreUtils } from './storage';
 import * as Sdk from '../../web-sdk';
 import { file2Txt, file2Uint8Array } from '../../web-sdk/glue';
 import { ChainMakerTicket, ExtensionResponse } from '../event-page';
@@ -199,7 +199,99 @@ export async function createContract(chainId: Chain['chainId'],
     throw new Error(e);
   }
 }
+export async function queryNFTTxs({chainId, account, contractName, tokenId}){
+  const accountId = account.address
+  const queryTxs = {
+    "contractName":contractName, //erc721test
+    "params":{
+      "tokenId": tokenId, // selectedAccountId
+      "time": Math.round(Date.now()/ 1000)
+    },
+    "method":"tokenLatestTxInfo",
+    "withSyncResult": true
+  }
+  let { chain, chainClient } = await initChainSdkFromStorage(chainId, account);
+  try {
+    const result = await chainClient.callUserContract.invokeUserContract(queryTxs) as { contractResult: TransactionInfo.AsObject };
+    const txResults = result.contractResult.transaction.result.contractResult
+    console.log("queryNFTTxs txResults",txResults)
+  //   const balanceOfResult = typeof txResults.result==="string"?atob(txResults.result):txResults.result;
+  //   if(txResults.code ===0){
+  //     return balanceOfResult
+  //   }else{
+  //     throw new Error("查询余额失败"+ balanceOfResult)
+  //   }
+  } catch (e) {
+      console.error(e);
+      message.error({
+        content: '查询nft交易记录失败' + e.toString(),
+      });
+    }
+ 
+}
 
+//chainId: Chain['chainId'],
+// account: Account,
+// userContract: InvokeUserContract,
+export async function queryNFTList({chainId, account, contractName}){
+     // 查询tokens
+     const accountId = account.address
+     const queryTokens = {
+      "contractName":contractName, //erc721test
+      "params":{
+        "account": accountId, // selectedAccountId
+        "time": Math.round(Date.now()/ 1000)
+      },
+      "method":"accountTokens",
+      "withSyncResult": true
+    }
+    let { chain, chainClient } = await initChainSdkFromStorage(chainId, account);
+    try {
+      const result = await chainClient.callUserContract.invokeUserContract(queryTokens) as { contractResult: TransactionInfo.AsObject };
+      const tokensResults = result.contractResult.transaction.result.contractResult
+      console.log("queryNFTTxs txResults",tokensResults)
+      // // tokens
+      // const tokens = ["1","2"]
+      // const NFTList = []
+      // // 获取tokens metaData
+      // const historyNFTList = await contractStoreUtils.getContractNFT({accountId, contractName})
+      // historyNFTList.forEach((ele)=>{
+      //   const index =  tokens.indexOf(ele.tokenId) 
+      //   if(index !==-1){
+      //     // 提取有效metaData
+      //     NFTList.push(ele);
+      //     tokens.splice(index, 1);
+      //   }
+      // })
+      // // 获取更新nfg数据
+      // if(tokens.length){
+      //   tokens.forEach((tokenId)=>{
+      //     const queryTokens = {
+      //       "contractName":contractName, //erc721
+      //       "params":{
+      //         "tokenId": tokenId, // selectedAccountId
+      //         "time": Math.round(Date.now()/ 1000)
+      //       },
+      //       "method":"tokenMetadata"
+      //     }
+      //     // do
+      //     const metaData = {} as ContractNFTItem 
+      //     metaData.tokenId = tokenId
+      //     NFTList.push(metaData)
+      //   })
+      //   // Promise.all(queryMetaData)
+      // }
+      // contractStoreUtils.setContractNFT({accountId, contractName,NFTList})
+      return []
+    } catch (e) {
+        console.error(e);
+        message.error({
+          content: '查询nft列表失败:' + e.toString(),
+      });
+    }
+
+   
+}
 
 export async function balanceOf(chainId: Chain['chainId'],
 account: Account,
@@ -259,24 +351,34 @@ export async function invokeContract(chainId: Chain['chainId'],
     const {contractName,params, method } = userContract;
     
     const accountId = account.address
-    const subList = await contractStoreUtils.getSubscribe({contractName})
-    const {contractType} = subList[0] || {}
+    let subList = await contractStoreUtils.getSubscribe({accountId})
+    if(subList.length===0){
+      subList = await contractStoreUtils.getSubscribe({contractName})
+    }
+    const { contractType } = subList[0] || {}
     let txInfo = {
       txId: result.contractResult.transaction.payload.txId,
       method,
       timestamp: result.contractResult.blockTimestamp,
       height: result.contractResult.blockHeight,
     }
+    console.log("subList",subList)
     switch (contractType){
       case "FT":
         // 只记录转账类型的交易
         if(method ==="transfer" || method ==="transferFrom"){
           Object.assign(txInfo,{
-            txType: params.to ? "-" : "+",
+            txType: "-",
             from: method === "transferFrom" ? String(params.owner) : accountId,
             to: String(params.to),
             amount:String(params.amount),
           })
+          // 更新被转账者订阅
+          await contractStoreUtils.addContractTx({contractName, accountId:String(params.to), txList:[Object.assign({}, txInfo, {txType: "+"})]})
+          if(method === "transferFrom") {
+            // 授权转账，更新授权者订阅
+            await contractStoreUtils.addContractTx({contractName, accountId:String(params.owner), txList:[txInfo]})
+          }
         }else{
           txInfo = null
         }

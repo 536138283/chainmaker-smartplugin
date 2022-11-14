@@ -34,9 +34,8 @@ const Row = (logs, contract) => memo(({ index, style }: { index: number; style: 
   const contractInfo = location.state as SubscribeContractItem 
   const [txList, setTxsList] = useState([]);
   const {contractName} = contractInfo
-  const selectedChain = useChainStore(state => state.selectedChain);
-  const account = useAccounts(selectedChain?.chainId)[0];
-  const accountId = account?.address;
+  const { selectedChain, currentAccount } = useChainStore();
+  const accountId = currentAccount?.address;
   
   useEffect(()=>{
     if(!accountId) return;

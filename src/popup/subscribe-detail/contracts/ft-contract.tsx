@@ -43,10 +43,8 @@ const Row = (list, contract) => memo(({ index, style }: { index: number; style: 
   const [txList, setTxsList] = useState([]);
   const [sum, setSum] = useState(null);
   const {contractName, FTPerName, FTMinPrecision, contractIcon } = contractInfo
-  const selectedChain = useChainStore(state => state.selectedChain);
-  // TODO: 待获取当前account
-  const account = useAccounts(selectedChain?.chainId)[0];
-  const accountId = account?.address;
+  const { selectedChain, currentAccount } = useChainStore();
+  const accountId = currentAccount?.address;
 
  
 
@@ -64,7 +62,7 @@ const Row = (list, contract) => memo(({ index, style }: { index: number; style: 
     const ticket= String(Date.now())
     balanceOf(
       selectedChain.chainId,
-      account, 
+      currentAccount, 
       queryContract, 
       ticket
       ).then((res)=>{
