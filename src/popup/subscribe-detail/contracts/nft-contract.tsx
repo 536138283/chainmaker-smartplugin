@@ -21,29 +21,23 @@ import { NFTImage } from '../../../components/nft-image';
 
 
 
-const Row = (list, contract) => memo(({ index, style }: { index: number; style: CSSProperties }) => {
-  const item = list[index];
+const Row = ({item,contractInfo}) => {
   const navigate = useNavigate();
-  return <div key={index} style={style} onClick={()=>navigate("/transaction-detail", {
-    state: item
+  return <div  onClick={()=>navigate("/subscribe-contract/transaction-detail", {
+    state:{
+      metadata:item,
+      contractInfo
+    } 
   })}>
-
     <div className={'flex meta-layout'}>
-        <NFTImage url={item.url} />
+        <NFTImage url={item.seriesUrl} />
     </div>
     <div className={'flex meta-layout'}>
-      <div>
-        <Text theme="strong">nftName:{item.nftName}</Text>
-      </div>
-      <div>
-        {
-          formatDate(new Date(item.timestamp * 1000))
-        }
-      </div>
+        <Text theme="strong">{item.seriesName}</Text>
     </div>
        
   </div>;
-  });
+  }
   
  
   export function NftContractPage() {
@@ -54,13 +48,13 @@ const Row = (list, contract) => memo(({ index, style }: { index: number; style: 
   const { selectedChain, currentAccount } = useChainStore();
   const accountId = currentAccount?.address;
 
-
- 
-
   useEffect(()=>{
       // 查询tokens
       if(!accountId) return
-       queryNFTList({
+      // 添加缓存数据
+      contractStoreUtils.getContractNFT({accountId, contractName}).then(NFTList=>setNFTList(NFTList));
+      // 查询更新数据
+      queryNFTList({
         chainId:selectedChain.chainId,
         account:currentAccount,
         contractName:contractName
@@ -68,26 +62,13 @@ const Row = (list, contract) => memo(({ index, style }: { index: number; style: 
         setNFTList(NFTList)
       })
   },[])
- 
+
   return <DetailPage title={contractName} backUrl={'/'}>
  
     <div className="nft-list">
     {
-        NFTList.length === 0 ? <Status
-            icon={'blank'}
-            size={'l'}
-            title={'暂无转账记录'}
-          />
-          : <FixedSizeList 
-            height={430}
-            itemCount={NFTList.length}
-            itemSize={132}
-            width={'100%'}
-            className={'txlogs-vtable'}>
-            {Row(NFTList, contractInfo)}
-          </FixedSizeList>
-      }
-       
+      NFTList.map((item,index) => <Row key={index} item={item} contractInfo={contractInfo}/>)
+    }
     </div>
   </DetailPage>;
 }

@@ -429,14 +429,7 @@ export interface SubscribeContractItem {
   FTPerName?:string;
   FTMinPrecision?:number
 }
-export interface NFTTxItem extends ContractTxItem {
-  auther:string;
-  productName:string;
-  productUrl:string;
-  productDesc:string;
-  productHash:string;
-  orgName:string
-}
+
 export interface ContractTxItem {
   txId:string;
   method:string;
@@ -482,7 +475,6 @@ export interface NFTMetaData {
 export interface ContractNFTItem extends NFTMetaData {
   tokenId:string;
 }
-
 
 
 // 删除用户、删除链，添加订阅数据时发现账户不存在， 则取消当前账号下的订阅
