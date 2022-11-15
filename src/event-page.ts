@@ -34,6 +34,12 @@ export type CreateUserContractRequest = ChainMakerRequest<UserContract, 'createU
  */
 export type InvokeUserContractRequest = ChainMakerRequest<InvokeUserContract, 'invokeUserContract'>;
 
+
+/**
+ * 调用通用
+ */
+export type SendRequestParam = ChainMakerRequest<any, string>;
+
 /**
  * 拓展程序回复网页消息结构
  */
@@ -41,11 +47,12 @@ export interface ExtensionResponse {
   /**
    * 记录来自哪个操作的响应
    */
-  operation: 'createUserContract' | 'invokeUserContract';
 
-  ticket: ChainMakerTicket;
+  operation?: 'createUserContract' | 'invokeUserContract' | 'openConnect';
 
-  data: {
+  ticket?: ChainMakerTicket;
+
+  data?: {
     /**
      * 如果是done/error，则为该ticket的最后一条消息，之后不会有任何消息发送
      */
@@ -66,16 +73,54 @@ export interface ExtensionResponse {
      * 链节点交易返回完整信息，这里透传暴露给接入dapp
      */
     chainNodeResult?: common_result_pb.Result.AsObject;
+
+    /**
+     *  其他 消息数据
+     */
+    info?: any;
   };
 }
 
 const tabIdentifier = new TabIdentifier();
+const openPopup = (fn) => {
+  chrome.windows.create(
+    {
+      url: `popup.html`,
+      type: 'popup',
+      height: 600,
+      width: 357,
+      left: 100,
+      top: 100,
+      focused: true,
+    },
+    async function (v) {
+      // HACK
+      chrome.runtime.getPlatformInfo(function (info) {
+        if (info.os === 'win') {
+          // win下窗体宽度初始化时不正确
+          chrome.windows.update(v.id, { width: 357 + 16 });
+        }
+      });
+      const existVid = await settingStoreUtils.getWindowId();
+      existVid && chrome.windows.get(existVid, window => {
+        window && chrome.windows.remove(existVid);
+      });
+      await settingStoreUtils.setWindowId(v.id);
+      await fn(v);
+    });
+}
 
 chrome.runtime.onMessage.addListener(async (request: ChainMakerRequest<any, any> & {
-  tabId: number
+  tabId: number;
+  from?: string;
 }, _sender, sendResponse) => {
   // onMessage must return "true" if response is async.
-  if (!request || !request.tabId) {
+  chrome.tabs.query(
+    { active: true, currentWindow: true },
+    tabs => console.log(tabs[0])
+  );
+  console.log(request);
+  if (!request || !request.tabId || request.from === 'chainmaker-plugin') {
     return true;
   }
   await chainStorageUtils.setActiveTabId(request.tabId);
@@ -90,52 +135,77 @@ chrome.runtime.onMessage.addListener(async (request: ChainMakerRequest<any, any>
       },
       ticket: request.ticket,
     });
-  } else if (
-    request.operation == 'createUserContract' ||
-    request.operation == 'invokeUserContract'
-  ) {
-    await chainStorageUtils.setTempOperation(request);
-    // 每次开启新窗体，然后将存在的窗体删除
-    chrome.windows.create(
-      {
-        url: `popup.html`,
-        type: 'popup',
-        height: 600,
-        width: 357,
-        left: 100,
-        top: 100,
-        focused: true,
-      },
-      async function (v) {
-        // HACK
-        chrome.runtime.getPlatformInfo(function (info) {
-          if (info.os === 'win') {
-            // win下窗体宽度初始化时不正确
-            chrome.windows.update(v.id, { width: 357 + 16 });
+  } else {
+    switch (request.operation) {
+      case 'createUserContract':
+      case 'invokeUserContract':
+        await chainStorageUtils.setTempOperation(request);
+        // 每次开启新窗体，然后将存在的窗体删除
+        openPopup(async function (v) {
+          sendMessageToContentScript({
+            operation: request.operation,
+            data: {
+              status: 'info',
+              detail: '插件已唤起，请在插件上选择网络/账户发起上链请求',
+              timestamp: getNowSeconds(),
+            },
+            ticket: request.ticket,
+          });
+          sendResponse({
+            data: { status: 'done' },
+            operation: request.operation,
+            ticket: request.ticket,
+          });
+        });
+        break;
+      case 'openConnect':
+        await chainStorageUtils.setTempOperation(request);
+        openPopup(async function (v) {
+          sendMessageToContentScript({
+            operation: request.operation,
+            data: {
+              status: 'info',
+              detail: '插件已唤起，请在插件上选择链接的账户',
+              timestamp: getNowSeconds(),
+            },
+            ticket: request.ticket,
+          });
+          sendResponse({
+            data: { status: 'done' },
+            operation: request.operation,
+            ticket: request.ticket,
+          });
+        })
+        break;
+      case 'getConnectAccounts':
+        chrome.tabs.query(
+          { active: true },
+          async tabs => {
+            const host = tabs[0].url?.match(/^https?:\/\/[^\/]+/)[0];
+            const accounts = await chainStorageUtils.getCurrentChainAccounts();
+            const authAc = accounts.filter(item => {
+              return item.authHosts.indexOf(host) > -1;
+            }).map(ac => {
+              const { color, address, isLog } = ac;
+              return { color, address, isLog };
+            })
+            sendResponse({
+              data: {
+                status: 'done',
+                timestamp: getNowSeconds(),
+                info: authAc
+              },
+              operation: request.operation,
+              ticket: request.ticket,
+            });
           }
-        });
-        const existVid = await settingStoreUtils.getWindowId();
-        await settingStoreUtils.setWindowId(v.id);
-        sendMessageToContentScript({
-          operation: request.operation,
-          data: {
-            status: 'info',
-            detail: '插件已唤起，请在插件上选择网络/账户发起上链请求',
-            timestamp: getNowSeconds(),
-          },
-          ticket: request.ticket,
-        });
-        sendResponse({
-          data: { status: 'done' },
-          operation: request.operation,
-          ticket: request.ticket,
-        });
-        existVid && chrome.windows.get(existVid, window => {
-          window && chrome.windows.remove(existVid);
-        });
-      },
-    );
+        );
+        break;
+      default:
+        break;
+    }
   }
+
   return true;
 });
 
@@ -144,6 +214,7 @@ chrome.runtime.onMessageExternal.addListener(async function (
   sender,
   sendResponse,
 ) {
+  console.log(_request);
   return true;
 });
 

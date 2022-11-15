@@ -9,7 +9,7 @@ import React, { useEffect, useState } from 'react';
 import './popup.less';
 import './account.less';
 import ChainsPage from './chains-page';
-import { MemoryRouter as Router, Route, Routes, useNavigate } from 'react-router-dom';
+import { MemoryRouter as Router, NavigateFunction, Route, Routes, useNavigate } from 'react-router-dom';
 import LoginPage from './login-page';
 import ChainNewPage from './chain-new-page';
 import ChainDetailPage from './chain-detail-page';
@@ -28,7 +28,10 @@ import AboutPage from './about-page';
 import SubscribeContractPage from './subscribe-contract-page';
 import { ContractDetailPage } from './subscribe-detail/contract-detail';
 import { TransactionDetailPage } from './subscribe-detail/transaction-detail';
+import AccountConnect from './account-connect';
+import AccountConnectSetting from './account-connect-setting';
 import '../iconsvg/index';
+import { SendRequestParam } from '../event-page';
 
 /**
  * @description
@@ -40,6 +43,7 @@ const initState: {
   selectedChain: Chain;
   currentAccount: Account;
   initialized: boolean;
+  currentTab: chrome.tabs.Tab;
 } = {
   chains: [],
   selectedChain: null,
@@ -48,7 +52,29 @@ const initState: {
    *@description 初始化完成标记位，用户从登录页进入添加网络页面，完成首次网络添加后，标记位恢复为true
    */
   initialized: true,
+  currentTab: null,
 };
+
+export const navByMessage = (nav:NavigateFunction,temp:SendRequestParam) => {
+  console.log(temp);
+  switch (temp.operation){
+    case 'createUserContract':
+    case 'invokeUserContract':
+      nav('/signature', {
+        state: temp,
+      });
+      break;
+    case 'openConnect':
+      nav('/accounts/connenct',{
+        state: temp,
+      });
+      break;
+    default:
+      nav('/')
+  }
+}
+
+type Tab = chrome.tabs.Tab & {host?:string};
 
 /**
  * 全局状态上下文
@@ -58,11 +84,13 @@ export const useChainStore = create<{
   selectedChain: Chain;
   currentAccount: Account;
   initialized: boolean;
+  currentTab: Tab;
   setChains: (chains: Chain[]) => void;
   setSelectedChain: (chains: Chain) => void;
   setCurrentAccount:(account:Account)=>void;
   reset: () => void;
-  setInitialized: (b: Boolean) => void
+  setInitialized: (b: Boolean) => void;
+  setCurrentTab: (tab:Tab) => void;
 }>((set: any) => ({
     ...initState,
     setChains: (chains) => set(state => ({
@@ -82,6 +110,10 @@ export const useChainStore = create<{
       ...state,
       initialized: b,
     })),
+    setCurrentTab:(tab: Tab)=> set(state=>({
+      ...state,
+      currentTab: tab,
+    }))
   }),
 );
 /**
@@ -100,9 +132,20 @@ export default function Popup() {
 function CustomRoutes() {
   const navigate = useNavigate();
 
-  const setSelectedChain = useChainStore(state => state.setSelectedChain);
-  const setChains = useChainStore(state => state.setChains);
-
+  const {setSelectedChain,setChains,setCurrentTab,currentTab} = useChainStore();
+  useEffect(()=>{
+    chrome.tabs.query(
+      {active: true},
+      tabs => {
+        console.log(tabs[0]);
+        const tab = tabs[0];
+        setCurrentTab({
+          ...tab,
+          host: tab.url?.match(/^https?:\/\/[^\/]+/)[0],
+        });
+      }
+    );
+  },[])
 
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
   useEffect(() => {
@@ -123,9 +166,7 @@ function CustomRoutes() {
         }
         setIsLoggedIn(true);
         if(tempOperationRes){
-          return navigate('/signature', {
-            state: tempOperationRes,
-          });
+          navByMessage(navigate, tempOperationRes)
         }else{
           return navigate('/');
         }
@@ -159,6 +200,8 @@ function CustomRoutes() {
           <Route path={'accounts'}>
             <Route index element={<AccountsPage/>}/>
             <Route path={'new'} element={<AccountNewPage/>}/>
+            <Route path={'connenct'} element={<AccountConnect/>}/>
+            <Route path={'connenct-setting'} element={<AccountConnectSetting/>}/>
           </Route>
           <Route path={'setting'} element={<SettingPage onReset={() => setIsLoggedIn(false)}/>}/>
           <Route path={'about-us'} element={<AboutPage/>}/>

@@ -331,11 +331,12 @@ export async function getNFTMetadata({tokenId, contractName, account, chainId}){
 }
 
 
+
 export async function balanceOf(chainId: Chain['chainId'],
-account: Account,
-userContract: InvokeUserContract,
-ticket?: ChainMakerTicket
-){
+  account: Account,
+  userContract: InvokeUserContract,
+  ticket?: ChainMakerTicket
+) {
   let { chain, chainClient } = await initChainSdkFromStorage(chainId, account);
   try {
     const result = await chainClient.callUserContract.invokeUserContract({
@@ -345,18 +346,18 @@ ticket?: ChainMakerTicket
       withSyncResult: true,
     }) as { contractResult: TransactionInfo.AsObject };
     const txResults = result.contractResult.transaction.result.contractResult
-    const balanceOfResult = typeof txResults.result==="string"?atob(txResults.result):txResults.result;
-    if(txResults.code ===0){
+    const balanceOfResult = typeof txResults.result === "string" ? atob(txResults.result) : txResults.result;
+    if (txResults.code === 0) {
       return balanceOfResult
-    }else{
-      throw new Error("查询余额失败"+ balanceOfResult)
+    } else {
+      throw new Error("查询余额失败" + balanceOfResult)
     }
   } catch (e) {
-      console.error(e);
-      message.error({
-        content: '查询余额失败' + e.toString(),
-      });
-    }
+    console.error(e);
+    message.error({
+      content: '查询余额失败' + e.toString(),
+    });
+  }
 }
 
 /**
@@ -421,7 +422,7 @@ export async function invokeContract(chainId: Chain['chainId'],
             txType: "-",
             from: method === "transferFrom" ? String(params.owner) : accountId,
             to: String(params.to),
-            amount:String(params.amount),
+            amount: String(params.amount),
           })
           // 更新被转账者订阅
           await contractStoreUtils.addContractTx({contractName, accountId:String(params.to), txList:[Object.assign({}, txInfo, {txType: "+"})]})
@@ -432,7 +433,7 @@ export async function invokeContract(chainId: Chain['chainId'],
         }else{
           txInfo = null
         }
-       
+
         break;
       // nft 不通过直上链交易存储
       // case "NFT":
@@ -446,8 +447,8 @@ export async function invokeContract(chainId: Chain['chainId'],
       default:
         txInfo = null
     }
-    if(txInfo){
-      await contractStoreUtils.addContractTx({contractName, accountId, txList:[txInfo]})
+    if (txInfo) {
+      await contractStoreUtils.addContractTx({ contractName, accountId, txList: [txInfo] })
     }
    
     return contractResult
@@ -490,7 +491,10 @@ export const accountModeOptions = [
  */
 export function sendMessageToContentScript(message: ExtensionResponse) {
   chainStorageUtils.getActiveTabId().then(tabId => {
-    chrome.tabs.sendMessage(tabId, message);
+    chrome.tabs.sendMessage(tabId, {
+      ...message,
+      from: 'chainmaker-plugin'
+    });
   });
 }
 
@@ -655,36 +659,75 @@ export const isOfficialChain = (chain: Chain) => {
  */
 export const trimFileNameSuffix = (filename: string) => filename.match(/.+(?=\.\w+$)/)[0];
 
-export async function getChainVersion (hostName) {
+export async function getChainVersion(hostName) {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open('get', `${hostName}/v1/getversion`, true);
     xhr.send()
     xhr.onerror = (err) => {
-       console.log("onerror",err)
-       reject({code:0})
+      console.log("onerror", err)
+      reject({ code: 0 })
     }
     xhr.onabort = (err) => {
-      console.log("onabort",err)
-   }
-   xhr.onreadystatechange = () =>{
+      console.log("onabort", err)
+    }
+    xhr.onreadystatechange = () => {
       console.log(xhr)
-   }
+    }
     xhr.onload = function () {
       if (xhr.status === 200) {
         resolve(JSON.parse(xhr.responseText));
       } else {
-        reject({code: xhr.status});
+        reject({ code: xhr.status });
       }
     };
   });
 }
-export const shortStr = (str:string,start=10,end=12)=>{
-  if(str.length>start+end){
-    return str.slice(0,10)+'......'+str.slice(-12);
-  }else{
+export const shortStr = (str: string, start = 10, end = 12) => {
+  if (str.length > start + end) {
+    return str.slice(0, 10) + '......' + str.slice(-12);
+  } else {
     return str;
   }
+}
+
+const base64Chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'.split('');
+const base64decode = (str) => {
+  try {
+    const bc = str.replace(/=/g, '').split('');
+    let c;
+    let b;
+    let bs = '';
+    bc.forEach((item) => {
+      c = '';
+      for (let z = 0, l = base64Chars.length; z < l; z++) {
+        if (item === base64Chars[z]) {
+          c = z;
+          break;
+        }
+      }
+      if (c === '') {
+        // throw new Error('编码有误');
+        return str;
+      }
+      b = Number(c).toString(2);
+      if (b.length < 6) {
+        b = `00000${b}`.slice(-6);
+      }
+      bs += b;
+    });
+    const j = Math.floor(bs.length / 8);
+    let i;
+    let ha = '';
+    let hb;
+    for (i = 0; i < j; i++) {
+      hb = parseInt(bs.slice(i * 8, i * 8 + 8), 2).toString(16);
+      if (hb.length < 2) hb = `00${hb}`.slice(-2);
+      ha += `%${hb}`;
+    }
+    return decodeURIComponent(ha);
+  } catch (e) {
+    return str;
 }
 
 const base64Chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'.split('');
