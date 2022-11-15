@@ -728,44 +728,5 @@ const base64decode = (str) => {
     return decodeURIComponent(ha);
   } catch (e) {
     return str;
-}
-
-const base64Chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'.split('');
-const base64decode = (str) => {
-  try {
-    const bc = str.replace(/=/g, '').split('');
-    let c;
-    let b;
-    let bs = '';
-    bc.forEach((item) => {
-      c = '';
-      for (let z = 0, l = base64Chars.length; z < l; z++) {
-        if (item === base64Chars[z]) {
-          c = z;
-          break;
-        }
-      }
-      if (c === '') {
-        // throw new Error('编码有误');
-        return str;
-      }
-      b = Number(c).toString(2);
-      if (b.length < 6) {
-        b = `00000${b}`.slice(-6);
-      }
-      bs += b;
-    });
-    const j = Math.floor(bs.length / 8);
-    let i;
-    let ha = '';
-    let hb;
-    for (i = 0; i < j; i++) {
-      hb = parseInt(bs.slice(i * 8, i * 8 + 8), 2).toString(16);
-      if (hb.length < 2) hb = `00${hb}`.slice(-2);
-      ha += `%${hb}`;
-    }
-    return decodeURIComponent(ha);
-  } catch (e) {
-    return str;
   }
-};
+}
