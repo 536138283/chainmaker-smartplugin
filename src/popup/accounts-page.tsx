@@ -13,7 +13,6 @@ import { Button, List } from 'tea-component';
 import { ConfirmModal, DetailPage, ListContainer } from '../utils/common';
 import { useChainStore } from './popup';
 import { Copy } from 'tea-component/es';
-import HeaderIcon from './subscribe-detail/account/heaederIcon';
 
 function AccountsPage() {
   const navigate = useNavigate();
@@ -47,7 +46,7 @@ function AccountsPage() {
   }, [chainSelected]);
 
 
-  return <><DetailPage title={'链账户管理'} backUrl={'/signature'}>
+  return <><DetailPage title={'链账户管理'} backUrl={'/'}>
     <ListContainer items={accounts} notFound={'暂无账户'}>
       <List className={'chains mt-2n'}>
         {
@@ -55,7 +54,6 @@ function AccountsPage() {
             return <List.Item key={item.userSignCrtFile} className={'account-item'}>
               <div className={'flex-grow'}>
                 <div className={'flex-grow'}>
-                  <HeaderIcon/>
                   <span className={`${chainSelected.accountMode === 'permissionedWithCert' ? 'avatar-certificate' : 'avatar-public-key'} tea-mr-3n`}>
                     {chainSelected.accountMode === 'permissionedWithCert' ? 'C' : 'P'}
                   </span>

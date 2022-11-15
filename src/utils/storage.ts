@@ -8,7 +8,7 @@
 import { default as localforage } from 'localforage';
 import { Account, Chain, PluginSetting, TxLog } from './interface';
 import { v4 as uuidv4 } from 'uuid';
-import { CreateUserContractRequest, ExtensionResponse, InvokeUserContractRequest } from '../event-page';
+import { CreateUserContractRequest, ExtensionResponse, InvokeUserContractRequest, SendRequestParam } from '../event-page';
 import md5 from 'md5';
 import Color from 'color';
 
@@ -262,6 +262,7 @@ export default class chainStorageUtils {
     return newAccounts;
   }
 
+
   static async emptyChainAccount(chainId: string) {
     await chainStorageUtils.removeData(`chain_account_${chainId}`);
   }
@@ -277,12 +278,33 @@ export default class chainStorageUtils {
     return (await chainStorageUtils.getData(`chain_account_${chainId}`) as Account[]) ?? [];
   }
 
+  static async setChainAccount(chainId: string, accounts: Account[]) {
+    await chainStorageUtils.setData(`chain_account_${chainId}`, accounts, false);
+    return accounts;
+  }
+
+  static async getCurrentChainAccounts(){
+    const chain = (await chainStorageUtils.getData(`active_chain`)) as Chain;
+    if(!chain?.chainId){
+      return [];
+    }
+    return (await chainStorageUtils.getData(`chain_account_${chain?.chainId}`) as Account[]) ?? [];
+  }
+
+  static async setCurrentChainAccount(accounts:Account[]){
+    const chain = (await chainStorageUtils.getData(`active_chain`)) as Chain;
+    if(!chain?.chainId){
+      return false;
+    }
+    await chainStorageUtils.setData(`chain_account_${chain?.chainId}`, accounts, false);
+  }
+
   /**
    * 获取当前登录的账号，默认为链的第一个
    * @returns 
    */
   static async getCurrentAccount(){
-    const chain = (await chainStorageUtils.getData(`active_chain_id`)) as Chain;
+    const chain = (await chainStorageUtils.getData(`active_chain`)) as Chain;
     if(!chain?.chainId){
       return undefined;
     }
@@ -302,7 +324,7 @@ export default class chainStorageUtils {
   
   // 根据addr设置当前链帐号
   static async setCurrentAccount(address:string){
-    const chain = (await chainStorageUtils.getData(`active_chain_id`)) as Chain;
+    const chain = (await chainStorageUtils.getData(`active_chain`)) as Chain;
     if(!chain?.chainId){
       return undefined;
     }
@@ -344,7 +366,7 @@ export default class chainStorageUtils {
    */
   static async setTempOperation(log: CreateUserContractRequest | InvokeUserContractRequest,
   ) {
-    if ('contractFile' in log.body) {
+    if (log.body && 'contractFile' in log.body) {
       log.body.contractFile = await chainStorageUtils.uploadFile(binaryStringToFile(log.body.contractFile));
     }
     await chainStorageUtils.setData(`temp_operation`, log, false);
@@ -354,7 +376,7 @@ export default class chainStorageUtils {
    * @description 拿出来之后就删除DB存储，只能消费一次
    */
   static async getTempOperation() {
-    let item = await chainStorageUtils.getData(`temp_operation`) as unknown as (CreateUserContractRequest | InvokeUserContractRequest);
+    let item = await chainStorageUtils.getData(`temp_operation`) as unknown as (CreateUserContractRequest | InvokeUserContractRequest | SendRequestParam);
     if (item) {
       await chainStorageUtils.removeData('temp_operation');
     }
@@ -388,11 +410,11 @@ export default class chainStorageUtils {
   }
 
   static async setSelectedChain(chainId: Chain) {
-    await chainStorageUtils.setData(`active_chain_id`, chainId, false);
+    await chainStorageUtils.setData(`active_chain`, chainId, false);
   }
 
   static async getSelectedChain() {
-    return (await chainStorageUtils.getData(`active_chain_id`)) as Chain;
+    return (await chainStorageUtils.getData(`active_chain`)) as Chain;
   }
 }
 

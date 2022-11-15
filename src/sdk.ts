@@ -5,14 +5,34 @@
  *
  */
 
-import { ChainMakerRequest, CreateUserContractRequest, InvokeUserContractRequest } from './event-page';
+import md5 from 'md5';
+import { ChainMakerRequest, CreateUserContractRequest, InvokeUserContractRequest, SendRequestParam } from './event-page';
 
 async function handler(request: ChainMakerRequest<any, any>) {
   request.operation !== 'debug' && console.log('sdk call, params', request);
   window.postMessage(request, '*');
 }
 
+const createResponeMessage = ()=>{
+  const map = {};
+  function addResponseMessage(ticket:string, fn:(value: unknown)=>void){
+    map[ticket] = fn;
+  }
+  window.addEventListener('message', (event) => {
+    if (event.source !== window) {
+      return;
+    }
+    const { data, ticket } = event.data;
+    if(map[ticket]&&data){
+      map[ticket](data);
+    }
+  })
+  return addResponseMessage;
+}
+
+const addResponseMessage = createResponeMessage();
 window.chainMaker = {
+  ...(window.chainMaker||{}),
   version: require('../package.json').version,
   createUserContract: (req: Omit<CreateUserContractRequest, 'operation'>) => {
     return handler({
@@ -26,6 +46,17 @@ window.chainMaker = {
       operation: 'invokeUserContract',
     });
   },
+  sendRequest: (operation: string, body?: any, callback?:(res:any)=>void) => {
+    const ticket = md5(Math.random().toString());
+    handler({
+      body,
+      operation,
+      ticket,
+    });
+    if(callback){
+      addResponseMessage(ticket, callback);
+    }
+  },
   set debug(debug: boolean) {
     handler({
       body: {
@@ -35,3 +66,5 @@ window.chainMaker = {
     });
   },
 };
+
+window.chainMaker?.onLoad();
