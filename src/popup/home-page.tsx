@@ -12,8 +12,8 @@ import { ListContainer, ProductGuideLink } from '../utils/common';
 import { Account } from "../utils/interface";
 import chainStorageUtils from "../utils/storage";
 import { useChainStore } from './popup';
-import { AccountSelect } from "./subscribe-detail/account/account-select";
-import HeaderIcon from "./subscribe-detail/account/heaederIcon";
+import { AccountSelect } from "./account/account-select";
+import HeaderIcon from "./account/heaederIcon";
 
 export default function HomePage() {
 
@@ -26,6 +26,7 @@ export default function HomePage() {
             setAccountSelectVisible(true);
         }
     },[currentAccount]);
+
     const selectAccount = useCallback(async (ac:Account)=>{
         const account = await chainStorageUtils.setCurrentAccount(ac.address)
         setCurrentAccount(account);

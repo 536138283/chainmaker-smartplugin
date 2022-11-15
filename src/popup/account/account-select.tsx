@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import { Modal } from "tea-component";
-import { Account } from "../../../utils/interface";
+import { Account } from "../../utils/interface";
 import AccountList from "./account-list";
 
 export function AccountSelect(props:{

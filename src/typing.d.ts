@@ -5,7 +5,7 @@
  *
  */
 
-import { CreateUserContractRequest, InvokeUserContractRequest } from './event-page';
+import { CreateUserContractRequest, InvokeUserContractRequest, RequestConnect, SendRequestParam } from './event-page';
 
 declare global {
 
@@ -18,11 +18,13 @@ declare global {
       version: string;
       createUserContract: (req: CreateUserContractRequest) => void;
       invokeUserContract: (req: InvokeUserContractRequest) => void;
+      sendRequest: (operation: string, body?: any, callback?:(res:unknown)=>void) => void;
       /**
        * 开启debug功能，比如解锁测试链不可删除功能
        * @param debug
        */
       debug: boolean;
+      onLoad?: ()=>void;
     };
   }
 

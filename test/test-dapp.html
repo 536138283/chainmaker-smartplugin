@@ -7,164 +7,200 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-    <meta charset="UTF-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>Test Dapp</title>
-    <style>
-        label {
-            margin-bottom: 20px;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="shortcut icon" type="image/png"
+    href="https://git.chainmaker.org.cn/uploads/-/system/appearance/favicon/1/favicon.ico" id="favicon"
+    data-original-href="https://git.chainmaker.org.cn/uploads/-/system/appearance/favicon/1/favicon.ico">
+  <title>Test Dapp</title>
+  <style>
+    label {
+      margin-bottom: 20px;
+    }
 
-        label, button {
-            display: block;
-        }
+    label,
+    button {
+      display: block;
+    }
 
-        .mt {
-            margin-top: 60px;
-        }
-    </style>
+    .mt {
+      margin-top: 60px;
+    }
+  </style>
 </head>
+
 <body>
-<h1>Dapp接入插件测试</h1>
-<h2>基础合约</h2>
-<label for="contractName">
+  <h1>Dapp接入插件测试</h1>
+  <h2>基础合约</h2>
+  <label for="contractName">
     合约名称
     <input type="text" name="contractName" id="contractName">举例：chainmakerchrome16
-</label>
-<label for="contractFile">
+  </label>
+  <label for="contractFile">
     合约文件
     <input type="file" name="contractFile" id="contractFile">
-</label>
-<button onclick="createUserContract()">
+  </label>
+  <button onclick="createUserContract()">
     创建合约
-</button>
-<button class="mt" onclick="invokeUserContract()">
+  </button>
+  <button class="mt" onclick="invokeUserContract()">
     发起上链
-</button>
+  </button>
 
-<br />
-<hr />
-<br />
+  <br />
+  <hr />
+  <br />
 
-<h2>erc20</h2>
-<label for="erc20ContractName">
-  合约名称
-  <input type="text" name="erc20ContractName" id="erc20ContractName" value="erc20">举例：erc20
-</label>
-<label for="erc20To">
-  目标账户
-  <input type="text" name="erc20To" id="erc20To" value="b55ba7b2922bf8e3f69197603fe011578f5c0789">举例：b55ba7b2922bf8e3f69197603fe011578f5c0789
-</label>
-<label for="erc20ToSum">
-  转账数量
-  <input type="number" name="erc20ToSum" id="erc20ToSum" value="100">举例：100
-</label>
-<button class="mt" onclick="transfer()">
-  转账
-</button>
-
-
-<br />
-<hr />
-<br />
-
-<h2>nft</h2>
-<label for="nftContractName">
-  合约名称
-  <input type="text" name="nftContractName" id="nftContractName" value="erc20">举例：erc20
-</label>
-<label for="erc20To">
-  目标账户
-  <input type="text" name="nftTo" id="nftTo" >举例：075c22b39f9a7bc1af488b1086010ce9a3b8222a
-</label>
-<label for="tokenId">
-  藏品id
-  <input type="text" name="tokenId" id="tokenId">举例：111111111111111111111112
-</label>
-<button class="mt" onclick="invokeUserContract('nft')">
-  发行
-</button>
-
-<script>
-  async function createUserContract() {
-    let contractFile = document.getElementsByName('contractFile')[0].files[0];
-    const contractName = document.getElementById('contractName').value;
-    if (!contractFile || !contractName) {
-      return;
-    }
-    const body = {
-      contractName,
-      contractVersion: 'v1.0.0',
-      contractFile: await file2BinaryString(contractFile),
-      runtimeType: 'WASMER',
-      params: {}
-    };
-    window.chainMaker.createUserContract({
-      body,
-      ticket: Date.now().toString()
-    })
-  }
+  <h2>erc20</h2>
+  <label for="erc20ContractName">
+    合约名称
+    <input type="text" name="erc20ContractName" id="erc20ContractName" value="erc20">举例：erc20
+  </label>
+  <label for="erc20To">
+    目标账户
+    <input type="text" name="erc20To" id="erc20To"
+      value="b55ba7b2922bf8e3f69197603fe011578f5c0789">举例：b55ba7b2922bf8e3f69197603fe011578f5c0789
+  </label>
+  <label for="erc20ToSum">
+    转账数量
+    <input type="number" name="erc20ToSum" id="erc20ToSum" value="100">举例：100
+  </label>
+  <button class="mt" onclick="transfer()">
+    转账
+  </button>
 
 
-  function transfer() {
-    const erc20ContractName = document.getElementById('erc20ContractName').value;
-    const erc20To = document.getElementById('erc20To').value;
-    const erc20ToSum = document.getElementById('erc20ToSum').value;
-    window.chainMaker.invokeUserContract({
-      body: {
-        contractName:erc20ContractName,
-        params: {
-          amount: erc20ToSum,
-          to: erc20To,
-          time: Date.now() / 1000 | 0,
-        },
-        method: 'transfer'
-      },
-      ticket: Date.now().toString()
-    })
-  }
+  <br />
+  <hr />
+  <br />
 
-  function invokeUserContract(type) {
-    const contractName = document.getElementById('contractName').value;
-    if (!contractName) {
-      return;
-    }
-    window.chainMaker.invokeUserContract({
-      body: {
+  <h2>nft</h2>
+  <label for="nftContractName">
+    合约名称
+    <input type="text" name="nftContractName" id="nftContractName" value="erc20">举例：erc20
+  </label>
+  <label for="erc20To">
+    目标账户
+    <input type="text" name="nftTo" id="nftTo">举例：075c22b39f9a7bc1af488b1086010ce9a3b8222a
+  </label>
+  <label for="tokenId">
+    藏品id
+    <input type="text" name="tokenId" id="tokenId">举例：111111111111111111111112
+  </label>
+  <button class="mt" onclick="invokeUserContract('nft')">
+    发行
+  </button><br />
+  <hr />
+  <br />
+
+  <h2>account</h2>
+  <div>web 获取授权的用户列表 :<div id="get-connect-accounts"></div>
+  </div>
+  <button class="mt" onclick="connectAccount()">
+    打开授权
+  </button>
+  <div>
+    授权结果: <div id="connect-accounts"></div>
+  </div>
+
+  <script>
+    async function createUserContract() {
+      let contractFile = document.getElementsByName('contractFile')[0].files[0];
+      const contractName = document.getElementById('contractName').value;
+      if (!contractFile || !contractName) {
+        return;
+      }
+      const body = {
         contractName,
-        params: {
-          file_hash: '1234567890',
-          file_name: 'test.txt',
-          time: Date.now() / 1000 | 0,
-        },
-        method: 'save'
-      },
-      ticket: Date.now().toString()
-    })
-  }
-
-  function file2BinaryString(file) {
-    return new Promise(function (resolve) {
-      const reader = new FileReader();
-      const readFile = function () {
-        resolve(reader.result);
+        contractVersion: 'v1.0.0',
+        contractFile: await file2BinaryString(contractFile),
+        runtimeType: 'WASMER',
+        params: {}
       };
-
-      reader.addEventListener('load', readFile);
-      reader.readAsBinaryString(file);
-    });
-  }
-
-  /**
-   * 接收来自插件发送的反馈消息
-   */
-  window.addEventListener("message", function (event) {
-    if (event.source !== window || !event.data.data || !event.data.data.status) {
-      return;
+      window.chainMaker.createUserContract({
+        body,
+        ticket: Date.now().toString()
+      })
     }
-    console.log(event.data)
-  }, false);
-</script>
+
+
+    function transfer() {
+      const erc20ContractName = document.getElementById('erc20ContractName').value;
+      const erc20To = document.getElementById('erc20To').value;
+      const erc20ToSum = document.getElementById('erc20ToSum').value;
+      window.chainMaker.invokeUserContract({
+        body: {
+          contractName: erc20ContractName,
+          params: {
+            amount: erc20ToSum,
+            to: erc20To,
+            time: Date.now() / 1000 | 0,
+          },
+          method: 'transfer'
+        },
+        ticket: Date.now().toString()
+      })
+    }
+
+    function invokeUserContract(type) {
+      const contractName = document.getElementById('contractName').value;
+      if (!contractName) {
+        return;
+      }
+      window.chainMaker.invokeUserContract({
+        body: {
+          contractName,
+          params: {
+            file_hash: '1234567890',
+            file_name: 'test.txt',
+            time: Date.now() / 1000 | 0,
+          },
+          method: 'save'
+        },
+        ticket: Date.now().toString()
+      })
+    }
+
+    function file2BinaryString(file) {
+      return new Promise(function (resolve) {
+        const reader = new FileReader();
+        const readFile = function () {
+          resolve(reader.result);
+        };
+
+        reader.addEventListener('load', readFile);
+        reader.readAsBinaryString(file);
+      });
+    }
+
+
+    function connectAccount() {
+      window.chainMaker.sendRequest('openConnect', {}, res => {
+        document.getElementById("connect-accounts").innerHTML = JSON.stringify(res.info);
+      })
+    }
+
+    document.addEventListener("chain_maker_plugin_load", function () {
+      window.chainMaker.sendRequest('getConnectAccounts', {}, res => {
+        document.getElementById("get-connect-accounts").innerHTML = JSON.stringify(res.info);
+      })
+    })
+
+
+    /**
+     * 接收来自插件发送的反馈消息
+     */
+    window.chainMaker = {
+      onLoad: function (event) {
+        if (event.source !== window || !event.data.data || !event.data.data.status) {
+          return;
+        }
+        console.log(event.data)
+      }
+    };
+  </script>
 </body>
+
 </html>

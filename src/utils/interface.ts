@@ -109,6 +109,11 @@ export type Account = {
    * 用户颜色，用于头像颜色和其他方面计算颜色使用
    */
   color?: string;
+
+  /**
+   * 授权过的的hosts
+   */
+  authHosts?: string[];
 }
 
 
