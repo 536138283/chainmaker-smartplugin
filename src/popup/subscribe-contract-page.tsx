@@ -32,30 +32,31 @@ function SubScribeContractPage() {
     getValues,
     formState: { isValid },
   } = useForm({
-    mode: 'onBlur',
+    mode: 'onChange',
     defaultValues: {
       "FTMinPrecision": 4,
     } as any
   });
 
-  const { selectedChain, currentAccount } = useChainStore();
-  
-  const accountId = currentAccount?.address;
+  const { selectedChain} = useChainStore();
   const [loading, setLoading] = useState(false);
   const [contractType, setContractType] = useState(ContractTypeFT)
   const [FTPerName, setFTPerName] = useState("")
-
+  const navigate = useNavigate();
   const onSubmit = useCallback(async () => {
     // setLoading(true);
     const values:SubscribeContractItem = getValues() 
     contractStoreUtils.setSubscribe(
-      accountId, {contractType, FTPerName, contractIcon: createIconToken(), ...values}
+      selectedChain.chainId, {contractType, FTPerName, contractIcon: createIconToken(), ...values}
     ).then(() =>{
       message.success({content:"订阅成功"})
+      setTimeout(()=>{
+        navigate("/")
+      },1000)
     }).catch((err) => {
       message.error({content:"订阅失败:"+err})
     })
-  }, [accountId, FTPerName, contractType]);
+  }, [selectedChain.chainId, FTPerName, contractType]);
 
   const currentValues = getValues()
   console.log("change",currentValues)

@@ -36,10 +36,12 @@ const Row = (logs, contract) => memo(({ index, style }: { index: number; style: 
   const {contractName} = contractInfo
   const { selectedChain, currentAccount } = useChainStore();
   const accountId = currentAccount?.address;
+  const chainId= selectedChain?.chainId
   
   useEffect(()=>{
     if(!accountId) return;
     contractStoreUtils.getContractTxs({
+        chainId,
         contractName,
         accountId,
     }).then((res) =>{

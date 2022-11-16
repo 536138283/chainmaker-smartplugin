@@ -39,13 +39,13 @@ const Row = (list, contract) => memo(({ index, style }: { index: number; style: 
  
   export function FtContractPage() {
   const location = useLocation();
-  const contractInfo = location.state as SubscribeContractItem 
+  const contractInfo = location.state as SubscribeContractItem & {balance:string}
   const [txList, setTxsList] = useState([]);
-  const [sum, setSum] = useState(null);
-  const {contractName, FTPerName, FTMinPrecision, contractIcon } = contractInfo
+  const {contractName, FTPerName, FTMinPrecision, contractIcon, balance } = contractInfo
+  const [sum, setSum] = useState(balance);
   const { selectedChain, currentAccount } = useChainStore();
   const accountId = currentAccount?.address;
-
+  const chainId = selectedChain?.chainId
  
 
   useEffect(()=>{
@@ -61,17 +61,18 @@ const Row = (list, contract) => memo(({ index, style }: { index: number; style: 
     }
     const ticket= String(Date.now())
     balanceOf(
-      selectedChain.chainId,
-      currentAccount, 
-      queryContract, 
-      ticket
-      ).then((res)=>{
-        setSum(Number(res).toFixed(FTMinPrecision))
+      {contractName, account:currentAccount, chainId}
+      ).then((res:string)=>{
+        if(balance!==res){
+          setSum(res)
+          contractStoreUtils.setContractBalance({accountId, contractName,chainId,balance:res})
+        }
       })
     // 查询转账交易
     contractStoreUtils.getContractTxs({
-        contractName,
-        accountId,
+      chainId,
+      contractName,
+      accountId,
     }).then((res) =>{
       console.log(res)
         setTxsList(res)
@@ -83,7 +84,7 @@ const Row = (list, contract) => memo(({ index, style }: { index: number; style: 
         <div className="contract-header-logo">
           <ContractLogo logoToken={contractIcon} size={40} />
         </div>
-        <div  className="contract-header-title">{sum} {FTPerName}</div>
+        <div  className="contract-header-title">{Number(sum).toFixed(FTMinPrecision)} {FTPerName}</div>
     </div>
     <div className="txs-h2 tea-mt-4n">交易记录</div>
     <div className="txs-list">

@@ -265,7 +265,7 @@ export async function queryNFTList({chainId, account, contractName}){
       const tokens = JSON.parse(accountTokensResult).Tokens
        const NFTList = []
       // 获取tokens metaData
-      const historyNFTList = await contractStoreUtils.getContractNFT({accountId, contractName})
+      const historyNFTList = await contractStoreUtils.getContractNFT({chainId, accountId, contractName})
       historyNFTList.forEach((ele)=>{
         const index =  tokens.indexOf(ele.tokenId) 
         if(index !==-1){
@@ -288,7 +288,7 @@ export async function queryNFTList({chainId, account, contractName}){
           }
         })
       } 
-      contractStoreUtils.setContractNFT({accountId, contractName, NFTList})
+      contractStoreUtils.setContractNFT({chainId, accountId, contractName, NFTList})
       console.log(NFTList)
       return NFTList
     } catch (e) {
@@ -332,19 +332,21 @@ export async function getNFTMetadata({tokenId, contractName, account, chainId}){
 
 
 
-export async function balanceOf(chainId: Chain['chainId'],
-  account: Account,
-  userContract: InvokeUserContract,
-  ticket?: ChainMakerTicket
-) {
+export async function balanceOf({contractName, account, chainId }) {
+   // 查询余额
+   const ticket= String(Date.now())
+   const queryContract = {
+    "contractName":contractName,
+    "params":{
+      "account": account.address, //selectedAccountId
+      "time": Math.round(Date.now()/ 1000)
+    },
+    "method":"balanceOf",
+    withSyncResult: true,
+  }
   let { chain, chainClient } = await initChainSdkFromStorage(chainId, account);
   try {
-    const result = await chainClient.callUserContract.invokeUserContract({
-      contractName: userContract.contractName,
-      params: userContract.params,
-      method: userContract.method,
-      withSyncResult: true,
-    }) as { contractResult: TransactionInfo.AsObject };
+    const result = await chainClient.callUserContract.invokeUserContract(queryContract) as { contractResult: TransactionInfo.AsObject };
     const txResults = result.contractResult.transaction.result.contractResult
     const balanceOfResult = typeof txResults.result === "string" ? atob(txResults.result) : txResults.result;
     if (txResults.code === 0) {
@@ -402,10 +404,8 @@ export async function invokeContract(chainId: Chain['chainId'],
     }
     const {contractName,params, method } = userContract;
     const accountId = account.address
-    let subList = await contractStoreUtils.getSubscribe({accountId})
-    if(subList.length===0){
-      subList = await contractStoreUtils.getSubscribe({contractName})
-    }
+    let subList = await contractStoreUtils.getSubscribe(chainId)
+   
     const { contractType } = subList[0] || {}
     let txInfo = {
       txId: result.contractResult.transaction.payload.txId,
@@ -424,12 +424,6 @@ export async function invokeContract(chainId: Chain['chainId'],
             to: String(params.to),
             amount: String(params.amount),
           })
-          // 更新被转账者订阅
-          await contractStoreUtils.addContractTx({contractName, accountId:String(params.to), txList:[Object.assign({}, txInfo, {txType: "+"})]})
-          if(method === "transferFrom") {
-            // 授权转账，更新授权者订阅
-            await contractStoreUtils.addContractTx({contractName, accountId:String(params.owner), txList:[txInfo]})
-          }
         }else{
           txInfo = null
         }
@@ -443,12 +437,15 @@ export async function invokeContract(chainId: Chain['chainId'],
       //   })
       //   break;
       case "OTHER":
+        Object.assign(txInfo,{
+          operator:accountId,
+        })
         break;
       default:
         txInfo = null
     }
     if (txInfo) {
-      await contractStoreUtils.addContractTx({ contractName, accountId, txList: [txInfo] })
+      await contractStoreUtils.addContractTxs({ chainId, contractName, txList: [txInfo] })
     }
    
     return contractResult

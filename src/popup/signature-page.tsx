@@ -31,7 +31,7 @@ function SignaturePage() {
   } = useForm({
     mode: 'onBlur',
   });
-  const [contractList, setContractList] = useState([])
+
   const selectedAccountId: string = useWatch({ name: 'accountId', control });
   const selectedChain = useChainStore(state => state.selectedChain);
   const accounts = useAccounts(selectedChain?.chainId);
@@ -44,16 +44,6 @@ function SignaturePage() {
   }, [accounts]);
 
   const signatureConfirmRef = useRef();
-  useMemo(async ()=>{
-    const contractList = [
-      {contractName:"contractTest", contractType:"FT", FTMinPrecision:4, FTPerName:"bt"},
-      // {contractName:"contractTestOther", contractType:"OTHER"},
-      // {contractName:"contractTestFT", contractType:"FT", FTMinPrecision:4, FTPerName:"bt"},
-      // {contractName:"contractTestNFT", contractType:"NFT"}
-      
-    ] //await contractStoreUtils.getSubscribe(selectedAccountId)
-    setContractList(contractList)
-  },[selectedAccountId])
   const onSubmit = useCallback(async () => {
     const doConfirm = async () => {
       try {
