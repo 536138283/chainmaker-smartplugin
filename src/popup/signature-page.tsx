@@ -11,7 +11,7 @@ import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useAccounts } from '../utils/hooks';
 import { ProductGuideLink, SignatureConfirmModal } from '../utils/common';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { CreateUserContractRequest, InvokeUserContractRequest } from '../event-page';
+import { SendRequestParam } from '../event-page';
 import { createContract, invokeContract, preCheckForSignature } from '../utils/utils';
 import { useChainStore } from './popup';
 import GlossaryGuide from '../utils/glossary-guide';
@@ -22,7 +22,7 @@ import { ContractLogo } from '../components/contract-logo';
 
 function SignaturePage() {
   const location = useLocation();
-  const [contractRequest, setContractRequest] = useState<(CreateUserContractRequest | InvokeUserContractRequest)>();
+  const [contractRequest, setContractRequest] = useState<SendRequestParam>();
   const navigate = useNavigate();
   const {
     control,
@@ -33,15 +33,17 @@ function SignaturePage() {
   });
   const [contractList, setContractList] = useState([])
   const selectedAccountId: string = useWatch({ name: 'accountId', control });
-  const selectedChain = useChainStore(state => state.selectedChain);
-  const accounts = useAccounts(selectedChain?.chainId);
+  const selectedChainId: string = useWatch({ name: 'chainId', control });
+  const {selectedChain, setSelectedChain} = useChainStore();
+  // const [accounts, setAccounts] = useState([]);
+  // const accounts = useAccounts(selectedChain?.chainId);
   const [loading, setLoading] = useState(false);
-  const accountOptions = useMemo(() => {
-    return accounts.map((item, index) => ({
-      value: String(index),
-      text: item.name,
-    }));
-  }, [accounts]);
+  // const accountOptions = useMemo(() => {
+  //   return accounts.map((item, index) => ({
+  //     value: String(index),
+  //     text: item.name,
+  //   }));
+  // }, [selectedAccountId]);
 
   const signatureConfirmRef = useRef();
   useMemo(async ()=>{
@@ -89,15 +91,63 @@ function SignaturePage() {
 
   }, [contractRequest, selectedChain, accounts, selectedAccountId]);
 
-  useEffect(() => {
-    setValue('accountId', accounts.length ? String(0) : null, { shouldValidate: true });
-  }, [accounts]);
-
-  useEffect(() => {
-    if (location.state) {
-      setContractRequest(location.state as any);
+  const updateAccountByAddress = useCallback((address)=>{
+    console.log(address,accounts);
+    const account = accounts.find(ac=>ac.address ===  address);
+    if(account){
+      const index = accounts.indexOf(account);
+      console.log(address,accounts,index);
+      setValue('accountId', String(index), { shouldValidate: true });
     }
-  }, [location.state]);
+  },[accounts]);
+  const updateAccountSelectByState = useCallback(() => { 
+    const state = location.state as SendRequestParam;
+    if (state) {
+      console.log(state);
+      if(state?.chainId){
+        chainStorageUtils.getChain(state?.chainId).then(chain=>{
+          if(chain){
+            setSelectedChain(chain);
+            chainStorageUtils.setSelectedChain(chain).then(()=>{
+              if(state?.accountAddress){
+                updateAccountByAddress(state?.accountAddress);
+              }
+            });
+          }
+        });
+      }else{
+        if(state?.accountAddress){
+          updateAccountByAddress(state?.accountAddress);
+        }
+      }
+    }
+  }, [updateAccountByAddress]);
+
+  // useEffect(() => {
+  //   setValue('accountId', accounts.length ? String(0) : null, { shouldValidate: true });
+  // }, [accounts]);
+
+  useEffect(()=>{
+    const state = location.state as SendRequestParam;
+    setContractRequest(state);
+    if(state?.chainId){
+      chainStorageUtils.getChain(state?.chainId).then(chain=>{
+        if(chain){
+          setSelectedChain(chain);
+          chainStorageUtils.setSelectedChain(chain).then(()=>{
+            if(state?.accountAddress){
+              updateAccountByAddress(state?.accountAddress);
+            }
+          });
+        }
+      });
+    }else{
+      if(state?.accountAddress){
+        updateAccountByAddress(state?.accountAddress);
+      }
+    }
+  },[])
+
 
   return <div className={'login signature'}>
     <img className={'login-img'} src={'./img/logo.png'} alt={''}/>
@@ -111,6 +161,25 @@ function SignaturePage() {
           value={JSON.stringify(contractRequest?.body)}
         />
       </Form.Item>
+      <Controller
+        control={control}
+        rules={{
+          required: '请输入',
+        }}
+        name="chainId"
+        render={({ field }) => (
+          <Form.Item
+            label={<GlossaryGuide title={'选择区块链网络'}/>}>
+            <Select
+              size={'full'}
+              appearance="button"
+              options={chainOptions}
+              placeholder="区块链网络名称"
+              {...field}
+            />
+          </Form.Item>
+        )}
+      />
       <Controller
         control={control}
         rules={{
@@ -138,6 +207,7 @@ function SignaturePage() {
       <ProductGuideLink/>
     </footer>
     <SignatureConfirmModal ref={signatureConfirmRef}/>
+    {/* <div onClick={updateAccountSelectByState}>test</div> */}
    
   </div>;
 }

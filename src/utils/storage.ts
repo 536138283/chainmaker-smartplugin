@@ -55,7 +55,7 @@ export const getColor = async ()=>{
     newColor = Color.rgb(colorNumber1,colorNumber2,colorNumber3).hex();
   }else{
     const arr = Color(color).rgb().array()
-    newColor = Color.rgb((arr[0]+115)%255,(arr[1]+121)%255,(arr[2]+127)%255).hex();
+    newColor = Color.rgb((arr[0]+135)%255,(arr[1]+141)%255,(arr[2]+147)%255).hex();
   }
   settingStoreUtils.setColor(newColor);
   return newColor;
@@ -310,11 +310,11 @@ export default class chainStorageUtils {
     }
     const chainId = chain.chainId;
     const accounts = (await chainStorageUtils.getData(`chain_account_${chainId}`) as Account[]) ?? [];
-    const account = accounts.filter(ac=>ac.isLog);
-    if(account.length===1){
-      return account[0];
+    const account = accounts.find(ac=>ac.isCurrent);
+    if(account){
+      return account;
     }else if(accounts[0]){
-      accounts[0].isLog = true;
+      accounts[0].isCurrent = true;
       await chainStorageUtils.setData(`chain_account_${chainId}`, accounts, false);
       return account[0];
     }else{
@@ -332,14 +332,14 @@ export default class chainStorageUtils {
     const accounts = (await chainStorageUtils.getData(`chain_account_${chainId}`) as Account[]) ?? [];
     let resAccount;
     accounts.forEach(ac=>{
-      ac.isLog = ac.address===address;
+      ac.isCurrent = ac.address===address;
     })
-    const account = accounts.filter(ac=>ac.isLog)
-    if(account.length===1){
+    const account = accounts.find(ac=>ac.isCurrent)
+    if(account){
       // await chainStorageUtils.setData('log_account',account[0],false);
-      resAccount = account[0];
+      resAccount = account;
     }else{
-      accounts[0].isLog = true;
+      accounts[0].isCurrent = true;
       console.error('当前链不存在这个用户！');    
       resAccount = accounts[0];
     }

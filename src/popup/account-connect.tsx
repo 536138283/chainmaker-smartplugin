@@ -9,7 +9,7 @@ import { useChainStore } from "./popup";
 export default function AccountConnect() {
     const location = useLocation();
     const navigate = useNavigate();
-    const { currentTab } = useChainStore();
+    const { currentTab, selectedChain } = useChainStore();
     const [accounts, setAccounts] = useState<Account[]>([]);
     const [pageSate, setPageState] = useState<SendRequestParam>();
     useEffect(() => {
@@ -42,20 +42,22 @@ export default function AccountConnect() {
         const ac = accounts.filter((item) => {
             return item.authHosts?.indexOf(currentTab.host) > -1;
         })
-        if (ac.length > 0) {
-            sendMessageToContentScript({
-                operation: 'openConnect',
-                ticket: pageSate.ticket,
-                data: {
-                    status: 'done',
-                    timestamp: getNowSeconds(),
-                    info: ac.map(account=>{
-                        const {color,address,isLog} = account;
-                        return {color,address,isLog};
+        const {chainName,chainId} = selectedChain;
+        sendMessageToContentScript({
+            operation: 'openConnect',
+            ticket: pageSate.ticket,
+            data: {
+                status: 'done',
+                timestamp: getNowSeconds(),
+                info: {
+                    accounts:ac.map(account=>{
+                        const {color,address,isCurrent} = account;
+                        return {color,address,isCurrent};
                     }),
-                },
-            });
-        }
+                    chain: {chainName,chainId}
+                }
+            },
+        });
         navigate("/");
     }, [accounts, pageSate]);
     // console.log(currentTab);

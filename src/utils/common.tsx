@@ -111,7 +111,7 @@ export function ChainPage({ ...props }: Page) {
     const chain = chains.find(item => item.chainId === chainId);
     chainStorageUtils.setSelectedChain(chain);
     setSelectedChain(chain);
-    goSignature();
+    // goSignature();
   }, [chains]);
 
   if (!props.isLoggedIn) {

@@ -38,6 +38,14 @@
     合约名称
     <input type="text" name="contractName" id="contractName">举例：chainmakerchrome16
   </label>
+  <label for="chainId">
+    链ID
+    <input type="text" name="chainId" id="chainId">举例：chainmaker_testnet_chain
+  </label>
+  <label for="accountAddress">
+    用户地址
+    <input type="text" name="accountAddress" id="accountAddress">举例：e70e4c72e12d3ef07768a281fec694c151812d57
+  </label>
   <label for="contractFile">
     合约文件
     <input type="file" name="contractFile" id="contractFile">
@@ -108,6 +116,8 @@
   <script>
     async function createUserContract() {
       let contractFile = document.getElementsByName('contractFile')[0].files[0];
+      const chainId = document.getElementById('chainId').value;
+      const accountAddress = document.getElementById('accountAddress').value;
       const contractName = document.getElementById('contractName').value;
       if (!contractFile || !contractName) {
         return;
@@ -121,6 +131,8 @@
       };
       window.chainMaker.createUserContract({
         body,
+        accountAddress,
+        contractName,
         ticket: Date.now().toString()
       })
     }
@@ -146,10 +158,14 @@
 
     function invokeUserContract(type) {
       const contractName = document.getElementById('contractName').value;
+      const chainId = document.getElementById('chainId').value;
+      const accountAddress = document.getElementById('accountAddress').value;
       if (!contractName) {
         return;
       }
       window.chainMaker.invokeUserContract({
+        chainId,
+        accountAddress,
         body: {
           contractName,
           params: {
@@ -177,16 +193,12 @@
 
 
     function connectAccount() {
-      window.chainMaker.sendRequest('openConnect', {}, res => {
+      window.chainMaker.sendRequest('openConnect', {
+        chainId: 'chainmaker_testnet_chain'
+      }, res => {
         document.getElementById("connect-accounts").innerHTML = JSON.stringify(res.info);
       })
     }
-
-    document.addEventListener("chain_maker_plugin_load", function () {
-      window.chainMaker.sendRequest('getConnectAccounts', {}, res => {
-        document.getElementById("get-connect-accounts").innerHTML = JSON.stringify(res.info);
-      })
-    })
 
 
     /**
@@ -194,10 +206,9 @@
      */
     window.chainMaker = {
       onLoad: function (event) {
-        if (event.source !== window || !event.data.data || !event.data.data.status) {
-          return;
-        }
-        console.log(event.data)
+        window.chainMaker.sendRequest('getConnectAccounts', {}, res => {
+          document.getElementById("get-connect-accounts").innerHTML = JSON.stringify(res.info);
+        })
       }
     };
   </script>
