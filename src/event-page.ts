@@ -20,6 +20,14 @@ export type ChainMakerRequest<T, Y> = {
    * 记录事件ID，比operation更为精细，一个event可以接收多次response返回
    */
   ticket?: ChainMakerTicket;
+  /**
+   * 链id
+   */
+  chainId?: string;
+  /**
+   * 用户地址
+   */
+  accountAddress?: string;
   body?: T;
 }
 
@@ -48,9 +56,17 @@ export interface ExtensionResponse {
    * 记录来自哪个操作的响应
    */
 
-  operation?: 'createUserContract' | 'invokeUserContract' | 'openConnect';
+  operation?: string;
 
   ticket?: ChainMakerTicket;
+  /**
+   * 链id
+   */
+  chainId?: string;
+  /**
+   * 用户地址
+   */
+  accountAddreess?: string;
 
   data?: {
     /**
@@ -159,6 +175,7 @@ chrome.runtime.onMessage.addListener(async (request: ChainMakerRequest<any, any>
         });
         break;
       case 'openConnect':
+      case 'openAccountSignature':
         await chainStorageUtils.setTempOperation(request);
         openPopup(async function (v) {
           sendMessageToContentScript({
@@ -182,18 +199,24 @@ chrome.runtime.onMessage.addListener(async (request: ChainMakerRequest<any, any>
           { active: true },
           async tabs => {
             const host = tabs[0].url?.match(/^https?:\/\/[^\/]+/)[0];
-            const accounts = await chainStorageUtils.getCurrentChainAccounts();
-            const authAc = accounts.filter(item => {
-              return item.authHosts.indexOf(host) > -1;
+            const currentChainAccounts = await chainStorageUtils.getCurrentChainAccounts();
+            const selectedChain = await chainStorageUtils.getSelectedChain();
+            const accounts = currentChainAccounts.filter(item => {
+              return item.authHosts?.indexOf(host) > -1;
             }).map(ac => {
-              const { color, address, isLog } = ac;
-              return { color, address, isLog };
+              const { color, address, isCurrent } = ac;
+              return { color, address, isCurrent };
             })
-            sendResponse({
+
+            const {chainName,chainId} = selectedChain;
+            sendMessageToContentScript({
               data: {
                 status: 'done',
                 timestamp: getNowSeconds(),
-                info: authAc
+                info: {
+                  accounts:accounts,
+                  chain:{chainName,chainId},
+                }
               },
               operation: request.operation,
               ticket: request.ticket,

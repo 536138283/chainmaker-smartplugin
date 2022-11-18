@@ -9,7 +9,7 @@ import React, { useEffect, useState } from 'react';
 import './popup.less';
 import './account.less';
 import ChainsPage from './chains-page';
-import { MemoryRouter as Router, NavigateFunction, Route, Routes, useNavigate } from 'react-router-dom';
+import { MemoryRouter as Router, NavigateFunction, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import LoginPage from './login-page';
 import ChainNewPage from './chain-new-page';
 import ChainDetailPage from './chain-detail-page';
@@ -29,6 +29,7 @@ import SubscribeContractPage from './subscribe-contract-page';
 import { ContractDetailPage } from './subscribe-detail/contract-detail';
 import { TransactionDetailPage } from './subscribe-detail/transaction-detail';
 import AccountConnect from './account-connect';
+import AccountSignature from './account-signature';
 import AccountConnectSetting from './account-connect-setting';
 import '../iconsvg/index';
 import { SendRequestParam } from '../event-page';
@@ -55,9 +56,9 @@ const initState: {
   currentTab: null,
 };
 
-export const navByMessage = (nav:NavigateFunction,temp:SendRequestParam) => {
+export const navByMessage = (nav: NavigateFunction, temp: SendRequestParam) => {
   console.log(temp);
-  switch (temp.operation){
+  switch (temp.operation) {
     case 'createUserContract':
     case 'invokeUserContract':
       nav('/signature', {
@@ -65,7 +66,12 @@ export const navByMessage = (nav:NavigateFunction,temp:SendRequestParam) => {
       });
       break;
     case 'openConnect':
-      nav('/accounts/connenct',{
+      nav('/accounts/connenct', {
+        state: temp,
+      });
+      break;
+    case 'openAccountSignature':
+      nav('/accounts/signature', {
         state: temp,
       });
       break;
@@ -74,7 +80,7 @@ export const navByMessage = (nav:NavigateFunction,temp:SendRequestParam) => {
   }
 }
 
-type Tab = chrome.tabs.Tab & {host?:string};
+type Tab = chrome.tabs.Tab & { host?: string };
 
 /**
  * 全局状态上下文
@@ -87,34 +93,34 @@ export const useChainStore = create<{
   currentTab: Tab;
   setChains: (chains: Chain[]) => void;
   setSelectedChain: (chains: Chain) => void;
-  setCurrentAccount:(account:Account)=>void;
+  setCurrentAccount: (account: Account) => void;
   reset: () => void;
   setInitialized: (b: Boolean) => void;
-  setCurrentTab: (tab:Tab) => void;
+  setCurrentTab: (tab: Tab) => void;
 }>((set: any) => ({
-    ...initState,
-    setChains: (chains) => set(state => ({
-      ...state,
-      chains,
-    })),
-    setSelectedChain: (chain) => set(state => ({
-      ...state,
-      selectedChain: chain,
-    })),
-    setCurrentAccount:(account) => set(state=>({
-      ...state,
-      currentAccount:account,
-    })),
-    reset: () => set(() => initState),
-    setInitialized: (b: boolean) => set(state => ({
-      ...state,
-      initialized: b,
-    })),
-    setCurrentTab:(tab: Tab)=> set(state=>({
-      ...state,
-      currentTab: tab,
-    }))
-  }),
+  ...initState,
+  setChains: (chains) => set(state => ({
+    ...state,
+    chains,
+  })),
+  setSelectedChain: (chain) => set(state => ({
+    ...state,
+    selectedChain: chain,
+  })),
+  setCurrentAccount: (account) => set(state => ({
+    ...state,
+    currentAccount: account,
+  })),
+  reset: () => set(() => initState),
+  setInitialized: (b: boolean) => set(state => ({
+    ...state,
+    initialized: b,
+  })),
+  setCurrentTab: (tab: Tab) => set(state => ({
+    ...state,
+    currentTab: tab,
+  }))
+}),
 );
 /**
  * @description 全局上下文
@@ -125,17 +131,24 @@ export const AppContext = React.createContext<{
 
 export default function Popup() {
   return <Router>
-    <CustomRoutes/>
+    <CustomRoutes />
   </Router>;
 }
 
 function CustomRoutes() {
   const navigate = useNavigate();
+  const {pathname} = useLocation();
 
-  const {setSelectedChain,setChains,setCurrentTab,currentTab} = useChainStore();
+  const { setSelectedChain, setChains, setCurrentTab, setCurrentAccount ,selectedChain} = useChainStore();
+  const [hasInit, setHasInit] = useState<boolean>(false);
+  const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
   useEffect(()=>{
+    const hideChainSelectPage = ['/login','/login-lock','/signature','/accounts/signature'];
+    setIsLoggedIn(hideChainSelectPage.indexOf(pathname)===-1);
+  },[pathname]);
+  useEffect(() => {
     chrome.tabs.query(
-      {active: true},
+      { active: true },
       tabs => {
         console.log(tabs[0]);
         const tab = tabs[0];
@@ -145,75 +158,84 @@ function CustomRoutes() {
         });
       }
     );
-  },[])
-
-  const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
-  useEffect(() => {
     const checkFn = async () => {
       const [loginRes, loginLifeRes, tempOperationRes] = await Promise.all([
         chainStorageUtils.getLogin(),
         chainStorageUtils.getLoginLife(),
         chainStorageUtils.getTempOperation(),
       ]);
+      setHasInit(true);
       if (!loginRes) {
         return navigate('/login');
       } else {
         if (!loginLifeRes) {
-          chainStorageUtils.setLoginLock();
+          await chainStorageUtils.setLoginLock();
           return navigate('/login-lock', {
             state: tempOperationRes,
           });
         }
-        setIsLoggedIn(true);
-        if(tempOperationRes){
+        if (tempOperationRes) {
           navByMessage(navigate, tempOperationRes)
-        }else{
+        } else {
           return navigate('/');
         }
       }
+      setIsLoggedIn(true);
     };
-    Promise.all([chainStorageUtils.getChains(), chainStorageUtils.getSelectedChain()]).then(([chains, selectedChain]) => {
+    Promise.all([chainStorageUtils.getChains(), chainStorageUtils.getSelectedChain(),chainStorageUtils.getCurrentAccount()]).then(([chains, selectedChain,currentAccount]) => {
       setSelectedChain(selectedChain as Chain);
       setChains(chains as Chain[]);
+      setCurrentAccount(currentAccount);
     }).then(checkFn);
 
   }, []);
+
+
+
+  useEffect(() => {
+    chainStorageUtils.getCurrentAccount().then(account => {
+      setCurrentAccount(account);
+    });
+  }, [selectedChain])
 
   return <div className={'content'}>
     <AppContext.Provider value={{
       isLoggedIn,
     }}>
-      <ChainPage isLoggedIn={isLoggedIn}>
+      {hasInit&&<ChainPage isLoggedIn={isLoggedIn}>
         <Routes>
-          <Route path={'/'} element={<HomePage/>}/>
-          <Route index element={<HomePage/>}/>
-          <Route path={'login'} element={<LoginPage onLogged={() => setIsLoggedIn(true)}/>}/>
-          <Route path={'login-lock'} element={<LoginLockPage onClocked={() => setIsLoggedIn(true)} onReset={() => setIsLoggedIn(false)}/>}/>
+          <Route path={'/'} element={<HomePage />} />
+          <Route index element={<HomePage />} />
+          {/* <Route path={'login'} element={<LoginPage onLogged={() => setIsLoggedIn(true)} />} />
+          <Route path={'login-lock'} element={<LoginLockPage onClocked={() => setIsLoggedIn(true)} onReset={() => setIsLoggedIn(false)} />} /> */}
+          <Route path={'login'} element={<LoginPage/>} />
+          <Route path={'login-lock'} element={<LoginLockPage/>} />
           {/* <Route index element={<SignaturePage/>}/> */}
-          <Route path={'signature'} element={<SignaturePage/>}/>
-          <Route path={'tx-logs'} element={<TxLogsPage/>}/>
+          <Route path={'signature'} element={<SignaturePage />} />
+          <Route path={'tx-logs'} element={<TxLogsPage />} />
           <Route path={'chains'}>
-            <Route index element={<ChainsPage/>}/>
-            <Route path={'new'} element={<ChainNewPage/>}/>
-            <Route path={':id'} element={<ChainDetailPage/>}/>
+            <Route index element={<ChainsPage />} />
+            <Route path={'new'} element={<ChainNewPage />} />
+            <Route path={':id'} element={<ChainDetailPage />} />
           </Route>
           <Route path={'accounts'}>
-            <Route index element={<AccountsPage/>}/>
-            <Route path={'new'} element={<AccountNewPage/>}/>
-            <Route path={'connenct'} element={<AccountConnect/>}/>
-            <Route path={'connenct-setting'} element={<AccountConnectSetting/>}/>
+            <Route index element={<AccountsPage />} />
+            <Route path={'new'} element={<AccountNewPage />} />
+            <Route path={'connenct'} element={<AccountConnect />} />
+            <Route path={'signature'} element={<AccountSignature />} />
+            <Route path={'connenct-setting'} element={<AccountConnectSetting />} />
           </Route>
-          <Route path={'setting'} element={<SettingPage onReset={() => setIsLoggedIn(false)}/>}/>
-          <Route path={'about-us'} element={<AboutPage/>}/>
-       
+          <Route path={'setting'} element={<SettingPage onReset={() => setIsLoggedIn(false)} />} />
+          <Route path={'about-us'} element={<AboutPage />} />
+
           <Route path={'subscribe-contract'}>
-            <Route path={'new'} element={<SubscribeContractPage/>}/>
-            <Route path={'contract-detail'} element={<ContractDetailPage/>}/>
-            <Route path={'transaction-detail'} element={<TransactionDetailPage/>}/>
+            <Route path={'new'} element={<SubscribeContractPage />} />
+            <Route path={'contract-detail'} element={<ContractDetailPage />} />
+            <Route path={'transaction-detail'} element={<TransactionDetailPage />} />
           </Route>
-          
+
         </Routes>
-      </ChainPage>
+      </ChainPage>}
     </AppContext.Provider>
   </div>;
 }

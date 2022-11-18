@@ -18,10 +18,11 @@ import { SendRequestParam } from '../event-page';
 
 const { Password } = Input;
 
-function LoginLockPage(props: {
-  onClocked: () => void
-  onReset:()=> void
-}) {
+// function LoginLockPage(props: {
+//   onClocked: () => void
+//   onReset:()=> void
+// }) {
+function LoginLockPage(){
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -34,7 +35,7 @@ function LoginLockPage(props: {
     deleteConfirmRef.current.show({
       confirm: () => {
         chainStorageUtils.clearData().then(() => {
-          props.onReset();
+          // props.onReset();
           resetStore();
           navigate('/login');
         });
@@ -50,7 +51,7 @@ function LoginLockPage(props: {
       return;
     }
     chainStorageUtils.removeLoginLock();
-    props.onClocked();
+    // props.onClocked();
     if (tempOperationRes) {
       return navByMessage(navigate, tempOperationRes  as SendRequestParam);
     }

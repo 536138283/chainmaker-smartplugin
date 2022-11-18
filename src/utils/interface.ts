@@ -103,7 +103,7 @@ export type Account = {
   /**
    * 是否为登录账户
    */
-  isLog?: boolean;
+  isCurrent?: boolean;
 
   /**
    * 用户颜色，用于头像颜色和其他方面计算颜色使用

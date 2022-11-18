@@ -27,8 +27,7 @@ type Page = {
 export function ChainPage({ ...props }: Page) {
   const chains = useChainStore(state => state.chains);
 
-  const setSelectedChain = useChainStore(state => state.setSelectedChain);
-  const selectedChain = useChainStore(state => state.selectedChain);
+  const { setSelectedChain, selectedChain, setCurrentAccount } = useChainStore();
 
   const options = useMemo(() => {
     return chains.map(item => ({
@@ -108,9 +107,10 @@ export function ChainPage({ ...props }: Page) {
 
   const handleChainChange = useCallback((chainId: string) => {
     const chain = chains.find(item => item.chainId === chainId);
-    chainStorageUtils.setSelectedChain(chain);
-    setSelectedChain(chain);
-    goSignature();
+    chainStorageUtils.setSelectedChain(chain).then(() => {
+      setSelectedChain(chain);
+    });
+    // goSignature();
   }, [chains]);
 
   if (!props.isLoggedIn) {
@@ -301,8 +301,8 @@ export function DetailPage({ ...props }: {
   const navigate = useNavigate();
 
   const handleBack = useCallback(() => {
-    if(props.backUrl){
-      navigate(props.backUrl,{ state: props.backState});
+    if (props.backUrl) {
+      navigate(props.backUrl, { state: props.backState });
     }
   }, []);
 

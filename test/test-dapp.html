@@ -15,6 +15,7 @@
     href="https://git.chainmaker.org.cn/uploads/-/system/appearance/favicon/1/favicon.ico" id="favicon"
     data-original-href="https://git.chainmaker.org.cn/uploads/-/system/appearance/favicon/1/favicon.ico">
   <title>Test Dapp</title>
+  <script src="../node_modules/jsrsasign/lib/jsrsasign-all-min.js"></script>
   <style>
     label {
       margin-bottom: 20px;
@@ -38,6 +39,14 @@
     合约名称
     <input type="text" name="contractName" id="contractName">举例：chainmakerchrome16
   </label>
+  <label for="chainId">
+    链ID
+    <input type="text" value="chainmaker_testnet_chain" name="chainId" id="chainId">举例：chainmaker_testnet_chain
+  </label>
+  <label for="accountAddress">
+    用户地址
+    <input type="text" name="accountAddress" id="accountAddress">举例：e70e4c72e12d3ef07768a281fec694c151812d57
+  </label>
   <label for="contractFile">
     合约文件
     <input type="file" name="contractFile" id="contractFile">
@@ -47,33 +56,34 @@
   </button>
   <button class="mt" onclick="invokeUserContract()">
     发起上链
-</button>
+  </button>
 
-<br />
-<hr />
-<br />
+  <br />
+  <hr />
+  <br />
 
-<h2>erc20 transfer</h2>
-<label for="erc20ContractName">
-  合约名称
-  <input type="text" name="erc20ContractName" id="erc20ContractName" value="erc20">举例：erc20
-</label>
-<label for="erc20To">
-  目标账户
-  <input type="text" name="erc20To" id="erc20To" value="b55ba7b2922bf8e3f69197603fe011578f5c0789">举例：b55ba7b2922bf8e3f69197603fe011578f5c0789
-</label>
-<label for="erc20ToSum">
-  转账数量
-  <input type="number" name="erc20ToSum" id="erc20ToSum" value="100">举例：100
-</label>
-<button class="mt" onclick="transfer()">
-  转账
-</button>
+  <h2>erc20 transfer</h2>
+  <label for="erc20ContractName">
+    合约名称
+    <input type="text" name="erc20ContractName" id="erc20ContractName" value="erc20">举例：erc20
+  </label>
+  <label for="erc20To">
+    目标账户
+    <input type="text" name="erc20To" id="erc20To"
+      value="b55ba7b2922bf8e3f69197603fe011578f5c0789">举例：b55ba7b2922bf8e3f69197603fe011578f5c0789
+  </label>
+  <label for="erc20ToSum">
+    转账数量
+    <input type="number" name="erc20ToSum" id="erc20ToSum" value="100">举例：100
+  </label>
+  <button class="mt" onclick="transfer()">
+    转账
+  </button>
 
 
-<br />
-<hr />
-<br />
+  <br />
+  <hr />
+  <br />
 
   <h2>nft mint</h2>
   <label for="nftContractName">
@@ -82,7 +92,8 @@
   </label>
   <label for="nftTo">
     目标账户
-    <input type="text" name="nftTo" id="nftTo"value="075c22b39f9a7bc1af488b1086010ce9a3b8222a">举例：075c22b39f9a7bc1af488b1086010ce9a3b8222a
+    <input type="text" name="nftTo" id="nftTo"
+      value="075c22b39f9a7bc1af488b1086010ce9a3b8222a">举例：075c22b39f9a7bc1af488b1086010ce9a3b8222a
   </label>
 
   <label for="metadata">
@@ -107,32 +118,54 @@
   <h2>account</h2>
   <div>web 获取授权的用户列表 :<div id="get-connect-accounts"></div>
   </div>
+  <label for="account-chainId">
+    链ID
+    <input type="text" value="chainmaker_testnet_chain" name="account-chainId" id="account-chainId">举例：chainmaker_testnet_chain
+  </label>
+  <label for="account-address">
+    用户地址
+    <input type="text" name="account-address" id="account-address">举例：e70e4c72e12d3ef07768a281fec694c151812d57
+  </label>
+  <label for="account-public">
+    用户公钥
+    <input type="file" name="account-public" id="account-public">
+  </label>
   <button class="mt" onclick="connectAccount()">
     打开授权
   </button>
   <div>
     授权结果: <div id="connect-accounts"></div>
   </div>
+  <button class="mt" onclick="checkConnectAccount()">
+    打开验签
+  </button>
+  <div>
+    验签结果: <div id="check-connect-accounts"></div>
+  </div>
 
-<script>
-  async function createUserContract() {
-    let contractFile = document.getElementsByName('contractFile')[0].files[0];
-    const contractName = document.getElementById('contractName').value;
-    if (!contractFile || !contractName) {
-      return;
+  <script>
+    async function createUserContract() {
+      let contractFile = document.getElementsByName('contractFile')[0].files[0];
+      const chainId = document.getElementById('chainId').value;
+      const accountAddress = document.getElementById('accountAddress').value;
+      const contractName = document.getElementById('contractName').value;
+      if (!contractFile || !contractName) {
+        return;
+      }
+      const body = {
+        contractName,
+        contractVersion: 'v1.0.0',
+        contractFile: await file2BinaryString(contractFile),
+        runtimeType: 'WASMER',
+        params: {}
+      };
+      window.chainMaker.createUserContract({
+        body,
+        accountAddress,
+        contractName,
+        ticket: Date.now().toString()
+      })
     }
-    const body = {
-      contractName,
-      contractVersion: 'v1.0.0',
-      contractFile: await file2BinaryString(contractFile),
-      runtimeType: 'WASMER',
-      params: {}
-    };
-    window.chainMaker.createUserContract({
-      body,
-      ticket: Date.now().toString()
-    })
-  }
 
 
     function transfer() {
@@ -155,10 +188,14 @@
 
     function invokeUserContract(type) {
       const contractName = document.getElementById('contractName').value;
+      const chainId = document.getElementById('chainId').value;
+      const accountAddress = document.getElementById('accountAddress').value;
       if (!contractName) {
         return;
       }
       window.chainMaker.invokeUserContract({
+        chainId,
+        accountAddress,
         body: {
           contractName,
           params: {
@@ -186,29 +223,72 @@
 
 
     function connectAccount() {
-      window.chainMaker.sendRequest('openConnect', {}, res => {
+      const chainId = document.getElementById('account-chainId').value;
+      window.chainMaker.sendRequest('openConnect', {
+        chainId: chainId
+      }, res => {
         document.getElementById("connect-accounts").innerHTML = JSON.stringify(res.info);
       })
     }
 
-    document.addEventListener("chain_maker_plugin_load", function () {
-      window.chainMaker.sendRequest('getConnectAccounts', {}, res => {
-        document.getElementById("get-connect-accounts").innerHTML = JSON.stringify(res.info);
+    async function checkConnectAccount(){
+      const chainId = document.getElementById('account-chainId').value;
+      const accountAddress = document.getElementById('account-address').value;
+      const publicKey = await file2BinaryString(document.getElementsByName('account-public')[0].files[0]);
+      const signStr = randomString(64);
+      window.chainMaker.sendRequest('openAccountSignature', {
+        chainId,
+        accountAddress,
+        body:{
+          str: signStr
+        }
+      }, res => {
+        console.log(res);
+        let signatureVf = new KJUR.crypto.Signature({alg:"SHA1withRSA"});
+        signatureVf.init(publicKey);
+        signatureVf.updateString(signStr);
+        // console.log(res.info);
+        let pass = signatureVf.verify(b64tohex(res.info));
+        console.log(`发送的随机数：${signStr}
+        返回的随机数：${res.info}`)
+        document.getElementById("check-connect-accounts").innerHTML = `是否相同（通过）：${pass}`;
       })
-    })
-
+    }
 
     /**
      * 接收来自插件发送的反馈消息
      */
     window.chainMaker = {
       onLoad: function (event) {
-        if (event.source !== window || !event.data.data || !event.data.data.status) {
-          return;
-        }
-        console.log(event.data)
+        window.chainMaker.sendRequest('getConnectAccounts', {}, res => {
+          document.getElementById("get-connect-accounts").innerHTML = JSON.stringify(res.info);
+        })
       }
     };
+    /*
+    // 签名
+    var sig = new KJUR.crypto.Signature({"alg": "SHA1withRSA"});
+    sig.init(prvKeyPEM);
+    sig.updateString(src2);
+    var hSigVal = hex2b64(sig.sign());
+    console.log('sig',hSigVal);
+
+    // 验签
+    let signatureVf = new KJUR.crypto.Signature({alg:"SHA1withRSA"});
+    signatureVf.init(pubkey);
+    signatureVf.updateString(src2);
+    console.log(signatureVf);
+    let b = signatureVf.verify(b64tohex(hSigVal));
+    console.log(b);
+    */
+    function randomString(e) {    
+      e = e || 32;
+      var t = "ABCDEFGHJKMNPQRSTWXYZabcdefhijkmnprstwxyz2345678",
+      a = t.length,
+      n = "";
+      for (i = 0; i < e; i++) n += t.charAt(Math.floor(Math.random() * a));
+      return n
+  }
   </script>
 </body>
 

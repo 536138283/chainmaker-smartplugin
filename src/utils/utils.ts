@@ -14,7 +14,7 @@ import { ChainMakerTicket, ExtensionResponse } from '../event-page';
 import { message } from 'tea-component';
 import { TransactionInfo } from '../../web-sdk/grpc-web/common/transaction_pb';
 
-const { X509 } = require('jsrsasign');
+import  { X509,KJUR, hex2b64} from 'jsrsasign';
 
 interface ContractInfo {
   method?: string;
@@ -768,6 +768,15 @@ export const shortStr = (str: string, start = 10, end = 12) => {
   } else {
     return str;
   }
+}
+
+export const accountSign = async (account:Account, str:string)=>{
+  const userPrivateKeyFile = await chainStorageUtils.getUploadFile(account.userSignKeyFile);
+  const privateKey = await file2Txt(userPrivateKeyFile);
+  var sig = new KJUR.crypto.Signature({"alg": "SHA1withRSA"});
+  sig.init(privateKey);
+  sig.updateString(str);
+  return hex2b64(sig.sign());
 }
 
 const base64Chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'.split('');

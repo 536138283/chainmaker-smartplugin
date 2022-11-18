@@ -21,7 +21,7 @@ export const AccountListComponent = (props:{
          }} onClick={()=>props.accountClick?.(ac)} className="account-ls-info">
              <div className="account-ls-name">
                  {ac.name}
-                 {ac.isLog&&<span className="account-ls-log">当前</span>}
+                 {ac.isCurrent&&<span className="account-ls-log">当前</span>}
              </div>
              <p>
                  <span className="account-ls-addr">{shortStr(ac.address)}</span>
