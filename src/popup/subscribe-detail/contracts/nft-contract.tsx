@@ -47,12 +47,13 @@ const Row = ({item,contractInfo}) => {
   const {contractName } = contractInfo
   const { selectedChain, currentAccount } = useChainStore();
   const accountId = currentAccount?.address;
+  const chainId = selectedChain?.chainId
 
   useEffect(()=>{
       // 查询tokens
       if(!accountId) return
       // 添加缓存数据
-      contractStoreUtils.getContractNFT({accountId, contractName}).then(NFTList=>setNFTList(NFTList));
+      contractStoreUtils.getContractNFT({chainId, accountId, contractName}).then(NFTList=>setNFTList(NFTList));
       // 查询更新数据
       queryNFTList({
         chainId:selectedChain.chainId,

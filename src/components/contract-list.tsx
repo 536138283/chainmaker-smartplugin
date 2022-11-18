@@ -23,38 +23,35 @@ export function ContractList() {
   const [contractList, setContractList] = useState([])
   const { selectedChain, currentAccount } = useChainStore();
   const accountId = currentAccount?.address   
+  const chainId = selectedChain?.chainId
   useEffect(()=>{
      if(!accountId) return
-     contractStoreUtils.getSubscribe({accountId}).then(contractList=>{
+     contractStoreUtils.getSubscribe(chainId).then(contractList=>{
         console.log(contractList)
         setContractList(contractList)
-        contractList.forEach((ele,index)=>{
+        contractList.forEach((ele:SubscribeContractItem&{balance?:string},index)=>{
           const {contractType, contractName } = ele
           if(contractType==="FT"){
-            console.log("查余额", ele, accountId)
-            // 查询余额
-            const queryContract = {
-              "contractName":contractName,
-              "params":{
-                "account": accountId, //selectedAccountId
-                "time": Math.round(Date.now()/ 1000)
-              },
-              "method":"balanceOf"
-            }
-            const ticket= String(Date.now())
-            balanceOf(
-              selectedChain.chainId,
-              currentAccount, 
-              queryContract, 
-              ticket
-              ).then((res)=>{
+            // 先拿缓存
+            contractStoreUtils.getContractBalance({accountId, chainId, contractName}).then(value=>{
+                console.log("getContractBalance",value)
+                const nextList = Object.assign([], contractList)
+                nextList.splice(index, 1, {...ele, balance:value})
+                console.log("getContractBalance nextList",nextList)
+                setContractList(nextList)
+            })
+            // 再动态查询
+            balanceOf({contractName, account:currentAccount, chainId}).then((res)=>{
+              if(res!==ele.balance){
                 const nextList = Object.assign([],contractList)
-                nextList.splice(index, 1, {...ele, sum:res})
+                nextList.splice(index, 1, {...ele, balance:res})
                 console.log("nextList",nextList)
                 setContractList(nextList)
-              }).catch((err)=>{
-                console.log(err)
-              })
+                contractStoreUtils.setContractBalance({accountId, chainId, contractName,balance:res})
+              }
+            }).catch((err)=>{
+              console.log(err)
+            })
           }
         })
     })
@@ -71,14 +68,14 @@ export function ContractList() {
           }} >
           <div className="flex">
             <ContractLogo logoToken={contract.contractIcon} size={20} />
-            <div className="tea-ml-2n txs-h3"> {contract.contractName}</div> 
+            <div className="tea-ml-2n txs-h3 contract-item-name"> {contract.contractName}</div> 
           </div>
-          <div>
-            {contract.sum && <span className="text-normal">{Number(contract.sum).toFixed(contract.FTMinPrecision)}</span>}
+          <div className="contract-item-right">
+            {contract.balance && <span className="text-normal contract-item-desc">{Number(contract.balance).toFixed(contract.FTMinPrecision)}</span>}
             <svg className="tea-ml-2n" width="6px" height="12px" version="1.1"
             xmlns="http://www.w3.org/2000/svg">
                 <polyline points="0,0 6,6 0,12"
-                style={{fill:"white",stroke:"#666",strokeWidth:"1"}}/>
+                style={{fill:"transparent",stroke:"#666",strokeWidth:"1"}}/>
             </svg>
           </div>
         </List.Item>
