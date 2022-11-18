@@ -9,7 +9,7 @@ const transformParams = ({params, transformMaps={}, transformer})=> {
     const results = Object.prototype.toString.call(params) === '[object Array]' ? [] : {}
     Object.keys(params).forEach((key)=>{
         const targetKey = transformMaps[key] ||(typeof transformer === "function" && transformer(key))
-        results[targetKey || key] = transformParams({params:params[key], transformMaps})
+        results[targetKey || key] = transformParams({params:params[key], transformMaps, transformer})
     })
     return  results
 }
@@ -40,8 +40,10 @@ export const sendHttpsRequest = (request, meta)=>{
         xhr.open('post', meta.url, true);
         xhr.setRequestHeader('content-type', 'application/json');
         const sendData = transformParams({
-        params: request.toObject(),
-        transformMaps:requestParamsMaps
+            params: request.toObject(),
+            transformer(key){
+                return key.replace(/sList$/,"s")
+            }
         });
         xhr.send(JSON.stringify(sendData));
         xhr.onload = function () {

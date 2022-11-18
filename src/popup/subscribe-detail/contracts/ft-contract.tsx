@@ -74,7 +74,6 @@ const Row = (list, contract) => memo(({ index, style }: { index: number; style: 
       contractName,
       accountId,
     }).then((res) =>{
-      console.log(res)
         setTxsList(res)
     })
   },[accountId, contractName])

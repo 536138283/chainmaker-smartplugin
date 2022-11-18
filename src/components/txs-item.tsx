@@ -2,6 +2,7 @@
 import React, { useCallback, useImperativeHandle, useMemo, useRef, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button, Copy, Dropdown, Form, Input, List, message, Modal, Select, StyledProps, Text } from 'tea-component';
+import { useChainStore } from '../popup/popup';
 import { ContractTxItem, ContractType, SubscribeContractItem } from '../utils/storage';
 import { formatDate } from '../utils/utils';
 
@@ -13,7 +14,9 @@ export interface TsxItemProps extends ContractTxItem, SubscribeContractItem, Sty
 
 
 const FtTxHeader = (props) => {
-  const {txType, FTPerName, amount, FTMinPrecision} = props;
+  const {to, FTPerName, amount, FTMinPrecision} = props;
+  const {currentAccount} = useChainStore()
+  const txType = to === currentAccount.address ? "+": "-" ;
   return <div className={'flex-space-between'}>
   <div className={'txs-h3'}>
       {txType === "+" ? '转入' : '转出'}

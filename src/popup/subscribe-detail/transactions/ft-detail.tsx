@@ -16,11 +16,13 @@ import { TextInfo, TextInfoItem } from '../../../components/text-info';
 
   export function FtDetailPage() {
   const location = useLocation();
+  const {currentAccount} = useChainStore();
+  const accountId = currentAccount.address
   const {txInfo, contractInfo} = location.state as  { contractInfo :SubscribeContractItem, txInfo:ContractTxItem}
   const {
     txId,
     method,
-    txType,
+    contractType,
     timestamp,
     from,
     to,
@@ -46,6 +48,7 @@ import { TextInfo, TextInfoItem } from '../../../components/text-info';
     }
      
    ]
+  const txType = to===accountId?"+":'-';
   return <DetailPage title="详情" backUrl={'/subscribe-contract/contract-detail'} backState={contractInfo}>
     <div className="split-line-bottom text-center">
       <Text className="txs-h1" theme={txType === "+" ? 'success' : 'danger'}>

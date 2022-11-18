@@ -23,7 +23,7 @@ import { NFTImage } from '../../../components/nft-image';
 
 const Row = ({item,contractInfo}) => {
   const navigate = useNavigate();
-  return <div  onClick={()=>navigate("/subscribe-contract/transaction-detail", {
+  return <div className="tea-mb-3n"  onClick={()=>navigate("/subscribe-contract/transaction-detail", {
     state:{
       metadata:item,
       contractInfo
@@ -32,7 +32,7 @@ const Row = ({item,contractInfo}) => {
     <div className={'flex meta-layout'}>
         <NFTImage url={item.seriesUrl} />
     </div>
-    <div className={'flex meta-layout'}>
+    <div className={'flex meta-layout tea-mt-2n'}>
         <Text theme="strong">{item.seriesName}</Text>
     </div>
        
