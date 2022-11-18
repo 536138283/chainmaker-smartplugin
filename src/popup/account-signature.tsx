@@ -51,8 +51,8 @@ function AccountSignature() {
                         info: signCode
                     },
                 });
-                navigate('/');
                 chainStorageUtils.setLastTransTime();
+                navigate('/');
             } catch (e) {
             } finally {
                 setLoading(false);

@@ -20,8 +20,9 @@ export default function HomePage() {
     const navigate = useNavigate();
     const location = useLocation();
     const [contracts, setContracts] = useState([]);
+    const [connected,setConnected] = useState(false);
     const [accountSelectVisible,setAccountSelectVisible] = useState(false);
-    const { selectedChain, currentAccount,setCurrentAccount } = useChainStore();
+    const { selectedChain, currentAccount,setCurrentAccount,currentTab } = useChainStore();
     const openSelect = useCallback(()=>{
         if(currentAccount){
             setAccountSelectVisible(true);
@@ -33,6 +34,19 @@ export default function HomePage() {
         setCurrentAccount(account);
         setAccountSelectVisible(false);
     },[]);
+    const toSetting = useCallback(()=>{
+        if(connected){
+            navigate('/account/connenct-setting')
+        }
+    },[connected])
+
+    useEffect(()=>{
+        if(currentTab?.host&&currentAccount.authHosts.includes(currentTab.host)){
+            setConnected(true);
+            return;
+        }
+        setConnected(false);
+    },[currentAccount])
     useEffect(()=>{
         const state = location.state as any;
         if(state?.alert){
@@ -44,9 +58,9 @@ export default function HomePage() {
     },[])
     return <div>
         <div className="home-t">
-            <div className="home-status">
+            <div className={`home-status ${connected?'link':''}`} onClick={toSetting}>
                 <div className="icon"></div>
-                {`未`}链接
+                {connected?currentTab.host:'未链接'}
             </div>
             <div className="home-user">
                 <HeaderIcon color={currentAccount?.color} onClick={openSelect} classN='home-header' width={70} height={70}/>
