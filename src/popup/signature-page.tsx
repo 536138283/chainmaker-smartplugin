@@ -129,9 +129,9 @@ function SignaturePage() {
     return <div className={'signature'}>
         <div className='page-title'>请求发起交易</div>
         <div className="current-web-info">
-            <img src={currentTab.favIconUrl} />
+            <img src={currentTab?.favIconUrl} />
             <div className="current-web-addr">
-                {currentTab.host}
+                {currentTab?.host}
             </div>
         </div>
         <Form layout={'vertical'} className={'mt-4n'}>
