@@ -171,7 +171,7 @@ ${pub64}
 -----END PUBLIC KEY-----`
 }
 /**
- * 通过正式计算用户地址
+ * 通过证书计算用户地址
  * @param {} cert 
  */
 export function getAddressFromCertPem(cert){

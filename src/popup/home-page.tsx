@@ -5,8 +5,8 @@
  *
  */
 import React, { useCallback, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import {Text} from 'tea-component';
+import { useLocation, useNavigate } from "react-router-dom";
+import {message, Text} from 'tea-component';
 import { ContractList } from "../components/contract-list";
 import { ListContainer, ProductGuideLink } from '../utils/common';
 import { Account } from "../utils/interface";
@@ -18,9 +18,10 @@ import HeaderIcon from "./account/heaederIcon";
 export default function HomePage() {
 
     const navigate = useNavigate();
+    const location = useLocation();
     const [contracts, setContracts] = useState([]);
     const [accountSelectVisible,setAccountSelectVisible] = useState(false);
-    const { selectedChain, currentAccount,setCurrentAccount } = useChainStore(state => state);
+    const { selectedChain, currentAccount,setCurrentAccount } = useChainStore();
     const openSelect = useCallback(()=>{
         if(currentAccount){
             setAccountSelectVisible(true);
@@ -33,9 +34,13 @@ export default function HomePage() {
         setAccountSelectVisible(false);
     },[]);
     useEffect(()=>{
-        chainStorageUtils.getCurrentAccount().then(account=>{
-            setCurrentAccount(account);
-        });
+        const state = location.state as any;
+        if(state?.alert){
+            message.error({
+                content: state.alert,
+                duration: 5000,
+            });
+        }
     },[])
     return <div>
         <div className="home-t">

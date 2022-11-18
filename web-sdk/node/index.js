@@ -94,7 +94,7 @@ export default class Node {
         
         }else {
           const res = response.toObject();
-          console.log('get sendRequest response:', res);
+          logger.debug('debug get sendRequest response:', res);
       
           if (response.getCode() !== 0) {
             reject(response);

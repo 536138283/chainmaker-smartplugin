@@ -56,7 +56,7 @@ export interface ExtensionResponse {
    * 记录来自哪个操作的响应
    */
 
-  operation?: 'createUserContract' | 'invokeUserContract' | 'openConnect';
+  operation?: string;
 
   ticket?: ChainMakerTicket;
   /**
@@ -175,6 +175,7 @@ chrome.runtime.onMessage.addListener(async (request: ChainMakerRequest<any, any>
         });
         break;
       case 'openConnect':
+      case 'openAccountSignature':
         await chainStorageUtils.setTempOperation(request);
         openPopup(async function (v) {
           sendMessageToContentScript({

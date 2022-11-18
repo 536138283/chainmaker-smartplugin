@@ -22,6 +22,7 @@ const createResponeMessage = ()=>{
     if (event.source !== window) {
       return;
     }
+    console.log("addEventListener response:",event);
     const { data, ticket } = event.data;
     if(map[ticket]&&data){
       map[ticket](data);
@@ -46,14 +47,23 @@ window.chainMaker = {
       operation: 'invokeUserContract',
     });
   },
-  sendRequest: (operation: string, body?: any, callback?:(res:any)=>void) => {
+  sendRequest: (operation: string, info?: any, callback?:(res:any)=>void) => {
     const ticket = md5(Math.random().toString());
+    let params;
+    if(typeof operation!== 'string'){
+      callback = info;
+      params = operation;
+    }else{
+      params = {
+        ...info,
+        operation,
+      }
+    }
     handler({
-      body,
-      operation,
+      ...params,
       ticket,
     });
-    if(callback){
+    if(typeof callback==='function'){
       addResponseMessage(ticket, callback);
     }
   },

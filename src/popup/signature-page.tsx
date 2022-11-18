@@ -21,195 +21,178 @@ import { ContractLogo } from '../components/contract-logo';
 
 
 function SignaturePage() {
-  const location = useLocation();
-  const [contractRequest, setContractRequest] = useState<SendRequestParam>();
-  const navigate = useNavigate();
-  const {
-    control,
-    setValue,
-    formState: { isValid },
-  } = useForm({
-    mode: 'onBlur',
-  });
-  const [contractList, setContractList] = useState([])
-  const selectedAccountId: string = useWatch({ name: 'accountId', control });
-  const selectedChainId: string = useWatch({ name: 'chainId', control });
-  const {selectedChain, setSelectedChain} = useChainStore();
-  // const [accounts, setAccounts] = useState([]);
-  // const accounts = useAccounts(selectedChain?.chainId);
-  const [loading, setLoading] = useState(false);
-  // const accountOptions = useMemo(() => {
-  //   return accounts.map((item, index) => ({
-  //     value: String(index),
-  //     text: item.name,
-  //   }));
-  // }, [selectedAccountId]);
+    const location = useLocation();
+    const [contractRequest, setContractRequest] = useState<SendRequestParam>();
+    const navigate = useNavigate();
+    const {
+        control,
+        setValue,
+        formState: { isValid },
+    } = useForm({
+        mode: 'onBlur',
+    });
+    const [contractList, setContractList] = useState([])
+    const selectedChainId: string = useWatch({ name: 'chainId', control });
+    const selectedAccountId: string = useWatch({ name: 'accountId', control });
+    const { currentTab, selectedChain, setSelectedChain, currentAccount, chains } = useChainStore();
+    const [chainOptions, setChainOptions] = useState([]);
+    const [accounts, setAccounts] = useState([]);
+    // const accounts = useAccounts(selectedChain?.chainId);
+    const [loading, setLoading] = useState(false);
+    const accountOptions = useMemo(() => {
+        return accounts.map((item, index) => ({
+            value: String(index),
+            text: item.name,
+        }));
+    }, [accounts]);
 
-  const signatureConfirmRef = useRef();
-  useMemo(async ()=>{
-    const contractList = [
-      {contractName:"contractTest", contractType:"FT", FTMinPrecision:4, FTPerName:"bt"},
-      // {contractName:"contractTestOther", contractType:"OTHER"},
-      // {contractName:"contractTestFT", contractType:"FT", FTMinPrecision:4, FTPerName:"bt"},
-      // {contractName:"contractTestNFT", contractType:"NFT"}
-      
-    ] //await contractStoreUtils.getSubscribe(selectedAccountId)
-    setContractList(contractList)
-  },[selectedAccountId])
-  const onSubmit = useCallback(async () => {
-    const doConfirm = async () => {
-      try {
-        setLoading(true);
-        if (!await preCheckForSignature(selectedChain)) {
-          return;
-        }
-        if (contractRequest.operation === 'createUserContract') {
-          await createContract(selectedChain.chainId,
-            accounts[+selectedAccountId], contractRequest.body, contractRequest.ticket);
-        } else {
-          await invokeContract(selectedChain.chainId,
-            accounts[+selectedAccountId], contractRequest.body, contractRequest.ticket);
-          // 检查加入订阅
-          console.log("contractRequest.body",contractRequest.body, contractRequest.ticket)
-       
-        }
-        navigate('/tx-logs');
-        chainStorageUtils.setLastTransTime();
-      } catch (e) {
-      } finally {
-        setLoading(false);
-      }
-    };
-    if ((await chainStorageUtils.getLastTransTime())) {
-      doConfirm();
-    } else {
-      // @ts-ignore
-      signatureConfirmRef.current.show({
-        confirm: doConfirm,
-      });
-    }
+    const signatureConfirmRef = useRef();
+    useMemo(async () => {
+        const contractList = [
+            { contractName: "contractTest", contractType: "FT", FTMinPrecision: 4, FTPerName: "bt" },
+            // {contractName:"contractTestOther", contractType:"OTHER"},
+            // {contractName:"contractTestFT", contractType:"FT", FTMinPrecision:4, FTPerName:"bt"},
+            // {contractName:"contractTestNFT", contractType:"NFT"}
 
-  }, [contractRequest, selectedChain, accounts, selectedAccountId]);
+        ] //await contractStoreUtils.getSubscribe(selectedAccountId)
+        setContractList(contractList)
+    }, [selectedAccountId])
+    const onSubmit = useCallback(async () => {
+        const doConfirm = async () => {
+            try {
+                setLoading(true);
+                if (!await preCheckForSignature(selectedChain)) {
+                    return;
+                }
+                if (contractRequest.operation === 'createUserContract') {
+                    await createContract(selectedChain.chainId,
+                        accounts[+selectedAccountId], contractRequest.body, contractRequest.ticket);
+                } else {
+                    await invokeContract(selectedChain.chainId,
+                        accounts[+selectedAccountId], contractRequest.body, contractRequest.ticket);
+                    // 检查加入订阅
+                    console.log("contractRequest.body", contractRequest.body, contractRequest.ticket)
 
-  const updateAccountByAddress = useCallback((address)=>{
-    console.log(address,accounts);
-    const account = accounts.find(ac=>ac.address ===  address);
-    if(account){
-      const index = accounts.indexOf(account);
-      console.log(address,accounts,index);
-      setValue('accountId', String(index), { shouldValidate: true });
-    }
-  },[accounts]);
-  const updateAccountSelectByState = useCallback(() => { 
-    const state = location.state as SendRequestParam;
-    if (state) {
-      console.log(state);
-      if(state?.chainId){
-        chainStorageUtils.getChain(state?.chainId).then(chain=>{
-          if(chain){
-            setSelectedChain(chain);
-            chainStorageUtils.setSelectedChain(chain).then(()=>{
-              if(state?.accountAddress){
-                updateAccountByAddress(state?.accountAddress);
-              }
-            });
-          }
-        });
-      }else{
-        if(state?.accountAddress){
-          updateAccountByAddress(state?.accountAddress);
-        }
-      }
-    }
-  }, [updateAccountByAddress]);
-
-  // useEffect(() => {
-  //   setValue('accountId', accounts.length ? String(0) : null, { shouldValidate: true });
-  // }, [accounts]);
-
-  useEffect(()=>{
-    const state = location.state as SendRequestParam;
-    setContractRequest(state);
-    if(state?.chainId){
-      chainStorageUtils.getChain(state?.chainId).then(chain=>{
-        if(chain){
-          setSelectedChain(chain);
-          chainStorageUtils.setSelectedChain(chain).then(()=>{
-            if(state?.accountAddress){
-              updateAccountByAddress(state?.accountAddress);
+                }
+                navigate('/tx-logs');
+                chainStorageUtils.setLastTransTime();
+            } catch (e) {
+            } finally {
+                setLoading(false);
             }
-          });
+        };
+        if ((await chainStorageUtils.getLastTransTime())) {
+            doConfirm();
+        } else {
+            // @ts-ignore
+            signatureConfirmRef.current.show({
+                confirm: doConfirm,
+            });
         }
-      });
-    }else{
-      if(state?.accountAddress){
-        updateAccountByAddress(state?.accountAddress);
-      }
-    }
-  },[])
+
+    }, [contractRequest, selectedChain, accounts, selectedAccountId]);
+
+    useEffect(() => {
+        const state = location.state as SendRequestParam;
+        chainStorageUtils.getChainAccounts(selectedChainId).then(accounts => {
+            setAccounts(accounts);
+            let index = 0;
+            const address = state?.accountAddress || currentAccount.address;
+            if (address) {
+                const account = accounts.find(ac => ac.address === address);
+                const ind = accounts.indexOf(account);
+                if (ind > -1) {
+                    index = ind
+                }
+            }
+            setValue('accountId', String(index), { shouldValidate: true });
+        })
+    }, [selectedChainId]);
+
+    const backToHome = useCallback(() => {
+        navigate("/");
+    }, []);
+    useEffect(() => {
+        const state = location.state as SendRequestParam;
+        setContractRequest(state);
+        setChainOptions(chains.map(chain => {
+            return {
+                value: chain.chainId,
+                text: chain.chainName,
+            }
+        }))
+        const chainId = state?.chainId || selectedChain.chainId || chains[0].chainId;
+        setValue('chainId', chainId, { shouldValidate: true });
+    }, [])
 
 
-  return <div className={'login signature'}>
-    <img className={'login-img'} src={'./img/logo.png'} alt={''}/>
-    <Form layout={'vertical'} className={'mt-4n'}>
-      <Form.Item
-        label={<GlossaryGuide title={'待上链信息'}/>}>
-        <Input
-          size={'full'}
-          readOnly
-          multiline
-          value={JSON.stringify(contractRequest?.body)}
-        />
-      </Form.Item>
-      <Controller
-        control={control}
-        rules={{
-          required: '请输入',
-        }}
-        name="chainId"
-        render={({ field }) => (
-          <Form.Item
-            label={<GlossaryGuide title={'选择区块链网络'}/>}>
-            <Select
-              size={'full'}
-              appearance="button"
-              options={chainOptions}
-              placeholder="区块链网络名称"
-              {...field}
+    return <div className={'signature'}>
+        <div className='page-title'>请求发起交易</div>
+        <div className="current-web-info">
+            <img src={currentTab.favIconUrl} />
+            <div className="current-web-addr">
+                {currentTab.host}
+            </div>
+        </div>
+        <Form layout={'vertical'} className={'mt-4n'}>
+            <Form.Item
+                label={<GlossaryGuide title={'待上链信息'} />}>
+                <Input
+                    size={'full'}
+                    readOnly
+                    multiline
+                    value={JSON.stringify(contractRequest?.body)}
+                />
+            </Form.Item>
+            <Controller
+                control={control}
+                rules={{
+                    required: '请输入',
+                }}
+                name="chainId"
+                render={({ field }) => (
+                    <Form.Item
+                        label={<GlossaryGuide title={'选择签名账户'} />}>
+                        <Select
+                            size={'full'}
+                            appearance="button"
+                            options={chainOptions}
+                            placeholder="区块链网络名称"
+                            {...field}
+                        />
+                    </Form.Item>
+                )}
             />
-          </Form.Item>
-        )}
-      />
-      <Controller
-        control={control}
-        rules={{
-          required: '请输入',
-        }}
-        name="accountId"
-        render={({ field }) => (
-          <Form.Item
-            label={<GlossaryGuide title={'选择账户'}/>}>
-            <Select
-              size={'full'}
-              appearance="button"
-              options={accountOptions}
-              placeholder="请选择账户"
-              {...field}
+            <Controller
+                control={control}
+                rules={{
+                    required: '请输入',
+                }}
+                name="accountId"
+                render={({ field }) => (
+                    <Form.Item>
+                        <Select
+                            size={'full'}
+                            appearance="button"
+                            options={accountOptions}
+                            placeholder="请选择账户"
+                            {...field}
+                        />
+                    </Form.Item>
+                )}
             />
-          </Form.Item>
-        )}
-      />
-    </Form>
-    <div className={'flex-grow'}/>
-    <footer>
-      <Button type={'primary'} className={'btn-lg'} disabled={!isValid || !Boolean(contractRequest)}
-              onClick={onSubmit} loading={loading}>发起上链交易</Button>
-      <ProductGuideLink/>
-    </footer>
-    <SignatureConfirmModal ref={signatureConfirmRef}/>
-    {/* <div onClick={updateAccountSelectByState}>test</div> */}
-   
-  </div>;
+        </Form>
+        <div className={'flex-grow'} />
+        <div className="connect-options">
+            <div className="connect-concel connect-bt" onClick={backToHome}>
+                拒绝
+            </div>
+            <Button type={'primary'} className='connect-sub connect-bt' disabled={!isValid || !Boolean(contractRequest)}
+                onClick={onSubmit} loading={loading}>发起上链交易</Button>
+        </div>
+        <SignatureConfirmModal ref={signatureConfirmRef} />
+
+    </div>;
 }
 
 export default SignaturePage;

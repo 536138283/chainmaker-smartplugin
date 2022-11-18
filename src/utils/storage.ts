@@ -137,7 +137,11 @@ export default class chainStorageUtils {
   static async getChains() {
     return (await chainStorageUtils.getData('chain_list') as Chain[]) ?? [];
   }
-
+  /**
+   * 根据chainId获取chain详情
+   * @param chainId 
+   * @returns 
+   */
   static async getChain(chainId: Chain['chainId']): Promise<Chain | undefined> {
     let chains = (await chainStorageUtils.getData('chain_list') as Chain[]) ?? [];
     if (chains.length) {
@@ -273,7 +277,11 @@ export default class chainStorageUtils {
     await chainStorageUtils.setData(`chain_account_${chainId}`, accounts, false);
     return accounts;
   }
-
+  /**
+   * 获取链下所有账号
+   * @param chainId 
+   * @returns 
+   */
   static async getChainAccounts(chainId: string) {
     return (await chainStorageUtils.getData(`chain_account_${chainId}`) as Account[]) ?? [];
   }
@@ -414,7 +422,12 @@ export default class chainStorageUtils {
   }
 
   static async getSelectedChain() {
-    return (await chainStorageUtils.getData(`active_chain`)) as Chain;
+    const chain = await (await chainStorageUtils.getData(`active_chain`)) as Chain;
+    if(chain){
+      return chain
+    }
+    const chains = await chainStorageUtils.getChains();
+    return chains[0]
   }
 }
 
@@ -451,14 +464,7 @@ export interface SubscribeContractItem {
   FTPerName?:string;
   FTMinPrecision?:number
 }
-export interface NFTTxItem extends ContractTxItem {
-  auther:string;
-  productName:string;
-  productUrl:string;
-  productDesc:string;
-  productHash:string;
-  orgName:string
-}
+
 export interface ContractTxItem {
   txId:string;
   method:string;
@@ -504,7 +510,6 @@ export interface NFTMetaData {
 export interface ContractNFTItem extends NFTMetaData {
   tokenId:string;
 }
-
 
 
 // 删除用户、删除链，添加订阅数据时发现账户不存在， 则取消当前账号下的订阅
