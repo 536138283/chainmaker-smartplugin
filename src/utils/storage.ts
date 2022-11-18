@@ -359,6 +359,10 @@ export default class chainStorageUtils {
     return (await chainStorageUtils.getData(`tx_logs_${chainId}`) as TxLog[]) ?? [];
   }
 
+  static async updateTxLogs(chainId: Chain['chainId'], logs: TxLog[]) {
+    return await chainStorageUtils.setData(`tx_logs_${chainId}`,logs, false);
+  }
+
   /**
    * DB中存储顺序为倒序
    * @param log
@@ -468,7 +472,6 @@ export interface SubscribeContractItem {
 export interface ContractTxItem {
   txId:string;
   method:string;
-  txType?:string
   timestamp?:number;
   from?:string;
   to?:string;
@@ -476,6 +479,7 @@ export interface ContractTxItem {
   height?:number;
   params?:string;
   operator?:string;
+  contractType:ContractType
 }
 
 
@@ -592,18 +596,14 @@ export const contractStoreUtils = {
   }:{
     chainId:string,
     contractName:string, 
-    accountId:string,
+    accountId?:string,
     pageSize?:number, 
     pageIndex?:number, 
   }){
-    console.log(
-      chainId, 
-      contractName, 
-      accountId, 
-      pageSize, 
-      pageIndex)
-    const list: T[] = await contractStore.getItem(`${chainId}_${contractName}_txs`) || [];
-    const result = list.filter(({operator, from, to})=>operator===accountId || from===accountId || to===accountId)
+    let result: T[] = await contractStore.getItem(`${chainId}_${contractName}_txs`) || [];
+    if(accountId) {
+      result = result.filter(({operator, from, to})=>operator===accountId || from===accountId || to===accountId)
+    }
     if(pageIndex===undefined){
       return result
     }

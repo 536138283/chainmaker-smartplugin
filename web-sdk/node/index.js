@@ -69,7 +69,6 @@ export default class Node {
     const disableProxy = await chainStorageUtils.getData("disableProxy")
     const httpSupport =  disableProxy && nodeConfig.httpSupport
     if(httpSupport){
-      console.log('nodeConfig:', nodeConfig,request,client);
       meta.url = `http${nodeConfig.tlsEnable?"s":''}://${nodeConfig.nodeAddr}/v1/sendrequest`
       sendRequest = sendHttpsRequest
       

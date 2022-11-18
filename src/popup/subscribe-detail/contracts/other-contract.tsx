@@ -22,7 +22,7 @@ import { TxsItem } from '../../../components/txs-item';
 
 const Row = (logs, contract) => memo(({ index, style }: { index: number; style: CSSProperties }) => {
     const item = logs[index];
-    console.log(logs, contract)
+
     return <div key={index} style={style}>
       <TxsItem {...item} {...contract} />
     </div>;
@@ -45,11 +45,10 @@ const Row = (logs, contract) => memo(({ index, style }: { index: number; style: 
         contractName,
         accountId,
     }).then((res) =>{
-      console.log(res)
         setTxsList(res)
     })
   },[accountId, contractName])
-  console.log(txList)
+
   return <DetailPage title={contractName} backUrl={'/'}>
  
     <div className="tx-list">

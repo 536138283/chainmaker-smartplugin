@@ -79,7 +79,6 @@ export function ChainPage({ ...props }: Page) {
 
   useEffect(() => {
     chainStorageUtils.getData("disableProxy").then((disableProxy) => {
-      console.log(disableProxy);
       setDisableProxy(disableProxy)
     })
   }, [])

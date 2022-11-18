@@ -59,7 +59,6 @@ function SubScribeContractPage() {
   }, [selectedChain.chainId, FTPerName, contractType]);
 
   const currentValues = getValues()
-  console.log("change",currentValues)
   return <DetailPage title={'订阅合约'} backUrl={'/'}>
     <Form layout={'vertical'} className={'mt-4n'}>
     

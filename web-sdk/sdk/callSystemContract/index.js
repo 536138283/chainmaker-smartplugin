@@ -194,30 +194,54 @@ class CallSystemContract {
     return await this.node.sendPayload(this.userInfo, payload, srcRes, [], nodeAddr,);
   }
 
-  async getSyncResult(txId) {
-    return await new Promise(async (resolve) => {
-      const {requestTimeout} = this.node;
-      let count = requestTimeout / 100;
-      const interval = setInterval(async () => {
-        let tx;
-        try {
-          tx = await this.getTxByTxId(txId);
-        } catch {
-        }
-        
-        if (tx && tx.transaction && tx.transaction.result && tx.transaction.result.contractResult) {
-          console.log(`交易ID：${txId}，交易详情：`, tx);
-          clearInterval(interval);
-          resolve(tx);
-        }
-        if (count === 0) {
-          clearInterval(interval);
-          resolve('error');
-        }
-        count -= 1;
-      }, 100);
-    });
+  // async getSyncResult(txId) {
+      //return await new Promise(async (resolve) => {
+      // const {requestTimeout} = this.node;
+      // let count = requestTimeout / 100;
+      // const interval = setInterval(async () => {
+      //   let tx;
+      //   try {
+      //     tx = await this.getTxByTxId(txId);
+      //   } catch {
+      //   } 
+      //   if (tx && tx.transaction && tx.transaction.result && tx.transaction.result.contractResult) {
+      //     console.log(`getSyncResult success，txId：${txId}，tx：`, tx);
+      //     clearInterval(interval);
+      //     resolve(tx);
+      //   }
+      //   if (count === 0) {
+      //     clearInterval(interval);
+      //     console.log(`getSyncResult timeout,txId:${txId}，tx：`, tx);
+      //     resolve('error');
+      //   }
+      //   count -= 1;
+      // }, 500);
+   // });
+  //}
+  async getSyncResult(txId, options={}){
+    const start = Date.now();
+   
+    const {outTime, minInterval} = Object.assign(options, {minInterval:500, outTime:1?start+100:this.node.requestTimeout + start})
+    const  tx = await this.getTxByTxId(txId);
+    if (tx && tx.transaction && tx.transaction.result && tx.transaction.result.contractResult) {
+      console.log(`getSyncResult success，txId：${txId}，tx：`, tx);
+      return tx
+    }else {
+      const now = Date.now()-start
+      if(now>=outTime) {
+        // 超时
+        console.log(`getSyncResult timeout,txId:${txId}，tx：`, tx);
+        return tx
+      }
+      const interval = now-start
+      if(interval<minInterval){
+        await new Promise((res) => setTimeout(res,500-interval))
+      }
+      return await this.loopQueryTxByTxId(txId, {outTime, minInterval})
+    }
   }
 }
+
+
 
 export default CallSystemContract;

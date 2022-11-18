@@ -62,6 +62,7 @@ function ChainNewPage() {
   const [address,setAddress] =  useState('');
 
   const tlsEnable: ChainForm['tlsEnable'] = useWatch({ name: 'tlsEnable', control });
+  const httpSupport: ChainForm['httpSupport'] = useWatch({ name: 'httpSupport', control });
   const accountMode: ChainForm['accountMode'] = useWatch({ name: 'accountMode', control });
 
   const handleCancel = useCallback(() => {
@@ -90,7 +91,7 @@ function ChainNewPage() {
       version: null,
     };
     try {
-      if (chain.tlsEnable) {
+      if (chain.tlsEnable && !httpSupport) {
         const { crtFileName, keyFileName } = await uploadCerts(values.userTLSKeyFile, values.userTLSCrtFile);
         chain.userTLSCrtFile = crtFileName;
         chain.userTLSKeyFile = keyFileName;
@@ -431,7 +432,7 @@ function ChainNewPage() {
       }
 
       {
-        accountMode === 'permissionedWithCert' && tlsEnable && <>
+        accountMode === 'permissionedWithCert' && tlsEnable && !httpSupport && <>
           <Controller
             control={control}
             rules={{
