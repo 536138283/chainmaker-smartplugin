@@ -134,7 +134,7 @@ function SignaturePage() {
                 {currentTab?.host}
             </div>
         </div>
-        <Form layout={'vertical'} className={'mt-4n'}>
+        <Form layout={'vertical'}>
             <Form.Item
                 label={<GlossaryGuide title={'待上链信息'} />}>
                 <Input

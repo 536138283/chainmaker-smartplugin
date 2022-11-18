@@ -101,7 +101,7 @@ export default function AccountConnect() {
                 取消
             </div>
             <div className="connect-sub connect-bt" onClick={subAuth}>
-                接受链接
+                授权链接
             </div>
         </div>
 

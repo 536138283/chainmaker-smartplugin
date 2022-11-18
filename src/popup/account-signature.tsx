@@ -118,7 +118,7 @@ function AccountSignature() {
                 {currentTab.host}
             </div>
         </div>
-        <Form layout={'vertical'} className={'mt-4n'}>
+        <Form layout={'vertical'}>
             <Form.Item
                 label={<GlossaryGuide title={'待签名信息'} />}>
                 <Input

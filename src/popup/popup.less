@@ -399,14 +399,23 @@ footer {
 .signature {
   width:317px;
   margin:0 auto;
+  .tea-textarea{
+    height: 150px;
+  }
   .tea-form .tea-form__controls{
     padding-right: 0;
+    padding-bottom: 0;
   }
   .placeholder {
     flex-grow: 1;
     height: 1px;
   }
-
+  .tea-form--vertical .tea-form__label{
+    margin-bottom: 8px;
+     label{
+      margin-top:20px;
+    }
+  }
   .login-img {
     margin-top: 24px;
   }
@@ -759,6 +768,9 @@ footer {
 
 
 .product-guide {
+  a{
+    color:#2C81E5;
+  }
   font-size: @baseFontSize;
 }
 
@@ -776,11 +788,12 @@ footer {
 .page-title{
   font-size: @titleFontSize;
   margin-top:20px;
+  font-weight: bold;
 }
 .home-t{
   font-size: @tipFontSize;
   .home-status{
-    margin-top:20px;
+    margin-top:12px;
     display: flex;
     align-items: center;
     color: #666;
@@ -805,10 +818,10 @@ footer {
     margin-top:20px;
     .home-header{
       display: block;
-      margin: 20px auto 0;
+      margin: 0 auto;
     }
     .home-account{
-      font-size: @tipFontSize;
+      font-size: @baseFontSize;
       text-align: center;
       color:#666;
       margin-top:10px;
@@ -821,6 +834,7 @@ footer {
       font-size: 12px;
       text-align: center;;
       color:#999;
+      margin-top:8px;
     }
   }
 }
@@ -918,5 +932,5 @@ footer {
 
 
 .tea-mt-1n{
-  font-size:12px;
+  font-size:16px;
 }

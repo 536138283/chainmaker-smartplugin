@@ -180,7 +180,6 @@ function CustomRoutes() {
           return navigate('/');
         }
       }
-      setIsLoggedIn(true);
     };
     Promise.all([chainStorageUtils.getChains(), chainStorageUtils.getSelectedChain(),chainStorageUtils.getCurrentAccount()]).then(([chains, selectedChain,currentAccount]) => {
       setSelectedChain(selectedChain as Chain);

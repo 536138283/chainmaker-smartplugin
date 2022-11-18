@@ -41,7 +41,7 @@ export default function HomePage() {
     },[connected])
 
     useEffect(()=>{
-        if(currentTab?.host&&currentAccount.authHosts.includes(currentTab.host)){
+        if(currentTab?.host&&currentAccount?.authHosts?.includes(currentTab.host)){
             setConnected(true);
             return;
         }

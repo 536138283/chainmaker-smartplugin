@@ -113,7 +113,6 @@ export function ChainPage({ ...props }: Page) {
     });
     // goSignature();
   }, [chains]);
-
   if (!props.isLoggedIn) {
     return <>
       {
