@@ -6,7 +6,7 @@
  */
 
 import moment from 'moment';
-import { Account, AccountForm, Chain, InvokeUserContract, UserContract } from './interface';
+import { Account, AccountForm, Chain, InvokeUserContract, TxLog, UserContract } from './interface';
 import chainStorageUtils, { ContractNFTItem, contractStoreUtils, settingStoreUtils } from './storage';
 import * as Sdk from '../../web-sdk';
 import { file2Txt, file2Uint8Array } from '../../web-sdk/glue';
@@ -16,6 +16,16 @@ import { TransactionInfo } from '../../web-sdk/grpc-web/common/transaction_pb';
 
 const { X509 } = require('jsrsasign');
 
+interface ContractInfo {
+  method?: string;
+  params?: Record<string, any>
+  contractName?: string;
+}
+interface TXRequestBaseParams {
+  chainId: string;
+  account: Account, 
+  contractInfo?:ContractInfo
+}
 /**
  * @description 代理服务地址
  */
@@ -45,7 +55,7 @@ async function initChainSdk(chain: Chain, account: {
   userSignCrtFile?: File,
   userPublicKeyFile?: File,
   orgId?: string
-} = {}) {
+} = {}, options:{timeout?:number}={}) {
   let setting = await chainStorageUtils.getSetting();
   return new Sdk.default.Sdk(
     chain.chainId,
@@ -70,7 +80,7 @@ async function initChainSdk(chain: Chain, account: {
         ),
       },
     ],
-    5 * 60 * 1000, // 5min
+    options.timeout || 5 * 60 * 1000, // 5min
     chain.accountMode,
     {
       ...pick(setting, ['proxyHostname', 'proxyHostnameTls']),
@@ -83,7 +93,7 @@ async function initChainSdk(chain: Chain, account: {
 /**
  * @description 初始化SDK Client
  */
-export async function initChainSdkFromStorage(chainId: string, account: Account) {
+export async function initChainSdkFromStorage(chainId: string, account: Account, options={}) {
   let chain = await chainStorageUtils.getChain(chainId);
   const [userSignKeyFile, userSignCrtFile, userPublicKeyFile,
   ] = await chainStorageUtils.getUploadFiles([
@@ -96,7 +106,7 @@ export async function initChainSdkFromStorage(chainId: string, account: Account)
     userSignCrtFile,
     userPublicKeyFile,
     orgId: account.orgId,
-  });
+  }, options);
   return { chain, chainClient };
 }
 
@@ -148,7 +158,7 @@ export async function createContract(chainId: Chain['chainId'],
       detail: '正在发起创建合约',
     },
   });
-  let { chain, chainClient } = await initChainSdkFromStorage(chainId, account);
+  let { chain, chainClient } = await initChainSdkFromStorage(chainId, account, {timeout:10000});
   const userContractFile = await chainStorageUtils.getUploadFile(userContract.contractFile);
 
 
@@ -164,14 +174,33 @@ export async function createContract(chainId: Chain['chainId'],
       withSyncResult: true,
     }) as { contractResult: TransactionInfo.AsObject };
 
+    if(typeof result.contractResult ==="string") {
+      //超时
+     return await chainStorageUtils.addTxLog({
+        txId: result.contractResult,
+        chainId: chain.chainId,
+        accountName: account.name,
+        timestamp: Date.now()/1000,
+        code:0,
+        accountId:account.address,
+        contractName:userContract.contractName,
+        params: userContract.params,
+        method: "create",
+        status:"pending"
+      });
+    }
     const contractResult = result.contractResult.transaction.result.contractResult;
     const code = contractResult.code;
+
+
     await chainStorageUtils.addTxLog({
       txId: result.contractResult.transaction.payload.txId,
       chainId: chain.chainId,
       accountName: account.name,
       timestamp: result.contractResult.blockTimestamp,
       code,
+      accountId:account.address,
+      status:"done"
     });
     sendMessageToContentScript({
       operation: 'createUserContract',
@@ -215,7 +244,7 @@ export async function queryNFTNewestTxs({chainId, account, contractName, tokenId
     const result = await chainClient.callUserContract.invokeUserContract(queryTxs) as { contractResult: TransactionInfo.AsObject };
     const txResults = result.contractResult.transaction.result.contractResult
     const tsxInfo = atob(String(txResults.result))
-    console.log("queryNFTTxs txResults",txResults, tsxInfo)
+   
     if(txResults.code ===0){
       return JSON.parse(tsxInfo)
     }else {
@@ -258,7 +287,6 @@ export async function queryNFTList({chainId, account, contractName}){
       const result = await chainClient.callUserContract.invokeUserContract(queryTokens) as { contractResult: TransactionInfo.AsObject };
       const txResults = result.contractResult.transaction.result.contractResult
       const accountTokensResult = atob(String(txResults.result))
-      console.log("accountTokensResult",accountTokensResult)
 
       if(txResults.code!==0) throw new Error("查询nft失败"+ accountTokensResult)
 
@@ -274,7 +302,6 @@ export async function queryNFTList({chainId, account, contractName}){
           tokens.splice(index, 1);
         }
       })
-      console.log(tokens)
       // // 获取更新nfg数据
       if(tokens.length){
         const taskList = []
@@ -289,7 +316,6 @@ export async function queryNFTList({chainId, account, contractName}){
         })
       } 
       contractStoreUtils.setContractNFT({chainId, accountId, contractName, NFTList})
-      console.log(NFTList)
       return NFTList
     } catch (e) {
         console.error(e);
@@ -315,7 +341,6 @@ export async function getNFTMetadata({tokenId, contractName, account, chainId}){
     const metaResult = await chainClient.callUserContract.invokeUserContract(queryMetaData) as { contractResult: TransactionInfo.AsObject };
     const metaTxResults = metaResult.contractResult.transaction.result.contractResult
     const metaDataResult = base64decode(String(metaTxResults.result))
-    console.log("metaDataResult:",metaDataResult)
     if(! metaDataResult) return
     const metaData = JSON.parse(metaDataResult) as ContractNFTItem 
     metaData.tokenId = tokenId
@@ -362,64 +387,25 @@ export async function balanceOf({contractName, account, chainId }) {
   }
 }
 
-/**
- * @description 上链
- */
-export async function invokeContract(chainId: Chain['chainId'],
-  account: Account,
-  userContract: InvokeUserContract,
-  ticket: ChainMakerTicket,
-) {
-  let { chain, chainClient } = await initChainSdkFromStorage(chainId, account);
-  try {
-    const result = await chainClient.callUserContract.invokeUserContract({
-      contractName: userContract.contractName,
-      params: userContract.params,
-      method: userContract.method,
-      withSyncResult: true,
-    }) as { contractResult: TransactionInfo.AsObject };
 
-    const contractResult = result.contractResult.transaction.result.contractResult;
-    const code = contractResult.code;
-    await chainStorageUtils.addTxLog({
-      txId: result.contractResult.transaction.payload.txId,
-      chainId: chain.chainId,
-      accountName: account.name,
-      timestamp: result.contractResult.blockTimestamp,
-      code,
-    });
-    sendMessageToContentScript({
-      operation: 'invokeUserContract',
-      data: {
-        status: code === 0 ? 'done' : 'error',
-        timestamp: result.contractResult.blockTimestamp,
-        detail: contractResult.message,
-        chainNodeResult: result.contractResult.transaction.result,
-      },
-      ticket,
-    });
-    if( code !== 0){
-      // 上链失败 不计入订阅
-      return contractResult
-    }
-    const {contractName,params, method } = userContract;
+export async function addSubscibeTxs({chainId, account, contractInfo, contractResult}){
+  const {contractName, params, method } = contractInfo;
     const accountId = account.address
-    let subList = await contractStoreUtils.getSubscribe(chainId)
+    let subList = await contractStoreUtils.getSubscribe(chainId, contractName)
    
     const { contractType } = subList[0] || {}
     let txInfo = {
-      txId: result.contractResult.transaction.payload.txId,
+      txId: contractResult.transaction.payload.txId,
       method,
-      timestamp: result.contractResult.blockTimestamp,
-      height: result.contractResult.blockHeight,
+      timestamp: contractResult.blockTimestamp,
+      height: contractResult.blockHeight,
+      contractType,
     }
-    console.log("subList",subList)
     switch (contractType){
       case "FT":
         // 只记录转账类型的交易
         if(method ==="transfer" || method ==="transferFrom"){
           Object.assign(txInfo,{
-            txType: "-",
             from: method === "transferFrom" ? String(params.owner) : accountId,
             to: String(params.to),
             amount: String(params.amount),
@@ -447,6 +433,102 @@ export async function invokeContract(chainId: Chain['chainId'],
     if (txInfo) {
       await contractStoreUtils.addContractTxs({ chainId, contractName, txList: [txInfo] })
     }
+}
+
+export async function getSyncLogResult({chainId, account, log}:TXRequestBaseParams&{log:TxLog}){
+  let { chain, chainClient } = await initChainSdkFromStorage(chainId, account, {timeout:20000});
+  try {
+    const {txId, contractName, params={}, method} = log
+    const result  = await chainClient.callSystemContract.getSyncResult(txId) as TransactionInfo.AsObject
+    if(typeof result ==="string") {
+      //超时
+      throw new Error("timeout")
+    }
+    const contractResult = result.transaction.result.contractResult;
+    const code = contractResult.code;
+    if( code === 0){
+      // 计入订阅
+      if(method && method!=="create"){
+        addSubscibeTxs({chainId,account, contractInfo:{
+          contractName, params, method
+        }, contractResult:result})
+      }
+    }
+    return contractResult
+  } catch (e) {
+    console.error(e);
+    message.error({
+      content: '同步交易状态失败' + e.toString(),
+    });
+    
+    throw new Error(e);
+  }
+}
+
+/**
+ * @description 上链
+ */
+export async function invokeContract(chainId: Chain['chainId'],
+  account: Account,
+  userContract: InvokeUserContract,
+  ticket: ChainMakerTicket,
+) {
+  let { chain, chainClient } = await initChainSdkFromStorage(chainId, account, {timeout:10000});
+  try {
+    const result = await chainClient.callUserContract.invokeUserContract({
+      contractName: userContract.contractName,
+      params: userContract.params,
+      method: userContract.method,
+      withSyncResult: true,
+    }) as { contractResult: TransactionInfo.AsObject };
+
+    if(typeof result.contractResult ==="string") {
+      //超时
+     return await chainStorageUtils.addTxLog({
+        txId: result.contractResult,
+        chainId: chain.chainId,
+        accountName: account.name,
+        timestamp: Date.now()/1000,
+        code:0,
+        accountId:account.address,
+        contractName:userContract.contractName,
+        params: userContract.params,
+        method: userContract.method,
+        status:"pending"
+      });
+    }
+
+    const contractResult = result.contractResult.transaction.result.contractResult;
+    const code = contractResult.code;
+    await chainStorageUtils.addTxLog({
+      txId: result.contractResult.transaction.payload.txId,
+      chainId: chain.chainId,
+      accountName: account.name,
+      timestamp: result.contractResult.blockTimestamp,
+      code,
+      accountId:account.address,
+      status:"done"
+    });
+    sendMessageToContentScript({
+      operation: 'invokeUserContract',
+      data: {
+        status: code === 0 ? 'done' : 'error',
+        timestamp: result.contractResult.blockTimestamp,
+        detail: contractResult.message,
+        chainNodeResult: result.contractResult.transaction.result,
+      },
+      ticket,
+    });
+    if( code === 0){
+      // 计入订阅
+      addSubscibeTxs({
+        chainId,
+        account,
+        contractInfo:userContract, 
+        contractResult:result.contractResult
+      })
+    }
+
    
     return contractResult
   } catch (e) {
@@ -662,11 +744,11 @@ export async function getChainVersion(hostName) {
     xhr.open('get', `${hostName}/v1/getversion`, true);
     xhr.send()
     xhr.onerror = (err) => {
-      console.log("onerror", err)
+      console.error("onerror", err)
       reject({ code: 0 })
     }
     xhr.onabort = (err) => {
-      console.log("onabort", err)
+      console.error("onabort", err)
     }
     xhr.onreadystatechange = () => {
       console.log(xhr)

@@ -57,9 +57,6 @@ function SignaturePage() {
         } else {
           await invokeContract(selectedChain.chainId,
             accounts[+selectedAccountId], contractRequest.body, contractRequest.ticket);
-          // 检查加入订阅
-          console.log("contractRequest.body",contractRequest.body, contractRequest.ticket)
-       
         }
         navigate('/tx-logs');
         chainStorageUtils.setLastTransTime();

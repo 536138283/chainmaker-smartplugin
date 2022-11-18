@@ -175,6 +175,14 @@ export interface TxLog {
    */
   timestamp: number;
   code: number;
+  // 上链日志状态
+  status: "pending"|'done';
+  // 上链操作用户位于地址
+  accountId:string;
+  // 以下上链合约信息（同步交易记录时必须）
+  contractName?:string;
+  params?:Record<string, any>;
+  method?:string;
 }
 
 /**

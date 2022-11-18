@@ -25,19 +25,20 @@ export function ContractList() {
   const accountId = currentAccount?.address   
   const chainId = selectedChain?.chainId
   useEffect(()=>{
-     if(!accountId) return
+     if(!chainId) return
      contractStoreUtils.getSubscribe(chainId).then(contractList=>{
-        console.log(contractList)
+        
         setContractList(contractList)
         contractList.forEach((ele:SubscribeContractItem&{balance?:string},index)=>{
           const {contractType, contractName } = ele
+          if(!accountId) return
           if(contractType==="FT"){
             // 先拿缓存
             contractStoreUtils.getContractBalance({accountId, chainId, contractName}).then(value=>{
-                console.log("getContractBalance",value)
+              
                 const nextList = Object.assign([], contractList)
                 nextList.splice(index, 1, {...ele, balance:value})
-                console.log("getContractBalance nextList",nextList)
+               
                 setContractList(nextList)
             })
             // 再动态查询
@@ -45,17 +46,17 @@ export function ContractList() {
               if(res!==ele.balance){
                 const nextList = Object.assign([],contractList)
                 nextList.splice(index, 1, {...ele, balance:res})
-                console.log("nextList",nextList)
+           
                 setContractList(nextList)
                 contractStoreUtils.setContractBalance({accountId, chainId, contractName,balance:res})
               }
             }).catch((err)=>{
-              console.log(err)
+              console.error(err)
             })
           }
         })
     })
-  },[accountId])
+  },[chainId, accountId])
 
 
   return <List>
@@ -71,7 +72,7 @@ export function ContractList() {
             <div className="tea-ml-2n txs-h3 contract-item-name"> {contract.contractName}</div> 
           </div>
           <div className="contract-item-right">
-            {contract.balance && <span className="text-normal contract-item-desc">{Number(contract.balance).toFixed(contract.FTMinPrecision)}</span>}
+            {contract.contractType==="FT" &&<span className="text-normal contract-item-desc">{Number(contract.balance||0).toFixed(contract.FTMinPrecision)}</span>}
             <svg className="tea-ml-2n" width="6px" height="12px" version="1.1"
             xmlns="http://www.w3.org/2000/svg">
                 <polyline points="0,0 6,6 0,12"
