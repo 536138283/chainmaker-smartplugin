@@ -22,7 +22,7 @@ const Row = (logs: TxLog[],refreshLog:(log:TxLog&{index: number})=>void) => memo
   const pendingStatus = <Text theme={'warning'} onClick={()=>{
     refreshLog({...item, index})
   }}>
-    上连中 <Icon type="refresh" />
+    上链中 <Icon type="refresh" />
   </Text>
   return <div key={index} style={style}>
     <div className={'txlogs-item'}>

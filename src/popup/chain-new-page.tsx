@@ -6,7 +6,7 @@
  */
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { Button, Form, Input, message, Select, Switch } from 'tea-component';
+import { Button, Form, Input, message, Radio, RadioGroup, Select, Switch } from 'tea-component';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import formUtils, { Validator } from '../utils/form-utils';
 import { UploadFile } from '../utils/upload-file';
@@ -32,6 +32,27 @@ export async function createCrtName(values: AccountForm, mode: Chain['accountMod
   }
  return null;
 }
+const protocolExtraMap = {
+  GRPC:<ul className="tips-list">
+    <li>默认通信方式，需要配合
+      <a target="_blank" 
+      href="https://docs.chainmaker.org.cn/dev/%E9%95%BF%E5%AE%89%E9%93%BEWeb3%E6%8F%92%E4%BB%B6.html#id18">
+      代理服务
+      </a>
+      使用 
+    </li>
+  </ul>,
+  HTTP: <ul>
+    <li>chainmaker2.3.0及以上支持，需通过
+    <a target="_blank" 
+      href="https://docs.chainmaker.org.cn/dev/%E9%95%BF%E5%AE%89%E9%93%BEWeb3%E6%8F%92%E4%BB%B6.html#id18">
+      链配置
+      </a>
+      开启
+      </li>
+   
+  </ul>
+}
 
 function ChainNewPage() {
   const {
@@ -44,7 +65,7 @@ function ChainNewPage() {
     mode: 'onBlur',
     defaultValues: {
       tlsEnable: true,
-      httpSupport: false,
+      protocol:"grpc",
       hostName: DEFAULT_HOSTNAME,
       accountMode: 'permissionedWithCert',
     } as any,
@@ -62,7 +83,7 @@ function ChainNewPage() {
   const [address,setAddress] =  useState('');
 
   const tlsEnable: ChainForm['tlsEnable'] = useWatch({ name: 'tlsEnable', control });
-  const httpSupport: ChainForm['httpSupport'] = useWatch({ name: 'httpSupport', control });
+  const protocol: ChainForm['protocol'] = useWatch({ name: 'protocol', control });
   const accountMode: ChainForm['accountMode'] = useWatch({ name: 'accountMode', control });
 
   const handleCancel = useCallback(() => {
@@ -84,14 +105,15 @@ function ChainNewPage() {
     ]);
 
     const chain: Chain = {
-      ...pick(values, ['chainId', 'chainName', 'nodeIp', 'tlsEnable', 'accountMode', 'hostName', 'httpSupport', 'hostName']),
+      ...pick(values, ['chainId', 'chainName', 'nodeIp', 'tlsEnable', 'accountMode', 'hostName', 'protocol', 'hostName']),
       userTLSKeyFile: null,
       userTLSCrtFile: null,
       nodeTLSCrtFile: null,
       version: null,
+      httpSupport: values.protocol==="HTTP"
     };
     try {
-      if (chain.tlsEnable && !httpSupport) {
+      if (chain.tlsEnable && protocol!=="HTTP") {
         const { crtFileName, keyFileName } = await uploadCerts(values.userTLSKeyFile, values.userTLSCrtFile);
         chain.userTLSCrtFile = crtFileName;
         chain.userTLSKeyFile = keyFileName;
@@ -113,7 +135,7 @@ function ChainNewPage() {
         address,
       };
 
-      if(values.httpSupport){
+      if(values.protocol==="HTTP"){
         try {
           console.log("检测是否http")
           await getChainVersion(`http${chain.tlsEnable?'s':''}://${chain.nodeIp}`)
@@ -268,18 +290,41 @@ function ChainNewPage() {
       />
       <Controller
           control={control}
-          name="httpSupport"
+          name="protocol"
           render={({ field }) => (
             <Form.Item
-              label="是否支持HTTP协议">
-              <Switch
-                {
-                  ...field
-                }
+              label="选择链通讯协议"
+              extra={protocolExtraMap[protocol]}
+              >
+              <Select
+                size={'full'}
+                appearance="button"
+                options={[{value:"GRPC",text:'GRPC'},{value:"HTTP",text:'HTTP'}]}
+                placeholder="请选择身份模式"
+                {...field}
               />
             </Form.Item>
           )}
         />
+         {/* <Controller
+          control={control}
+          name="protocol"
+          render={({ field }) => (
+            <Form.Item
+              label="选择通讯协议"
+              extra={protocolExtraMap[protocol]}
+              >
+                <RadioGroup {
+                  ...field
+                }>
+                  <Radio name="grpc">grpc</Radio>
+                  <Radio name="http">http</Radio>
+                  <Radio name="https">https</Radio>
+              </RadioGroup>
+             
+            </Form.Item>
+          )}
+        /> */}
       <Controller
         control={control}
         rules={{
@@ -420,7 +465,8 @@ function ChainNewPage() {
           name="tlsEnable"
           render={({ field }) => (
             <Form.Item
-              label="是否开启TLS">
+              label={protocol==="grpc"?'是否开启TLS':<GlossaryGuide title={'是否开启TLS'}/>}
+              >
               <Switch
                 {
                   ...field
@@ -432,7 +478,7 @@ function ChainNewPage() {
       }
 
       {
-        accountMode === 'permissionedWithCert' && tlsEnable && !httpSupport && <>
+        accountMode === 'permissionedWithCert' && tlsEnable && protocol==="grpc" && <>
           <Controller
             control={control}
             rules={{

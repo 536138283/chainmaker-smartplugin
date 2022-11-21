@@ -66,11 +66,18 @@ const Row = ({item,contractInfo}) => {
 
   return <DetailPage title={contractName} backUrl={'/'}>
  
-    <div className="nft-list">
-    {
-      NFTList.map((item,index) => <Row key={index} item={item} contractInfo={contractInfo}/>)
-    }
+  {
+    NFTList.length === 0 ? <Status
+      icon={'blank'}
+      size={'l'}
+      title={'暂无相关记录'}
+    />
+    : <div className="nft-list">
+      {
+        NFTList.map((item,index) => <Row key={index} item={item} contractInfo={contractInfo}/>)
+      }
     </div>
+  }
   </DetailPage>;
 }
 

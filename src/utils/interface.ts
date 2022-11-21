@@ -57,8 +57,12 @@ export interface Chain {
   /**
    * @description  是否支持http协议
    */
-  httpSupport?: boolean
+  httpSupport?: boolean;
 
+   /**
+   * @description 选择协议
+   */
+  protocol?: 'GRPC'|'HTTP'
   /**
    * @description  证书的颁发组织
    */

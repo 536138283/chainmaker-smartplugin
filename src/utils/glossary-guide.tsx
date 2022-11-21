@@ -7,7 +7,7 @@
 import React from 'react';
 import { Bubble, Icon, Text } from 'tea-component';
 
-const GLOSSARY_INFO: { [index: string]: string } = {
+const GLOSSARY_INFO: { [index: string]: React.ReactNode} = {
   登录密码: '该密码用于对上链交易进行二次确认，以及解锁插件。本插件完全去中心化，平台不保存任何用户信息，故请妥善保存密码，若密码遗忘了，无法找回，只能重置插件。',
   区块链网络名称:
     '该名称是区块链id在插件内的备注名，请任意取方便记忆的名字即可。',
@@ -22,6 +22,12 @@ const GLOSSARY_INFO: { [index: string]: string } = {
   选择签名账户:'此处选择将由哪个链账户发起上链交易，如需选择其他账户，可在链账户管理处添加。',
   待签名信息:'该信息由Dapp提供，请检查是否有误，若有问题，可重新发起。注意此处确定签名后，将返回签名后的结果给Dapp并不会产生上链交易。',
   指定签名账户:'签名账户由Dapp指定，不可修改，确定签名后将使用该账户的私钥对上文信息进行签名，并返回给Dapp',
+  是否开启TLS: <p>使用http协议时，建议使用机构颁发的tls证书，开发时可选择信任节点提供的自签证书进行调试
+  <a target="_blank" 
+  href="https://docs.chainmaker.org.cn/dev/%E9%95%BF%E5%AE%89%E9%93%BEWeb3%E6%8F%92%E4%BB%B6.html#id18">
+  (参考文档)
+  </a>
+</p>,
 };
 
 /**
