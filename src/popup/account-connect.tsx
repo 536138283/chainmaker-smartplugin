@@ -17,7 +17,7 @@ export default function AccountConnect() {
     const getAccounts = useCallback(()=>{
         chainStorageUtils.getCurrentChainAccounts().then(res => {
             const hasConnect = res.filter((ac)=>{
-                return ac.authHosts.includes(currentTab.host);
+                return ac.authHosts?.includes(currentTab.host);
             })
             if(!hasConnect.length){
                 res.forEach((ac)=>{

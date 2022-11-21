@@ -268,10 +268,12 @@
           document.getElementById("get-connect-accounts").innerHTML = JSON.stringify(res.info);
         })
       },
-      onChangeConnectedAccounts: function(data) {
-        const p = document.createElement("p");
-        p.innerHTML = JSON.stringify(data.info);
-        document.getElementById("plugin-connect-accounts").appendChild(p);
+      on:{
+        changeConnectedAccounts: function(data) {
+          const p = document.createElement("p");
+          p.innerHTML = JSON.stringify(data.info);
+          document.getElementById("plugin-connect-accounts").appendChild(p);
+        }
       }
     };
     /*

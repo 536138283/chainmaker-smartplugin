@@ -16,7 +16,7 @@ export default function AccountConnect() {
         chainStorageUtils.getCurrentChainAccounts().then(res => {
             setAccounts(res);
             const ls = res.filter((item)=>{
-                return item.authHosts.includes(currentTab.host)
+                return item.authHosts?.includes(currentTab.host)
             });
             setShowAccounts(ls);
         });
@@ -56,7 +56,7 @@ export default function AccountConnect() {
         })
         const { chainName, chainId } = selectedChain;
         sendMessageToContentScript({
-            operation: 'onChangeConnectedAccounts',
+            operation: 'changeConnectedAccounts',
             data: {
                 status: 'done',
                 timestamp: getNowSeconds(),

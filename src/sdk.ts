@@ -27,8 +27,8 @@ const createResponeMessage = ()=>{
     if(map[ticket]&&data){
       map[ticket](data);
     }
-    if(typeof window.chainMaker[operation] === 'function'){
-      window.chainMaker[operation](data);
+    if(typeof window.chainMaker?.on?.[operation] === 'function'){
+      window.chainMaker.on?.[operation](data);
     }
   })
   return addResponseMessage;

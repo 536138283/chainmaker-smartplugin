@@ -25,6 +25,7 @@ declare global {
        */
       debug: boolean;
       onLoad?: ()=>void;
+      on?:any;
     };
   }
 
