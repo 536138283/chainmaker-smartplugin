@@ -36,7 +36,7 @@ export default function HomePage() {
     },[]);
     const toSetting = useCallback(()=>{
         if(connected){
-            navigate('/account/connenct-setting')
+            navigate('/accounts/connect-setting')
         }
     },[connected])
 

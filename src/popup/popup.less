@@ -346,6 +346,9 @@ footer {
   width: 100%;
   text-align: center;
   height: 64px;
+  display: flex;
+  align-items: end;
+  justify-content:space-around;
 }
 
 .login {
@@ -399,6 +402,9 @@ footer {
 .signature {
   width:317px;
   margin:0 auto;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
   .tea-textarea{
     height: 150px;
   }
@@ -712,7 +718,7 @@ footer {
 .chain-content {
   height: auto;
   overflow-y: auto;
-  padding: 25px 0 10px;
+  padding: 25px 0 0;
   flex-grow: 1;
 
   &::-webkit-scrollbar {
@@ -734,7 +740,7 @@ footer {
 
   .inner-content {
     padding-top: 10px;
-    padding-bottom: 10px;
+    padding-bottom: 0px;
 
     h3 {
       font-size: 20px;
@@ -805,6 +811,7 @@ footer {
       margin-right: 8px;
     }
     &.link{
+      cursor: pointer;
       color: #333;
       .icon{
         background-color: #349F30;

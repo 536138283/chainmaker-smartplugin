@@ -23,9 +23,12 @@ const createResponeMessage = ()=>{
       return;
     }
     console.log("addEventListener response:",event);
-    const { data, ticket } = event.data;
+    const { data, ticket, operation } = event.data;
     if(map[ticket]&&data){
       map[ticket](data);
+    }
+    if(typeof window.chainMaker[operation] === 'function'){
+      window.chainMaker[operation](data);
     }
   })
   return addResponseMessage;

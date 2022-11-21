@@ -103,7 +103,7 @@ const openPopup = (fn) => {
     {
       url: `popup.html`,
       type: 'popup',
-      height: 600,
+      height: 620,
       width: 357,
       left: 100,
       top: 100,

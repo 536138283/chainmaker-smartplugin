@@ -222,7 +222,7 @@ function CustomRoutes() {
             <Route path={'new'} element={<AccountNewPage />} />
             <Route path={'connenct'} element={<AccountConnect />} />
             <Route path={'signature'} element={<AccountSignature />} />
-            <Route path={'connenct-setting'} element={<AccountConnectSetting />} />
+            <Route path={'connect-setting'} element={<AccountConnectSetting />} />
           </Route>
           <Route path={'setting'} element={<SettingPage onReset={() => setIsLoggedIn(false)} />} />
           <Route path={'about-us'} element={<AboutPage />} />

@@ -4,16 +4,34 @@ import { SendRequestParam } from "../event-page";
 import { ConfirmModal } from "../utils/common";
 import { Account } from "../utils/interface";
 import chainStorageUtils from "../utils/storage";
-import { getNowSeconds, sendMessageToContentScript } from "../utils/utils";
+import { getNowSeconds, responseAccountInfo, sendMessageToContentScript } from "../utils/utils";
 import { AccountListComponent } from "./account/account-list";
 import { useChainStore } from "./popup";
 export default function AccountConnect() {
     const location = useLocation();
     const pageState = location.state as SendRequestParam;
     const navigate = useNavigate();
-    const { currentTab, selectedChain, setSelectedChain, chains } = useChainStore();
+    const { currentTab, selectedChain, setSelectedChain, chains,setCurrentAccount } = useChainStore();
     const [accounts, setAccounts] = useState<Account[]>([]);
     const switchConfirmRef = useRef<typeof ConfirmModal>();
+    const getAccounts = useCallback(()=>{
+        chainStorageUtils.getCurrentChainAccounts().then(res => {
+            const hasConnect = res.filter((ac)=>{
+                return ac.authHosts.includes(currentTab.host);
+            })
+            if(!hasConnect.length){
+                res.forEach((ac)=>{
+                    if(ac.isCurrent){
+                        if (!ac.authHosts) {
+                            ac.authHosts = [];
+                        }
+                        ac.authHosts.push(currentTab.host);
+                    }
+                })
+            }
+            setAccounts(res);
+        });
+    },[])
     useEffect(() => {
         if(!pageState){
             return;
@@ -26,8 +44,7 @@ export default function AccountConnect() {
                     const chain = chains.find(item => item.chainId === pageState.chainId);
                     await chainStorageUtils.setSelectedChain(chain);
                     setSelectedChain(chain);
-                    const accounts = await chainStorageUtils.getCurrentChainAccounts()
-                    setAccounts(accounts);
+                    getAccounts();
                 },
                 close: () => {
                     navigate('/');
@@ -35,9 +52,7 @@ export default function AccountConnect() {
             })
             return;
         }
-        chainStorageUtils.getCurrentChainAccounts().then(res => {
-            setAccounts(res);
-        });
+        getAccounts();
     }, [pageState,chains]);
     const updateAccount = useCallback((ac: Account) => {
         const ind = ac.authHosts?.indexOf(currentTab.host);
@@ -57,7 +72,14 @@ export default function AccountConnect() {
     const subAuth = useCallback(() => {
         chainStorageUtils.setCurrentChainAccount(accounts);
         const ac = accounts.filter((item) => {
-            return item.authHosts?.indexOf(currentTab.host) > -1;
+            return item.authHosts?.includes(currentTab.host);
+        });
+        const currentAccount = accounts.filter((item)=>{
+            return item.isCurrent;
+        })[0];
+        chainStorageUtils.setCurrentChainAccount(accounts);
+        chainStorageUtils.setCurrentAccount(currentAccount.address).then(()=>{
+            setCurrentAccount(currentAccount);
         })
         const { chainName, chainId } = selectedChain;
         sendMessageToContentScript({
@@ -67,17 +89,14 @@ export default function AccountConnect() {
                 status: 'done',
                 timestamp: getNowSeconds(),
                 info: {
-                    accounts: ac.map(account => {
-                        const { color, address, isCurrent } = account;
-                        return { color, address, isCurrent };
-                    }),
+                    accounts: responseAccountInfo(ac),
                     chain: { chainName, chainId }
                 }
             },
         });
         navigate("/");
     }, [accounts, pageState]);
-    return <div>
+    return <>
         <div className="connect-web-info">
             <img src={currentTab.favIconUrl} />
             <div className="connect-web-addr">
@@ -96,18 +115,19 @@ export default function AccountConnect() {
                 </div>)
                 } />
         </div>
+        <div className={'flex-grow'} />
         <div className="connect-options">
             <div className="connect-concel connect-bt" onClick={backToHome}>
                 取消
             </div>
-            <div className="connect-sub connect-bt" onClick={subAuth}>
+            <button className="connect-sub connect-bt" onClick={subAuth}>
                 授权链接
-            </div>
+            </button>
         </div>
 
         <ConfirmModal title={'切换网络'} confirmBtnText={'确定切换'}
             ref={switchConfirmRef}>
             {`Dapp请求切换到${pageState?.chainId}区块链网络，请确定是否要切换。`}
         </ConfirmModal>
-    </div>
+    </>
 }

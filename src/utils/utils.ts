@@ -818,3 +818,10 @@ const base64decode = (str) => {
     return str;
   }
 }
+
+export const responseAccountInfo = (account) =>{
+  return account.map(account => {
+    const { color, address, isCurrent } = account;
+    return { color, address, isCurrent };
+  });
+}

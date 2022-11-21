@@ -183,7 +183,7 @@ function SignaturePage() {
             />
         </Form>
         <div className={'flex-grow'} />
-        <div className="connect-options">
+        <div className="page-options">
             <div className="connect-concel connect-bt" onClick={backToHome}>
                 拒绝
             </div>
