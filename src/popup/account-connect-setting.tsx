@@ -40,6 +40,10 @@ export default function AccountConnect() {
         const removed = showAccounts.filter((item)=>{
             return !item.authHosts.includes(currentTab.host);
         });
+        if(removed.length===0){
+            navigate("/");
+            return;
+        }
         const currentAccount = accounts.filter((item)=>{
             return item.isCurrent;
         })[0];
@@ -92,7 +96,7 @@ export default function AccountConnect() {
                 取消
             </div>
             <button className="connect-sub connect-bt" onClick={subAuth}>
-                确认授权
+                确定
             </button>
         </div>
     </>
