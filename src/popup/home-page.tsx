@@ -36,12 +36,12 @@ export default function HomePage() {
     },[]);
     const toSetting = useCallback(()=>{
         if(connected){
-            navigate('/account/connenct-setting')
+            navigate('/accounts/connect-setting')
         }
     },[connected])
 
     useEffect(()=>{
-        if(currentTab?.host&&currentAccount.authHosts.includes(currentTab.host)){
+        if(currentTab?.host&&currentAccount?.authHosts?.includes(currentTab.host)){
             setConnected(true);
             return;
         }

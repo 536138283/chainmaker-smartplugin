@@ -40,7 +40,7 @@ const { Password } = Input;
           chainStorageUtils.setSelectedChain(officialChainConfig[0])]);
         setChains(chains);
         setSelectedChain(chains[0]);
-        navigate('/signature');
+        navigate('/');
       } else {
         navigate('/chains/new');
       }

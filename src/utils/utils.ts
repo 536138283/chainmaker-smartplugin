@@ -762,9 +762,9 @@ export async function getChainVersion(hostName) {
     };
   });
 }
-export const shortStr = (str: string, start = 10, end = 12) => {
+export const shortStr = (str: string, start = 12, end = 12) => {
   if (str.length > start + end) {
-    return str.slice(0, 10) + '......' + str.slice(-12);
+    return str.slice(0, start) + '......' + str.slice(0-end);
   } else {
     return str;
   }
@@ -817,4 +817,11 @@ const base64decode = (str) => {
   } catch (e) {
     return str;
   }
+}
+
+export const responseAccountInfo = (account) =>{
+  return account.map(account => {
+    const { color, address, isCurrent } = account;
+    return { color, address, isCurrent };
+  });
 }

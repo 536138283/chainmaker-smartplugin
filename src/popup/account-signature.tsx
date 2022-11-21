@@ -98,7 +98,7 @@ function AccountSignature() {
             if (!account) {
                 navigate('/', {
                     state: {
-                        alert: '当前链下没有账号，请先添加账号后重试！'
+                        alert: '您指定的签名的区块链网络或者链账户未添加到插件里，请检查信息后重试。'
                     }
                 })
                 return;
@@ -118,7 +118,7 @@ function AccountSignature() {
                 {currentTab.host}
             </div>
         </div>
-        <Form layout={'vertical'} className={'mt-4n'}>
+        <Form layout={'vertical'}>
             <Form.Item
                 label={<GlossaryGuide title={'待签名信息'} />}>
                 <Input

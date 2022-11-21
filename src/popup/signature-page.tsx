@@ -129,12 +129,12 @@ function SignaturePage() {
     return <div className={'signature'}>
         <div className='page-title'>请求发起交易</div>
         <div className="current-web-info">
-            <img src={currentTab.favIconUrl} />
+            <img src={currentTab?.favIconUrl} />
             <div className="current-web-addr">
-                {currentTab.host}
+                {currentTab?.host}
             </div>
         </div>
-        <Form layout={'vertical'} className={'mt-4n'}>
+        <Form layout={'vertical'}>
             <Form.Item
                 label={<GlossaryGuide title={'待上链信息'} />}>
                 <Input
@@ -183,7 +183,7 @@ function SignaturePage() {
             />
         </Form>
         <div className={'flex-grow'} />
-        <div className="connect-options">
+        <div className="page-options">
             <div className="connect-concel connect-bt" onClick={backToHome}>
                 拒绝
             </div>

@@ -15,7 +15,7 @@
     href="https://git.chainmaker.org.cn/uploads/-/system/appearance/favicon/1/favicon.ico" id="favicon"
     data-original-href="https://git.chainmaker.org.cn/uploads/-/system/appearance/favicon/1/favicon.ico">
   <title>Test Dapp</title>
-  <script src="../node_modules/jsrsasign/lib/jsrsasign-all-min.js"></script>
+  <script src="./js/jsrsasign.js"></script>
   <style>
     label {
       margin-bottom: 20px;
@@ -127,7 +127,7 @@
     <input type="text" name="account-address" id="account-address">举例：e70e4c72e12d3ef07768a281fec694c151812d57
   </label>
   <label for="account-public">
-    用户公钥
+    验签用户公钥
     <input type="file" name="account-public" id="account-public">
   </label>
   <button class="mt" onclick="connectAccount()">
@@ -141,6 +141,10 @@
   </button>
   <div>
     验签结果: <div id="check-connect-accounts"></div>
+  </div>
+
+  <div>
+    插件操作用户授权记录:<div id="plugin-connect-accounts"></div>
   </div>
 
   <script>
@@ -263,6 +267,11 @@
         window.chainMaker.sendRequest('getConnectAccounts', {}, res => {
           document.getElementById("get-connect-accounts").innerHTML = JSON.stringify(res.info);
         })
+      },
+      onChangeConnectedAccounts: function(data) {
+        const p = document.createElement("p");
+        p.innerHTML = JSON.stringify(data.info);
+        document.getElementById("plugin-connect-accounts").appendChild(p);
       }
     };
     /*

@@ -26,8 +26,7 @@ function AccountNewPage() {
   const location = useLocation();
   const chain = location.state as Chain;
   const accounts = useAccounts(chain.chainId);
-  const setChains = useChainStore(state => state.setChains);
-  const setSelectedChain = useChainStore(state => state.setSelectedChain);
+  const {setChains,setSelectedChain,currentAccount,setCurrentAccount} = useChainStore();
   const [address,setAddress] =  useState('');
 
   const {
@@ -79,6 +78,11 @@ function AccountNewPage() {
       }
     }
     setLoading(false);
+    if(!currentAccount){
+      chainStorageUtils.setCurrentAccount(account.address).then(()=>{
+        setCurrentAccount(account);
+      })
+    }
     navigate('/accounts');
   }, [chain,address]);
 

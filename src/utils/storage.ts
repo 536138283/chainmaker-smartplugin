@@ -274,6 +274,7 @@ export default class chainStorageUtils {
 
   static async deleteChainAccount(chainId: string, index: number) {
     const accounts = (await chainStorageUtils.getData(`chain_account_${chainId}`)) as Account[];
+    accounts.splice(index, 1);
     await chainStorageUtils.setData(`chain_account_${chainId}`, accounts, false);
     return accounts;
   }
