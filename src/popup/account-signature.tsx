@@ -41,7 +41,7 @@ function AccountSignature() {
         const doConfirm = async () => {
             try {
                 setLoading(true);
-                const signCode = await accountSign(account, contractRequest.body.str);
+                const signCode = await accountSign(account, contractRequest.body);
                 sendMessageToContentScript({
                     operation: contractRequest.operation,
                     ticket: contractRequest.ticket,
@@ -74,6 +74,7 @@ function AccountSignature() {
     }, []);
     useEffect(() => {
         const state = location.state as SendRequestParam;
+        console.log(state);
         const {chainId,accountAddress,body} = state;
 
         console.log(state);
@@ -85,7 +86,7 @@ function AccountSignature() {
             })
             return;
         }
-        if(!body?.str){
+        if(!body){
             navigate('/', {
                 state: {
                     alert: '缺少验签随机字符串'
@@ -125,7 +126,7 @@ function AccountSignature() {
                     size={'full'}
                     readOnly
                     multiline
-                    value={contractRequest?.body?.str}
+                    value={contractRequest?.body}
                 />
             </Form.Item>
 
@@ -146,7 +147,8 @@ function AccountSignature() {
                 />
             </Form.Item>
         </Form>
-        <div className="connect-options">
+        <div className={'flex-grow'} />
+        <div className="page-options">
             <div className="connect-concel connect-bt" onClick={backToHome}>
                 取消
             </div>

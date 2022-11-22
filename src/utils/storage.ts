@@ -377,9 +377,9 @@ export default class chainStorageUtils {
    * @description 针对创建合约，需要将文件临时存储
    * @param log
    */
-  static async setTempOperation(log: CreateUserContractRequest | InvokeUserContractRequest,
+  static async setTempOperation(log: SendRequestParam,
   ) {
-    if (log.body && 'contractFile' in log.body) {
+    if (log.body && log.body?.contractFile) {
       log.body.contractFile = await chainStorageUtils.uploadFile(binaryStringToFile(log.body.contractFile));
     }
     await chainStorageUtils.setData(`temp_operation`, log, false);
