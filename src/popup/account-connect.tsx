@@ -77,10 +77,11 @@ export default function AccountConnect() {
         const currentAccount = accounts.filter((item)=>{
             return item.isCurrent;
         })[0];
-        chainStorageUtils.setCurrentChainAccount(accounts);
-        chainStorageUtils.setCurrentAccount(currentAccount.address).then(()=>{
-            setCurrentAccount(currentAccount);
-        })
+        chainStorageUtils.setCurrentChainAccount(accounts).then(()=>{
+            chainStorageUtils.setCurrentAccount(currentAccount.address).then((res)=>{
+                setCurrentAccount(res);
+            })
+        });
         const { chainName, chainId } = selectedChain;
         sendMessageToContentScript({
             operation: pageState.operation,
@@ -89,7 +90,7 @@ export default function AccountConnect() {
                 status: 'done',
                 timestamp: getNowSeconds(),
                 info: {
-                    accounts: responseAccountInfo(ac),
+                    accounts: responseAccountInfo(ac, currentTab.host),
                     chain: { chainName, chainId }
                 }
             },

@@ -79,8 +79,8 @@ function AccountNewPage() {
     }
     setLoading(false);
     if(!currentAccount){
-      chainStorageUtils.setCurrentAccount(account.address).then(()=>{
-        setCurrentAccount(account);
+      chainStorageUtils.setCurrentAccount(account.address).then((res)=>{
+        setCurrentAccount(res);
       })
     }
     navigate('/accounts');

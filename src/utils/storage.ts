@@ -325,7 +325,7 @@ export default class chainStorageUtils {
     }else if(accounts[0]){
       accounts[0].isCurrent = true;
       await chainStorageUtils.setData(`chain_account_${chainId}`, accounts, false);
-      return account[0];
+      return accounts[0];
     }else{
       return undefined;
     }

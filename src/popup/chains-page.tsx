@@ -11,7 +11,7 @@ import { useNavigate } from 'react-router-dom';
 import chainStorageUtils from '../utils/storage';
 import { Chain } from '../utils/interface';
 import { ConfirmModal, DetailPage, ListContainer } from '../utils/common';
-import { deleteUpstreamCerts, isOfficialChain } from '../utils/utils';
+import { deleteUpstreamCerts, getNowSeconds, isOfficialChain, sendMessageToContentScript } from '../utils/utils';
 import { useChainStore } from './popup';
 
 function ChainsPage() {
@@ -38,18 +38,30 @@ function ChainsPage() {
       confirm: () => {
         const chain = chains[index];
         deleteUpstreamCerts(chain.userTLSCrtFile, chain.userTLSKeyFile, chain.nodeTLSCrtFile);
-        return chainStorageUtils.deleteChain(index).then(res => {
+        const {chainName,chainId} = chain; 
+        chainStorageUtils.deleteChain(index).then(res => {
           setChains(res);
           if (res.length === 0 || res.every(item => item.chainId !== selectedChain.chainId)) {
             setSelectedChain(null);
           }
+          sendMessageToContentScript({
+            operation: 'deleteChain',
+            data: {
+                status: 'done',
+                timestamp: getNowSeconds(),
+                info: {
+                    removedChain: { chainName, chainId }
+                }
+            },
+          });
         });
+        return;
       },
     });
   }, [deleteConfirmRef, chains]);
 
   return <>
-    <DetailPage title={'区块链网络管理'} backUrl={'/signature'}>
+    <DetailPage title={'区块链网络管理'} backUrl={'/'}>
       <ListContainer items={chains} notFound={'暂无网络'}>
         <List className={'chains'}>
           {

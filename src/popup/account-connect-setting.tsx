@@ -16,7 +16,7 @@ export default function AccountConnect() {
         chainStorageUtils.getCurrentChainAccounts().then(res => {
             setAccounts(res);
             const ls = res.filter((item)=>{
-                return item.authHosts?.includes(currentTab.host)
+                return item.authHosts?.includes(currentTab?.host)
             });
             setShowAccounts(ls);
         });
@@ -47,10 +47,11 @@ export default function AccountConnect() {
         const currentAccount = accounts.filter((item)=>{
             return item.isCurrent;
         })[0];
-        chainStorageUtils.setCurrentChainAccount(accounts);
-        chainStorageUtils.setCurrentAccount(currentAccount.address).then(()=>{
-            setCurrentAccount(currentAccount);
-        })
+        chainStorageUtils.setCurrentChainAccount(accounts).then(()=>{
+            chainStorageUtils.setCurrentAccount(currentAccount.address).then((res)=>{
+                setCurrentAccount(res);
+            })
+        });
         const ac = accounts.filter((item) => {
             return item.authHosts?.includes(currentTab.host);
         })
@@ -61,8 +62,8 @@ export default function AccountConnect() {
                 status: 'done',
                 timestamp: getNowSeconds(),
                 info: {
-                    removedAccounts:responseAccountInfo(removed),
-                    accounts: responseAccountInfo(ac),
+                    removedAccounts:responseAccountInfo(removed, currentTab.host),
+                    accounts: responseAccountInfo(ac, currentTab.host),
                     chain: { chainName, chainId }
                 }
             },

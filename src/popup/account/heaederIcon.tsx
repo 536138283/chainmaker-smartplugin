@@ -28,10 +28,11 @@ export default function HeaderIcon({
         ...style,
         width,
         height,
-        display:'block',
+        display:'flex',
         backgroundColor:bgColor,
         borderRadius:'50%',
         overflow:'hidden',
-        textAlign:'center'
-    }}><SvgIcon name="account" width={width*0.8} height={width*0.8} fill={color}/></span>
+        justifyContent:'center',
+        alignItems:'center'
+    }}><SvgIcon name="account" width={width*0.55} height={height*0.55} fill={color}/></span>
 }

@@ -146,7 +146,15 @@
   <div>
     插件操作用户授权记录:<div id="plugin-connect-accounts"></div>
   </div>
-
+  <div>
+    插件操作删除用户记录:<div id="plugin-delete-accounts"></div>
+  </div>
+  <div>
+    插件操作删除链记录:<div id="plugin-delete-chains"></div>
+  </div>
+  <div>
+    插件操作切换账户记录:<div id="plugin-change-account"></div>
+  </div>
   <script>
     async function createUserContract() {
       let contractFile = document.getElementsByName('contractFile')[0].files[0];
@@ -263,16 +271,31 @@
      * 接收来自插件发送的反馈消息
      */
     window.chainMaker = {
-      onLoad: function (event) {
-        window.chainMaker.sendRequest('getConnectAccounts', {}, res => {
-          document.getElementById("get-connect-accounts").innerHTML = JSON.stringify(res.info);
-        })
-      },
       on:{
+        load:function (event) {
+          window.chainMaker.sendRequest('getConnectAccounts', {}, res => {
+            document.getElementById("get-connect-accounts").innerHTML = JSON.stringify(res.info);
+          })
+        },
         changeConnectedAccounts: function(data) {
           const p = document.createElement("p");
           p.innerHTML = JSON.stringify(data.info);
           document.getElementById("plugin-connect-accounts").appendChild(p);
+        },
+        deleteChainAccounts:function(data){
+          const p = document.createElement("p");
+          p.innerHTML = JSON.stringify(data.info);
+          document.getElementById("plugin-delete-accounts").appendChild(p);
+        },
+        deleteChain:function(data){
+          const p = document.createElement("p");
+          p.innerHTML = JSON.stringify(data.info);
+          document.getElementById("plugin-delete-chains").appendChild(p);
+        },
+        changeCurrentAccount:function(data){
+          const p = document.createElement("p");
+          p.innerHTML = JSON.stringify(data.info);
+          document.getElementById("plugin-change-account").appendChild(p);
         }
       }
     };

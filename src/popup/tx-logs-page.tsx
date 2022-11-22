@@ -115,7 +115,7 @@ function TxLogsPage() {
     }
   },[logs, acconts])
 
-  return <><DetailPage title={'上链记录'} backUrl={'/signature'}>
+  return <><DetailPage title={'上链记录'} backUrl={'/'}>
     {
       logs.length === 0 ? <Status
           icon={'blank'}

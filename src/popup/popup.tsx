@@ -33,6 +33,7 @@ import AccountSignature from './account-signature';
 import AccountConnectSetting from './account-connect-setting';
 import '../iconsvg/index';
 import { SendRequestParam } from '../event-page';
+import { getNowSeconds, responseAccountInfo, sendMessageToContentScript } from '../utils/utils';
 
 /**
  * @description
@@ -96,7 +97,7 @@ export const useChainStore = create<{
   setCurrentAccount: (account: Account) => void;
   reset: () => void;
   setInitialized: (b: Boolean) => void;
-  setCurrentTab: (tab: Tab) => void;
+  setCurrentTab: (tab?: Tab) => void;
 }>((set: any) => ({
   ...initState,
   setChains: (chains) => set(state => ({
@@ -107,10 +108,27 @@ export const useChainStore = create<{
     ...state,
     selectedChain: chain,
   })),
-  setCurrentAccount: (account) => set(state => ({
-    ...state,
-    currentAccount: account,
-  })),
+  setCurrentAccount: (account) => set(state => {
+    const { chainName, chainId } = state.selectedChain;
+    if(account.address===state.currentAccount?.address){
+      return;
+    }
+    sendMessageToContentScript({
+      operation: 'changeCurrentAccount',
+      data: {
+          status: 'done',
+          timestamp: getNowSeconds(),
+          info: {
+              accounts: responseAccountInfo([account], state.currentTab?.host),
+              chain: { chainName, chainId }
+          }
+      },
+    });
+    return {
+      ...state,
+      currentAccount: account,
+    }
+  }),
   reset: () => set(() => initState),
   setInitialized: (b: boolean) => set(state => ({
     ...state,
@@ -152,10 +170,15 @@ function CustomRoutes() {
       tabs => {
         console.log(tabs[0]);
         const tab = tabs[0];
-        setCurrentTab({
-          ...tab,
-          host: tab.url?.match(/^https?:\/\/[^\/]+/)[0],
-        });
+        const host = tab.url?.match(/^https?:\/\/[^\/]+/)?.[0];
+        if(host){
+          setCurrentTab({
+            ...tab,
+            host,
+          });
+        }else{
+          setCurrentAccount(undefined);
+        }
       }
     );
     const checkFn = async () => {

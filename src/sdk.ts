@@ -80,4 +80,4 @@ window.chainMaker = {
   },
 };
 
-window.chainMaker?.onLoad();
+window.chainMaker?.on?.load();

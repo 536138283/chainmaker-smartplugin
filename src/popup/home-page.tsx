@@ -8,12 +8,13 @@ import React, { useCallback, useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {message, Text} from 'tea-component';
 import { ContractList } from "../components/contract-list";
-import { ListContainer, ProductGuideLink } from '../utils/common';
+import { ConfirmModal, ListContainer, ProductGuideLink } from '../utils/common';
 import { Account } from "../utils/interface";
 import chainStorageUtils from "../utils/storage";
 import { useChainStore } from './popup';
 import { AccountSelect } from "./account/account-select";
 import HeaderIcon from "./account/heaederIcon";
+import { useRef } from "react";
 
 export default function HomePage() {
 
@@ -23,6 +24,7 @@ export default function HomePage() {
     const [connected,setConnected] = useState(false);
     const [accountSelectVisible,setAccountSelectVisible] = useState(false);
     const { selectedChain, currentAccount,setCurrentAccount,currentTab } = useChainStore();
+    const switchConfirmRef = useRef<typeof ConfirmModal>();
     const openSelect = useCallback(()=>{
         if(currentAccount){
             setAccountSelectVisible(true);
@@ -30,10 +32,27 @@ export default function HomePage() {
     },[currentAccount]);
 
     const selectAccount = useCallback(async (ac:Account)=>{
-        const account = await chainStorageUtils.setCurrentAccount(ac.address)
-        setCurrentAccount(account);
+        const orgaccount = currentAccount;
+        const account = await chainStorageUtils.setCurrentAccount(ac.address);
         setAccountSelectVisible(false);
-    },[]);
+        if(orgaccount.authHosts?.includes(currentTab.host)&&!account.authHosts?.includes(currentTab.host)){
+            switchConfirmRef.current.show({
+                confirm: async () => {
+                    const accounts = await chainStorageUtils.getCurrentChainAccounts();
+                    accounts.find(item=>item.address === ac.address).authHosts.push(currentTab.host);
+                    await chainStorageUtils.setCurrentChainAccount(accounts);
+                    chainStorageUtils.setCurrentAccount(ac.address).then((res)=>{
+                        setCurrentAccount(res);
+                    })
+                },
+                close:()=>{
+                    setCurrentAccount(account);
+                }
+            })
+        }else{
+            setCurrentAccount(account);
+        }
+    },[currentAccount]);
     const toSetting = useCallback(()=>{
         if(connected){
             navigate('/accounts/connect-setting')
@@ -56,7 +75,7 @@ export default function HomePage() {
             });
         }
     },[])
-    return <div>
+    return <>
         <div className="home-t">
             <div className={`home-status ${connected?'link':''}`} onClick={toSetting}>
                 <div className="icon"></div>
@@ -88,5 +107,9 @@ export default function HomePage() {
             <ProductGuideLink />
         </footer>
         <AccountSelect onSelect={selectAccount} visible={accountSelectVisible} onClose={()=>setAccountSelectVisible(false)}/>
-    </div>
+        <ConfirmModal title={'切换链账户授权'} confirmBtnText={'确定授权'}
+            ref={switchConfirmRef}>
+            {`您准备切换的链账户“${currentAccount.name}”尚未授权给“${currentTab.host}”，请确定是否要授权。如果不授权的话，将临时中断和该Dapp的连接。`}
+        </ConfirmModal>
+    </>
 }
