@@ -465,7 +465,7 @@ function ChainNewPage() {
           name="tlsEnable"
           render={({ field }) => (
             <Form.Item
-              label={protocol==="grpc"?'是否开启TLS':<GlossaryGuide title={'是否开启TLS'}/>}
+              label={protocol==="GRPC"?'是否开启TLS':<GlossaryGuide title={'是否开启TLS'}/>}
               >
               <Switch
                 {
@@ -478,7 +478,7 @@ function ChainNewPage() {
       }
 
       {
-        accountMode === 'permissionedWithCert' && tlsEnable && protocol==="grpc" && <>
+        accountMode === 'permissionedWithCert' && tlsEnable && protocol==="GRPC" && <>
           <Controller
             control={control}
             rules={{
