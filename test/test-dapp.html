@@ -116,8 +116,7 @@
   <br />
 
   <h2>account</h2>
-  <div>web 获取授权的用户列表 :<div id="get-connect-accounts"></div>
-  </div>
+  <br>
   <label for="account-chainId">
     链ID
     <input type="text" value="chainmaker_testnet_chain" name="account-chainId" id="account-chainId">举例：chainmaker_testnet_chain
@@ -139,19 +138,34 @@
   <button class="mt" onclick="checkConnectAccount()">
     打开验签
   </button>
+  <br>
   <div>
     验签结果: <div id="check-connect-accounts"></div>
   </div>
 
   <div>
+    插件是否加载脚本完成 :<div id="plugin-load">未加载完成</div>
+  </div>
+  <br>
+  <button class="mt" onclick="getConnectAccounts()">
+    重新拉取当前插件授权用户
+  </button>
+  <div>
+    web 主动拉取获取授权的用户列表 :<div id="get-connect-accounts"></div>
+  </div>
+  <br>
+  <div>
     插件操作用户授权记录:<div id="plugin-connect-accounts"></div>
   </div>
+  <br>
   <div>
     插件操作删除用户记录:<div id="plugin-delete-accounts"></div>
   </div>
+  <br>
   <div>
     插件操作删除链记录:<div id="plugin-delete-chains"></div>
   </div>
+  <br>
   <div>
     插件操作切换账户记录:<div id="plugin-change-account"></div>
   </div>
@@ -265,15 +279,19 @@
       })
     }
 
+    function getConnectAccounts(){
+      window.chainMaker.sendRequest('getConnectAccounts', {}, res => {
+        document.getElementById("get-connect-accounts").innerHTML = JSON.stringify(res.info);
+      })
+    }
+
     /**
      * 接收来自插件发送的反馈消息
      */
     window.chainMaker = {
       on:{
         load:function (event) {
-          window.chainMaker.sendRequest('getConnectAccounts', {}, res => {
-            document.getElementById("get-connect-accounts").innerHTML = JSON.stringify(res.info);
-          })
+          document.getElementById("plugin-load").innerHTML = "已加载完成"
         },
         changeConnectedAccounts: function(data) {
           const p = document.createElement("p");
