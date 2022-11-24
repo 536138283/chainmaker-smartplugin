@@ -15,6 +15,7 @@ import { message } from 'tea-component';
 import { TransactionInfo } from '../../web-sdk/grpc-web/common/transaction_pb';
 
 import { X509, KJUR, hex2b64 } from 'jsrsasign';
+import { Result } from '../../web-sdk/grpc-web/common/result_pb';
 
 interface ContractInfo {
   method?: string;
@@ -371,10 +372,10 @@ export async function balanceOf({ contractName, account, chainId }) {
   }
   let { chain, chainClient } = await initChainSdkFromStorage(chainId, account);
   try {
-    const result = await chainClient.callUserContract.invokeUserContract(queryContract) as { contractResult: TransactionInfo.AsObject };
-    const txResults = result.contractResult.transaction.result.contractResult
+    const result = await chainClient.callUserContract.queryContract(queryContract) as Result.AsObject;
+    const txResults = result.contractResult
     const balanceOfResult = typeof txResults.result === "string" ? atob(txResults.result) : txResults.result;
-    if (txResults.code === 0) {
+    if (result.code === 0) {
       return balanceOfResult
     } else {
       throw new Error("查询余额失败" + balanceOfResult)
