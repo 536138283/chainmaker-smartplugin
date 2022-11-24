@@ -1,6 +1,5 @@
 import React, { useMemo } from "react";
 import SvgIcon from "../../components/svg-icon";
-import Color from 'color';
 
 export default function HeaderIcon({
     width=40,
@@ -17,12 +16,17 @@ export default function HeaderIcon({
     onClick?:()=>void;
     style?:React.CSSProperties;
 }){
-    const bgColor:string = useMemo(()=>{
-        const fillcolor = Color(color);
-        return Color.rgb(fillcolor.rgb().array().map(numb=>{
-            const newnumb = numb+128;
-            return newnumb>255?newnumb-255:newnumb;
-        })).hex();
+    const {iconColor,bgColor} = useMemo(()=>{
+        // const fillcolor = Color(color);
+        // return Color.rgb(fillcolor.rgb().array().map(numb=>{
+        //     const newnumb = numb+128;
+        //     return newnumb>255?newnumb-255:newnumb;
+        // })).hex();
+        const colors = color.split("&");
+        return {
+            iconColor:colors[0],
+            bgColor:colors[1]
+        }
     },[color])
     return <span className={classN} onClick={onClick} style={{
         ...style,
@@ -34,5 +38,5 @@ export default function HeaderIcon({
         overflow:'hidden',
         justifyContent:'center',
         alignItems:'center'
-    }}><SvgIcon name="account" width={width*0.55} height={height*0.55} fill={color}/></span>
+    }}><SvgIcon name="account" width={width*0.55} height={height*0.55} fill={iconColor}/></span>
 }

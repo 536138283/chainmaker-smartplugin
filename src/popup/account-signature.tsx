@@ -48,12 +48,27 @@ function AccountSignature() {
                     data: {
                         status: 'done',
                         timestamp: getNowSeconds(),
-                        info: signCode
+                        info: {
+                            code:0,
+                            res:signCode
+                        }
                     },
                 });
                 chainStorageUtils.setLastTransTime();
                 navigate('/');
             } catch (e) {
+                sendMessageToContentScript({
+                    operation: contractRequest.operation,
+                    ticket: contractRequest.ticket,
+                    data: {
+                        status: 'done',
+                        timestamp: getNowSeconds(),
+                        info: {
+                            code:2,
+                            res:'插件异常退出'
+                        }
+                    },
+                });
             } finally {
                 setLoading(false);
             }
@@ -72,12 +87,26 @@ function AccountSignature() {
     const backToHome = useCallback(() => {
         navigate("/");
     }, []);
+
+    const onCancel = useCallback(()=>{
+        backToHome();
+        sendMessageToContentScript({
+            operation: contractRequest.operation,
+            ticket: contractRequest.ticket,
+            data: {
+                status: 'done',
+                timestamp: getNowSeconds(),
+                info: {
+                    code:1,
+                    res:'插件取消授权'
+                }
+            },
+        });
+    },[]);
     useEffect(() => {
         const state = location.state as SendRequestParam;
         console.log(state);
         const {chainId,accountAddress,body} = state;
-
-        console.log(state);
         if (!chainId || !accountAddress) {
             navigate('/', {
                 state: {
@@ -149,7 +178,7 @@ function AccountSignature() {
         </Form>
         <div className={'flex-grow'} />
         <div className="page-options">
-            <div className="connect-concel connect-bt" onClick={backToHome}>
+            <div className="connect-concel connect-bt" onClick={onCancel}>
                 取消
             </div>
             <Button type={'primary'} className='connect-sub connect-bt' disabled={!isValid || !Boolean(contractRequest)}

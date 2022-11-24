@@ -44,9 +44,7 @@ function AccountsPage() {
         const removedAccounts = accounts[index];
         if(removedAccounts.address===currentAccount.address){
           chainStorageUtils.getCurrentAccount().then(res=>{
-            if(res){
-              setCurrentAccount(res);
-            }
+            setCurrentAccount(res);
           });
         }
         setAccounts(res);
