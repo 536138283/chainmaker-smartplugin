@@ -109,6 +109,9 @@ export const useChainStore = create<{
     selectedChain: chain,
   })),
   setCurrentAccount: (account) => set(state => {
+    if(!account){
+      return;
+    }
     const { chainName, chainId } = state.selectedChain;
     if(account.address===state.currentAccount?.address){
       return;

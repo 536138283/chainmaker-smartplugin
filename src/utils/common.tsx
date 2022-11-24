@@ -195,7 +195,7 @@ function ConfirmModalComponent({ title, children, ...props }: {
     if (conf.confirm) {
       const confirmPromise = conf.confirm();
       // @ts-ignore
-      confirmPromise.then((res) => {
+      confirmPromise?.then((res) => {
         setVisible(false);
       }).finally(() => {
         setLoading(false);
