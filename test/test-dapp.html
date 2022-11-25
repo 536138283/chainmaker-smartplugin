@@ -268,14 +268,18 @@
         body: signStr
       }, res => {
         console.log(res);
-        let signatureVf = new KJUR.crypto.Signature({alg:"SHA1withRSA"});
-        signatureVf.init(publicKey);
-        signatureVf.updateString(signStr);
-        // console.log(res.info);
-        let pass = signatureVf.verify(b64tohex(res.info));
-        console.log(`发送的随机数：${signStr}
-        返回的随机数：${res.info}`)
-        document.getElementById("check-connect-accounts").innerHTML = `是否相同（通过）：${pass}`;
+        if(res?.info?.code===0){
+          let signatureVf = new KJUR.crypto.Signature({alg:"SHA1withRSA"});
+          signatureVf.init(publicKey);
+          signatureVf.updateString(signStr);
+          // console.log(res.info);
+          let pass = signatureVf.verify(b64tohex(res.info.res));
+          console.log(`发送的随机数：${signStr}
+          返回的随机数：${res.info}`)
+          document.getElementById("check-connect-accounts").innerHTML = `是否相同（通过）：${pass}`;
+        }else{
+          document.getElementById("check-connect-accounts").innerHTML = `结果：${res?.info?.res}`;
+        }
       })
     }
 
