@@ -44,10 +44,12 @@ const Row = ({item,contractInfo}) => {
   const location = useLocation();
   const contractInfo = location.state as SubscribeContractItem 
   const [NFTList, setNFTList] = useState([]);
+  const [loading, setLoading] = useState(true);
   const {contractName } = contractInfo
   const { selectedChain, currentAccount } = useChainStore();
   const accountId = currentAccount?.address;
   const chainId = selectedChain?.chainId
+  
 
   useEffect(()=>{
       // 查询tokens
@@ -60,17 +62,19 @@ const Row = ({item,contractInfo}) => {
         account:currentAccount,
         contractName:contractName
       }).then(NFTList=>{
+        setLoading(false);
         setNFTList(NFTList)
+      }).catch(error=>{
+        setLoading(false);
       })
-  },[])
+  },[loading])
 
   return <DetailPage title={"合约详情"} backUrl={'/'}>
- 
   {
     NFTList.length === 0 ? <Status
-      icon={'blank'}
+      icon={loading?'loading':'blank'}
       size={'l'}
-      title={'暂无相关记录'}
+      title={loading?'加载中...':'暂无相关记录'}
     />
     : <div className="nft-list">
       {
