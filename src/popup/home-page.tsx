@@ -99,7 +99,7 @@ export default function HomePage() {
                 <div className="contract-ls-take" onClick={()=>navigate('/subscribe-contract/new')}>订阅</div>
             </div>
             <div className="contract-ls-">
-                <ContractList />
+                <ContractList className="tea-mt-2n" />
             </div>
         </div>
 

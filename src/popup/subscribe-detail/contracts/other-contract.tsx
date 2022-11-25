@@ -49,7 +49,7 @@ const Row = (logs, contract) => memo(({ index, style }: { index: number; style: 
     })
   },[accountId, contractName])
 
-  return <DetailPage title={contractName} backUrl={'/'}>
+  return <DetailPage title={"合约详情"} backUrl={'/'}>
  
     <div className="tx-list">
     {

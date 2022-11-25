@@ -78,7 +78,7 @@ const Row = (list, contract) => memo(({ index, style }: { index: number; style: 
     })
   },[accountId, contractName])
  
-  return <DetailPage title={contractName} className="free-width" backUrl={'/'}>
+  return <DetailPage title={"合约详情"} className="free-width" backUrl={'/'}>
     <div className="contract-header">
         <div className="contract-header-logo">
           <ContractLogo logoToken={contractIcon} size={40} />

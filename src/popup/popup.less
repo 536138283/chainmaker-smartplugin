@@ -872,10 +872,17 @@ footer {
 }
 
 .contract-list-item { 
-  padding:12px 0;
+  padding:14px 0;
   border-top: 1px solid #eee;
   border-bottom: 1px solid #eee;
   margin:-1px 0;
+  .contract-item-name {
+    width: 150px;
+    overflow: hidden;
+    margin-left: 12px;
+    text-overflow: ellipsis;
+    line-height:28px;
+  }
 }
 .contract-header {
   text-align: center;
@@ -899,12 +906,6 @@ footer {
   font-size: 24px;
   line-height: 33px;
   font-weight: 600;
-}
-
-.contract-item-name {
-  width: 150px;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .contract-item-right {

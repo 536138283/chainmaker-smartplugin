@@ -193,7 +193,6 @@ export async function createContract(chainId: Chain['chainId'],
     const contractResult = result.contractResult.transaction.result.contractResult;
     const code = contractResult.code;
 
-
     await chainStorageUtils.addTxLog({
       txId: result.contractResult.transaction.payload.txId,
       chainId: chain.chainId,
@@ -242,11 +241,11 @@ export async function queryNFTNewestTxs({ chainId, account, contractName, tokenI
   }
   let { chain, chainClient } = await initChainSdkFromStorage(chainId, account);
   try {
-    const result = await chainClient.callUserContract.invokeUserContract(queryTxs) as { contractResult: TransactionInfo.AsObject };
-    const txResults = result.contractResult.transaction.result.contractResult
+    const result = await chainClient.callUserContract.queryContract(queryTxs)  as Result.AsObject;
+    const txResults = result.contractResult
     const tsxInfo = atob(String(txResults.result))
 
-    if (txResults.code === 0) {
+    if (result.code === 0) {
       return JSON.parse(tsxInfo)
     } else {
       throw new Error("获取nft最新交易数据失败：" + tsxInfo)
@@ -285,11 +284,11 @@ export async function queryNFTList({ chainId, account, contractName }) {
   }
   let { chain, chainClient } = await initChainSdkFromStorage(chainId, account);
   try {
-    const result = await chainClient.callUserContract.invokeUserContract(queryTokens) as { contractResult: TransactionInfo.AsObject };
-    const txResults = result.contractResult.transaction.result.contractResult
+    const result = await chainClient.callUserContract.queryContract(queryTokens) as Result.AsObject;
+    const txResults = result.contractResult
     const accountTokensResult = atob(String(txResults.result))
 
-    if (txResults.code !== 0) throw new Error("查询nft失败" + accountTokensResult)
+    if (result.code !== 0) throw new Error("查询nft失败" + accountTokensResult)
 
     const tokens = JSON.parse(accountTokensResult).Tokens
     const NFTList = []
@@ -339,8 +338,8 @@ export async function getNFTMetadata({ tokenId, contractName, account, chainId }
     "withSyncResult": true
   }
   try {
-    const metaResult = await chainClient.callUserContract.invokeUserContract(queryMetaData) as { contractResult: TransactionInfo.AsObject };
-    const metaTxResults = metaResult.contractResult.transaction.result.contractResult
+    const metaResult = await chainClient.callUserContract.queryContract(queryMetaData) as Result.AsObject;
+    const metaTxResults = metaResult.contractResult
     const metaDataResult = base64decode(String(metaTxResults.result))
     if (!metaDataResult) return
     const metaData = JSON.parse(metaDataResult) as ContractNFTItem

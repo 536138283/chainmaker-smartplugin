@@ -64,7 +64,7 @@ const Row = ({item,contractInfo}) => {
       })
   },[])
 
-  return <DetailPage title={contractName} backUrl={'/'}>
+  return <DetailPage title={"合约详情"} backUrl={'/'}>
  
   {
     NFTList.length === 0 ? <Status

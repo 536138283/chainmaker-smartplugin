@@ -16,7 +16,7 @@ import '../iconsvg/index';
 import { balanceOf } from '../utils/utils';
 
 
-export function ContractList() {
+export function ContractList(props) {
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -59,7 +59,7 @@ export function ContractList() {
   },[chainId, accountId])
 
 
-  return <List>
+  return <List {...props}>
       {
         contractList.map((contract,index)=>{
           return  <List.Item key={index} className={'flex-space-between contract-list-item'} onClick={() => {
@@ -68,8 +68,8 @@ export function ContractList() {
             });
           }} >
           <div className="flex">
-            <ContractLogo logoToken={contract.contractIcon} size={20} />
-            <div className="tea-ml-2n txs-h3 contract-item-name"> {contract.contractName}</div> 
+            <ContractLogo logoToken={contract.contractIcon} size={28} />
+            <div className="txs-h3 contract-item-name"> {contract.contractName}</div> 
           </div>
           <div className="contract-item-right">
             {contract.contractType==="FT" &&<span className="text-normal contract-item-desc">{Number(contract.balance||0).toFixed(contract.FTMinPrecision)}</span>}
