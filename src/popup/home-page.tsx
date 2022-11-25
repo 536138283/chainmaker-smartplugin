@@ -83,13 +83,16 @@ export default function HomePage() {
                 {connected?currentTab.host:'未链接'}
             </div>
             <div className="home-user">
-                <HeaderIcon color={currentAccount?.color} onClick={openSelect} classN='home-header' width={70} height={70}/>
                 {
                     currentAccount ? <>
+                        <HeaderIcon color={currentAccount?.color} onClick={openSelect} classN='home-header' width={70} height={70}/>
                         <div className="home-account">{currentAccount.name}</div>
                         <div className="home-account-code"><Text copyable>{currentAccount.address}</Text></div>
                     </> :
+                    <>
+                        <HeaderIcon color="#BF760A&#F4EA2A" onClick={() => navigate('/accounts/new', { state: selectedChain })} classN='home-header' width={70} height={70}/>
                         <div className="home-account">暂无数据，请先<span onClick={() => navigate('/accounts/new', { state: selectedChain })}>添加链账户</span></div>
+                    </>
                 }
 
             </div>

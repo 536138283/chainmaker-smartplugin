@@ -16,6 +16,7 @@ import { TransactionInfo } from '../../web-sdk/grpc-web/common/transaction_pb';
 
 import { X509, KJUR, hex2b64 } from 'jsrsasign';
 import { Result } from '../../web-sdk/grpc-web/common/result_pb';
+import { getNowSeconds, sendMessageToContentScript } from './tools';
 
 interface ContractInfo {
   method?: string;
@@ -566,18 +567,6 @@ export const accountModeOptions = [
   },
 ];
 
-/**
- * 发布消息到网页的contentScript
- * @see https://developer.chrome.com/docs/extensions/reference/tabs/#method-sendMessage
- */
-export function sendMessageToContentScript(message: ExtensionResponse) {
-  chainStorageUtils.getActiveTabId().then(tabId => {
-    chrome.tabs.sendMessage(tabId, {
-      ...message,
-      from: 'chainmaker-plugin'
-    });
-  });
-}
 
 export function uploadCerts(userTLSKeyFile: File, userTLSCrtFile: File) {
   return new Promise<{ crtFileName: string; keyFileName: string; }>(async (resolve, reject) => {
@@ -600,7 +589,6 @@ export function uploadCerts(userTLSKeyFile: File, userTLSCrtFile: File) {
 }
 
 
-export const getNowSeconds = () => Math.ceil(Date.now() / 1000);
 
 export function deleteUpstreamCerts(crtFileName: string, keyFileName: string, nodeCrtFileName: string) {
   return new Promise<void>(async (resolve, reject) => {

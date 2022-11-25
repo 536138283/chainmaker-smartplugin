@@ -4,7 +4,8 @@ import { SendRequestParam } from "../event-page";
 import { DetailPage } from "../utils/common";
 import { Account } from "../utils/interface";
 import chainStorageUtils from "../utils/storage";
-import { getNowSeconds, responseAccountInfo, sendMessageToContentScript } from "../utils/utils";
+import { getNowSeconds, sendMessageToContentScript } from "../utils/tools";
+import { responseAccountInfo } from "../utils/utils";
 import { AccountListComponent } from "./account/account-list";
 import { useChainStore } from "./popup";
 export default function AccountConnect() {

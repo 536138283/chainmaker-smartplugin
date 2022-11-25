@@ -33,7 +33,8 @@ import AccountSignature from './account-signature';
 import AccountConnectSetting from './account-connect-setting';
 import '../iconsvg/index';
 import { SendRequestParam } from '../event-page';
-import { getNowSeconds, responseAccountInfo, sendMessageToContentScript } from '../utils/utils';
+import { responseAccountInfo } from '../utils/utils';
+import { getNowSeconds, sendMessageToContentScript } from '../utils/tools';
 
 /**
  * @description

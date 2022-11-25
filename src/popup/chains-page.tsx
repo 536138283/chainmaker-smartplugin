@@ -11,8 +11,9 @@ import { useNavigate } from 'react-router-dom';
 import chainStorageUtils from '../utils/storage';
 import { Chain } from '../utils/interface';
 import { ConfirmModal, DetailPage, ListContainer } from '../utils/common';
-import { deleteUpstreamCerts, getNowSeconds, isOfficialChain, sendMessageToContentScript } from '../utils/utils';
+import { deleteUpstreamCerts, isOfficialChain } from '../utils/utils';
 import { useChainStore } from './popup';
+import { getNowSeconds, sendMessageToContentScript } from '../utils/tools';
 
 function ChainsPage() {
   const navigate = useNavigate();

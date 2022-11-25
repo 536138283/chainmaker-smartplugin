@@ -8,9 +8,9 @@
 // Listen to messages sent from other parts of the extension.
 import chainStorageUtils, { settingStoreUtils } from './utils/storage';
 import { InvokeUserContract, UserContract } from './utils/interface';
-import { getNowSeconds, sendMessageToContentScript } from './utils/utils';
 import { TabIdentifier } from 'chrome-tab-identifier';
 import * as common_result_pb from '../web-sdk/grpc-web/common/result_pb';
+import { getNowSeconds, sendMessageToContentScript } from './utils/tools';
 
 export type ChainMakerTicket = any;
 export type ChainMakerRequest<T, Y> = {

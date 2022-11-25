@@ -11,12 +11,13 @@ import { useForm } from 'react-hook-form';
 import { SignatureConfirmModal } from '../utils/common';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { SendRequestParam } from '../event-page';
-import { accountSign, createContract, getNowSeconds, invokeContract, preCheckForSignature, sendMessageToContentScript } from '../utils/utils';
+import { accountSign, createContract, invokeContract, preCheckForSignature } from '../utils/utils';
 import { useChainStore } from './popup';
 import GlossaryGuide from '../utils/glossary-guide';
 import chainStorageUtils from '../utils/storage';
 import { ContractLogo } from '../components/contract-logo';
 import { Account } from '../utils/interface';
+import { getNowSeconds, sendMessageToContentScript } from '../utils/tools';
 
 
 

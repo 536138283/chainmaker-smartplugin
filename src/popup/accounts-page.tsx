@@ -13,7 +13,8 @@ import { Button, List } from 'tea-component';
 import { ConfirmModal, DetailPage, ListContainer } from '../utils/common';
 import { useChainStore } from './popup';
 import { Copy } from 'tea-component/es';
-import { getNowSeconds, responseAccountInfo, sendMessageToContentScript } from '../utils/utils';
+import { responseAccountInfo } from '../utils/utils';
+import { getNowSeconds, sendMessageToContentScript } from '../utils/tools';
 
 function AccountsPage() {
   const navigate = useNavigate();
