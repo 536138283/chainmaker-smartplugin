@@ -83,7 +83,7 @@ const Row = (list, contract) => memo(({ index, style }: { index: number; style: 
         <div className="contract-header-logo">
           <ContractLogo logoToken={contractIcon} size={40} />
         </div>
-        <div  className="contract-header-title">{Number(sum).toFixed(FTMinPrecision)} {FTPerName}</div>
+        <div  className="contract-header-title">{Number(sum||0).toFixed(FTMinPrecision)} {FTPerName}</div>
     </div>
     <div className="txs-h2 tea-mt-4n">交易记录</div>
     <div className="txs-list">
