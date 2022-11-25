@@ -36,6 +36,7 @@ export default function HomePage() {
         const account = await chainStorageUtils.setCurrentAccount(ac.address);
         setAccountSelectVisible(false);
         if(orgaccount.authHosts?.includes(currentTab.host)&&!account.authHosts?.includes(currentTab.host)){
+            // @ts-ignore
             switchConfirmRef.current.show({
                 confirm: async () => {
                     const accounts = await chainStorageUtils.getCurrentChainAccounts();
