@@ -275,10 +275,10 @@
           // console.log(res.info);
           let pass = signatureVf.verify(b64tohex(res.info.res));
           console.log(`发送的随机数：${signStr}
-          返回的随机数：${res.info}`)
+          返回的随机数：${JSON.stringify(res.info)}`)
           document.getElementById("check-connect-accounts").innerHTML = `是否相同（通过）：${pass}`;
         }else{
-          document.getElementById("check-connect-accounts").innerHTML = `结果：${res?.info?.res}`;
+          document.getElementById("check-connect-accounts").innerHTML = `结果：${JSON.stringify(res?.info)}`;
         }
       })
     }
@@ -293,30 +293,27 @@
      * 接收来自插件发送的反馈消息
      */
     window.chainMaker = {
-      on:{
-        load:function (event) {
-          document.getElementById("plugin-load").innerHTML = "已加载完成"
-        },
-        changeConnectedAccounts: function(data) {
+      onLoad:function(){
+        chainMaker.on('changeConnectedAccounts',function(data){
           const p = document.createElement("p");
           p.innerHTML = JSON.stringify(data.info);
           document.getElementById("plugin-connect-accounts").appendChild(p);
-        },
-        deleteChainAccounts:function(data){
+        })
+        chainMaker.on('deleteChainAccounts',function(data){
           const p = document.createElement("p");
           p.innerHTML = JSON.stringify(data.info);
           document.getElementById("plugin-delete-accounts").appendChild(p);
-        },
-        deleteChain:function(data){
+        })
+        chainMaker.on('deleteChain',function(data){
           const p = document.createElement("p");
           p.innerHTML = JSON.stringify(data.info);
           document.getElementById("plugin-delete-chains").appendChild(p);
-        },
-        changeCurrentAccount:function(data){
+        })
+        chainMaker.on('changeCurrentAccount',function(data){
           const p = document.createElement("p");
           p.innerHTML = JSON.stringify(data.info);
           document.getElementById("plugin-change-account").appendChild(p);
-        }
+        })
       }
     };
     /*

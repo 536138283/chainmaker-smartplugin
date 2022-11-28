@@ -25,7 +25,11 @@ declare global {
        */
       debug: boolean;
       onLoad?: ()=>void;
-      on?:any;
+      on?:(event:string,cb:(data:any)=>void)=>void;
+      once?:(event:string,cb:(data:any)=>void)=>void;
+      off?:(event:string,cb:(data:any)=>void)=>void;
+      event_list:any;
+      emit:(event:string,data?:any)=>void;
     };
   }
 

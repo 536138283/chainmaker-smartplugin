@@ -23,7 +23,7 @@ import { getNowSeconds, sendMessageToContentScript } from '../utils/tools';
 
 function AccountSignature() {
     const location = useLocation();
-    const [contractRequest, setContractRequest] = useState<SendRequestParam>();
+    const contractRequest = location.state as SendRequestParam;
     const navigate = useNavigate();
     const {
         control,
@@ -38,38 +38,34 @@ function AccountSignature() {
     const [loading, setLoading] = useState(false);
 
     const signatureConfirmRef = useRef();
+    const sendMessage = useCallback((info)=>{
+        const contractRequest = location.state as SendRequestParam;
+        sendMessageToContentScript({
+            operation: contractRequest.operation,
+            ticket: contractRequest.ticket,
+            data: {
+                status: 'done',
+                timestamp: getNowSeconds(),
+                info,
+            },
+        });
+    },[]);
     const onSubmit = useCallback(async () => {
         const doConfirm = async () => {
             try {
                 setLoading(true);
                 const signCode = await accountSign(account, contractRequest.body);
-                sendMessageToContentScript({
-                    operation: contractRequest.operation,
-                    ticket: contractRequest.ticket,
-                    data: {
-                        status: 'done',
-                        timestamp: getNowSeconds(),
-                        info: {
-                            code:0,
-                            res:signCode
-                        }
-                    },
-                });
+                sendMessage({
+                    code:0,
+                    res:signCode 
+                })
                 chainStorageUtils.setLastTransTime();
                 navigate('/');
             } catch (e) {
-                sendMessageToContentScript({
-                    operation: contractRequest.operation,
-                    ticket: contractRequest.ticket,
-                    data: {
-                        status: 'done',
-                        timestamp: getNowSeconds(),
-                        info: {
-                            code:2,
-                            res:'插件异常退出'
-                        }
-                    },
-                });
+                sendMessage({
+                    code:2,
+                    res:'插件异常退出'
+                })
             } finally {
                 setLoading(false);
             }
@@ -90,29 +86,25 @@ function AccountSignature() {
     }, []);
 
     const onCancel = useCallback(()=>{
+        sendMessage({
+            code:1,
+            res:'插件取消验签'
+        })
         backToHome();
-        sendMessageToContentScript({
-            operation: contractRequest.operation,
-            ticket: contractRequest.ticket,
-            data: {
-                status: 'done',
-                timestamp: getNowSeconds(),
-                info: {
-                    code:1,
-                    res:'插件取消授权'
-                }
-            },
-        });
-    },[]);
+    },[contractRequest]);
     useEffect(() => {
-        const state = location.state as SendRequestParam;
-        console.log(state);
-        const {chainId,accountAddress,body} = state;
+        const contractRequest = location.state as SendRequestParam;
+        console.log(contractRequest);
+        const {chainId,accountAddress,body} = contractRequest;
         if (!chainId || !accountAddress) {
             navigate('/', {
                 state: {
                     alert: '缺少链ID或者用户地址'
                 }
+            })
+            sendMessage({
+                code:2,
+                res:'缺少链ID或者用户地址'
             })
             return;
         }
@@ -121,6 +113,10 @@ function AccountSignature() {
                 state: {
                     alert: '缺少验签随机字符串'
                 }
+            })
+            sendMessage({
+                code:2,
+                res:'缺少验签随机字符串'
             })
             return;
         }
@@ -134,7 +130,6 @@ function AccountSignature() {
                 })
                 return;
             }
-            setContractRequest(state);
             setChainId(chainId);
             setAccount(account);
         });
@@ -191,9 +186,4 @@ function AccountSignature() {
 }
 
 export default AccountSignature;
-
-
-function file2Txt(userPrivateKeyFile: File) {
-    throw new Error('Function not implemented.');
-}
 

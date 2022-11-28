@@ -15,6 +15,17 @@ export default function AccountConnect() {
     const { currentTab, selectedChain, setSelectedChain, chains,setCurrentAccount } = useChainStore();
     const [accounts, setAccounts] = useState<Account[]>([]);
     const switchConfirmRef = useRef<typeof ConfirmModal>();
+    const sendMessage = useCallback((info)=>{
+        sendMessageToContentScript({
+            operation: pageState.operation,
+            ticket: pageState.ticket,
+            data: {
+                status: 'done',
+                timestamp: getNowSeconds(),
+                info,
+            },
+        });
+    },[]);
     const getAccounts = useCallback(()=>{
         chainStorageUtils.getCurrentChainAccounts().then(res => {
             const hasConnect = res.filter((ac)=>{
@@ -48,6 +59,10 @@ export default function AccountConnect() {
                     getAccounts();
                 },
                 close: () => {
+                    sendMessage({
+                        info:1,
+                        res:"插件拒绝了切换链"
+                    })
                     navigate('/');
                 }
             })
@@ -68,6 +83,10 @@ export default function AccountConnect() {
         setAccounts(accounts.slice());
     }, [accounts]);
     const backToHome = useCallback(() => {
+        sendMessage({
+            code:1,
+            res:"插件取消授权"
+        })
         navigate("/");
     }, []);
     const subAuth = useCallback(() => {
@@ -84,18 +103,11 @@ export default function AccountConnect() {
             })
         });
         const { chainName, chainId } = selectedChain;
-        sendMessageToContentScript({
-            operation: pageState.operation,
-            ticket: pageState.ticket,
-            data: {
-                status: 'done',
-                timestamp: getNowSeconds(),
-                info: {
-                    accounts: responseAccountInfo(ac, currentTab.host),
-                    chain: { chainName, chainId }
-                }
-            },
-        });
+        sendMessage({
+            code:0,
+            accounts: responseAccountInfo(ac, currentTab.host),
+            chain: { chainName, chainId }
+        })
         navigate("/");
     }, [accounts, pageState]);
     return <>
