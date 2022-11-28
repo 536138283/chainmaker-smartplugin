@@ -7,7 +7,7 @@
 
 1. 开启网关配置：`enabled` 设置为 `true`
 
-2. 修改tls验证方式：`tls.mode` 可根据需求进行设置
+2. `[PermissionWithCert模式]` 修改tls验证方式：`tls.mode` 可根据需求进行设置
 - 只支持http访问（禁用tls）： `disble`
 - 使用https（tls单向验证）： `oneway`
 - 使用grps（tls双向验证）： `twoway`

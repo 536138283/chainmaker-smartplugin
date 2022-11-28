@@ -244,26 +244,14 @@ export async function queryNFTNewestTxs({ chainId, account, contractName, tokenI
   try {
     const result = await chainClient.callUserContract.queryContract(queryTxs)  as Result.AsObject;
     const txResults = result.contractResult
+    if (result.code !== 0) throw new Error("获取nft最新交易数据失败：,txResults:"+txResults.result);
     const tsxInfo = atob(String(txResults.result))
-
-    if (result.code === 0) {
-      return JSON.parse(tsxInfo)
-    } else {
-      throw new Error("获取nft最新交易数据失败：" + tsxInfo)
-    }
-
-    //   const balanceOfResult = typeof txResults.result==="string"?atob(txResults.result):txResults.result;
-    //   if(txResults.code ===0){
-    //     return balanceOfResult
-    //   }else{
-    //     throw new Error("查询余额失败"+ balanceOfResult)
-    //   }
-    return txResults
+    return JSON.parse(tsxInfo)
   } catch (e) {
     console.error(e);
-    message.error({
-      content: '查询nft交易记录失败' + e.toString(),
-    });
+    // message.error({
+    //   content: '查询nft交易记录失败' + e.toString(),
+    // });
   }
 
 }
@@ -287,9 +275,8 @@ export async function queryNFTList({ chainId, account, contractName }) {
   try {
     const result = await chainClient.callUserContract.queryContract(queryTokens) as Result.AsObject;
     const txResults = result.contractResult
+    if (result.code !== 0) throw new Error("查询nft失败,txResults:"+txResults.result)
     const accountTokensResult = atob(String(txResults.result))
-
-    if (result.code !== 0) throw new Error("查询nft失败" + accountTokensResult)
 
     const tokens = JSON.parse(accountTokensResult).Tokens
     const NFTList = []
@@ -320,9 +307,9 @@ export async function queryNFTList({ chainId, account, contractName }) {
     return NFTList
   } catch (e) {
     console.error(e);
-    message.error({
-      content: '查询nft列表失败:' + e.toString(),
-    });
+    // message.error({
+    //   content: '查询nft列表失败:' + e.toString(),
+    // });
   }
 }
 
@@ -348,9 +335,9 @@ export async function getNFTMetadata({ tokenId, contractName, account, chainId }
     return metaData
   } catch (error) {
     console.error(error)
-    message.error({
-      content: '查询nft metadata失败' + error.toString(),
-    });
+    // message.error({
+    //   content: '查询nft metadata失败' + error.toString(),
+    // });
   }
 
 
@@ -382,9 +369,9 @@ export async function balanceOf({ contractName, account, chainId }) {
     }
   } catch (e) {
     console.error(e);
-    message.error({
-      content: '查询余额失败' + e.toString(),
-    });
+    // message.error({
+    //   content: '查询余额失败' + e.toString(),
+    // });
   }
 }
 
