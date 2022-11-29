@@ -50,10 +50,21 @@ export default function AccountConnect() {
         }
         console.log(pageState);
         if (pageState?.chainId && pageState.chainId != selectedChain.chainId) {
+            const chain = chains.find(item => item.chainId === pageState.chainId);
+            if(!chain){
+                sendMessage({
+                    info:2,
+                    res:"您指定的区块链网络未添加到插件里，请检查信息后重试。"
+                })
+                navigate('/',{
+                    state: {
+                        alert: '您指定的区块链网络未添加到插件里，请检查信息后重试。'
+                    }
+                });
+            }
             // @ts-ignore
             switchConfirmRef.current.show({
                 confirm: async () => {
-                    const chain = chains.find(item => item.chainId === pageState.chainId);
                     await chainStorageUtils.setSelectedChain(chain);
                     setSelectedChain(chain);
                     getAccounts();
@@ -97,20 +108,20 @@ export default function AccountConnect() {
         const currentAccount = accounts.filter((item)=>{
             return item.isCurrent;
         })[0];
-        chainStorageUtils.setCurrentChainAccount(accounts).then(()=>{
-            chainStorageUtils.setCurrentAccount(currentAccount.address).then((res)=>{
-                setCurrentAccount(res);
-            })
-        });
         const { chainName, chainId } = selectedChain;
         sendMessage({
             code:0,
             accounts: responseAccountInfo(ac, currentTab.host),
             chain: { chainName, chainId }
         })
-        navigate("/");
+        chainStorageUtils.setCurrentChainAccount(accounts).then(()=>{
+            chainStorageUtils.setCurrentAccount(currentAccount.address).then((res)=>{
+                setCurrentAccount(res);
+                navigate("/");
+            })
+        });
     }, [accounts, pageState]);
-    return <>
+    return <div className="connect-web-page">
         <div className="connect-web-info">
             <img src={currentTab.favIconUrl} />
             <div className="connect-web-addr">
@@ -143,5 +154,5 @@ export default function AccountConnect() {
             ref={switchConfirmRef}>
             {`Dapp请求切换到${pageState?.chainId}区块链网络，请确定是否要切换。`}
         </ConfirmModal>
-    </>
+    </div>
 }

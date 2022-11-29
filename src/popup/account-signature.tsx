@@ -123,9 +123,13 @@ function AccountSignature() {
         chainStorageUtils.getChainAccounts(chainId).then(accounts => {
             const account = accounts.find(ac => ac.address === accountAddress);
             if (!account) {
+                sendMessage({
+                    code:2,
+                    res:'您指定的区块链网络或者链账户未添加到插件里，请检查信息后重试。'
+                })
                 navigate('/', {
                     state: {
-                        alert: '您指定的签名的区块链网络或者链账户未添加到插件里，请检查信息后重试。'
+                        alert: '您指定的区块链网络或者链账户未添加到插件里，请检查信息后重试。'
                     }
                 })
                 return;

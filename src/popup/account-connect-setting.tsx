@@ -45,14 +45,6 @@ export default function AccountConnect() {
             navigate("/");
             return;
         }
-        const currentAccount = accounts.filter((item)=>{
-            return item.isCurrent;
-        })[0];
-        chainStorageUtils.setCurrentChainAccount(accounts).then(()=>{
-            chainStorageUtils.setCurrentAccount(currentAccount.address).then((res)=>{
-                setCurrentAccount(res);
-            })
-        });
         const ac = accounts.filter((item) => {
             return item.authHosts?.includes(currentTab.host);
         })
@@ -69,7 +61,15 @@ export default function AccountConnect() {
                 }
             },
         });
-        navigate("/");
+        const currentAccount = accounts.filter((item)=>{
+            return item.isCurrent;
+        })[0];
+        chainStorageUtils.setCurrentChainAccount(accounts).then(()=>{
+            chainStorageUtils.setCurrentAccount(currentAccount.address).then((res)=>{
+                setCurrentAccount(res);
+                navigate("/");
+            })
+        });
     }, [accounts]);
     return <>
         <DetailPage title={'查看链接详情'} backUrl={'/'}>
@@ -93,7 +93,7 @@ export default function AccountConnect() {
             </div>
         </DetailPage>
         <div className={'flex-grow'} />
-        <div className="connect-options">
+        <div className="main-options">
             <div className="connect-concel connect-bt" onClick={backToHome}>
                 取消
             </div>

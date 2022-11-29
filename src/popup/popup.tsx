@@ -68,7 +68,7 @@ export const navByMessage = (nav: NavigateFunction, temp: SendRequestParam) => {
       });
       break;
     case 'openConnect':
-      nav('/accounts/connenct', {
+      nav('/accounts/connect', {
         state: temp,
       });
       break;
@@ -114,9 +114,6 @@ export const useChainStore = create<{
       return;
     }
     const { chainName, chainId } = state.selectedChain;
-    if(account.address===state.currentAccount?.address){
-      return;
-    }
     sendMessageToContentScript({
       operation: 'changeCurrentAccount',
       data: {
@@ -165,7 +162,7 @@ function CustomRoutes() {
   const [hasInit, setHasInit] = useState<boolean>(false);
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
   useEffect(()=>{
-    const hideChainSelectPage = ['/login','/login-lock','/signature','/accounts/signature'];
+    const hideChainSelectPage = ['/login','/login-lock','/signature','/accounts/connect','/accounts/signature'];
     setIsLoggedIn(hideChainSelectPage.indexOf(pathname)===-1);
   },[pathname]);
   useEffect(() => {
@@ -247,7 +244,7 @@ function CustomRoutes() {
           <Route path={'accounts'}>
             <Route index element={<AccountsPage />} />
             <Route path={'new'} element={<AccountNewPage />} />
-            <Route path={'connenct'} element={<AccountConnect />} />
+            <Route path={'connect'} element={<AccountConnect />} />
             <Route path={'signature'} element={<AccountSignature />} />
             <Route path={'connect-setting'} element={<AccountConnectSetting />} />
           </Route>
