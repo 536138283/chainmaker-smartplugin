@@ -294,6 +294,7 @@
      */
     window.chainMaker = {
       onLoad:function(){
+        document.getElementById("plugin-load").innerText="加载完成";
         chainMaker.on('changeConnectedAccounts',function(data){
           const p = document.createElement("p");
           p.innerHTML = JSON.stringify(data.info);
@@ -312,6 +313,7 @@
         chainMaker.on('changeCurrentAccount',function(data){
           const p = document.createElement("p");
           p.innerHTML = JSON.stringify(data.info);
+          p.style.borderBottom = '1px solid #ccc';
           document.getElementById("plugin-change-account").appendChild(p);
         })
       }
