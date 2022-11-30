@@ -35,6 +35,7 @@ import '../iconsvg/index';
 import { SendRequestParam } from '../event-page';
 import { responseAccountInfo } from '../utils/utils';
 import { getNowSeconds, sendMessageToContentScript } from '../utils/tools';
+import deepEqual from 'deep-equal';
 
 /**
  * @description
@@ -90,7 +91,7 @@ type Tab = chrome.tabs.Tab & { host?: string };
 export const useChainStore = create<{
   chains: Chain[];
   selectedChain: Chain;
-  currentAccount: Account;
+  currentAccount?: Account;
   initialized: boolean;
   currentTab: Tab;
   setChains: (chains: Chain[]) => void;
@@ -110,21 +111,20 @@ export const useChainStore = create<{
     selectedChain: chain,
   })),
   setCurrentAccount: (account) => set(state => {
-    if(!account){
-      return;
-    }
     const { chainName, chainId } = state.selectedChain;
-    sendMessageToContentScript({
-      operation: 'changeCurrentAccount',
-      data: {
-          status: 'done',
-          timestamp: getNowSeconds(),
-          info: {
-              accounts: responseAccountInfo([account], state.currentTab?.host),
-              chain: { chainName, chainId }
-          }
-      },
-    });
+    if(!deepEqual(account,state.currentAccount)){
+      sendMessageToContentScript({
+        operation: 'changeCurrentAccount',
+        data: {
+            status: 'done',
+            timestamp: getNowSeconds(),
+            info: {
+                accounts: responseAccountInfo([account], state.currentTab?.host),
+                chain: { chainName, chainId }
+            }
+        },
+      });
+    }
     return {
       ...state,
       currentAccount: account,
@@ -177,8 +177,6 @@ function CustomRoutes() {
             ...tab,
             host,
           });
-        }else{
-          setCurrentAccount(undefined);
         }
       }
     );

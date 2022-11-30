@@ -798,7 +798,10 @@ const base64decode = (str) => {
 
 export const responseAccountInfo = (account, host?: string) => {
   return account.map(account => {
-    const { color, address, isCurrent, authHosts } = account;
-    return { color, address, isCurrent, isConnect: host ? authHosts?.includes(host) : false };
+    if(account){
+      const { color, address, isCurrent, authHosts } = account;
+      return { color, address, isCurrent, isConnect: host ? authHosts?.includes(host) : false };
+    }
+    return account;
   });
 }

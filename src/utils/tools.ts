@@ -7,10 +7,13 @@ import chainStorageUtils from "./storage";
  */
  export function sendMessageToContentScript(message: ExtensionResponse) {
     chainStorageUtils.getActiveTabId().then(tabId => {
-      chrome.tabs.sendMessage(tabId, {
-        ...message,
-        from: 'chainmaker-plugin'
-      });
+        if(!tabId){
+            return;
+        }
+        chrome.tabs.sendMessage(tabId, {
+            ...message,
+            from: 'chainmaker-plugin'
+        });
     });
   }
 

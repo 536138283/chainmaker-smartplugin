@@ -167,7 +167,7 @@
   </div>
   <br>
   <div>
-    插件操作切换账户记录:<div id="plugin-change-account"></div>
+    插件操作切换账户记录:<button onclick="clearChangeAccount()">清空</button><div id="plugin-change-account"></div>
   </div>
   <script>
     async function createUserContract() {
@@ -318,6 +318,10 @@
         })
       }
     };
+
+    function clearChangeAccount(){
+      document.getElementById("plugin-change-account").innerHTML = "";
+    }
     /*
     // 签名
     var sig = new KJUR.crypto.Signature({"alg": "SHA1withRSA"});
