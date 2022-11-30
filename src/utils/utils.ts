@@ -470,12 +470,12 @@ export async function invokeContract(chainId: Chain['chainId'],
       params: userContract.params,
       method: userContract.method,
       withSyncResult: true,
-    }) as { contractResult: TransactionInfo.AsObject };
+    }) as { contractResult: TransactionInfo.AsObject, txId:string };
 
     if (typeof result.contractResult === "string") {
       //超时
       return await chainStorageUtils.addTxLog({
-        txId: result.contractResult,
+        txId: result.txId,
         chainId: chain.chainId,
         accountName: account.name,
         timestamp: Date.now() / 1000,
