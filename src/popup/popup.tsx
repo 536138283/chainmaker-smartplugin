@@ -111,8 +111,8 @@ export const useChainStore = create<{
     selectedChain: chain,
   })),
   setCurrentAccount: (account) => set(state => {
-    const { chainName, chainId } = state.selectedChain;
     if(!deepEqual(account,state.currentAccount)){
+      const { chainName, chainId } = state.selectedChain||{};
       sendMessageToContentScript({
         operation: 'changeCurrentAccount',
         data: {
