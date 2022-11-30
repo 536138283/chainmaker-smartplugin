@@ -177,7 +177,7 @@ function ChainNewPage() {
         navigate('/chains');
       } else {
         setInitialized(true);
-        navigate('/signature');
+        navigate('/');
       }
     } catch (e) {
       console.error(e);
