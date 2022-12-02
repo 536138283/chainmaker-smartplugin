@@ -380,11 +380,12 @@ export async function addSubscibeTxs({ chainId, account, contractInfo, contractR
   const { contractName, params, method } = contractInfo;
   const accountId = account.address
   let subList = await contractStoreUtils.getSubscribe(chainId, contractName)
-
+  let methodName = method === "invoke_contract" ? params.method : method
+  
   const { contractType } = subList[0] || {}
   let txInfo = {
     txId: contractResult.transaction.payload.txId,
-    method,
+    method: methodName,
     timestamp: contractResult.blockTimestamp,
     height: contractResult.blockHeight,
     contractType,
@@ -392,9 +393,9 @@ export async function addSubscibeTxs({ chainId, account, contractInfo, contractR
   switch (contractType) {
     case "FT":
       // 只记录转账类型的交易
-      if (method === "transfer" || method === "transferFrom") {
+      if (methodName === "transfer" || methodName === "transferFrom") {
         Object.assign(txInfo, {
-          from: method === "transferFrom" ? String(params.owner) : accountId,
+          from: methodName === "transferFrom" ? String(params.owner) : accountId,
           to: String(params.to),
           amount: String(params.amount),
         })
@@ -483,7 +484,7 @@ export async function invokeContract(chainId: Chain['chainId'],
         accountId: account.address,
         contractName: userContract.contractName,
         params: userContract.params,
-        method: userContract.method,
+        method:  userContract.method === "invoke_contract" ? String(userContract.params.method) :  userContract.method,
         status: "pending"
       });
     }
