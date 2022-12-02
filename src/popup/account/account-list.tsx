@@ -1,4 +1,4 @@
-import React, { forwardRef, Ref, useCallback, useEffect, useImperativeHandle, useState } from "react"
+import React, { forwardRef, Ref, useCallback, useEffect, useImperativeHandle, useMemo, useState } from "react"
 import { Account } from "../../utils/interface";
 import chainStorageUtils from "../../utils/storage";
 import { useChainStore } from "../popup";
@@ -10,8 +10,19 @@ export const AccountListComponent = (props:{
     accountClick?:(account:Account)=>void;
     accounts:Account[];
 })=>{
+    const showList = useMemo(()=>{
+        const list = [];
+        props.accounts.forEach(account=>{
+            if(account.isCurrent){
+                list.unshift(account)
+            }else{
+                list.push(account)
+            }
+        })
+        return list;
+    },[props.accounts])
     return <div className="account-ls">
-    {props.accounts?.map(ac=> (
+    {showList?.map(ac=> (
      <div key={ac.address} className="account-ls-i">
          <HeaderIcon style={{
              cursor:props.accountClick?'pointer':'auto'

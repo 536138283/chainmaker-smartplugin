@@ -6,7 +6,6 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import './popup.less';
 import './account.less';
 import ChainsPage from './chains-page';
 import { MemoryRouter as Router, NavigateFunction, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
