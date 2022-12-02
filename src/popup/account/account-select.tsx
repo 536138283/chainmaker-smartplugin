@@ -14,7 +14,9 @@ export function AccountSelect(props:{
         caption="切换账户"
     >   
         <Modal.Body>
-            <AccountList accountClick={props.onSelect}/>
+            <div className="select_scroll">
+                <AccountList accountClick={props.onSelect}/>
+            </div>
         </Modal.Body>
     </Modal>
 }

@@ -38,5 +38,5 @@ export default function HeaderIcon({
         overflow:'hidden',
         justifyContent:'center',
         alignItems:'center'
-    }}><SvgIcon name="account" width={width*0.55} height={height*0.55} fill={iconColor}/></span>
+    }}><SvgIcon name="account" width={width*0.5} height={height*0.5} fill={iconColor}/></span>
 }
