@@ -7,7 +7,7 @@
 
 import moment from 'moment';
 import { Account, AccountForm, Chain, InvokeUserContract, TxLog, UserContract } from './interface';
-import chainStorageUtils, { ContractNFTItem, contractStoreUtils, settingStoreUtils } from './storage';
+import chainStorageUtils, { ContractNFTItem, contractStoreUtils, ContractTxItem, settingStoreUtils, SubscribeContractItem } from './storage';
 import * as Sdk from '../../web-sdk';
 import { file2Txt, file2Uint8Array } from '../../web-sdk/glue';
 import { ChainMakerTicket, ExtensionResponse } from '../event-page';
@@ -376,14 +376,14 @@ export async function balanceOf({ contractName, account, chainId }) {
 }
 
 
-export async function addSubscibeTxs({ chainId, account, contractInfo, contractResult }) {
+export async function  ({ chainId, account, contractInfo, contractResult }) {
   const { contractName, params, method } = contractInfo;
   const accountId = account.address
   let subList = await contractStoreUtils.getSubscribe(chainId, contractName)
   let methodName = method === "invoke_contract" ? params.method : method
   
   const { contractType } = subList[0] || {}
-  let txInfo = {
+  let txInfo: ContractTxItem = {
     txId: contractResult.transaction.payload.txId,
     method: methodName,
     timestamp: contractResult.blockTimestamp,
@@ -393,12 +393,17 @@ export async function addSubscibeTxs({ chainId, account, contractInfo, contractR
   switch (contractType) {
     case "FT":
       // 只记录转账类型的交易
-      if (methodName === "transfer" || methodName === "transferFrom") {
+      if (methodName === "transfer" || methodName === "transferFrom" || methodName === "mint") {
+         
         Object.assign(txInfo, {
           from: methodName === "transferFrom" ? String(params.owner) : accountId,
           to: String(params.to),
           amount: String(params.amount),
         })
+        if(methodName === "mint"){
+          delete txInfo.from
+        }
+        
       } else {
         txInfo = null
       }
