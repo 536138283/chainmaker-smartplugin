@@ -160,7 +160,7 @@ export async function createContract(chainId: Chain['chainId'],
       detail: '正在发起创建合约',
     },
   });
-  let { chain, chainClient } = await initChainSdkFromStorage(chainId, account, { timeout: 6000 });
+  let { chain, chainClient } = await initChainSdkFromStorage(chainId, account, { timeout: 10000 });
   const userContractFile = await chainStorageUtils.getUploadFile(userContract.contractFile);
 
 
