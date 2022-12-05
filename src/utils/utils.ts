@@ -160,7 +160,7 @@ export async function createContract(chainId: Chain['chainId'],
       detail: '正在发起创建合约',
     },
   });
-  let { chain, chainClient } = await initChainSdkFromStorage(chainId, account, { timeout: 10000 });
+  let { chain, chainClient } = await initChainSdkFromStorage(chainId, account, { timeout: 6000 });
   const userContractFile = await chainStorageUtils.getUploadFile(userContract.contractFile);
 
 
@@ -174,12 +174,11 @@ export async function createContract(chainId: Chain['chainId'],
       params: userContract.params,
       userInfoList: [chainClient.userInfo],
       withSyncResult: true,
-    }) as { contractResult: TransactionInfo.AsObject };
-
+    }) as { contractResult: TransactionInfo.AsObject, txId:string  };
     if (typeof result.contractResult === "string") {
       //超时
       return await chainStorageUtils.addTxLog({
-        txId: result.contractResult,
+        txId: result.txId,
         chainId: chain.chainId,
         accountName: account.name,
         timestamp: Date.now() / 1000,
