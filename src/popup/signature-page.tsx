@@ -61,14 +61,20 @@ function SignaturePage() {
         const doConfirm = async () => {
             try {
                 setLoading(true);
-                if (!await preCheckForSignature(selectedChain)) {
+                let currentChain = selectedChain
+                chains.forEach((chain)=>{
+                    if(chain.chainId === selectedChainId) {
+                        currentChain = chain
+                    }
+                })
+                if (!await preCheckForSignature(currentChain)) {
                     return;
                 }
                 if (contractRequest.operation === 'createUserContract') {
-                    await createContract(selectedChain.chainId,
+                    await createContract(currentChain.chainId,
                         accounts[+selectedAccountId], contractRequest.body, contractRequest.ticket);
                 } else {
-                    await invokeContract(selectedChain.chainId,
+                    await invokeContract(currentChain.chainId,
                         accounts[+selectedAccountId], contractRequest.body, contractRequest.ticket);
                     // 检查加入订阅
                     console.log("contractRequest.body", contractRequest.body, contractRequest.ticket)
@@ -90,7 +96,7 @@ function SignaturePage() {
             });
         }
 
-    }, [contractRequest, selectedChain, accounts, selectedAccountId]);
+    }, [contractRequest, selectedChain, accounts, selectedAccountId, selectedChainId]);
 
     useEffect(() => {
         const state = location.state as SendRequestParam;
