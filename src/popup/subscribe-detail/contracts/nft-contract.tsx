@@ -68,10 +68,9 @@ const Row = ({item,contractInfo}) => {
         setLoading(false);
       })
   },[loading])
-
   return <DetailPage title={"合约详情"} backUrl={'/'}>
   {
-    NFTList.length === 0 ? <Status
+    !NFTList || NFTList.length === 0 ? <Status
       icon={loading?'loading':'blank'}
       size={'l'}
       title={loading?'加载中...':'暂无相关记录'}

@@ -376,7 +376,7 @@ export async function balanceOf({ contractName, account, chainId }) {
 }
 
 
-export async function  ({ chainId, account, contractInfo, contractResult }) {
+export async function  addSubscibeTxs({ chainId, account, contractInfo, contractResult }) {
   const { contractName, params, method } = contractInfo;
   const accountId = account.address
   let subList = await contractStoreUtils.getSubscribe(chainId, contractName)
