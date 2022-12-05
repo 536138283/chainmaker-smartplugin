@@ -49,24 +49,24 @@ export default function AccountConnect() {
             return item.authHosts?.includes(currentTab.host);
         })
         const { chainName, chainId } = selectedChain;
-        sendMessageToContentScript({
-            operation: 'changeConnectedAccounts',
-            data: {
-                status: 'done',
-                timestamp: getNowSeconds(),
-                info: {
-                    disconnectedAccounts:responseAccountInfo(removed, currentTab.host),
-                    accounts: responseAccountInfo(ac, currentTab.host),
-                    chain: { chainName, chainId }
-                }
-            },
-        });
         const currentAccount = accounts.filter((item)=>{
             return item.isCurrent;
         })[0];
         chainStorageUtils.setCurrentChainAccount(accounts).then(()=>{
             chainStorageUtils.setCurrentAccount(currentAccount.address).then((res)=>{
                 setCurrentAccount(res);
+                sendMessageToContentScript({
+                    operation: 'changeConnectedAccounts',
+                    data: {
+                        status: 'done',
+                        timestamp: getNowSeconds(),
+                        info: {
+                            disconnectedAccounts:responseAccountInfo(removed, currentTab.host),
+                            accounts: responseAccountInfo(accounts, currentTab.host),
+                            chain: { chainName, chainId }
+                        }
+                    },
+                });
                 navigate("/");
             })
         });

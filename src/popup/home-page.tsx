@@ -15,6 +15,8 @@ import { useChainStore } from './popup';
 import { AccountSelect } from "./account/account-select";
 import HeaderIcon from "./account/heaederIcon";
 import { useRef } from "react";
+import { getNowSeconds, sendMessageToContentScript } from "../utils/tools";
+import { responseAccountInfo } from "../utils/utils";
 
 export default function HomePage() {
 
@@ -36,18 +38,33 @@ export default function HomePage() {
         const account = await chainStorageUtils.setCurrentAccount(ac.address);
         setAccountSelectVisible(false);
         if(orgaccount.authHosts?.includes(currentTab.host)&&!account.authHosts?.includes(currentTab.host)){
+            setCurrentAccount(account);
             // @ts-ignore
             switchConfirmRef.current.show({
                 confirm: async () => {
                     const accounts = await chainStorageUtils.getCurrentChainAccounts();
-                    accounts.find(item=>item.address === ac.address).authHosts.push(currentTab.host);
+                    const newAccount = accounts.find(item=>item.address === ac.address)
+                    if(!newAccount.authHosts){
+                        newAccount.authHosts = [];
+                    }
+                    newAccount.authHosts.push(currentTab.host);
                     await chainStorageUtils.setCurrentChainAccount(accounts);
                     chainStorageUtils.setCurrentAccount(ac.address).then((res)=>{
                         setCurrentAccount(res);
+                        const { chainName, chainId } = selectedChain;
+                        sendMessageToContentScript({
+                            operation: 'changeConnectedAccounts',
+                            data: {
+                                status: 'done',
+                                timestamp: getNowSeconds(),
+                                info: {
+                                    connectedAccounts:responseAccountInfo([res], currentTab.host),
+                                    accounts: responseAccountInfo(accounts, currentTab.host),
+                                    chain: { chainName, chainId }
+                                }
+                            },
+                        });
                     })
-                },
-                close:()=>{
-                    setCurrentAccount(account);
                 }
             })
         }else{
