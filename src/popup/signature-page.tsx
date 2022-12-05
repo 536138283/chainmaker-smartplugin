@@ -191,10 +191,10 @@ function SignaturePage() {
         <div className={'flex-grow'} />
         <div className="page-options">
             <div className="connect-concel connect-bt" onClick={backToHome}>
-                拒绝
+                取消
             </div>
             <Button type={'primary'} className='connect-sub connect-bt' disabled={!isValid || !Boolean(contractRequest)}
-                onClick={onSubmit} loading={loading}>发起上链交易</Button>
+                onClick={onSubmit} loading={loading}>确定发起</Button>
         </div>
         <SignatureConfirmModal ref={signatureConfirmRef} />
 
