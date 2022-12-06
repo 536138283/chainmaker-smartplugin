@@ -36,7 +36,7 @@ function ChainsPage() {
   const handleDeleteChain = useCallback((index: number) => {
     // @ts-ignore
     deleteConfirmRef.current.show({
-      confirm: () => {
+      confirm: async () => {
         const chain = chains[index];
         if(chain.tlsEnable){
           deleteUpstreamCerts(chain.userTLSCrtFile, chain.userTLSKeyFile, chain.nodeTLSCrtFile);
@@ -44,8 +44,12 @@ function ChainsPage() {
         const {chainName,chainId} = chain; 
         chainStorageUtils.deleteChain(index).then(res => {
           setChains(res);
-          if (res.length === 0 || res.every(item => item.chainId !== selectedChain.chainId)) {
+          if (res.length === 0 ){
+            chainStorageUtils.setSelectedChain(null);
             setSelectedChain(null);
+          }else if(res.every(item => item.chainId !== selectedChain.chainId)) {
+            chainStorageUtils.setSelectedChain(res[0]);
+            setSelectedChain(res[0]);
           }
           sendMessageToContentScript({
             operation: 'deleteChain',
