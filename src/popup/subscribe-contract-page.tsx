@@ -110,10 +110,14 @@ function SubScribeContractPage() {
               label={<GlossaryGuide title={'最小精度'}/>}>
               <Input
               type="number"
+              step={1}
               min={1}
               max={8}
               size={'full'}
               {...field}
+              onChange={(nextVal)=>{
+                field.onChange(Math.max(Math.min(parseInt(nextVal)||1,8),1))
+              }}
             />
             </Form.Item>
           )}
