@@ -55,7 +55,7 @@ export default class Node {
    * 请求地址切换到代理服务器
    */
    async sendRequest(request, srcRes = false, nodeAddr) {
-    logger.debug(`sendRequest: ${request}`);
+    logger.debug(`sendRequest: `, request.toObject());
     var nodeConfig = this.nodeConfigArray[this.clientIndex];
     const client = this.getClient(nodeAddr);
     const meta  = {
@@ -84,6 +84,7 @@ export default class Node {
       sendRequest(request, meta).then((response) => {
         clearTimeout(sendTimeout);
         if(httpSupport){
+          logger.debug('debug get sendRequest response:', response);
           if (srcRes && response.contractResult && response.contractResult.result) {
             resolve(response.contractResult.result);
           }else {
