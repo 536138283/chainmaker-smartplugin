@@ -47,7 +47,7 @@ import { TextInfo, TextInfoItem } from '../../../components/text-info';
      label:"区块",value:height
     },
     {
-     label:"交易时间",value:formatDate(new Date(timestamp * 1000))
+     label:"交易时间",value:formatDate(new Date(timestamp * 1000), 'YYYY-MM-DD HH:mm:ss')
     }
      
    ]
