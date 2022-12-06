@@ -76,7 +76,7 @@ export function ContractList(props) {
   return (
     <List {...props}>
       {!contractList.length ? (
-        <Status icon={"blank"} size={"l"} title={"暂无转账记录"} />
+        <Status icon={"blank"} size={"l"} title={"暂无数据"} />
       ) : (
         contractList.map((contract, index) => {
           return (
