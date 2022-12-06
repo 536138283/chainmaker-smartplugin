@@ -30,6 +30,10 @@
   font-size: @baseFontSize;
 }
 
+.tea-list .tea-status__title{
+  font-weight: normal;
+}
+
 .tea-btn {
   font-size: @baseFontSize;
 }
@@ -126,6 +130,7 @@
   min-width: auto;
   padding:20px;
   width: 100%;
+  border-radius: 4px;
   .tea-btn--icon{
     padding:0;
   }
@@ -722,8 +727,9 @@ footer {
 .chain-content {
   height: auto;
   overflow-y: auto;
-  padding: 25px 0 0;
+  padding: 20px 0 0;
   flex-grow: 1;
+
 
   &::-webkit-scrollbar {
     width: 0 !important;
@@ -855,6 +861,7 @@ footer {
   justify-content: space-between;
   font-size: @labelFontSize;
   color:#333;
+  border-bottom: 1px solid #eee;
 }
 .contract-ls-take{
   font-size: @baseFontSize;
@@ -863,6 +870,9 @@ footer {
 .contract-ls-l{
   margin:10px -20px 0;
   border-top:1px solid #EEEEEE;
+}
+.contract-ls-b{
+  min-height: 286px;
 }
 
 .token-icon-per {
@@ -877,7 +887,7 @@ footer {
 
 .contract-list-item { 
   padding:14px 0;
-  border-top: 1px solid #eee;
+  // border-top: 1px solid #eee;
   border-bottom: 1px solid #eee;
   margin:-1px 0;
   .contract-item-name {
@@ -889,6 +899,8 @@ footer {
   }
 }
 .contract-header {
+  margin-top:10px;
+  border-radius: 4px;
   text-align: center;
   display: flex;
   flex-direction: column;

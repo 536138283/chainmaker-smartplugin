@@ -72,7 +72,7 @@ export default function AccountConnect() {
         });
     }, [accounts]);
     return <>
-        <DetailPage title={'查看链接详情'} backUrl={'/'}>
+        <DetailPage title={'链接详情'} backUrl={'/'}>
             <div className="connect-web-info">
                 <img src={currentTab.favIconUrl} />
                 <div className="connect-web-addr">
