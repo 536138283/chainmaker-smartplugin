@@ -143,10 +143,10 @@ export default function AccountConnect() {
         <div className={'flex-grow'} />
         <div className="connect-options">
             <div className="connect-concel connect-bt" onClick={backToHome}>
-                取消
+                拒绝
             </div>
             <button className="connect-sub connect-bt" onClick={subAuth}>
-                授权链接
+                授权连接
             </button>
         </div>
 
