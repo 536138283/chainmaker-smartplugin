@@ -28,8 +28,11 @@ import { TextInfo, TextInfoItem } from '../../../components/text-info';
     to,
     amount,
     height,
-    
   } = txInfo
+  const {
+    FTMinPrecision,
+    FTPerName,
+  } = contractInfo
   const detailInfo:TextInfoItem[] = [
     {
      label:"发起用户",value:from
@@ -52,7 +55,7 @@ import { TextInfo, TextInfoItem } from '../../../components/text-info';
   return <DetailPage title="详情" backUrl={'/subscribe-contract/contract-detail'} backState={contractInfo}>
     <div className="split-line-bottom text-center">
       <Text className="txs-h1" theme={txType === "+" ? 'success' : 'danger'}>
-        {txType} {amount}
+        {txType} {Number(amount||0).toFixed(FTMinPrecision)} {FTPerName}
       </Text>
       <div className="txs-h3">  {txType === "+" ? '转入' : '转出'}</div> 
     </div>
