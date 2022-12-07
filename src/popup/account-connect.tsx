@@ -60,7 +60,7 @@ export default function AccountConnect() {
             }
         })
         sendMessage({
-            info:1,
+            code:1,
             res:"缺少链账号"
         })
     },[selectedChain]);
@@ -73,7 +73,7 @@ export default function AccountConnect() {
             const chain = chains.find(item => item.chainId === pageState.chainId);
             if(!chain){
                 sendMessage({
-                    info:2,
+                    code:2,
                     res:"您指定的区块链网络未添加到插件里，请检查信息后重试。"
                 })
                 navigate('/',{
@@ -91,7 +91,7 @@ export default function AccountConnect() {
                 },
                 close: () => {
                     sendMessage({
-                        info:1,
+                        code:1,
                         res:"插件拒绝了切换链"
                     })
                     navigate('/');
