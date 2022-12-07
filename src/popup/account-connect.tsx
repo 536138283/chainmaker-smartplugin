@@ -131,7 +131,7 @@ export default function AccountConnect() {
         const { chainName, chainId } = selectedChain;
         sendMessage({
             code:0,
-            accounts: responseAccountInfo(ac, currentTab.host),
+            accounts: responseAccountInfo(ac, currentTab?.host),
             chain: { chainName, chainId }
         })
         chainStorageUtils.setCurrentChainAccount(accounts).then(()=>{

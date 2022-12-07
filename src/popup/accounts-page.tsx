@@ -56,7 +56,7 @@ function AccountsPage() {
               status: 'done',
               timestamp: getNowSeconds(),
               info: {
-                  removedAccounts:responseAccountInfo([accounts[index]], currentTab.host),
+                  removedAccounts:responseAccountInfo([removedAccounts], currentTab?.host),
                   chain: { chainName, chainId }
               }
           },

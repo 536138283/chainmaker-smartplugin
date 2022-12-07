@@ -61,8 +61,8 @@ export default function AccountConnect() {
                         status: 'done',
                         timestamp: getNowSeconds(),
                         info: {
-                            disconnectedAccounts:responseAccountInfo(removed, currentTab.host),
-                            accounts: responseAccountInfo(accounts, currentTab.host),
+                            disconnectedAccounts:responseAccountInfo(removed, currentTab?.host),
+                            accounts: responseAccountInfo(accounts, currentTab?.host),
                             chain: { chainName, chainId }
                         }
                     },

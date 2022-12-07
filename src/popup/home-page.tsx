@@ -58,8 +58,8 @@ export default function HomePage() {
                                 status: 'done',
                                 timestamp: getNowSeconds(),
                                 info: {
-                                    connectedAccounts:responseAccountInfo([res], currentTab.host),
-                                    accounts: responseAccountInfo(accounts, currentTab.host),
+                                    connectedAccounts:responseAccountInfo([res], currentTab?.host),
+                                    accounts: responseAccountInfo(accounts, currentTab?.host),
                                     chain: { chainName, chainId }
                                 }
                             },
@@ -76,6 +76,11 @@ export default function HomePage() {
             navigate('/accounts/connect-setting')
         }
     },[connected])
+    const toNewContract = useCallback(()=>{
+        if(currentAccount){
+         navigate('/subscribe-contract/new')
+        }
+    },[currentAccount])
 
     useEffect(()=>{
         if(currentTab?.host&&currentAccount?.authHosts?.includes(currentTab.host)){
@@ -117,7 +122,7 @@ export default function HomePage() {
         <div className="contract-ls-b">
             <div className="contract-ls-t">
                 <div>合约列表</div>
-                <div className="contract-ls-take" onClick={()=>navigate('/subscribe-contract/new')}>订阅</div>
+                <div className={`contract-ls-take ${currentAccount??'no-account'}`} onClick={toNewContract}>订阅</div>
             </div>
             <div className="contract-ls-">
                 <ContractList className="tea-mt-2n" />
