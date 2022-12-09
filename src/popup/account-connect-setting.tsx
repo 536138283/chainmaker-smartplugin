@@ -61,8 +61,8 @@ export default function AccountConnect() {
                         status: 'done',
                         timestamp: getNowSeconds(),
                         info: {
-                            disconnectedAccounts:responseAccountInfo(removed, currentTab.host),
-                            accounts: responseAccountInfo(accounts, currentTab.host),
+                            disconnectedAccounts:responseAccountInfo(removed, currentTab?.host),
+                            accounts: responseAccountInfo(accounts, currentTab?.host),
                             chain: { chainName, chainId }
                         }
                     },
@@ -72,7 +72,7 @@ export default function AccountConnect() {
         });
     }, [accounts]);
     return <>
-        <DetailPage title={'查看链接详情'} backUrl={'/'}>
+        <DetailPage title={'链接详情'} backUrl={'/'}>
             <div className="connect-web-info">
                 <img src={currentTab.favIconUrl} />
                 <div className="connect-web-addr">

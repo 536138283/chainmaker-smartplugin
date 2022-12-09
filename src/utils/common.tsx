@@ -153,6 +153,7 @@ function ConfirmModalComponent({ title, children, ...props }: {
   title: string;
   children: React.ReactNode;
   confirmBtnText?: string;
+  cancelBtnText?: string;
 }, ref) {
   const [visible, setVisible] = useState(false);
   const [loading, setLoading] = useState<boolean>();
@@ -195,7 +196,7 @@ function ConfirmModalComponent({ title, children, ...props }: {
     <Modal.Body>{children} </Modal.Body>
     <Modal.Footer>
       <Button type="weak" onClick={onCancel}>
-        我再想想
+        {props.cancelBtnText || '我再想想'}
       </Button>
       <Button type="primary" onClick={onConfirm} loading={loading}>
         {

@@ -15,6 +15,7 @@ export default function AccountConnect() {
     const { currentTab, selectedChain, setSelectedChain, chains,setCurrentAccount } = useChainStore();
     const [accounts, setAccounts] = useState<Account[]>([]);
     const switchConfirmRef = useRef<typeof ConfirmModal>();
+    const addConfirmRef = useRef<typeof ConfirmModal>();
     const sendMessage = useCallback((info)=>{
         sendMessageToContentScript({
             operation: pageState.operation,
@@ -28,6 +29,10 @@ export default function AccountConnect() {
     },[]);
     const getAccounts = useCallback(()=>{
         chainStorageUtils.getCurrentChainAccounts().then(res => {
+            if(!res.length){
+                showAddAccount();
+                return;
+            }
             const hasConnect = res.filter((ac)=>{
                 return ac.authHosts?.includes(currentTab.host);
             })
@@ -44,6 +49,21 @@ export default function AccountConnect() {
             setAccounts(res);
         });
     },[])
+    const showAddAccount = useCallback(()=>{
+        // @ts-ignore
+        addConfirmRef.current.show({
+            confirm: async () => {
+                navigate('/accounts/new', { state: selectedChain });
+            },
+            close: () => {
+                navigate('/');
+            }
+        })
+        sendMessage({
+            code:1,
+            res:"缺少链账号"
+        })
+    },[selectedChain]);
     useEffect(() => {
         if(!pageState){
             return;
@@ -53,7 +73,7 @@ export default function AccountConnect() {
             const chain = chains.find(item => item.chainId === pageState.chainId);
             if(!chain){
                 sendMessage({
-                    info:2,
+                    code:2,
                     res:"您指定的区块链网络未添加到插件里，请检查信息后重试。"
                 })
                 navigate('/',{
@@ -71,7 +91,7 @@ export default function AccountConnect() {
                 },
                 close: () => {
                     sendMessage({
-                        info:1,
+                        code:1,
                         res:"插件拒绝了切换链"
                     })
                     navigate('/');
@@ -111,7 +131,7 @@ export default function AccountConnect() {
         const { chainName, chainId } = selectedChain;
         sendMessage({
             code:0,
-            accounts: responseAccountInfo(ac, currentTab.host),
+            accounts: responseAccountInfo(ac, currentTab?.host),
             chain: { chainName, chainId }
         })
         chainStorageUtils.setCurrentChainAccount(accounts).then(()=>{
@@ -143,16 +163,20 @@ export default function AccountConnect() {
         <div className={'flex-grow'} />
         <div className="connect-options">
             <div className="connect-concel connect-bt" onClick={backToHome}>
-                取消
+                拒绝
             </div>
             <button className="connect-sub connect-bt" onClick={subAuth}>
-                授权链接
+                授权连接
             </button>
         </div>
 
         <ConfirmModal title={'切换网络'} confirmBtnText={'确定切换'}
             ref={switchConfirmRef}>
             {`Dapp请求切换到${pageState?.chainId}区块链网络，请确定是否要切换。`}
+        </ConfirmModal>
+        <ConfirmModal title={'添加链账户'} cancelBtnText="取消" confirmBtnText={'去添加'}
+            ref={addConfirmRef}>
+            {`当前网络尚无链账户，请先添加链账户，再进行授权连接操作。`}
         </ConfirmModal>
     </div>
 }
