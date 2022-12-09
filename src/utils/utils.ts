@@ -328,12 +328,15 @@ export async function getNFTMetadata({ tokenId, contractName, account, chainId }
     const metaResult = await chainClient.callUserContract.queryContract(queryMetaData) as Result.AsObject;
     const metaTxResults = metaResult.contractResult
     const metaDataResult = base64decode(String(metaTxResults.result))
-    if (!metaDataResult) return
+    if (!metaDataResult) {
+      return await getNFTTokenURI({tokenId, contractName, account, chainId })
+    }
     const metaData = JSON.parse(metaDataResult) as ContractNFTItem
     metaData.tokenId = tokenId
     return metaData
   } catch (error) {
     console.error(error)
+    //tokenURI
     // message.error({
     //   content: '查询nft metadata失败' + error.toString(),
     // });
@@ -342,6 +345,47 @@ export async function getNFTMetadata({ tokenId, contractName, account, chainId }
 
 }
 
+export async function getNFTTokenURI({ tokenId, contractName, account, chainId }) {
+
+  let { chain, chainClient } = await initChainSdkFromStorage(chainId, account);
+  const queryMetaData = {
+    "contractName": contractName, //erc721
+    "params": {
+      "tokenId": tokenId, // selectedAccountId
+      "time": Math.round(Date.now() / 1000)
+    },
+    "method": "tokenURI",
+    "withSyncResult": true
+  }
+  try {
+    const metaResult = await chainClient.callUserContract.queryContract(queryMetaData) as Result.AsObject;
+    const metaTxResults = metaResult.contractResult
+    const tokenURI = base64decode(String(metaTxResults.result))
+    if (!tokenURI) return 
+    const metadata =await new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('get', tokenURI, true);
+        xhr.setRequestHeader('content-type', 'application/json');
+        xhr.send();
+        xhr.onload = function () {
+          if (xhr.status === 200) {
+              resolve((JSON.parse(xhr.responseText)));
+          } else {
+              reject(new Error("xhr request failed,status:"+xhr.status));
+          }
+        };
+    });
+    return metadata
+  } catch (error) {
+    console.error(error)
+    //tokenURI
+    // message.error({
+    //   content: '查询nft metadata失败' + error.toString(),
+    // });
+  }
+
+
+}
 
 
 export async function balanceOf({ contractName, account, chainId }) {
@@ -396,7 +440,7 @@ export async function  addSubscibeTxs({ chainId, account, contractInfo, contract
          
         Object.assign(txInfo, {
           from: methodName === "transferFrom" ? String(params.owner) : accountId,
-          to: String(params.to),
+          to: methodName === "mint" ? params.account: String(params.to),
           amount: String(params.amount),
         })
         if(methodName === "mint"){
@@ -432,11 +476,19 @@ export async function getSyncLogResult({ chainId, account, log }: TXRequestBaseP
   let { chain, chainClient } = await initChainSdkFromStorage(chainId, account, { timeout: 20000 });
   try {
     const { txId, contractName, params = {}, method } = log
-    const result = await chainClient.callSystemContract.getSyncResult(txId) as TransactionInfo.AsObject
-    if (typeof result === "string") {
-      //超时
-      throw new Error("timeout")
+    // const  tx = await this.getTxByTxId(txId);
+    // if (tx && tx.transaction && tx.transaction.result && tx.transaction.result.contractResult) {
+    
+    // }
+    const result = await chainClient.callSystemContract.getTxByTxId(txId) as TransactionInfo.AsObject
+    
+    if (!result?.transaction?.result?.contractResult) {
+      throw new Error("数据同步失败")
     }
+    // if (typeof result === "string") {
+    //   //超时
+    //   throw new Error("timeout")
+    // }
     const contractResult = result.transaction.result.contractResult;
     const code = contractResult.code;
     if (code === 0) {
@@ -452,9 +504,9 @@ export async function getSyncLogResult({ chainId, account, log }: TXRequestBaseP
     return contractResult
   } catch (e) {
     console.error(e);
-    message.error({
-      content: '同步交易状态失败' + e.toString(),
-    });
+    // message.error({
+    //   content: '同步交易状态失败' + e.toString(),
+    // });
 
     throw new Error(e);
   }

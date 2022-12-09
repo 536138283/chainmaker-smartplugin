@@ -14,7 +14,7 @@ export interface TsxItemProps extends ContractTxItem, SubscribeContractItem, Sty
 
 
 const FtTxHeader = (props) => {
-  const {to, FTPerName, amount, FTMinPrecision} = props;
+  const {to, FTPerName, amount=1, FTMinPrecision} = props;
   const {currentAccount} = useChainStore()
   const txType = to === currentAccount.address ? "+": "-" ;
   return <div className={'flex-space-between'}>

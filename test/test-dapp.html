@@ -80,6 +80,26 @@
     转账
   </button>
 
+  <br />
+  <hr />
+  <br />
+
+  <h2>erc20 mint</h2>
+  <label for="nftContractName">
+    合约名称
+    <input type="text" name="nfMintContractName" id="nfMintContractName" value="erc20">举例：erc20
+  </label>
+  <label for="nfMintTo">
+    目标账户
+    <input type="text" name="nfMintTo" id="nfMintTo"
+      value="075c22b39f9a7bc1af488b1086010ce9a3b8222a">举例：075c22b39f9a7bc1af488b1086010ce9a3b8222a
+  </label>
+
+  <button class="mt" onclick="nfMint()">
+    发行
+  </button>
+
+
 
   <br />
   <hr />
@@ -95,7 +115,11 @@
     <input type="text" name="nftTo" id="nftTo"
       value="075c22b39f9a7bc1af488b1086010ce9a3b8222a">举例：075c22b39f9a7bc1af488b1086010ce9a3b8222a
   </label>
-
+  <label for="tokenURI">
+    tokenURI
+    <input type="text" name="tokenURI" id="tokenURI"
+      value="http://127.0.0.1:8000/tokenURI.json">举例：http://127.0.0.1:8000/tokenURI.json
+  </label>
   <label for="metadata">
     metadata
     <textarea type="text" name="metadata" id="metadata" style="height:200px; width: 400px;">
@@ -169,7 +193,21 @@
   <div>
     插件操作切换账户记录:<button onclick="clearChangeAccount()">清空</button><div id="plugin-change-account"></div>
   </div>
+  <input id="cc" name="cc" type="file" /> 
   <script>
+    document.getElementById("cc").onchange=function(e,s){
+      console.log(e.target.files,s,document.getElementById("cc").value)
+      
+      const reader = new FileReader();
+      // reader.addEventListener(
+      //   'load',
+      //   () => {
+      //     onFileChange(reader.result as string);
+      //   },
+      //   false,
+      // );
+      // reader.readAsText(file);
+    }
     async function createUserContract() {
       let contractFile = document.getElementsByName('contractFile')[0].files[0];
       const chainId = document.getElementById('chainId').value;
@@ -182,7 +220,7 @@
         contractName,
         contractVersion: 'v1.0.0',
         contractFile: await file2BinaryString(contractFile),
-        runtimeType: 'WASMER',
+        runtimeType: 'DOCKER_GO',//'WASMER',
         params: {}
       };
       window.chainMaker.createUserContract({
@@ -207,6 +245,52 @@
             time: Date.now() / 1000 | 0,
           },
           method: 'transfer'
+        },
+        ticket: Date.now().toString()
+      })
+    }
+
+
+    
+    function nfMint(){
+      const nfMintContractName = document.getElementById('nfMintContractName').value;
+      const nfMintTo = document.getElementById('nfMintTo').value;
+      if (!contractName) {
+        return;
+      }
+      window.chainMaker.invokeUserContract({
+        body: {
+          contractName: nfMintContractName,
+          params: {
+            account:nfMintTo,
+            amount:"1000",
+            time: Date.now() / 1000 | 0,
+          },
+          method: 'mint'
+        },
+        ticket: Date.now().toString()
+      })
+    }
+    
+    function nftMint(){
+      const nftContractName = document.getElementById('nftContractName').value;
+      const nftTo = document.getElementById('nftTo').value;
+      const tokenURI = document.getElementById('tokenURI').value;
+      const metadata = document.getElementById('metadata').value;
+      if (!contractName) {
+        return;
+      }
+      window.chainMaker.invokeUserContract({
+        body: {
+          contractName: nftContractName,
+          params: {
+            to:nftTo,
+            metadata,
+            tokenURI,
+            tokenId:Date.now() / 1000,
+            time: Date.now() / 1000 | 0,
+          },
+          method: 'mint'
         },
         ticket: Date.now().toString()
       })

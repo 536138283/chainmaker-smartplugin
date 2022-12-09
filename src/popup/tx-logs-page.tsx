@@ -18,11 +18,11 @@ import chainStorageUtils from '../utils/storage';
 
 
 const Row = (logs: TxLog[],refreshLog:(log:TxLog&{index: number})=>void) => memo(({ index, style }: { index: number; style: CSSProperties }) => {
-  const item = logs[index];
+  const item = logs[index]as TxLog & {isLoading: boolean}
   const pendingStatus = <Text theme={'warning'} onClick={()=>{
     refreshLog({...item, index})
   }}>
-    上链中 <Icon type="refresh" />
+    上链中 {item.isLoading ?<Icon type="loading" />: <Icon type="refresh" />}
   </Text>
   return <div key={index} style={style}>
     <div className={'txlogs-item'}>
@@ -58,7 +58,7 @@ function TxLogsPage() {
   // 更新单个日志
   const updateTxLog = useCallback(({index, account, txId})=>{
     getSyncLogResult({chainId, account, log:logs[index]}).then(result => {
-       const newEle = Object.assign({}, logs[index], {code:result.code, status:"done"})
+       const newEle = Object.assign({}, logs[index], {code:result.code, status:"done", isLoading:false});
        //清除冗余数据
        delete newEle.contractName;
        delete newEle.params;
@@ -67,6 +67,11 @@ function TxLogsPage() {
        const newLogs = Object.assign([], logs)
        newLogs.splice(index, 1, newEle)
        setLogs(newLogs)
+    }).catch(err => {
+      const newEle = Object.assign({}, logs[index], {isLoading:false});
+      const newLogs = Object.assign([], logs)
+      newLogs.splice(index, 1, newEle)
+      setLogs(newLogs)
     })
   },[logs, setLogs])
   
@@ -83,6 +88,12 @@ function TxLogsPage() {
     acconts.forEach((ele,i)=>{
       if(ele.address === accountId){
         meatched = true
+        //start loading
+        const newEle = Object.assign({}, logs[index], { isLoading: true })
+        const newLogs = Object.assign([], logs)
+        newLogs.splice(index, 1, newEle)
+        setLogs(newLogs)
+        //start loading  end
         updateTxLog({account:ele, index, txId})
       }
     })
