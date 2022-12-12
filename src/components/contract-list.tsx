@@ -43,19 +43,19 @@ export function ContractList(props) {
             contractStoreUtils
               .getContractBalance({ accountId, chainId, contractName })
               .then((value) => {
-                const nextList = Object.assign([], contractList);
-                nextList.splice(index, 1, { ...ele, balance: value });
+                contractList = Object.assign([], contractList);
+                contractList.splice(index, 1, { ...ele, balance: value });
 
-                setContractList(nextList);
+                setContractList(contractList);
               });
             // 再动态查询
             balanceOf({ contractName, account: currentAccount, chainId })
               .then((res) => {
                 if (res !== ele.balance) {
-                  const nextList = Object.assign([], contractList);
-                  nextList.splice(index, 1, { ...ele, balance: res });
+                  contractList = Object.assign([], contractList);
+                  contractList.splice(index, 1, { ...ele, balance: res });
 
-                  setContractList(nextList);
+                  setContractList(contractList);
                   contractStoreUtils.setContractBalance({
                     accountId,
                     chainId,
