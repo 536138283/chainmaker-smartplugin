@@ -439,8 +439,8 @@ export async function  addSubscibeTxs({ chainId, account, contractInfo, contract
       if (methodName === "transfer" || methodName === "transferFrom" || methodName === "mint") {
          
         Object.assign(txInfo, {
-          from: methodName === "transferFrom" ? String(params.owner) : accountId,
-          to: methodName === "mint" ? params.account: String(params.to),
+          from: methodName === "transferFrom" ? String(params.owner) || String(params.from) : accountId,
+          to: String(params.to) || params.account,
           amount: String(params.amount),
         })
         if(methodName === "mint"){
