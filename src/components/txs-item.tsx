@@ -14,7 +14,9 @@ export interface TsxItemProps extends ContractTxItem, SubscribeContractItem, Sty
 
 
 const FtTxHeader = (props) => {
-  const {to, FTPerName, amount=1, FTMinPrecision} = props;
+  console.log("FtTxHeader",props);
+  const {to, FTPerName, amount, FTMinPrecision} = props;
+  const num = isNaN(Number(amount)) ? 1 : Number(amount)
   const {currentAccount} = useChainStore()
   const txType = to === currentAccount.address ? "+": "-" ;
   return <div className={'flex-space-between'}>
@@ -24,7 +26,7 @@ const FtTxHeader = (props) => {
   <div className={'txs-h2'}>
   <Text theme={txType === "+" ? 'success' : 'danger'}>
   {
-  `${txType} ${Number(amount).toFixed(FTMinPrecision)} ${FTPerName}`
+  `${txType} ${num.toFixed(FTMinPrecision)} ${FTPerName}`
   }
   </Text>
   </div>
