@@ -9,7 +9,7 @@ import React from 'react';
 import { DetailPage } from '../utils/common';
 
 function AboutPage(props: {}) {
-  return <DetailPage title={'关于我们'} backUrl={'/signature'}>
+  return <DetailPage title={'关于我们'} backUrl={'/'}>
     <h3>
       长安链介绍
     </h3>

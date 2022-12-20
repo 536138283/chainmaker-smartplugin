@@ -194,29 +194,85 @@ class CallSystemContract {
     return await this.node.sendPayload(this.userInfo, payload, srcRes, [], nodeAddr,);
   }
 
-  async getSyncResult(txId) {
-    return await new Promise(async (resolve) => {
-      const {requestTimeout} = this.node;
-      let count = requestTimeout / 100;
-      const interval = setInterval(async () => {
-        let tx;
-        try {
-          tx = await this.getTxByTxId(txId);
-        } catch {
+  // async getSyncResult(txId) {
+      //return await new Promise(async (resolve) => {
+      // const {requestTimeout} = this.node;
+      // let count = requestTimeout / 100;
+      // const interval = setInterval(async () => {
+      //   let tx;
+      //   try {
+      //     tx = await this.getTxByTxId(txId);
+      //   } catch {
+      //   } 
+      //   if (tx && tx.transaction && tx.transaction.result && tx.transaction.result.contractResult) {
+      //     console.log(`getSyncResult success，txId：${txId}，tx：`, tx);
+      //     clearInterval(interval);
+      //     resolve(tx);
+      //   }
+      //   if (count === 0) {
+      //     clearInterval(interval);
+      //     console.log(`getSyncResult timeout,txId:${txId}，tx：`, tx);
+      //     resolve('error');
+      //   }
+      //   count -= 1;
+      // }, 500);
+   // });
+  //}
+  async getSyncResult(txId, options={}){
+    
+    const {outTime, minInterval, startTime} = Object.assign({
+      minInterval:500, 
+      startTime: Date.now(),
+      outTime: this.node.requestTimeout || 10000
+    }, options)
+    try {
+      const  tx = await this.getTxByTxId(txId);
+      if (tx && tx.transaction && tx.transaction.result && tx.transaction.result.contractResult) {
+        console.log(`getSyncResult success，txId：${txId}，tx：`, tx);
+        return tx
+      }else {
+        const useTime = Date.now()-startTime
+        if(useTime>=outTime) {
+          // 超时
+          console.log(`getSyncResult timeout,txId:${txId}，tx：`, tx);
+          return "TIME_OUT"
         }
-        console.log(`交易ID：${txId}，交易详情：`, tx);
-        if (tx && tx.transaction && tx.transaction.result && tx.transaction.result.contractResult) {
-          clearInterval(interval);
-          resolve(tx);
+        if(useTime<minInterval){
+          await new Promise((res) => setTimeout(res, minInterval-useTime))
         }
-        if (count === 0) {
-          clearInterval(interval);
-          resolve('error');
-        }
-        count -= 1;
-      }, 100);
-    });
+        return await this.getSyncResult(txId, {outTime, minInterval, startTime})
+      }
+    } catch (e) {
+      const useTime = Date.now()-startTime
+      if(useTime>=outTime) {
+        // 超时
+        console.log(`getSyncResult timeout,txId:${txId}，err：`, e);
+        return "TIME_OUT"
+      }
+      if(useTime<minInterval){
+        await new Promise((res) => setTimeout(res, minInterval-useTime))
+      }
+      return await this.getSyncResult(txId, {startTime, outTime, minInterval})
+    }
+    // if (tx && tx.transaction && tx.transaction.result && tx.transaction.result.contractResult) {
+    //   console.log(`getSyncResult success，txId：${txId}，tx：`, tx);
+    //   return tx
+    // }else {
+    //   const now = Date.now()-start
+    //   if(now>=outTime) {
+    //     // 超时
+    //     console.log(`getSyncResult timeout,txId:${txId}，tx：`, tx);
+    //     return tx
+    //   }
+    //   const interval = now-start
+    //   if(interval<minInterval){
+    //     await new Promise((res) => setTimeout(res,500-interval))
+    //   }
+    //   return await this.loopQueryTxByTxId(txId, {outTime, minInterval})
+    // }
   }
 }
+
+
 
 export default CallSystemContract;

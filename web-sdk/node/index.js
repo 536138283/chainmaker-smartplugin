@@ -5,7 +5,9 @@
  *
  */
 import utils from "../utils";
-
+import chainStorageUtils from '../../src/utils/storage';
+import { sendHttpsRequest } from "./httpRequest"
+import {hexStringToUint8Array, isEC, isRSA, stringToUint8Array, uint8Array2hex, Uint8ArrayToString} from "../glue";
 const logger = utils.createLogger('node');
 export default class Node {
   constructor(nodeConfigArray, requestTimeout, additionalSetting) {
@@ -52,37 +54,60 @@ export default class Node {
    * code为0代表成功
    * 请求地址切换到代理服务器
    */
-  sendRequest(request, srcRes = false, nodeAddr) {
-    logger.debug(`sendRequest: ${request}`);
-    let nodeConfig = this.nodeConfigArray[this.clientIndex];
+   async sendRequest(request, srcRes = false, nodeAddr) {
+    logger.debug(`sendRequest: `, request.toObject());
+    var nodeConfig = this.nodeConfigArray[this.clientIndex];
     const client = this.getClient(nodeAddr);
-    const meta = {
+    const meta  = {
       'X-Grpc-node': nodeConfig.nodeAddr, ...(nodeConfig.tlsEnable ? {
         'X-Grpc-ssl-cert': nodeConfig.certFileName,
-        'X-Grpc-ssl-cert-key': nodeConfig.certKeyFileName
+        'X-Grpc-ssl-cert-key': nodeConfig.certKeyFileName,
+        'X-Grpc-ssl_target_name_override': nodeConfig.options.hostName
       } : {})
     };
-    client.hostname_ = nodeConfig.tlsEnable ? this.proxy_hostname_tls : this.proxy_hostname;
-
+    var sendRequest; 
+    const httpSupport = nodeConfig.httpSupport
+    if(httpSupport){
+      meta.url = `http${nodeConfig.tlsEnable?"s":''}://${nodeConfig.nodeAddr}/v1/sendrequest`
+      sendRequest = sendHttpsRequest
+      
+    }else {
+      client.hostname_ = nodeConfig.tlsEnable ? this.proxy_hostname_tls : this.proxy_hostname;
+      sendRequest = client.sendRequest.bind(client)
+    }
     return new Promise(((resolve, reject) => {
       const sendTimeout = setTimeout(() => {
         clearTimeout(sendTimeout);
         return reject(new Error('REQUEST_TIMEOUT'));
       }, this.requestTimeout);
-      client.sendRequest(request, meta).then((response) => {
-        const res = response.toObject();
+
+      sendRequest(request, meta).then((response) => {
         clearTimeout(sendTimeout);
-        console.log('get sendRequest response:', res);
-        if (response.getCode() !== 0) {
-          reject(response);
-          return;
-        }
-        if (srcRes) {
-          if (response.getContractResult() && response.getContractResult().getResult()) {
-            resolve(response.getContractResult().getResult());
+        if(httpSupport){
+          logger.debug('debug get sendRequest response:', response);
+          if (srcRes && response.contractResult && response.contractResult.result) {
+            resolve(response.contractResult.result);
+          }else {
+            resolve(response) 
           }
+        
+        }else {
+          const res = response.toObject();
+          logger.debug('debug get sendRequest response:', res);
+      
+          if (response.getCode() !== 0) {
+            reject(response);
+            return;
+          }
+          if (srcRes) {
+            if (response.getContractResult() && response.getContractResult().getResult()) {
+              resolve(response.getContractResult().getResult());
+              //result.txId
+              return
+            }
+          }
+          resolve(res);
         }
-        resolve(res);
       }).catch((err) => {
         const errorInfo = `call sendRequest error: ${err}`;
         reject(errorInfo);

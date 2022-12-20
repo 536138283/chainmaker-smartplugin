@@ -6,7 +6,7 @@
  */
 
 /**
-  重写tea部分样式
+  ��дtea������ʽ
  */
 
 @tipFontSize: 14px;
@@ -22,13 +22,20 @@
   font-size: @baseFontSize;
 }
 
+.tea-status{
+  padding:50px 0;
+}
+
 .tea-status__title {
   font-size: @baseFontSize;
 }
 
+.tea-list .tea-status__title{
+  font-weight: normal;
+}
+
 .tea-btn {
   font-size: @baseFontSize;
-  border-radius: 20px;
 }
 
 .tea-form {
@@ -74,12 +81,6 @@
   width: 100%;
 }
 
-.tea-dialog__inner {
-  min-width: auto;
-  width: 100%;
-  padding: 25px 0;
-}
-
 .tea-form--vertical .tea-form__label {
   label {
     display: flex;
@@ -92,6 +93,9 @@
 .tea-toast{
   white-space: pre-wrap;
   height: auto;
+  .tea-icon+span{
+    flex:1;
+  }
 }
 
 .tea-dialog {
@@ -99,11 +103,11 @@
   padding-right: 30px;
 }
 
-.tea-dialog__header {
+.confirm-model .tea-dialog__header {
   text-align: center;
 }
 
-.tea-dialog__body {
+.confirm-model .tea-dialog__body {
   padding: 0 20px;
 
   .tea-form .tea-form__controls {
@@ -111,6 +115,8 @@
   }
 
 }
+
+
 
 .tea-input.size-full-width {
   height: 44px;
@@ -120,22 +126,38 @@
   height: 44px;
 }
 
-.tea-dialog__headertitle {
+.tea-dialog__inner {
+  min-width: auto;
+  padding:20px;
+  width: 100%;
+  border-radius: 4px;
+  .tea-btn--icon{
+    padding:0;
+  }
+}
+
+.confirm-model .tea-dialog__inner {
+  width: 100%;
+  padding: 25px 0;
+}
+
+.confirm-model .tea-dialog__headertitle {
   font-size: 20px;
 }
 
-.tea-dialog__body {
+.confirm-model .tea-dialog__body {
   font-size: @baseFontSize;
 }
 
-.tea-dialog__footer {
+.confirm-model .tea-dialog__footer {
   font-size: @baseFontSize;
 }
 
-.tea-dialog__btnwrap > .tea-btn {
+.confirm-model .tea-dialog__btnwrap > .tea-btn {
   margin: 0 5px;
   width: 120px;
   height: 40px;
+  border-radius: 4px;
 }
 
 .tea-btn--weak {
@@ -167,7 +189,7 @@
 }
 
 /**
- * 自定义样式
+ * �Զ�����ʽ
  */
 html, body {
   height: @height;
@@ -186,7 +208,7 @@ a:hover {
 }
 
 /**
-  自定义样式
+  �Զ�����ʽ
  */
 
 .mt-1n {
@@ -241,6 +263,11 @@ a:hover {
 .flex-grow {
   flex-grow: 1;
 }
+.flex-space-between {
+  display: flex;
+  justify-content: space-between;
+}
+
 
 .btn-lg {
   width: 317px;
@@ -255,7 +282,10 @@ a:hover {
 .text-blue {
   color: #2C81E5;
 }
-
+.text-center {
+  text-align: center;
+}
+.split-line-bottom { border-bottom: 1px solid #eee}
 
 header {
   display: flex;
@@ -309,6 +339,7 @@ main {
   height: calc(@height - 80px);
   padding: 0 20px;
   margin-top: 60px;
+  overflow: auto;
 }
 
 .login-img {
@@ -324,6 +355,9 @@ footer {
   width: 100%;
   text-align: center;
   height: 64px;
+  display: flex;
+  align-items: end;
+  justify-content:space-around;
 }
 
 .login {
@@ -375,11 +409,28 @@ footer {
 }
 
 .signature {
+  width:317px;
+  margin:0 auto;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  .tea-textarea{
+    height: 150px;
+  }
+  .tea-form .tea-form__controls{
+    padding-right: 0;
+    padding-bottom: 0;
+  }
   .placeholder {
     flex-grow: 1;
     height: 1px;
   }
-
+  .tea-form--vertical .tea-form__label{
+    margin-bottom: 8px;
+     label{
+      margin-top:20px;
+    }
+  }
   .login-img {
     margin-top: 24px;
   }
@@ -676,8 +727,9 @@ footer {
 .chain-content {
   height: auto;
   overflow-y: auto;
-  padding: 25px 0 10px;
+  padding: 20px 0 0;
   flex-grow: 1;
+
 
   &::-webkit-scrollbar {
     width: 0 !important;
@@ -698,7 +750,7 @@ footer {
 
   .inner-content {
     padding-top: 10px;
-    padding-bottom: 10px;
+    padding-bottom: 0px;
 
     h3 {
       font-size: 20px;
@@ -711,6 +763,7 @@ footer {
       button {
         width: 150px;
         height: 44px;
+        border-radius: 22px;
       }
     }
   }
@@ -732,6 +785,9 @@ footer {
 
 
 .product-guide {
+  a{
+    color:#2C81E5;
+  }
   font-size: @baseFontSize;
 }
 
@@ -745,4 +801,170 @@ footer {
   .tea-form__text {
     background-color: inherit !important;
   }
+}
+.page-title{
+  font-size: @titleFontSize;
+  margin-top:20px;
+  font-weight: bold;
+}
+.home-t{
+  font-size: @tipFontSize;
+  .home-status{
+    margin-top:12px;
+    display: flex;
+    align-items: center;
+    color: #666;
+    .icon{
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border:1px solid #666;
+      margin-right: 8px;
+    }
+    &.link{
+      cursor: pointer;
+      color: #333;
+      .icon{
+        background-color: #349F30;
+        border:1px solid #349F30;
+      }
+    }
+  }
+  .home-user{
+    height:150px;
+    overflow: hidden;
+    margin-top:20px;
+    .home-header{
+      display: block;
+      margin: 0 auto;
+    }
+    .home-account{
+      font-size: @baseFontSize;
+      text-align: center;
+      color:#666;
+      margin-top:10px;
+      span{
+        color:#2C81E5;
+        cursor: pointer;
+      }
+    }
+    .home-account-code{
+      font-size: 12px;
+      text-align: center;;
+      color:#999;
+      margin-top:8px;
+    }
+  }
+}
+.contract-ls-t{
+  display: flex;
+  justify-content: space-between;
+  font-size: @labelFontSize;
+  color:#333;
+  border-bottom: 1px solid #eee;
+}
+.contract-ls-take{
+  font-size: @baseFontSize;
+  color:#2C81E5;
+  cursor: pointer;
+  &.no-account{
+    color:#666666;
+    cursor: default;
+  }
+}
+.contract-ls-l{
+  margin:10px -20px 0;
+  border-top:1px solid #EEEEEE;
+}
+.contract-ls-{
+  min-height: 246px;
+}
+
+.token-icon-per {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform-origin: 50% 0;
+  border-radius: 20% 20% 100% 100%;
+  height:6px;
+  width: 12px;
+}
+
+.contract-list-item { 
+  padding:14px 0;
+  // border-top: 1px solid #eee;
+  border-bottom: 1px solid #eee;
+  margin:-1px 0;
+  .contract-item-name {
+    width: 150px;
+    overflow: hidden;
+    margin-left: 12px;
+    text-overflow: ellipsis;
+    line-height:28px;
+  }
+}
+.contract-header {
+  margin-top:10px;
+  border-radius: 4px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  border: 1px solid #ddd;
+  padding:12px;
+}
+
+.contract-header-logo {
+  margin-bottom: 8px;
+} 
+.contract-logo {
+  position:relative; 
+  border-radius:50%; 
+  overflow: hidden
+}
+.contract-header-title, .txs-h1 {
+  font-size: 24px;
+  line-height: 33px;
+  font-weight: 600;
+}
+
+.contract-item-right {
+  display:flex;
+  align-items: center;
+}
+.contract-item-desc {
+  max-width: 115px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.text-normal, .txs-item  {
+  font-size: 14px;
+  color:#666;
+  line-height:20px;
+}
+.txs-item {
+  padding:12px 0;
+  border-bottom: 1px solid #EEEEEE;
+}
+.txs-h2 {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 25px
+}
+.txs-h3 {
+  color:#333;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 25px
+}
+
+
+.tea-mt-1n{
+  font-size:16px;
+}
+.tea-icon-copy{
+  background-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAUCAYAAACNiR0NAAAAAXNSR0IArs4c6QAAAQNJREFUOE/t1D9OAlEQBvDv20dlRcufYkuJJHIEPYFygz0CnmBnTyAewRvsDeQGUmzUkkKgRAs79o15JpKQ7KxgCIXx1ZPfZN6b7xEHPjywBxM8lWXcQPkIslnbVJEX0hl+15hgX5YXynJMdSMLVOiA1Nsi7WwcE4xl1TzBR/wk3akFhqagfzDBniyuHfW8/l75VqTtu1DzI9jP5qrgPaEze0wk1CgppDXZCYRGl6HYHDN7nUCd/IPVaxMe5e/c4RqYOfiURGIu9j4jB7BBn5TK6bO088os7wNau7qV5S8QHJE08+u9HxPRzU7gWTbPCVzVZ1nf1+oGL9KqjOfxPtjf/uSf33rdFVccjJMAAAAASUVORK5CYII=);
+  background-size: cover;
 }

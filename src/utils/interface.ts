@@ -53,6 +53,20 @@ export interface Chain {
    * 记录TLS证书托管代理所在服务地址
    */
   proxyURL?: string;
+
+  /**
+   * @description  是否支持http协议
+   */
+  httpSupport?: boolean;
+
+   /**
+   * @description 选择协议
+   */
+  protocol?: 'GRPC'|'HTTP'
+  /**
+   * @description  证书的颁发组织
+   */
+  TLS_Host_Name?: string;
 }
 
 export type Account = {
@@ -84,6 +98,26 @@ export type Account = {
    * 公钥模式没有组织ID
    */
   orgId?: string;
+
+  /**
+   * 用户地址
+   */
+  address?: string;
+
+  /**
+   * 是否为登录账户
+   */
+  isCurrent?: boolean;
+
+  /**
+   * 用户颜色，用于头像颜色和其他方面计算颜色使用
+   */
+  color?: string;
+
+  /**
+   * 授权过的的hosts
+   */
+  authHosts?: string[];
 }
 
 
@@ -145,6 +179,14 @@ export interface TxLog {
    */
   timestamp: number;
   code: number;
+  // 上链日志状态
+  status: "pending"|'done';
+  // 上链操作用户位于地址
+  accountId:string;
+  // 以下上链合约信息（同步交易记录时必须）
+  contractName?:string;
+  params?:Record<string, any>;
+  method?:string;
 }
 
 /**

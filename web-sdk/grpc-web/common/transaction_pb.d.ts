@@ -1,14 +1,8 @@
-/*
- *
- *  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
- *  SPDX-License-Identifier: Apache-2.0
- *
- */
-
 import * as jspb from 'google-protobuf'
 
 import * as common_request_pb from '../common/request_pb';
 import * as common_result_pb from '../common/result_pb';
+import * as common_rwset_pb from '../common/rwset_pb';
 
 
 export class Transaction extends jspb.Message {
@@ -84,6 +78,76 @@ export namespace TransactionInfo {
     blockHash: Uint8Array | string,
     txIndex: number,
     blockTimestamp: number,
+  }
+}
+
+export class TransactionWithRWSet extends jspb.Message {
+  getTransaction(): Transaction | undefined;
+  setTransaction(value?: Transaction): TransactionWithRWSet;
+  hasTransaction(): boolean;
+  clearTransaction(): TransactionWithRWSet;
+
+  getRwSet(): common_rwset_pb.TxRWSet | undefined;
+  setRwSet(value?: common_rwset_pb.TxRWSet): TransactionWithRWSet;
+  hasRwSet(): boolean;
+  clearRwSet(): TransactionWithRWSet;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): TransactionWithRWSet.AsObject;
+  static toObject(includeInstance: boolean, msg: TransactionWithRWSet): TransactionWithRWSet.AsObject;
+  static serializeBinaryToWriter(message: TransactionWithRWSet, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): TransactionWithRWSet;
+  static deserializeBinaryFromReader(message: TransactionWithRWSet, reader: jspb.BinaryReader): TransactionWithRWSet;
+}
+
+export namespace TransactionWithRWSet {
+  export type AsObject = {
+    transaction?: Transaction.AsObject,
+    rwSet?: common_rwset_pb.TxRWSet.AsObject,
+  }
+}
+
+export class TransactionInfoWithRWSet extends jspb.Message {
+  getTransaction(): Transaction | undefined;
+  setTransaction(value?: Transaction): TransactionInfoWithRWSet;
+  hasTransaction(): boolean;
+  clearTransaction(): TransactionInfoWithRWSet;
+
+  getBlockHeight(): number;
+  setBlockHeight(value: number): TransactionInfoWithRWSet;
+
+  getBlockHash(): Uint8Array | string;
+  getBlockHash_asU8(): Uint8Array;
+  getBlockHash_asB64(): string;
+  setBlockHash(value: Uint8Array | string): TransactionInfoWithRWSet;
+
+  getTxIndex(): number;
+  setTxIndex(value: number): TransactionInfoWithRWSet;
+
+  getBlockTimestamp(): number;
+  setBlockTimestamp(value: number): TransactionInfoWithRWSet;
+
+  getRwSet(): common_rwset_pb.TxRWSet | undefined;
+  setRwSet(value?: common_rwset_pb.TxRWSet): TransactionInfoWithRWSet;
+  hasRwSet(): boolean;
+  clearRwSet(): TransactionInfoWithRWSet;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): TransactionInfoWithRWSet.AsObject;
+  static toObject(includeInstance: boolean, msg: TransactionInfoWithRWSet): TransactionInfoWithRWSet.AsObject;
+  static serializeBinaryToWriter(message: TransactionInfoWithRWSet, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): TransactionInfoWithRWSet;
+  static deserializeBinaryFromReader(message: TransactionInfoWithRWSet, reader: jspb.BinaryReader): TransactionInfoWithRWSet;
+}
+
+export namespace TransactionInfoWithRWSet {
+  export type AsObject = {
+    transaction?: Transaction.AsObject,
+    blockHeight: number,
+    blockHash: Uint8Array | string,
+    txIndex: number,
+    blockTimestamp: number,
+    rwSet?: common_rwset_pb.TxRWSet.AsObject,
   }
 }
 

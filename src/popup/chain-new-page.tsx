@@ -6,7 +6,7 @@
  */
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { Button, Form, Input, message, Select, Switch } from 'tea-component';
+import { Button, Form, Input, message, Radio, RadioGroup, Select, Switch } from 'tea-component';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import formUtils, { Validator } from '../utils/form-utils';
 import { UploadFile } from '../utils/upload-file';
@@ -14,13 +14,14 @@ import { useNavigate } from 'react-router-dom';
 import chainStorageUtils, { settingStoreUtils } from '../utils/storage';
 import { Account, AccountForm, Chain, ChainForm, PluginSetting } from '../utils/interface';
 import { DetailPage } from '../utils/common';
+import {getAddressFromKeyPemFile} from '../../web-sdk/glue';
 import {
   accountModeOptions,
   getChainConfig,
   DEFAULT_HOSTNAME,
   pick,
   readNameFromCert,
-  uploadCerts, trimFileNameSuffix,
+  uploadCerts, trimFileNameSuffix, getChainVersion,
 } from '../utils/utils';
 import { useChainStore } from './popup';
 import GlossaryGuide from '../utils/glossary-guide';
@@ -30,6 +31,27 @@ export async function createCrtName(values: AccountForm, mode: Chain['accountMod
     return await readNameFromCert(values.userSignCrtFile);
   }
  return null;
+}
+const protocolExtraMap = {
+  GRPC:<ul className="tips-list">
+    <li>默认通信方式，需要配合
+      <a target="_blank" 
+      href="https://docs.chainmaker.org.cn/dev/%E9%95%BF%E5%AE%89%E9%93%BEWeb3%E6%8F%92%E4%BB%B6.html#id29">
+      代理服务
+      </a>
+      使用 
+    </li>
+  </ul>,
+  HTTP: <ul>
+    <li>chainmaker2.3.0及以上支持，需通过
+    <a target="_blank" 
+      href="https://docs.chainmaker.org.cn/dev/%E9%95%BF%E5%AE%89%E9%93%BEWeb3%E6%8F%92%E4%BB%B6.html#id26">
+      链配置
+      </a>
+      开启
+      </li>
+   
+  </ul>
 }
 
 function ChainNewPage() {
@@ -43,19 +65,25 @@ function ChainNewPage() {
     mode: 'onBlur',
     defaultValues: {
       tlsEnable: true,
+      protocol:"grpc",
       hostName: DEFAULT_HOSTNAME,
       accountMode: 'permissionedWithCert',
     } as any,
   });
   const navigate = useNavigate();
-  const chains = useChainStore(state => state.chains);
-  const setChains = useChainStore(state => state.setChains);
-  const setSelectedChain = useChainStore(state => state.setSelectedChain);
+  const {
+    chains,setChains,setSelectedChain,setCurrentAccount
+  } =  useChainStore(state => state);
+  // const chains = useChainStore(state => state.chains);
+  // const setChains = useChainStore(state => state.setChains);
+  // const setSelectedChain = useChainStore(state => state.setSelectedChain);
   const initialized = useChainStore(state => state.initialized);
   const setInitialized = useChainStore(state => state.setInitialized);
   const [pluginSetting, setPluginSetting] = useState<PluginSetting>();
+  const [address,setAddress] =  useState('');
 
   const tlsEnable: ChainForm['tlsEnable'] = useWatch({ name: 'tlsEnable', control });
+  const protocol: ChainForm['protocol'] = useWatch({ name: 'protocol', control });
   const accountMode: ChainForm['accountMode'] = useWatch({ name: 'accountMode', control });
 
   const handleCancel = useCallback(() => {
@@ -77,14 +105,15 @@ function ChainNewPage() {
     ]);
 
     const chain: Chain = {
-      ...pick(values, ['chainId', 'chainName', 'nodeIp', 'tlsEnable', 'accountMode', 'hostName']),
+      ...pick(values, ['chainId', 'chainName', 'nodeIp', 'tlsEnable', 'accountMode', 'hostName', 'protocol', 'hostName']),
       userTLSKeyFile: null,
       userTLSCrtFile: null,
       nodeTLSCrtFile: null,
       version: null,
+      httpSupport: values.protocol==="HTTP"
     };
     try {
-      if (chain.tlsEnable) {
+      if (chain.tlsEnable && protocol!=="HTTP") {
         const { crtFileName, keyFileName } = await uploadCerts(values.userTLSKeyFile, values.userTLSCrtFile);
         chain.userTLSCrtFile = crtFileName;
         chain.userTLSKeyFile = keyFileName;
@@ -95,6 +124,7 @@ function ChainNewPage() {
         userPublicKeyFile,
         name: trimFileNameSuffix(values.userSignKeyFile.name),
         crtName: await createCrtName(values, values.accountMode),
+        address,
       } : {
         userSignKeyFile,
         userSignCrtFile,
@@ -102,14 +132,33 @@ function ChainNewPage() {
         // 默认为证书文件名
         name: trimFileNameSuffix(values.userSignCrtFile.name),
         orgId: values.orgId,
+        address,
       };
+
+      if(values.protocol==="HTTP"){
+        try {
+          console.log("检测是否http")
+          await getChainVersion(`http${chain.tlsEnable?'s':''}://${chain.nodeIp}`)
+        } catch (e) {
+          console.log("getChainVersion error", e)
+          if(e.code === 0 && values.tlsEnable){
+            alert(`https请求失败，请检测tls证书是否被信任`)
+          }else{
+            alert("添加链配置失败，请检测长安链节点配置是否支持http协议且tls使用单项验证模式oneway")
+          }
+          setLoading(false);
+          return
+        }
+      }
+
       const chainConfig: { version: string } = await getChainConfig(chain, {
         userSignKeyFile: values.userSignKeyFile,
         userSignCrtFile: values.userSignCrtFile,
         userPublicKeyFile: values.userPublicKeyFile,
         orgId: account.orgId,
       });
-
+      console.log("chainConfig",chainConfig)
+      
       chain.version = chainConfig.version;
       const [chains] = await Promise.all([
         chainStorageUtils.addChain(chain),
@@ -119,14 +168,16 @@ function ChainNewPage() {
       // 自动选链
       if (chains.length === 1) {
         setSelectedChain(chains[0]);
-        chainStorageUtils.setSelectedChain(chains[0]);
+        await chainStorageUtils.setSelectedChain(chains[0]);
+        const account = await chainStorageUtils.getCurrentAccount();
+        setCurrentAccount(account);
       }
       setLoading(false);
       if (initialized) {
         navigate('/chains');
       } else {
         setInitialized(true);
-        navigate('/signature');
+        navigate('/');
       }
     } catch (e) {
       console.error(e);
@@ -136,9 +187,13 @@ function ChainNewPage() {
         duration: 5000,
       });
     }
-  }, [initialized, pluginSetting]);
+  }, [initialized, pluginSetting, address]);
 
 
+  const updateAddressByPuKeyFile = useCallback(async (file)=>{
+    const addr = await getAddressFromKeyPemFile(file);
+    setAddress(addr);
+  },[]);
   useEffect(() => {
     chainStorageUtils.getSetting().then(res => {
       setPluginSetting(res);
@@ -233,7 +288,43 @@ function ChainNewPage() {
           </Form.Item>
         )}
       />
-
+      <Controller
+          control={control}
+          name="protocol"
+          render={({ field }) => (
+            <Form.Item
+              label="选择链通讯协议"
+              extra={protocolExtraMap[protocol]}
+              >
+              <Select
+                size={'full'}
+                appearance="button"
+                options={[{value:"GRPC",text:'GRPC'},{value:"HTTP",text:'HTTP'}]}
+                placeholder="请选择身份模式"
+                {...field}
+              />
+            </Form.Item>
+          )}
+        />
+         {/* <Controller
+          control={control}
+          name="protocol"
+          render={({ field }) => (
+            <Form.Item
+              label="选择通讯协议"
+              extra={protocolExtraMap[protocol]}
+              >
+                <RadioGroup {
+                  ...field
+                }>
+                  <Radio name="grpc">grpc</Radio>
+                  <Radio name="http">http</Radio>
+                  <Radio name="https">https</Radio>
+              </RadioGroup>
+             
+            </Form.Item>
+          )}
+        /> */}
       <Controller
         control={control}
         rules={{
@@ -332,6 +423,7 @@ function ChainNewPage() {
                 setValue(field.name, key, {
                   shouldValidate: true,
                 });
+                updateAddressByPuKeyFile(key);
               }}
             />
           </Form.Item>
@@ -360,6 +452,7 @@ function ChainNewPage() {
                   setValue(field.name, key, {
                     shouldValidate: true,
                   });
+                  updateAddressByPuKeyFile(key);
                 }}
               />
             </Form.Item>
@@ -372,7 +465,8 @@ function ChainNewPage() {
           name="tlsEnable"
           render={({ field }) => (
             <Form.Item
-              label="是否开启TLS">
+              label={protocol==="GRPC"?'是否开启TLS':<GlossaryGuide title={'是否开启TLS'}/>}
+              >
               <Switch
                 {
                   ...field
@@ -384,7 +478,30 @@ function ChainNewPage() {
       }
 
       {
-        accountMode === 'permissionedWithCert' && tlsEnable && <>
+        accountMode === 'permissionedWithCert' && tlsEnable && protocol==="GRPC" && <>
+          <Controller
+            control={control}
+            rules={{
+              validate: Validator.validateOrgId,
+            }}
+            name="hostName"
+            render={({ field, fieldState }) => (
+              <Form.Item
+                status={formUtils.getStatus({
+                  fieldState,
+                  isValidating,
+                  isSubmitted,
+                })}
+                message={fieldState.error?.message}
+                label={<GlossaryGuide title={'hostName'}/>}
+              >
+                <Input
+                  size={'full'}
+                  {...field}
+                />
+              </Form.Item>
+            )}
+          />
           <Controller
             control={control}
             rules={{

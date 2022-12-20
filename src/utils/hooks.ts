@@ -33,6 +33,13 @@ export function useTxLogs(chainSelected: Chain['chainId']) {
     });
   }, [chainSelected]);
 
-  return logs;
+  return {
+    logs, 
+    setLogs: (logs:TxLog[])=>{
+      chainStorageUtils.updateTxLogs(chainSelected,logs).then(res=>{
+        setLogs(logs);
+      })
+    }
+  }
 }
 

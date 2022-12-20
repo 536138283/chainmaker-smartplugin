@@ -19,14 +19,15 @@ import { useAccounts } from '../utils/hooks';
 import GlossaryGuide from '../utils/glossary-guide';
 import { useChainStore } from './popup';
 import { createCrtName } from './chain-new-page';
+import {getAddressFromKeyPemFile} from '../../web-sdk/glue';
 
 function AccountNewPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const chain = location.state as Chain;
   const accounts = useAccounts(chain.chainId);
-  const setChains = useChainStore(state => state.setChains);
-  const setSelectedChain = useChainStore(state => state.setSelectedChain);
+  const {setChains,setSelectedChain,currentAccount,setCurrentAccount} = useChainStore();
+  const [address,setAddress] =  useState('');
 
   const {
     control,
@@ -54,12 +55,14 @@ function AccountNewPage() {
       userPublicKeyFile,
       name: trimFileNameSuffix(values.userSignKeyFile.name),
       crtName,
+      address,
     } : {
       userSignKeyFile,
       userSignCrtFile,
       crtName,
+      address,
       // 默认为证书文件名
-      name: trimFileNameSuffix(values.userSignCrtFile.name),
+      name:values.name || trimFileNameSuffix(values.userSignCrtFile.name),
       orgId: values.orgId,
     };
     await chainStorageUtils.addChainAccount(chain.chainId, account);
@@ -75,12 +78,29 @@ function AccountNewPage() {
       }
     }
     setLoading(false);
+    if(!currentAccount){
+      chainStorageUtils.setCurrentAccount(account.address).then((res)=>{
+        setCurrentAccount(res);
+      })
+    }
     navigate('/accounts');
-  }, [chain]);
+  }, [chain,address]);
 
   const handleCancel = useCallback(() => {
     navigate('/accounts');
   }, []);
+
+  // const updateAddressByCertFile = useCallback(async (file)=>{
+  //   if(!file){
+  //     return;
+  //   }
+  //   const cert = await file2Txt(file);
+  //   setAddress(getAddressFromCertPem(cert));
+  // },[]);
+  const updateAddressByPuKeyFile = useCallback(async (file)=>{
+    const addr = await getAddressFromKeyPemFile(file);
+    setAddress(addr);
+  },[]);
 
   useEffect(() => {
     if (accounts.length) {
@@ -185,6 +205,7 @@ function AccountNewPage() {
                 setValue(field.name, key, {
                   shouldValidate: true,
                 });
+                updateAddressByPuKeyFile(key);
               }}
             />
           </Form.Item>
@@ -210,6 +231,7 @@ function AccountNewPage() {
                   setValue(field.name, key, {
                     shouldValidate: true,
                   });
+                  updateAddressByPuKeyFile(key);
                 }}
               />
             </Form.Item>

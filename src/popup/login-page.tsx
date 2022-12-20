@@ -17,9 +17,10 @@ import { officialChainConfig } from '../utils/utils';
 
 const { Password } = Input;
 
-function LoginPage({ onLogged }: {
-  onLogged: () => void
-}) {
+// function LoginPage({  }: {
+//   onLogged: () => void
+// }) {
+  function LoginPage(){
   const navigate = useNavigate();
 
   const [loading, setLoading] = useState(false);
@@ -30,7 +31,7 @@ function LoginPage({ onLogged }: {
   const onClick = useCallback(() => {
     setLoading(true);
     chainStorageUtils.setLogin(getValues()['password']).then(async () => {
-      onLogged();
+      // onLogged();
       setInitialized(false);
 
       if (officialChainConfig.length) {
@@ -39,7 +40,7 @@ function LoginPage({ onLogged }: {
           chainStorageUtils.setSelectedChain(officialChainConfig[0])]);
         setChains(chains);
         setSelectedChain(chains[0]);
-        navigate('/signature');
+        navigate('/');
       } else {
         navigate('/chains/new');
       }

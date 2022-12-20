@@ -5,7 +5,7 @@
  *
  */
 
-import React, { useCallback, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useImperativeHandle, useMemo, useRef, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button, Copy, Dropdown, Form, Input, List, message, Modal, Select } from 'tea-component';
 import chainStorageUtils from './storage';
@@ -27,8 +27,7 @@ type Page = {
 export function ChainPage({ ...props }: Page) {
   const chains = useChainStore(state => state.chains);
 
-  const setSelectedChain = useChainStore(state => state.setSelectedChain);
-  const selectedChain = useChainStore(state => state.selectedChain);
+  const { setSelectedChain, selectedChain, setCurrentAccount } = useChainStore();
 
   const options = useMemo(() => {
     return chains.map(item => ({
@@ -36,7 +35,6 @@ export function ChainPage({ ...props }: Page) {
       text: item.chainName,
     }));
   }, [chains]);
-
   const navigate = useNavigate();
 
   const menus = useMemo<{ id: string; title: string; icon: string }[]>(() => {
@@ -45,38 +43,37 @@ export function ChainPage({ ...props }: Page) {
       title: '区块链管理',
       icon: 'icon-menu-chain.png',
     },
-      {
-        id: 'accounts',
-        title: '链账户管理',
-        icon: 'icon-menu-account.png',
-      },
-      {
-        id: 'tx-logs',
-        title: '上链记录',
-        icon: 'icon-menu-log.png',
-      },
-      {
-        id: 'help',
-        title: '帮助文档',
-        icon: 'icon-menu-help.png',
-      },
-      {
-        id: 'setting',
-        title: '系统设置',
-        icon: 'icon-menu-setting.png',
-      },
-      {
-        id: 'about-us',
-        title: '关于我们',
-        icon: 'icon-menu-about.png',
-      },
-    ];
+    {
+      id: 'accounts',
+      title: '链账户管理',
+      icon: 'icon-menu-account.png',
+    },
+    {
+      id: 'tx-logs',
+      title: '上链记录',
+      icon: 'icon-menu-log.png',
+    },
+    {
+      id: 'help',
+      title: '帮助文档',
+      icon: 'icon-menu-help.png',
+    },
+    {
+      id: 'setting',
+      title: '系统设置',
+      icon: 'icon-menu-setting.png',
+    },
+    {
+      id: 'about-us',
+      title: '关于我们',
+      icon: 'icon-menu-about.png',
+    }];
   }, []);
+
+
   const onMenuClick = useCallback((e, close) => {
     const id = e.target.dataset.id;
-    if (id === 'reset') {
-
-    } else if (id === 'help') {
+    if (id === 'help') {
       window.open('https://docs.chainmaker.org.cn', '_blank');
     } else {
       navigate(`/${id}`);
@@ -85,16 +82,16 @@ export function ChainPage({ ...props }: Page) {
   }, []);
 
   const goSignature = useCallback(() => {
-    navigate('/signature');
+    navigate('/');  //signature
   }, []);
 
   const handleChainChange = useCallback((chainId: string) => {
     const chain = chains.find(item => item.chainId === chainId);
-    chainStorageUtils.setSelectedChain(chain);
-    setSelectedChain(chain);
-    goSignature();
+    chainStorageUtils.setSelectedChain(chain).then(() => {
+      setSelectedChain(chain);
+    });
+    // goSignature();
   }, [chains]);
-
   if (!props.isLoggedIn) {
     return <>
       {
@@ -105,13 +102,13 @@ export function ChainPage({ ...props }: Page) {
   return <>
     <div className={`toolbar no-border`}>
       <div>
-        <img src={'/img/icon48.png'} alt={''} id={'logo'} onClick={goSignature}/>
+        <img src={'/img/icon48.png'} alt={''} id={'logo'} onClick={goSignature} />
       </div>
       <div>
         {
           options.length === 0 ? <span className={'title'}>
-              SmartPlugin
-            </span> :
+            SmartPlugin
+          </span> :
             <Select
               appearance="button"
               options={options}
@@ -123,14 +120,14 @@ export function ChainPage({ ...props }: Page) {
             />}
       </div>
       <div>
-        <Dropdown button={<img src={'/img/icon-menu.png'} className={'menu-icon'}/>} appearance="pure"
-                  clickClose={false}>
+        <Dropdown button={<img src={'/img/icon-menu.png'} className={'menu-icon'} />} appearance="pure"
+          clickClose={false}>
           {close => (
             <List type="option" className={'menu-list'}>
               {
                 menus.map(m => (
                   <List.Item data-id={m.id} onClick={(e) => onMenuClick(e, close)} key={m.title}>
-                    <img src={`/img/${m.icon}`} className={'tea-mr-2n'}/>
+                    <img src={`/img/${m.icon}`} className={'tea-mr-2n'} />
                     {m.title}
                   </List.Item>
                 ))
@@ -156,6 +153,7 @@ function ConfirmModalComponent({ title, children, ...props }: {
   title: string;
   children: React.ReactNode;
   confirmBtnText?: string;
+  cancelBtnText?: string;
 }, ref) {
   const [visible, setVisible] = useState(false);
   const [loading, setLoading] = useState<boolean>();
@@ -178,7 +176,7 @@ function ConfirmModalComponent({ title, children, ...props }: {
     if (conf.confirm) {
       const confirmPromise = conf.confirm();
       // @ts-ignore
-      confirmPromise.then((res) => {
+      confirmPromise?.then((res) => {
         setVisible(false);
       }).finally(() => {
         setLoading(false);
@@ -194,11 +192,11 @@ function ConfirmModalComponent({ title, children, ...props }: {
     setVisible(false);
   }, [conf]);
 
-  return <Modal visible={visible} caption={title} onClose={onCancel} disableCloseIcon>
+  return <Modal className='confirm-model' visible={visible} caption={title} onClose={onCancel} disableCloseIcon>
     <Modal.Body>{children} </Modal.Body>
     <Modal.Footer>
       <Button type="weak" onClick={onCancel}>
-        我再想想
+        {props.cancelBtnText || '我再想想'}
       </Button>
       <Button type="primary" onClick={onConfirm} loading={loading}>
         {
@@ -214,7 +212,7 @@ export const ConfirmModal = React.forwardRef(ConfirmModalComponent);
 /**
  * 签名确认组件，用户输入密码正确后可以继续执行
  */
-export const SignatureConfirmModalContainer = ({}, ref) => {
+export const SignatureConfirmModalContainer = ({ }, ref) => {
   const signatureConfirmRef = useRef();
 
   const {
@@ -254,20 +252,20 @@ export const SignatureConfirmModalContainer = ({}, ref) => {
   return <ConfirmModal ref={signatureConfirmRef} title={'确认上链'}>
     <Form layout={'vertical'} className={'mt-2n signature-confirm-form'}>
       <Controller control={control}
-                  rules={{
-                    required: '请输入',
-                    validate: (password: string) => {
-                      if (!password || !password.length) {
-                        return '请输入密码';
-                      }
-                    },
-                  }}
-                  name="password"
-                  render={({ field, fieldState }) =>
-                    <Form.Item label={<GlossaryGuide title={'交易密码'}/>} message={fieldState.error?.message}>
-                      <Input type={'password'} size={'full'} {...field}/>
-                    </Form.Item>
-                  }/>
+        rules={{
+          required: '请输入',
+          validate: (password: string) => {
+            if (!password || !password.length) {
+              return '请输入密码';
+            }
+          },
+        }}
+        name="password"
+        render={({ field, fieldState }) =>
+          <Form.Item label={<GlossaryGuide title={'交易密码'} />} message={fieldState.error?.message}>
+            <Input type={'password'} size={'full'} {...field} />
+          </Form.Item>
+        } />
     </Form>
   </ConfirmModal>;
 };
@@ -277,12 +275,15 @@ export function DetailPage({ ...props }: {
   children: React.ReactNode;
   title: string;
   backUrl: string;
+  backState?: any;
   className?: string;
 }) {
   const navigate = useNavigate();
 
   const handleBack = useCallback(() => {
-    navigate(props.backUrl);
+    if (props.backUrl) {
+      navigate(props.backUrl, { state: props.backState });
+    }
   }, []);
 
   return <div className={`chain-content ${props.className ?? ''}`}>
@@ -290,7 +291,7 @@ export function DetailPage({ ...props }: {
       <div className={'flex-item-1'}>
         {props.title}
       </div>
-      <img src={'/img/icon-back.png'} className={'back-icon'} onClick={handleBack}/>
+      <img src={'/img/icon-back.png'} className={'back-icon'} onClick={handleBack} />
     </h3>
     <div className={'inner-content'}>
       {
@@ -338,11 +339,11 @@ export function ReadonlyFormItem({ label, text, theme, copyable = true }: {
   }
   return <Form.Item label={label} className={theme === 'transparent' ? 'bg-transparent' : ''}>
     <Form.Text>
-          <span className={'tea-mr-1n'}>
-          {
-            text
-          }
-          </span>
-      {copyable && text && <Copy text={text}/>}
+      <span className={'tea-mr-1n'}>
+        {
+          text
+        }
+      </span>
+      {copyable && text && <Copy text={text} />}
     </Form.Text></Form.Item>;
 }

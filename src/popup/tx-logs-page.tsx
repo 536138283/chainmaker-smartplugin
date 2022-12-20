@@ -5,25 +5,32 @@
  *
  */
 
-import React, { CSSProperties, memo } from 'react';
+import React, { CSSProperties, memo, useCallback, useEffect, useState,useRef } from 'react';
 import { useTxLogs } from '../utils/hooks';
-import { Text } from 'tea-component';
+import { Icon, Text } from 'tea-component';
 import { useChainStore } from './popup';
 import { Status } from 'tea-component/es';
 import { DetailPage, ReadonlyFormItem } from '../utils/common';
-import { formatDate } from '../utils/utils';
+import { formatDate, getSyncLogResult } from '../utils/utils';
 import { FixedSizeList } from 'react-window';
 import { TxLog } from '../utils/interface';
+import chainStorageUtils from '../utils/storage';
 
-const Row = (logs: TxLog[]) => memo(({ index, style }: { index: number; style: CSSProperties }) => {
-  const item = logs[index];
+
+const Row = (logs: TxLog[],refreshLog:(log:TxLog&{index: number})=>void) => memo(({ index, style }: { index: number; style: CSSProperties }) => {
+  const item = logs[index]as TxLog & {isLoading: boolean}
+  const pendingStatus = <Text theme={'warning'} onClick={()=>{
+    refreshLog({...item, index})
+  }}>
+    上链中 {item.isLoading ?<Icon type="loading" />: <Icon type="refresh" />}
+  </Text>
   return <div key={index} style={style}>
     <div className={'txlogs-item'}>
       <div className={'flex meta-layout'}>
         <div className={'status'}>
-          <Text theme={item.code === 0 ? 'success' : 'danger'}>
+          {item.status === "pending"?pendingStatus:<Text theme={item.code === 0 ? 'success' : 'danger'}>
             {item.code === 0 ? '上链成功' : '上链失败'}
-          </Text>
+          </Text>}
         </div>
         <div className={'datetime'}>
           {
@@ -44,8 +51,82 @@ const Row = (logs: TxLog[]) => memo(({ index, style }: { index: number; style: C
 
 function TxLogsPage() {
   const chainSelected = useChainStore(state => state.selectedChain);
-  const logs = useTxLogs(chainSelected?.chainId);
-  return <><DetailPage title={'上链记录'} backUrl={'/signature'}>
+  const [acconts, setAccounts] = useState([])
+  const chainId= chainSelected?.chainId
+  const isUpdate = useRef(false)
+  const {logs, setLogs} = useTxLogs(chainId);
+  // 更新单个日志
+  const updateTxLog = useCallback(({index, account, txId})=>{
+    getSyncLogResult({chainId, account, log:logs[index]}).then(result => {
+       const newEle = Object.assign({}, logs[index], {code:result.code, status:"done", isLoading:false});
+       //清除冗余数据
+       delete newEle.contractName;
+       delete newEle.params;
+       delete newEle.method;
+
+       const newLogs = Object.assign([], logs)
+       newLogs.splice(index, 1, newEle)
+       setLogs(newLogs)
+    }).catch(err => {
+      const newEle = Object.assign({}, logs[index], {isLoading:false});
+      const newLogs = Object.assign([], logs)
+      newLogs.splice(index, 1, newEle)
+      setLogs(newLogs)
+    })
+  },[logs, setLogs])
+  
+  // 获取所有账号
+  useEffect(()=>{
+    chainStorageUtils.getChainAccounts(chainSelected.chainId).then(res => {
+      setAccounts(res);
+    });
+  },[])
+  // 刷新单个日志
+  const refreshLog = useCallback(({txId, accountId, index}:TxLog&{index:number})=>{
+    // acconts
+    let meatched = false
+    acconts.forEach((ele,i)=>{
+      if(ele.address === accountId){
+        meatched = true
+        //start loading
+        const newEle = Object.assign({}, logs[index], { isLoading: true })
+        const newLogs = Object.assign([], logs)
+        newLogs.splice(index, 1, newEle)
+        setLogs(newLogs)
+        //start loading  end
+        updateTxLog({account:ele, index, txId})
+      }
+    })
+    if(!meatched) {
+      console.warn("未匹配到上链日志发起账户")
+    }
+  },[logs, setLogs])
+  // 初始化时,更新前十条pedding日志状态
+  useEffect(()=>{
+    if(!isUpdate.current && acconts.length){
+
+      let num = 0
+      logs.forEach((log,index)=>{
+        if(log.status === "pending" && num<10){
+          let meatched = false
+          acconts.forEach((ele)=>{
+            if(ele.address === log.accountId){
+              meatched = true
+              // 通过日志
+              num++;
+              updateTxLog({account:ele, index, txId: log.txId})
+            }
+          })
+          if(!meatched) {
+            console.warn("未匹配到上链日志发起账户",log)
+          }
+        }
+      })
+      isUpdate.current = true
+    }
+  },[logs, acconts])
+
+  return <><DetailPage title={'上链记录'} backUrl={'/'}>
     {
       logs.length === 0 ? <Status
           icon={'blank'}
@@ -58,7 +139,7 @@ function TxLogsPage() {
                          width={'100%'}
                          className={'txlogs-vtable'}>
           {
-            Row(logs)
+            Row(logs, refreshLog)
           }
         </FixedSizeList>
     }

@@ -1,10 +1,3 @@
-/*
- *
- *  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
- *  SPDX-License-Identifier: Apache-2.0
- *
- */
-
 import * as jspb from 'google-protobuf'
 
 import * as common_block_pb from '../common/block_pb';
@@ -33,7 +26,7 @@ export namespace SyncMsg {
     payload: Uint8Array | string,
   }
 
-  export enum MsgType {
+  export enum MsgType { 
     NODE_STATUS_REQ = 0,
     NODE_STATUS_RESP = 1,
     BLOCK_SYNC_REQ = 2,
@@ -140,6 +133,9 @@ export class SyncBlockBatch extends jspb.Message {
   hasBlockinfoBatch(): boolean;
   clearBlockinfoBatch(): SyncBlockBatch;
 
+  getWithRwset(): boolean;
+  setWithRwset(value: boolean): SyncBlockBatch;
+
   getDataCase(): SyncBlockBatch.DataCase;
 
   serializeBinary(): Uint8Array;
@@ -154,9 +150,10 @@ export namespace SyncBlockBatch {
   export type AsObject = {
     blockBatch?: BlockBatch.AsObject,
     blockinfoBatch?: BlockInfoBatch.AsObject,
+    withRwset: boolean,
   }
 
-  export enum DataCase {
+  export enum DataCase { 
     DATA_NOT_SET = 0,
     BLOCK_BATCH = 1,
     BLOCKINFO_BATCH = 2,

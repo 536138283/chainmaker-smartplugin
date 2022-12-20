@@ -1,61 +1,71 @@
 {
-  "manifest_version": 2,
-  "minimum_chrome_version": "72",
-  "content_security_policy": "script-src 'self' 'unsafe-eval'; object-src 'self'",
-  "name": "ChainMaker SmartPlugin",
-  "description": "Dapp for ChainMaker",
-  "version": "1.0.0",
-  "browser_action": {
-    "default_icon": "img/icon16.png",
-    "default_popup": "popup.html"
-  },
-  "icons": {
-    "16": "img/icon16.png",
-    "48": "img/icon48.png",
-    "128": "img/icon128.png"
-  },
-  "permissions": [
-    "storage",
-    "tabs"
-  ],
-  "externally_connectable": {
-    "matches": [
-      "http://localhost/*",
-      "http://127.0.0.1/*",
-      "http://192.168.0.71/*",
-      "https://ide.chainmaker.org.cn/*"
-    ]
-  },
-  "background": {
-    "scripts": [
-      "js/eventPage.js"
+    "manifest_version": 3,
+    "minimum_chrome_version": "72",
+    "content_security_policy": {
+        "extension_pages": "script-src 'self'; object-src 'self'; "
+    },
+    "name": "ChainMaker SmartPlugin",
+    "description": "Dapp for ChainMaker",
+    "version": "1.1.2",
+    "action": {
+        "default_icon": "img/icon16.png",
+        "default_popup": "popup.html"
+    },
+    "icons": {
+        "16": "img/icon16.png",
+        "48": "img/icon48.png",
+        "128": "img/icon128.png"
+    },
+    "externally_connectable": {
+        "matches": [
+            "http://localhost/*",
+            "http://127.0.0.1/*",
+            "http://192.168.0.71/*",
+            "https://ide.chainmaker.org.cn/*"
+        ],
+        "ids": [
+            "*"
+        ]
+    },
+    "background": {
+        "service_worker": "js/eventPage.js",
+        "type": "module"
+    },
+    "content_scripts": [
+        {
+            "matches": [
+                "http://*/*",
+                "https://*/*"
+            ],
+            "run_at": "document_idle",
+            "css": [],
+            "js": [
+                "js/contentScript.js"
+            ]
+        }
     ],
-    "persistent": false
-  },
-  "content_scripts": [
-    {
-      "matches": [
-        "http://*/*",
-        "https://*/*"
-      ],
-      "run_at": "document_idle",
-      "css": [
-      ],
-      "js": [
-        "js/contentScript.js"
-      ]
-    }
-  ],
-  "web_accessible_resources": [
-    "js/sdk.js",
-    "popup.html"
-  ],
-  "options_ui": {
-    "page": "options.html",
-    "open_in_tab": true
-  },
-  "optional_permissions": [
-    "http://*/*",
-    "https://*/*"
-  ]
+    "web_accessible_resources": [
+        {
+            "resources": [
+                "js/sdk.js",
+                "popup.html"
+            ],
+            "matches": [
+                "<all_urls>"
+            ],
+            "extension_ids": []
+        }
+    ],
+    "options_ui": {
+        "page": "options.html",
+        "open_in_tab": true
+    },
+    "permissions": [
+        "storage",
+        "tabs",
+        "scripting"
+    ],
+    "host_permissions": ["<all_urls>"],
+    "optional_permissions": ["<all_urls>"],
+    "optional_host_permissions": ["<all_urls>"]
 }

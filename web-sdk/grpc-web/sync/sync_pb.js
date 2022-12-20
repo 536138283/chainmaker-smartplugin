@@ -1,10 +1,3 @@
-/*
- *
- *  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
- *  SPDX-License-Identifier: Apache-2.0
- *
- */
-
 // source: sync/sync.proto
 /**
  * @fileoverview
@@ -20,7 +13,7 @@
 
 var jspb = require('google-protobuf');
 var goog = jspb;
-var global = Function('return this')();
+var global = (function() { return this || window || global || self || Function('return this')(); }).call(null);
 
 var common_block_pb = require('../common/block_pb.js');
 goog.object.extend(proto, common_block_pb);
@@ -1081,7 +1074,8 @@ proto.sync.SyncBlockBatch.prototype.toObject = function(opt_includeInstance) {
 proto.sync.SyncBlockBatch.toObject = function(includeInstance, msg) {
   var f, obj = {
     blockBatch: (f = msg.getBlockBatch()) && proto.sync.BlockBatch.toObject(includeInstance, f),
-    blockinfoBatch: (f = msg.getBlockinfoBatch()) && proto.sync.BlockInfoBatch.toObject(includeInstance, f)
+    blockinfoBatch: (f = msg.getBlockinfoBatch()) && proto.sync.BlockInfoBatch.toObject(includeInstance, f),
+    withRwset: jspb.Message.getBooleanFieldWithDefault(msg, 3, false)
   };
 
   if (includeInstance) {
@@ -1128,6 +1122,10 @@ proto.sync.SyncBlockBatch.deserializeBinaryFromReader = function(msg, reader) {
       reader.readMessage(value,proto.sync.BlockInfoBatch.deserializeBinaryFromReader);
       msg.setBlockinfoBatch(value);
       break;
+    case 3:
+      var value = /** @type {boolean} */ (reader.readBool());
+      msg.setWithRwset(value);
+      break;
     default:
       reader.skipField();
       break;
@@ -1171,6 +1169,13 @@ proto.sync.SyncBlockBatch.serializeBinaryToWriter = function(message, writer) {
       2,
       f,
       proto.sync.BlockInfoBatch.serializeBinaryToWriter
+    );
+  }
+  f = message.getWithRwset();
+  if (f) {
+    writer.writeBool(
+      3,
+      f
     );
   }
 };
@@ -1247,6 +1252,24 @@ proto.sync.SyncBlockBatch.prototype.clearBlockinfoBatch = function() {
  */
 proto.sync.SyncBlockBatch.prototype.hasBlockinfoBatch = function() {
   return jspb.Message.getField(this, 2) != null;
+};
+
+
+/**
+ * optional bool with_rwset = 3;
+ * @return {boolean}
+ */
+proto.sync.SyncBlockBatch.prototype.getWithRwset = function() {
+  return /** @type {boolean} */ (jspb.Message.getBooleanFieldWithDefault(this, 3, false));
+};
+
+
+/**
+ * @param {boolean} value
+ * @return {!proto.sync.SyncBlockBatch} returns this
+ */
+proto.sync.SyncBlockBatch.prototype.setWithRwset = function(value) {
+  return jspb.Message.setProto3BooleanField(this, 3, value);
 };
 
 

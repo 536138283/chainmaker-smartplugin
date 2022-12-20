@@ -1,10 +1,3 @@
-/*
- *
- *  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
- *  SPDX-License-Identifier: Apache-2.0
- *
- */
-
 // source: common/contract.proto
 /**
  * @fileoverview
@@ -20,7 +13,7 @@
 
 var jspb = require('google-protobuf');
 var goog = jspb;
-var global = Function('return this')();
+var global = (function() { return this || window || global || self || Function('return this')(); }).call(null);
 
 var accesscontrol_member_pb = require('../accesscontrol/member_pb.js');
 goog.object.extend(proto, accesscontrol_member_pb);
@@ -84,7 +77,8 @@ proto.common.Contract.toObject = function(includeInstance, msg) {
     version: jspb.Message.getFieldWithDefault(msg, 2, ""),
     runtimeType: jspb.Message.getFieldWithDefault(msg, 3, 0),
     status: jspb.Message.getFieldWithDefault(msg, 4, 0),
-    creator: (f = msg.getCreator()) && accesscontrol_member_pb.Member.toObject(includeInstance, f)
+    creator: (f = msg.getCreator()) && accesscontrol_member_pb.MemberFull.toObject(includeInstance, f),
+    address: jspb.Message.getFieldWithDefault(msg, 6, "")
   };
 
   if (includeInstance) {
@@ -138,9 +132,13 @@ proto.common.Contract.deserializeBinaryFromReader = function(msg, reader) {
       msg.setStatus(value);
       break;
     case 5:
-      var value = new accesscontrol_member_pb.Member;
-      reader.readMessage(value,accesscontrol_member_pb.Member.deserializeBinaryFromReader);
+      var value = new accesscontrol_member_pb.MemberFull;
+      reader.readMessage(value,accesscontrol_member_pb.MemberFull.deserializeBinaryFromReader);
       msg.setCreator(value);
+      break;
+    case 6:
+      var value = /** @type {string} */ (reader.readString());
+      msg.setAddress(value);
       break;
     default:
       reader.skipField();
@@ -204,7 +202,14 @@ proto.common.Contract.serializeBinaryToWriter = function(message, writer) {
     writer.writeMessage(
       5,
       f,
-      accesscontrol_member_pb.Member.serializeBinaryToWriter
+      accesscontrol_member_pb.MemberFull.serializeBinaryToWriter
+    );
+  }
+  f = message.getAddress();
+  if (f.length > 0) {
+    writer.writeString(
+      6,
+      f
     );
   }
 };
@@ -283,17 +288,17 @@ proto.common.Contract.prototype.setStatus = function(value) {
 
 
 /**
- * optional accesscontrol.Member creator = 5;
- * @return {?proto.accesscontrol.Member}
+ * optional accesscontrol.MemberFull creator = 5;
+ * @return {?proto.accesscontrol.MemberFull}
  */
 proto.common.Contract.prototype.getCreator = function() {
-  return /** @type{?proto.accesscontrol.Member} */ (
-    jspb.Message.getWrapperField(this, accesscontrol_member_pb.Member, 5));
+  return /** @type{?proto.accesscontrol.MemberFull} */ (
+    jspb.Message.getWrapperField(this, accesscontrol_member_pb.MemberFull, 5));
 };
 
 
 /**
- * @param {?proto.accesscontrol.Member|undefined} value
+ * @param {?proto.accesscontrol.MemberFull|undefined} value
  * @return {!proto.common.Contract} returns this
 */
 proto.common.Contract.prototype.setCreator = function(value) {
@@ -320,6 +325,24 @@ proto.common.Contract.prototype.hasCreator = function() {
 
 
 /**
+ * optional string address = 6;
+ * @return {string}
+ */
+proto.common.Contract.prototype.getAddress = function() {
+  return /** @type {string} */ (jspb.Message.getFieldWithDefault(this, 6, ""));
+};
+
+
+/**
+ * @param {string} value
+ * @return {!proto.common.Contract} returns this
+ */
+proto.common.Contract.prototype.setAddress = function(value) {
+  return jspb.Message.setProto3StringField(this, 6, value);
+};
+
+
+/**
  * @enum {number}
  */
 proto.common.RuntimeType = {
@@ -330,7 +353,8 @@ proto.common.RuntimeType = {
   GASM: 4,
   EVM: 5,
   DOCKER_GO: 6,
-  DOCKER_JAVA: 7
+  JAVA: 7,
+  GO: 8
 };
 
 /**

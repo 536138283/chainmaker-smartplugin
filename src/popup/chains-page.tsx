@@ -13,6 +13,7 @@ import { Chain } from '../utils/interface';
 import { ConfirmModal, DetailPage, ListContainer } from '../utils/common';
 import { deleteUpstreamCerts, isOfficialChain } from '../utils/utils';
 import { useChainStore } from './popup';
+import { getNowSeconds, sendMessageToContentScript } from '../utils/tools';
 
 function ChainsPage() {
   const navigate = useNavigate();
@@ -35,21 +36,39 @@ function ChainsPage() {
   const handleDeleteChain = useCallback((index: number) => {
     // @ts-ignore
     deleteConfirmRef.current.show({
-      confirm: () => {
+      confirm: async () => {
         const chain = chains[index];
-        deleteUpstreamCerts(chain.userTLSCrtFile, chain.userTLSKeyFile, chain.nodeTLSCrtFile);
-        return chainStorageUtils.deleteChain(index).then(res => {
+        if(chain.tlsEnable){
+          deleteUpstreamCerts(chain.userTLSCrtFile, chain.userTLSKeyFile, chain.nodeTLSCrtFile);
+        }
+        const {chainName,chainId} = chain; 
+        chainStorageUtils.deleteChain(index).then(res => {
           setChains(res);
-          if (res.length === 0 || res.every(item => item.chainId !== selectedChain.chainId)) {
+          if (res.length === 0 ){
+            chainStorageUtils.setSelectedChain(null);
             setSelectedChain(null);
+          }else if(res.every(item => item.chainId !== selectedChain.chainId)) {
+            chainStorageUtils.setSelectedChain(res[0]);
+            setSelectedChain(res[0]);
           }
+          sendMessageToContentScript({
+            operation: 'deleteChain',
+            data: {
+                status: 'done',
+                timestamp: getNowSeconds(),
+                info: {
+                    removedChain: { chainName, chainId }
+                }
+            },
+          });
         });
+        return;
       },
     });
   }, [deleteConfirmRef, chains]);
 
   return <>
-    <DetailPage title={'区块链网络管理'} backUrl={'/signature'}>
+    <DetailPage title={'区块链网络管理'} backUrl={'/'}>
       <ListContainer items={chains} notFound={'暂无网络'}>
         <List className={'chains'}>
           {
