@@ -131,11 +131,11 @@ chrome.runtime.onMessage.addListener(async (request: ChainMakerRequest<any, any>
   from?: string;
 }, _sender, sendResponse) => {
   // onMessage must return "true" if response is async.
-  chrome.tabs.query(
-    { active: true, currentWindow: true },
-    tabs => console.log(tabs[0])
-  );
-  console.log(request);
+  // chrome.tabs.query(
+  //   { active: true, currentWindow: true },
+  //   tabs => console.log(tabs[0])
+  // );
+  // console.log(request);
   if (!request || !request.tabId || request.from === 'chainmaker-plugin') {
     return true;
   }
@@ -237,7 +237,7 @@ chrome.runtime.onMessageExternal.addListener(async function (
   sender,
   sendResponse,
 ) {
-  console.log(_request);
+  // console.log(_request);
   return true;
 });
 
@@ -251,7 +251,7 @@ chrome.runtime.onConnect.addListener(function (port) {
       if (login && !lock) {
         chainStorageUtils.setLoginLife();
       }
-      console.log('popup has been closed');
+      // console.log('popup has been closed');
     });
   }
 });
