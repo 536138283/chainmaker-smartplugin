@@ -36,7 +36,7 @@ const protocolExtraMap = {
   GRPC:<ul className="tips-list">
     <li>默认通信方式，需要配合
       <a target="_blank" 
-      href="https://docs.chainmaker.org.cn/dev/%E9%95%BF%E5%AE%89%E9%93%BEWeb3%E6%8F%92%E4%BB%B6.html#id18">
+      href="https://docs.chainmaker.org.cn/dev/%E9%95%BF%E5%AE%89%E9%93%BEWeb3%E6%8F%92%E4%BB%B6.html#id29">
       代理服务
       </a>
       使用 
@@ -45,7 +45,7 @@ const protocolExtraMap = {
   HTTP: <ul>
     <li>chainmaker2.3.0及以上支持，需通过
     <a target="_blank" 
-      href="https://docs.chainmaker.org.cn/dev/%E9%95%BF%E5%AE%89%E9%93%BEWeb3%E6%8F%92%E4%BB%B6.html#id18">
+      href="https://docs.chainmaker.org.cn/dev/%E9%95%BF%E5%AE%89%E9%93%BEWeb3%E6%8F%92%E4%BB%B6.html#id26">
       链配置
       </a>
       开启
