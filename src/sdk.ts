@@ -139,4 +139,4 @@ window.chainMaker = {
   }
 };
 // window.chainMaker.emit("load");
-window.chainMaker?.onLoad();
+window.chainMaker?.onLoad?.();
