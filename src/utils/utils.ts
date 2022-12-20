@@ -327,10 +327,10 @@ export async function getNFTMetadata({ tokenId, contractName, account, chainId }
   try {
     const metaResult = await chainClient.callUserContract.queryContract(queryMetaData) as Result.AsObject;
     const metaTxResults = metaResult.contractResult
-    const metaDataResult = base64decode(String(metaTxResults.result))
-    if (!metaDataResult) {
+    if (!metaTxResults.result) {
       return await getNFTTokenURI({tokenId, contractName, account, chainId })
     }
+    const metaDataResult = base64decode(String(metaTxResults.result))
     const metaData = JSON.parse(metaDataResult) as ContractNFTItem
     metaData.tokenId = tokenId
     return metaData
@@ -362,7 +362,7 @@ export async function getNFTTokenURI({ tokenId, contractName, account, chainId }
     const metaTxResults = metaResult.contractResult
     const tokenURI = base64decode(String(metaTxResults.result))
     if (!tokenURI) return 
-    const metadata =await new Promise((resolve, reject) => {
+    const metadata:ContractNFTItem = await new Promise((resolve, reject) => {
         const xhr = new XMLHttpRequest();
         xhr.open('get', tokenURI, true);
         xhr.setRequestHeader('content-type', 'application/json');
@@ -375,6 +375,7 @@ export async function getNFTTokenURI({ tokenId, contractName, account, chainId }
           }
         };
     });
+    metadata.tokenId = tokenId
     return metadata
   } catch (error) {
     console.error(error)
