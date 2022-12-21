@@ -521,17 +521,17 @@ export interface NFTMetaData {
   */
   seriesType?: 'image' | 'video' | 'audio'
   /**
-   * @description 发行品描述
+   * @description 发行品名称
    */
-  seriesName?: string;
+  name?: string;
   /**
  * @description 发行品描述
  */
-  seriesDesc?: string;
+  description?: string;
   /**
   * @description 发行品地址
   */
-  seriesUrl: string;
+  image: string;
   /**
   * @description 发行品hash
   */
