@@ -27,9 +27,9 @@ import { TextInfo, TextInfoItem } from '../../../components/text-info';
   const {
     auther,
     orgName,
-    seriesName,
-    seriesDesc,
-    seriesUrl,
+    name,
+    description,
+    image,
     seriesHash,
     tokenId,
   } = metadata
@@ -56,7 +56,7 @@ import { TextInfo, TextInfoItem } from '../../../components/text-info';
 
   const detailInfo:TextInfoItem[] = [
     {
-     label:"作品名称",value:seriesName
+     label:"作品名称",value:name
     },
     {
      label:"作者名",value:auther,
@@ -65,10 +65,10 @@ import { TextInfo, TextInfoItem } from '../../../components/text-info';
      label:"发行组织",value:orgName, 
     }, 
     {
-     label:"作品URL",value:seriesUrl
+     label:"作品URL",value:image
     },
     {
-      label:"作品描述",value:seriesDesc
+      label:"作品描述",value:description
      },
      {
       label:"作品hash",value:seriesHash
@@ -92,7 +92,7 @@ import { TextInfo, TextInfoItem } from '../../../components/text-info';
    ]
   return <DetailPage title="详情" backUrl={'/subscribe-contract/contract-detail'} backState={contractInfo}>
      <div >
-        <NFTImage url={seriesUrl} />
+        <NFTImage url={image} />
         <TextInfo sourceData={detailInfo} />
     </div>
 

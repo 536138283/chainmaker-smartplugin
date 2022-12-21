@@ -30,10 +30,10 @@ const Row = ({item,contractInfo}) => {
     } 
   })}>
     <div className={'flex meta-layout'}>
-        <NFTImage url={item.seriesUrl} />
+        <NFTImage url={item.image} />
     </div>
     <div className={'flex meta-layout tea-mt-2n'}>
-        <Text theme="strong">{item.seriesName}</Text>
+        <Text theme="strong">{item.name}</Text>
     </div>
        
   </div>;

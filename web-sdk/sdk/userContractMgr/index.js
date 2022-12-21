@@ -146,7 +146,7 @@ export default class UserContract {
 
     // ContractMgmtPayload
     let contractBytesRaw;
-    const parameters = {};
+    const parameters = Object.assign({}, params);
 
     parameters[cv.keys.KeyInitContractName] = contractName;
     switch (method) {
