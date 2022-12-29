@@ -11,7 +11,7 @@ import { Button, Form, Input } from 'tea-component';
 import { Controller, useForm } from 'react-hook-form';
 import formUtils, { getHostName, Validator } from '../utils/form-utils';
 import { PluginSetting } from '../utils/interface';
-import chainStorageUtils from '../utils/storage';
+import chainStorageUtils,{ contractStoreUtils } from '../utils/storage';
 import { InputNumber, message } from 'tea-component/es';
 import { useNavigate } from 'react-router-dom';
 import { useChainStore } from './popup';
@@ -31,6 +31,8 @@ function SettingPage(props: {
   });
   const navigate = useNavigate();
   const resetStore = useChainStore(state => state.reset);
+  const { selectedChain } = useChainStore();
+  const chainId = selectedChain?.chainId
 
   const handleClick = useCallback(async () => {
     const values = getValues() as PluginSetting;
@@ -57,6 +59,8 @@ function SettingPage(props: {
     deleteConfirmRef.current.show({
       confirm: () => {
         chainStorageUtils.clearData().then(() => {
+          // 删除合约
+          contractStoreUtils.abortSubscribe(chainId);
           props.onReset();
           resetStore();
           navigate('/login');

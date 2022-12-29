@@ -727,7 +727,7 @@ footer {
 .chain-content {
   height: auto;
   overflow-y: auto;
-  padding: 20px 0 0;
+  padding: 20px 0 40px;
   flex-grow: 1;
 
 
@@ -769,6 +769,12 @@ footer {
   }
 }
 
+.chain-account-manage{
+  .inner-content{
+    padding-top: 0;
+    margin-top: -2px;
+  }
+}
 
 .version {
   font-size: @baseFontSize;
@@ -787,6 +793,7 @@ footer {
 .product-guide {
   a{
     color:#2C81E5;
+    font-weight: 500;
   }
   font-size: @baseFontSize;
 }
@@ -862,6 +869,7 @@ footer {
   font-size: @labelFontSize;
   color:#333;
   border-bottom: 1px solid #eee;
+  padding-bottom: 8px;
 }
 .contract-ls-take{
   font-size: @baseFontSize;
@@ -877,7 +885,7 @@ footer {
   border-top:1px solid #EEEEEE;
 }
 .contract-ls-{
-  min-height: 246px;
+  min-height: 244px;
 }
 
 .token-icon-per {
@@ -894,7 +902,7 @@ footer {
   padding:14px 0;
   // border-top: 1px solid #eee;
   border-bottom: 1px solid #eee;
-  margin:-1px 0;
+  // margin:-1px 0;
   .contract-item-name {
     width: 150px;
     overflow: hidden;
@@ -967,4 +975,24 @@ footer {
 .tea-icon-copy{
   background-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAUCAYAAACNiR0NAAAAAXNSR0IArs4c6QAAAQNJREFUOE/t1D9OAlEQBvDv20dlRcufYkuJJHIEPYFygz0CnmBnTyAewRvsDeQGUmzUkkKgRAs79o15JpKQ7KxgCIXx1ZPfZN6b7xEHPjywBxM8lWXcQPkIslnbVJEX0hl+15hgX5YXynJMdSMLVOiA1Nsi7WwcE4xl1TzBR/wk3akFhqagfzDBniyuHfW8/l75VqTtu1DzI9jP5qrgPaEze0wk1CgppDXZCYRGl6HYHDN7nUCd/IPVaxMe5e/c4RqYOfiURGIu9j4jB7BBn5TK6bO088os7wNau7qV5S8QHJE08+u9HxPRzU7gWTbPCVzVZ1nf1+oGL9KqjOfxPtjf/uSf33rdFVccjJMAAAAASUVORK5CYII=);
   background-size: cover;
+}
+
+.contract-cancel-subscribe{
+  width: calc(@width - 40px);
+  border-radius: 30px;
+  height: 40px;
+  position: fixed;
+  bottom: 20px;
+  box-sizing: border-box;
+  left: 20px;
+}
+.nft-item-wrap{
+  border-bottom: 1px solid #eee;
+  padding-bottom: 8px;
+  &:last-of-type{
+    border-bottom: none;
+  }
+}
+.cancel-bold,.cancel-bold .tea-status__title{
+    font-weight: normal !important;
 }

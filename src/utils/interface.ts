@@ -67,6 +67,10 @@ export interface Chain {
    * @description  证书的颁发组织
    */
   TLS_Host_Name?: string;
+  /**
+   * @description  浏览器链接
+   */
+  browserLink?: string;
 }
 
 export type Account = {

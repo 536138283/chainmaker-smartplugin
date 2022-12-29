@@ -46,7 +46,7 @@ const Row = (contractList) => memo(({ index, style }: { index: number; style: CS
           <ContractLogo logoToken={contract.contractIcon} size={28} />
           <div className="txs-h3 contract-item-name">
             {" "}
-            {contract.contractName}
+            {contract.contractType === "FT" ? contract.FTPerName : contract.contractName}
           </div>
         </div>
       <div className="contract-item-right">
@@ -132,10 +132,10 @@ export function ContractList(props) {
   return (
     <List {...props}>
       {!contractList.length ? (
-        <Status icon={"blank"} size={"l"} title={"暂无数据"} />
+        <Status icon={"blank"} size={"l"} title={"暂无数据"} className="cancel-bold" />
       ) : (
         <FixedSizeList
-          height={250}
+          height={245}
           itemCount={contractList.length}
           itemSize={57}
           width={'100%'}

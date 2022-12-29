@@ -125,7 +125,7 @@ export default function HomePage() {
                 <div className={`contract-ls-take ${currentAccount??'no-account'}`} onClick={toNewContract}>订阅</div>
             </div>
             <div className="contract-ls-">
-                <ContractList className="tea-mt-2n" />
+                <ContractList />
             </div>
         </div>
 

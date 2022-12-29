@@ -142,10 +142,11 @@ export default function AccountConnect() {
         });
     }, [accounts, pageState]);
     return <div className="connect-web-page">
-        <div className="connect-web-info">
-            <img src={currentTab.favIconUrl} />
-            <div className="connect-web-addr">
-                {currentTab.host}
+        <div className="page-title">请求授权链接</div>
+        <div className="current-web-info">
+            <img src={currentTab?.favIconUrl} />
+            <div className="current-web-addr">
+                {currentTab?.host}
             </div>
         </div>
         <div className="connect-warning">

@@ -27,7 +27,12 @@ const GLOSSARY_INFO: { [index: string]: React.ReactNode} = {
   href="https://docs.chainmaker.org.cn/dev/%E9%95%BF%E5%AE%89%E9%93%BEWeb3%E6%8F%92%E4%BB%B6.html#id18">
   (参考文档)
   </a>
-</p>,
+  </p>,
+  "区块链浏览器链接（选填）": <div>
+    <p>请填写您要添加的区块链网络对应的区块链浏览器地址，填写后插件内的涉及交易ID的地方将变为超链接状态，点击后可跳转到对应的区块链浏览器内。</p>
+    <p>浏览器地址示例：https://explorer-testnet.chainmaker.org.cn/</p>
+    <p>超链接格式示例：区块链浏览器地址/chainid/transaction/txid</p>
+  </div>,
 };
 
 /**

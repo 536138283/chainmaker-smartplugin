@@ -66,7 +66,7 @@ function AccountsPage() {
   }, [selectedChain,accounts,currentAccount]);
 
 
-  return <><DetailPage title={'链账户管理'} backUrl={'/'}>
+  return <><DetailPage title={'链账户管理'} backUrl={'/'} className="chain-account-manage">
     <ListContainer items={accounts} notFound={'暂无账户'}>
       <List className={'chains mt-2n'}>
         {

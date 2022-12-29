@@ -5,15 +5,15 @@
  *
  */
 
-import React, { useCallback, useEffect, useState } from 'react';
-import { Button, Form, Input, message, Radio, RadioGroup, Select, Switch } from 'tea-component';
+import React, { useCallback, useEffect, useState, useRef } from 'react';
+import { Button, Form, Input, message, Radio, RadioGroup, Select, Switch, Modal } from 'tea-component';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import formUtils, { Validator } from '../utils/form-utils';
 import { UploadFile } from '../utils/upload-file';
 import { useNavigate } from 'react-router-dom';
 import chainStorageUtils, { settingStoreUtils } from '../utils/storage';
 import { Account, AccountForm, Chain, ChainForm, PluginSetting } from '../utils/interface';
-import { DetailPage } from '../utils/common';
+import { DetailPage, ConfirmModal } from '../utils/common';
 import {getAddressFromKeyPemFile} from '../../web-sdk/glue';
 import {
   accountModeOptions,
@@ -72,8 +72,9 @@ function ChainNewPage() {
   });
   const navigate = useNavigate();
   const {
-    chains,setChains,setSelectedChain,setCurrentAccount
-  } =  useChainStore(state => state);
+    chains, setChains, setSelectedChain, setCurrentAccount
+  } = useChainStore(state => state);
+
   // const chains = useChainStore(state => state.chains);
   // const setChains = useChainStore(state => state.setChains);
   // const setSelectedChain = useChainStore(state => state.setSelectedChain);
@@ -91,7 +92,9 @@ function ChainNewPage() {
   }, []);
 
   const [loading, setLoading] = useState(false);
-
+  const httpFailRef = useRef<typeof ConfirmModal>();
+  const chainFailRef = useRef<typeof ConfirmModal>();
+    
   const handleClick = useCallback(async () => {
     setLoading(true);
     const values = getValues() as (ChainForm & AccountForm);
@@ -105,13 +108,14 @@ function ChainNewPage() {
     ]);
 
     const chain: Chain = {
-      ...pick(values, ['chainId', 'chainName', 'nodeIp', 'tlsEnable', 'accountMode', 'hostName', 'protocol', 'hostName']),
+      ...pick(values, ['chainId', 'chainName', 'nodeIp', 'tlsEnable', 'accountMode', 'hostName', 'protocol', 'hostName', 'browserLink']),
       userTLSKeyFile: null,
       userTLSCrtFile: null,
       nodeTLSCrtFile: null,
       version: null,
       httpSupport: values.protocol==="HTTP"
     };
+    console.log("chain == ", chain);
     try {
       if (chain.tlsEnable && protocol!=="HTTP") {
         const { crtFileName, keyFileName } = await uploadCerts(values.userTLSKeyFile, values.userTLSCrtFile);
@@ -142,9 +146,11 @@ function ChainNewPage() {
         } catch (e) {
           console.log("getChainVersion error", e)
           if(e.code === 0 && values.tlsEnable){
-            alert(`https请求失败，请检测tls证书是否被信任`)
+            // @ts-ignore
+            httpFailRef.current.show();
           }else{
-            alert("添加链配置失败，请检测长安链节点配置是否支持http协议且tls使用单项验证模式oneway")
+            // @ts-ignore
+            chainFailRef.current.show();
           }
           setLoading(false);
           return
@@ -207,6 +213,7 @@ function ChainNewPage() {
   useEffect(() => {
     accountMode === 'public' && setValue('tlsEnable', false);
   }, [accountMode]);
+
 
   return <><DetailPage title={'添加区块链网络'} backUrl={'/chains'}>
     <Form layout={'vertical'}>
@@ -298,6 +305,7 @@ function ChainNewPage() {
               >
               <Select
                 size={'full'}
+                matchButtonWidth
                 appearance="button"
                 options={[{value:"GRPC",text:'GRPC'},{value:"HTTP",text:'HTTP'}]}
                 placeholder="请选择身份模式"
@@ -342,6 +350,7 @@ function ChainNewPage() {
             label="账户模式">
             <Select
               size={'full'}
+              matchButtonWidth
               appearance="button"
               options={accountModeOptions}
               placeholder="请选择身份模式"
@@ -556,6 +565,28 @@ function ChainNewPage() {
           />
         </>
       }
+
+      <Controller
+        control={control}
+        name="browserLink"
+        render={({ field, fieldState }) => (
+          <Form.Item
+            status={formUtils.getStatus({
+              fieldState,
+              isValidating,
+              isSubmitted,
+            })}
+            label={<GlossaryGuide title={'区块链浏览器链接（选填）'}/>}
+            message={fieldState.error?.message}
+          >
+            <Input
+              size={'full'}
+              {...field}
+            />
+          </Form.Item>
+        )}
+      />
+
     </Form>
     {
       initialized === false ? <>
@@ -572,7 +603,12 @@ function ChainNewPage() {
         </Button>
       </footer>
     }
-
+    <ConfirmModal title={'系统提示'} ref={httpFailRef} isHideConfirmBtn={true} cancelBtnText={"关闭"}>
+      {'https请求失败，请检测tls证书是否被信任'}
+    </ConfirmModal>
+    <ConfirmModal title={'系统提示'} ref={chainFailRef} isHideConfirmBtn={true} cancelBtnText={"关闭"}>
+      {'添加链配置失败，请检测长安链节点配置是否支持http协议且tls使用单项验证模式oneway'}
+    </ConfirmModal>
   </DetailPage></>;
 }
 

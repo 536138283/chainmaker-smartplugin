@@ -14,6 +14,7 @@ import md5 from 'md5';
 import { useChainStore } from '../popup/popup';
 import { Status } from 'tea-component/es';
 import GlossaryGuide from './glossary-guide';
+import { contractStoreUtils } from './storage';
 
 type Page = {
   children: React.ReactNode;
@@ -154,6 +155,7 @@ function ConfirmModalComponent({ title, children, ...props }: {
   children: React.ReactNode;
   confirmBtnText?: string;
   cancelBtnText?: string;
+  isHideConfirmBtn?: boolean;
 }, ref) {
   const [visible, setVisible] = useState(false);
   const [loading, setLoading] = useState<boolean>();
@@ -188,7 +190,7 @@ function ConfirmModalComponent({ title, children, ...props }: {
   }, [conf]);
 
   const onCancel = useCallback(() => {
-    conf.close?.();
+    conf?.close?.();
     setVisible(false);
   }, [conf]);
 
@@ -198,11 +200,11 @@ function ConfirmModalComponent({ title, children, ...props }: {
       <Button type="weak" onClick={onCancel}>
         {props.cancelBtnText || '我再想想'}
       </Button>
-      <Button type="primary" onClick={onConfirm} loading={loading}>
+      {!props.isHideConfirmBtn &&  <Button type="primary" onClick={onConfirm} loading={loading}>
         {
           props.confirmBtnText || '确定'
         }
-      </Button>
+      </Button>}
     </Modal.Footer>
   </Modal>;
 }
@@ -315,6 +317,7 @@ export function ListContainer<T>(props: { items: T[]; notFound: string; children
     return <Status
       icon={'blank'}
       size={'l'}
+      className="cancel-bold"
       title={props.notFound}
     />;
   return <>
@@ -325,7 +328,7 @@ export function ListContainer<T>(props: { items: T[]; notFound: string; children
 
 }
 
-export function ReadonlyFormItem({ label, text, theme, copyable = true }: {
+export function ReadonlyFormItem({ label, text, theme, copyable = true, href}: {
   /**
    * @description 账户/交易页面需要是透明背景色
    */
@@ -333,6 +336,7 @@ export function ReadonlyFormItem({ label, text, theme, copyable = true }: {
   text: string;
   copyable?: boolean;
   label?: React.ReactNode;
+  href?: string;
 }) {
   if (!text) {
     return null;
@@ -341,9 +345,37 @@ export function ReadonlyFormItem({ label, text, theme, copyable = true }: {
     <Form.Text>
       <span className={'tea-mr-1n'}>
         {
-          text
+          href ? <a className='text-blue' href={href} target="_blank">{ text }</a>  : text
         }
       </span>
       {copyable && text && <Copy text={text} />}
     </Form.Text></Form.Item>;
 }
+
+
+/**
+ * @description 取消订阅
+ */
+
+export function CancelSubscribe({ chainId, contractName }: { chainId: string, contractName: string}) {
+  const navigate = useNavigate();
+
+  // 取消订阅
+  const cancelSubscribeHandle = ()=> {
+    contractStoreUtils.abortSubscribe(chainId, contractName)
+    .then(() =>{
+      message.success({content:"取消订阅成功"})
+      setTimeout(()=>{
+        navigate("/")
+      },1000)
+    }).catch((err) => {
+      message.error({content:"取消订阅失败:"+err})
+    })
+  }
+
+  return <Button type="primary" className='contract-cancel-subscribe' onClick={cancelSubscribeHandle}>
+    取消订阅
+  </Button>
+}
+  
+
