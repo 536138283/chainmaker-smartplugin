@@ -22,7 +22,7 @@ const createResponeMessage = () => {
     if (event.source !== window) {
       return;
     }
-    console.log("addEventListener response:", event);
+    // console.log("addEventListener response:", event);
     const { data, ticket, operation, } = event.data;
     if (map[ticket] && data?.status==="done") {
       map[ticket](data);
