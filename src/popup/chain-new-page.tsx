@@ -65,7 +65,7 @@ function ChainNewPage() {
     mode: 'onBlur',
     defaultValues: {
       tlsEnable: true,
-      protocol:"grpc",
+      protocol:"gRPC",
       hostName: DEFAULT_HOSTNAME,
       accountMode: 'permissionedWithCert',
     } as any,
@@ -307,8 +307,8 @@ function ChainNewPage() {
                 size={'full'}
                 matchButtonWidth
                 appearance="button"
-                options={[{value:"GRPC",text:'GRPC'},{value:"HTTP",text:'HTTP'}]}
-                placeholder="请选择身份模式"
+                options={[{value:"gRPC",text:'GRPC'},{value:"HTTP",text:'HTTP'}]}
+                placeholder="选择链通讯协议"
                 {...field}
               />
             </Form.Item>
@@ -607,7 +607,7 @@ function ChainNewPage() {
       {'https请求失败，请检测tls证书是否被信任'}
     </ConfirmModal>
     <ConfirmModal title={'系统提示'} ref={chainFailRef} isHideConfirmBtn={true} cancelBtnText={"关闭"}>
-      {'添加链配置失败，请检测长安链节点配置是否支持http协议且tls使用单项验证模式oneway'}
+      {'添加链配置失败，请检测长安链节点配置是否支持HTTP协议且TLS使用单向验证模式oneway'}
     </ConfirmModal>
   </DetailPage></>;
 }

@@ -17,7 +17,6 @@ import { TransactionInfo } from '../../web-sdk/grpc-web/common/transaction_pb';
 import { X509, KJUR, hex2b64 } from 'jsrsasign';
 import { Result } from '../../web-sdk/grpc-web/common/result_pb';
 import { getNowSeconds, sendMessageToContentScript } from './tools';
-import { Console } from 'console';
 
 interface ContractInfo {
   method?: string;
