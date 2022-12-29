@@ -29,6 +29,9 @@
     .mt {
       margin-top: 60px;
     }
+    input{
+      margin-right: 20px;
+    }
   </style>
 </head>
 
@@ -50,6 +53,10 @@
   <label for="contractFile">
     合约文件
     <input type="file" name="contractFile" id="contractFile">
+  </label>
+  <label for="contractParams">
+    Params
+    <input type="text" name="contractParams" id="contractParams">举例：{"key":"value","name":"test"}
   </label>
   <button onclick="createUserContract()">
     创建合约
@@ -213,6 +220,8 @@
       const chainId = document.getElementById('chainId').value;
       const accountAddress = document.getElementById('accountAddress').value;
       const contractName = document.getElementById('contractName').value;
+      const params = document.getElementById('contractParams').value;
+      
       if (!contractFile || !contractName) {
         return;
       }
@@ -221,7 +230,7 @@
         contractVersion: 'v1.0.0',
         contractFile: await file2BinaryString(contractFile),
         runtimeType: 'DOCKER_GO',//'WASMER',
-        params: {}
+        params: params ? JSON.parse(params) : {}
       };
       window.chainMaker.createUserContract({
         body,

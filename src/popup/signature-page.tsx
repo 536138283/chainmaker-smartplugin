@@ -70,6 +70,7 @@ function SignaturePage() {
                 if (!await preCheckForSignature(currentChain)) {
                     return;
                 }
+                console.log("======contractRequest: ",contractRequest,contractRequest.operation)
                 if (contractRequest.operation === 'createUserContract') {
                     await createContract(currentChain.chainId,
                         accounts[+selectedAccountId], contractRequest.body, contractRequest.ticket);
@@ -161,6 +162,7 @@ function SignaturePage() {
                         label={<GlossaryGuide title={'选择签名账户'} />}>
                         <Select
                             size={'full'}
+                            matchButtonWidth
                             appearance="button"
                             options={chainOptions}
                             placeholder="区块链网络名称"
@@ -180,6 +182,7 @@ function SignaturePage() {
                         <Select
                             size={'full'}
                             appearance="button"
+                            matchButtonWidth
                             options={accountOptions}
                             placeholder="请选择账户"
                             {...field}

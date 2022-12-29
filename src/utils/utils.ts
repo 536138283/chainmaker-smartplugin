@@ -419,6 +419,36 @@ export async function balanceOf({ contractName, account, chainId }) {
   }
 }
 
+export async function symbol({ contractName, account, chainId }) {
+  // 查询余额
+  const ticket = String(Date.now())
+  const queryContract = {
+    "contractName": contractName,
+    "params": {
+      "time": Math.round(Date.now() / 1000)
+    },
+    "method": "symbol",
+    withSyncResult: true,
+  }
+  
+  let { chainClient } = await initChainSdkFromStorage(chainId, account);
+  try {
+    const result = await chainClient.callUserContract.queryContract(queryContract) as Result.AsObject;
+    console.log(result);
+    const txResults = result.contractResult
+    const symbolResult = typeof txResults.result === "string" ? atob(txResults.result) : txResults.result;
+    if (result.code === 0) {
+      return symbolResult
+    } else {
+      throw new Error("查询失败" + symbolResult)
+    }
+  } catch (e) {
+    console.log(e);
+    // message.error({
+    //   content: '查询失败' + e.toString(),
+    // });
+  }
+}
 
 export async function  addSubscibeTxs({ chainId, account, contractInfo, contractResult }) {
   const { contractName, params, method } = contractInfo;
@@ -675,6 +705,8 @@ export async function readNameFromCert(certFile: File) {
 }
 
 export const DEFAULT_HOSTNAME = 'chainmaker.org';
+export const DEFAULT_BROWSER_LINK = 'https://explorer-testnet.chainmaker.org.cn/';
+export const DEFAULT_BROWSER_LINK_PREFIX = 'chainmaker_testnet_chain/transaction/';
 /**
  * 官方内置链,ChainId需保持一致
  */
@@ -694,6 +726,7 @@ export const officialChainConfig: Chain[] = [
      */
     version: null,
     proxyURL: CHAIN_MAKER.proxyServerURL2,
+    browserLink: DEFAULT_BROWSER_LINK,
   },
   {
     accountMode: 'permissionedWithCert',
@@ -707,6 +740,7 @@ export const officialChainConfig: Chain[] = [
     userTLSKeyFile: '_official_chain_tls.key',
     version: null,
     proxyURL: CHAIN_MAKER.proxyServerURL2,
+    browserLink: DEFAULT_BROWSER_LINK,
   },
   {
     accountMode: 'permissionedWithCert',
@@ -720,6 +754,7 @@ export const officialChainConfig: Chain[] = [
     userTLSKeyFile: '_official_chain_tls.key',
     version: null,
     proxyURL: CHAIN_MAKER.proxyServerURL2,
+    browserLink: DEFAULT_BROWSER_LINK,
   },
   {
     accountMode: 'permissionedWithCert',
@@ -733,6 +768,7 @@ export const officialChainConfig: Chain[] = [
     userTLSKeyFile: '_official_chain_tls.key',
     version: null,
     proxyURL: CHAIN_MAKER.proxyServerURL2,
+    browserLink: DEFAULT_BROWSER_LINK,
   },
 ];
 

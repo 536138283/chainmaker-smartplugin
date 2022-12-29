@@ -8,7 +8,7 @@
 import React, { CSSProperties, memo, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Chain } from '../../../utils/interface';
-import { DetailPage, ReadonlyFormItem } from '../../../utils/common';
+import { DetailPage, ReadonlyFormItem, CancelSubscribe } from '../../../utils/common';
 import { Form, Status, Text } from 'tea-component';
 
 import { FixedSizeList } from 'react-window';
@@ -21,19 +21,20 @@ import { NFTImage } from '../../../components/nft-image';
 
 
 
-const Row = ({item,contractInfo}) => {
+const Row = ({item,contractInfo,browserLink}) => {
   const navigate = useNavigate();
-  return <div className="tea-mb-3n"  onClick={()=>navigate("/subscribe-contract/transaction-detail", {
+  return <div className="tea-mb-5n nft-item-wrap"  onClick={()=>navigate("/subscribe-contract/transaction-detail", {
     state:{
       metadata:item,
-      contractInfo
+      contractInfo,
+      browserLink
     } 
   })}>
     <div className={'flex meta-layout'}>
         <NFTImage url={item.image} />
     </div>
     <div className={'flex meta-layout tea-mt-2n'}>
-        <Text theme="strong">{item.name}</Text>
+        <Text theme="strong"><b>{item.name}</b></Text>
     </div>
        
   </div>;
@@ -49,8 +50,8 @@ const Row = ({item,contractInfo}) => {
   const { selectedChain, currentAccount } = useChainStore();
   const accountId = currentAccount?.address;
   const chainId = selectedChain?.chainId
+  const browserLink = selectedChain?.browserLink
   
-
   useEffect(()=>{
       // 查询tokens
       if(!accountId) return
@@ -73,14 +74,16 @@ const Row = ({item,contractInfo}) => {
     !NFTList || NFTList.length === 0 ? <Status
       icon={loading?'loading':'blank'}
       size={'l'}
+      className="cancel-bold"
       title={loading?'加载中...':'暂无相关记录'}
     />
     : <div className="nft-list">
       {
-        NFTList.map((item,index) => <Row key={index} item={item} contractInfo={contractInfo}/>)
+        NFTList.map((item,index) => <Row key={index} item={item} contractInfo={contractInfo} browserLink={browserLink} />)
       }
     </div>
   }
+    <CancelSubscribe chainId={chainId} contractName={contractName}></CancelSubscribe>
   </DetailPage>;
 }
 

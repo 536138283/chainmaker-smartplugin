@@ -12,7 +12,7 @@ import { useAccounts } from '../utils/hooks';
 import { ProductGuideLink, SignatureConfirmModal } from '../utils/common';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { CreateUserContractRequest, InvokeUserContractRequest } from '../event-page';
-import { createContract, initChainSdkFromStorage, invokeContract, preCheckForSignature } from '../utils/utils';
+import { symbol } from '../utils/utils';
 import { useChainStore } from './popup';
 import GlossaryGuide from '../utils/glossary-guide';
 import { contractStoreUtils, SubscribeContractItem } from '../utils/storage';
@@ -38,16 +38,17 @@ function SubScribeContractPage() {
     } as any
   });
 
-  const { selectedChain} = useChainStore();
+  const { selectedChain, currentAccount} = useChainStore();
   const [loading, setLoading] = useState(false);
   const [contractType, setContractType] = useState(ContractTypeFT)
   const [FTPerName, setFTPerName] = useState("")
+  const [contractName, setContractName] = useState("")
   const navigate = useNavigate();
   const onSubmit = useCallback(async () => {
     // setLoading(true);
     const values:SubscribeContractItem = getValues() 
     contractStoreUtils.setSubscribe(
-      selectedChain.chainId, {contractType, FTPerName, contractIcon: createIconToken(), ...values}
+      selectedChain.chainId, {contractType, FTPerName, contractIcon: createIconToken(),contractName, ...values}
     ).then(() =>{
       message.success({content:"订阅成功"})
       setTimeout(()=>{
@@ -56,7 +57,22 @@ function SubScribeContractPage() {
     }).catch((err) => {
       message.error({content:"订阅失败:"+err})
     })
-  }, [selectedChain.chainId, FTPerName, contractType]);
+  }, [selectedChain.chainId, FTPerName, contractType,contractName]);
+
+  const getSymbol = () => {
+    if (contractName && contractType===ContractTypeFT) {
+      symbol(
+        {contractName, account:currentAccount, chainId: selectedChain.chainId}
+      ).then((res:string|undefined) => {
+        if (res) {
+          setFTPerName(res)
+        } else {
+          message.error({content:"查询不到该合约，请检查您输入的信息是否正确。"})
+        }
+        console.log("symbol返回值",res)
+      })
+    }
+  };
 
   const currentValues = getValues()
   return <DetailPage title={'订阅合约'} backUrl={'/'}>
@@ -66,6 +82,7 @@ function SubScribeContractPage() {
         label={<GlossaryGuide title={'合约类型'}/>}>
         <Select
           size={'full'}
+          matchButtonWidth
           value={contractType}
           onChange={setContractType}
           appearance="button"
@@ -73,25 +90,16 @@ function SubScribeContractPage() {
           
         />
       </Form.Item>
-       
-      <Controller
-        control={control}
-        name="contractName"
-        rules={{
-          required: '请输入合约名称',
-        }}
-        render={({ field }) => (
-          <Form.Item
-            extra="请确保该合约已经部署到当前链上，否则将获取不到数据"
-            label={<GlossaryGuide title={'合约名称'}/>}>
-            <Input
-            size={'full'}
-          
-            {...field}
-          />
-          </Form.Item>
-        )}
+      <Form.Item
+        extra="请确保该合约已经部署到当前链上，否则将获取不到数据"
+        label={<GlossaryGuide title={'合约名称'}/>}>
+        <Input
+        size={'full'}
+        onBlur={getSymbol}
+        onChange={setContractName}
       />
+      </Form.Item>
+     
       {
         contractType===ContractTypeFT && <>
         <Form.Item
@@ -115,8 +123,8 @@ function SubScribeContractPage() {
               max={8}
               size={'full'}
               {...field}
-              onChange={(nextVal)=>{
-                field.onChange(Math.max(Math.min(parseInt(nextVal)||1,8),1))
+              onChange={(nextVal) => {
+                field.onChange(Math.max(Math.min(parseInt(nextVal.charAt(nextVal.length-1))||1,8),1))
               }}
             />
             </Form.Item>
@@ -127,7 +135,7 @@ function SubScribeContractPage() {
 
   
     <footer className={'mt-6n'}>
-      <Button type={'primary'} className={'btn-lg'} disabled={!isValid || contractType===ContractTypeFT && !FTPerName}
+      <Button type={'primary'} className={'btn-lg'} disabled={!isValid || contractType===ContractTypeFT && (!FTPerName || !contractName)}
               onClick={onSubmit} loading={loading}>确定订阅</Button>
     </footer>
   </DetailPage>;

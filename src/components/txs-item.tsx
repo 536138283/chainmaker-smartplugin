@@ -8,7 +8,8 @@ import { formatDate } from '../utils/utils';
 
 
 export interface TsxItemProps extends ContractTxItem, SubscribeContractItem, StyledProps {
-    onClick?:() =>void,
+    onClick?: () => void,
+    href?: string,
     copyable?:boolean
 }
 
@@ -42,8 +43,11 @@ export function TxsItem (props:TsxItemProps) {
       className,
       method,
       onClick,
-      copyable=true,
+      copyable = true,
+      href
   } = props;
+
+  const txIdText = `${txId.substring(0,10)}...${txId.substring(txId.length-10)}`;
     return  <div className={'txs-item '+className} onClick={onClick}>
        
        {
@@ -53,7 +57,9 @@ export function TxsItem (props:TsxItemProps) {
        }
         <div className="flex-space-between tea-mt-2n">
           <div>
-            <span>{`${txId.substring(0,10)}...${txId.substring(txId.length-10)}`} </span>
+            {
+              href ? <a className='text-blue' href={href} target="_blank">{txIdText}</a> : <span>{txIdText} </span>
+            } 
             {copyable && <Copy text={txId} onCopy={()=>false} />}
           </div>
           <div>

@@ -11,6 +11,6 @@ interface NFTImageProps {
     width?: string
 }
 export function NFTImage({url,type,width}:NFTImageProps){
-    return <img src={url} style={{width: width? width:'100%', minHeight:"100px", backgroundColor:"#eee"}} />
+    return <img src={url} style={{width: width? width:'100%', minHeight:"100px", backgroundColor:"#eee", borderRadius: "4px"}} />
     
 }

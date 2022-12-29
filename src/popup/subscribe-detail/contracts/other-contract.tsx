@@ -8,11 +8,11 @@
 import React, { CSSProperties, memo, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Chain } from '../../../utils/interface';
-import { DetailPage, ReadonlyFormItem } from '../../../utils/common';
+import { DetailPage, CancelSubscribe } from '../../../utils/common';
 import { Form, Status, Text } from 'tea-component';
 
 import { FixedSizeList } from 'react-window';
-import { formatDate } from '../../../utils/utils';
+import { formatDate, DEFAULT_BROWSER_LINK_PREFIX } from '../../../utils/utils';
 import { contractStoreUtils, SubscribeContractItem } from '../../../utils/storage';
 import { useChainStore } from '../../popup';
 import { useAccounts } from '../../../utils/hooks';
@@ -20,11 +20,11 @@ import { TxsItem } from '../../../components/txs-item';
 
 
 
-const Row = (logs, contract) => memo(({ index, style }: { index: number; style: CSSProperties }) => {
+const Row = (logs, contract, browserLink) => memo(({ index, style }: { index: number; style: CSSProperties }) => {
     const item = logs[index];
 
     return <div key={index} style={style}>
-      <TxsItem {...item} {...contract} />
+      <TxsItem {...item} {...contract} href={browserLink && (browserLink + DEFAULT_BROWSER_LINK_PREFIX + item.txId)} />
     </div>;
   });
   
@@ -36,7 +36,8 @@ const Row = (logs, contract) => memo(({ index, style }: { index: number; style: 
   const {contractName} = contractInfo
   const { selectedChain, currentAccount } = useChainStore();
   const accountId = currentAccount?.address;
-  const chainId= selectedChain?.chainId
+  const chainId = selectedChain?.chainId
+  const browserLink = selectedChain?.browserLink;   
   
   useEffect(()=>{
     if(!accountId) return;
@@ -57,6 +58,7 @@ const Row = (logs, contract) => memo(({ index, style }: { index: number; style: 
             icon={'blank'}
             size={'l'}
             title={'暂无交易记录'}
+            className="cancel-bold"
           />
           : <FixedSizeList 
             height={430}
@@ -64,11 +66,12 @@ const Row = (logs, contract) => memo(({ index, style }: { index: number; style: 
             itemSize={77}
             width={'100%'}
             className={'txlogs-vtable'}>
-            {Row(txList, contractInfo)}
+            {Row(txList, contractInfo, browserLink)}
           </FixedSizeList>
       }
        
     </div>
+    <CancelSubscribe chainId={chainId} contractName={contractName}></CancelSubscribe>
   </DetailPage>;
 }
 

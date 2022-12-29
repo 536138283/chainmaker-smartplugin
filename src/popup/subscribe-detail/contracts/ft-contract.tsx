@@ -8,8 +8,8 @@
 import React, { CSSProperties, memo, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Chain } from '../../../utils/interface';
-import { DetailPage, ReadonlyFormItem } from '../../../utils/common';
-import { Form, Status, Text } from 'tea-component';
+import { DetailPage, CancelSubscribe } from '../../../utils/common';
+import { Status } from 'tea-component';
 
 import { FixedSizeList } from 'react-window';
 import { balanceOf, formatDate, invokeContract } from '../../../utils/utils';
@@ -22,14 +22,15 @@ import { TxsItem } from '../../../components/txs-item';
 
 
 
-const Row = (list, contract) => memo(({ index, style }: { index: number; style: CSSProperties }) => {
+const Row = (list, contract, browserLink) => memo(({ index, style }: { index: number; style: CSSProperties }) => {
     const item = list[index];
     const navigate = useNavigate();
     return <div key={index} style={style}>
       <TxsItem {...item} {...contract} copyable={false}  onClick={()=>navigate("/subscribe-contract/transaction-detail", {
         state: {
           txInfo:item,
-          contractInfo: contract
+          contractInfo: contract,
+          browserLink
         }
       })} />
      
@@ -46,6 +47,7 @@ const Row = (list, contract) => memo(({ index, style }: { index: number; style: 
   const { selectedChain, currentAccount } = useChainStore();
   const accountId = currentAccount?.address;
   const chainId = selectedChain?.chainId
+  const browserLink = selectedChain?.browserLink;  
  
 
   useEffect(()=>{
@@ -91,6 +93,7 @@ const Row = (list, contract) => memo(({ index, style }: { index: number; style: 
         txList.length === 0 ? <Status
             icon={'blank'}
             size={'l'}
+            className="cancel-bold"
             title={'暂无转账记录'}
           />
           : <FixedSizeList 
@@ -99,11 +102,12 @@ const Row = (list, contract) => memo(({ index, style }: { index: number; style: 
             itemSize={77}
             width={'100%'}
             className={'txlogs-vtable'}>
-            {Row(txList, contractInfo)}
+            {Row(txList, contractInfo, browserLink)}
           </FixedSizeList>
       }
        
     </div>
+    <CancelSubscribe chainId={chainId} contractName={contractName}></CancelSubscribe>
   </DetailPage>;
 }
 

@@ -9,7 +9,7 @@ import React, {  useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { DetailPage, ReadonlyFormItem } from '../../../utils/common';
 import {  Text } from 'tea-component';
-import { formatDate } from '../../../utils/utils';
+import { formatDate, DEFAULT_BROWSER_LINK_PREFIX } from '../../../utils/utils';
 import { contractStoreUtils, ContractTxItem, SubscribeContractItem } from '../../../utils/storage';
 import { useChainStore } from '../../popup';
 import { TextInfo, TextInfoItem } from '../../../components/text-info';
@@ -18,7 +18,7 @@ import { TextInfo, TextInfoItem } from '../../../components/text-info';
   const location = useLocation();
   const {currentAccount} = useChainStore();
   const accountId = currentAccount.address
-  const {txInfo, contractInfo} = location.state as  { contractInfo :SubscribeContractItem, txInfo:ContractTxItem}
+  const {txInfo, contractInfo, browserLink} = location.state as  { contractInfo :SubscribeContractItem, txInfo:ContractTxItem, browserLink?:string}
   const {
     txId,
     method,
@@ -41,7 +41,7 @@ import { TextInfo, TextInfoItem } from '../../../components/text-info';
      label:"接收用户",value:to, className:"split-line-bottom"
     },
     {
-     label:"交易id",value:txId, copyable:true
+     label:"交易id",value:txId, copyable:true, href: browserLink && (browserLink + DEFAULT_BROWSER_LINK_PREFIX + txId)
     }, 
     {
      label:"区块",value:height
