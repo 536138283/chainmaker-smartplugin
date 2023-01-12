@@ -21,7 +21,7 @@ import {
   DEFAULT_HOSTNAME,
   pick,
   readNameFromCert,
-  uploadCerts, trimFileNameSuffix, getChainVersion,
+  uploadCerts, trimFileNameSuffix, getChainVersion, protocolOptions,
 } from '../utils/utils';
 import { useChainStore } from './popup';
 import GlossaryGuide from '../utils/glossary-guide';
@@ -65,7 +65,7 @@ function ChainNewPage() {
     mode: 'onBlur',
     defaultValues: {
       tlsEnable: true,
-      protocol:"gRPC",
+      protocol:"GRPC",
       hostName: DEFAULT_HOSTNAME,
       accountMode: 'permissionedWithCert',
     } as any,
@@ -307,7 +307,7 @@ function ChainNewPage() {
                 size={'full'}
                 matchButtonWidth
                 appearance="button"
-                options={[{value:"gRPC",text:'GRPC'},{value:"HTTP",text:'HTTP'}]}
+                options={protocolOptions}
                 placeholder="选择链通讯协议"
                 {...field}
               />
