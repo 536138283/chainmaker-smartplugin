@@ -642,7 +642,16 @@ export const accountModeOptions = [
   },
 ];
 
-
+export const protocolOptions = [
+  {
+    value:"GRPC",
+    text:'gRPC'
+  },
+  {
+    value:"HTTP",
+    text:'HTTP'
+  }
+]
 export function uploadCerts(userTLSKeyFile: File, userTLSCrtFile: File) {
   return new Promise<{ crtFileName: string; keyFileName: string; }>(async (resolve, reject) => {
     const setting = await chainStorageUtils.getSetting();
