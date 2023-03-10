@@ -7,7 +7,7 @@
 
 // Listen to messages sent from other parts of the extension.
 import chainStorageUtils, { settingStoreUtils } from './utils/storage';
-import { InvokeUserContract, UserContract } from './utils/interface';
+import { Account, Chain, InvokeUserContract, UserContract } from './utils/interface';
 import { TabIdentifier } from 'chrome-tab-identifier';
 import * as common_result_pb from '../web-sdk/grpc-web/common/result_pb';
 import { getNowSeconds, sendMessageToContentScript } from './utils/tools';
@@ -42,7 +42,25 @@ export type CreateUserContractRequest = ChainMakerRequest<UserContract, 'createU
  */
 export type InvokeUserContractRequest = ChainMakerRequest<InvokeUserContract, 'invokeUserContract'>;
 
+/**
+ * 导入链
+ */
+export type SendRequestImportChainConfig = ChainMakerRequest<Chain, string>;
 
+/**
+ * 导入账户
+ */
+
+interface AccountParams {
+  userSignKeyBase64:string
+  userSignCrtBase64:string
+  userPublicKeyBase64:string
+  name:string,
+  crtName:string,
+  address:string,
+  orgId: string,
+}
+export type SendRequestImportAccountConfig = ChainMakerRequest<AccountParams, string>;
 /**
  * 调用通用
  */
@@ -224,7 +242,45 @@ chrome.runtime.onMessage.addListener(async (request: ChainMakerRequest<any, any>
           }
         );
         break;
-      default:
+      case 'importChainConfig':
+        await chainStorageUtils.setTempOperation(request);
+        openPopup(async function (v) {
+          sendMessageToContentScript({
+            operation: request.operation,
+            data: {
+              status: 'info',
+              detail: '插件已唤起，请在插件上确认导入链配置',
+              timestamp: getNowSeconds(),
+            },
+            ticket: request.ticket,
+          });
+          sendResponse({
+            data: { status: 'done' },
+            operation: request.operation,
+            ticket: request.ticket,
+          });
+        })
+        break;
+      case 'importAccountConfig':
+        await chainStorageUtils.setTempOperation(request);
+        openPopup(async function (v) {
+          sendMessageToContentScript({
+            operation: request.operation,
+            data: {
+              status: 'info',
+              detail: '插件已唤起，请在插件上确认导入账户配置',
+              timestamp: getNowSeconds(),
+            },
+            ticket: request.ticket,
+          });
+          sendResponse({
+            data: { status: 'done' },
+            operation: request.operation,
+            ticket: request.ticket,
+          });
+        })
+        break;
+        default:
         break;
     }
   }

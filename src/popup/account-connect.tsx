@@ -53,7 +53,12 @@ export default function AccountConnect() {
         // @ts-ignore
         addConfirmRef.current.show({
             confirm: async () => {
-                navigate('/accounts/new', { state: selectedChain });
+                navigate('/accounts/new', {
+                    state: { 
+                        chain: selectedChain,
+                        initial: false
+                     }
+                });
             },
             close: () => {
                 navigate('/');

@@ -31,7 +31,7 @@ interface TXRequestBaseParams {
 /**
  * @description 代理服务地址
  */
-export function pick<T, K extends keyof T>(obj: T, paths: K[] = []): Pick<T, K> {
+export function pick<T extends Object, K extends keyof T>(obj: T, paths: K[] = []): Pick<T, K> {
   return paths.reduce((res: any, k) => {
     if (k in obj) {
       res[k] = obj[k];
@@ -52,7 +52,7 @@ export function omit<T, K extends keyof T>(obj: T, paths: K[] = []): Exclude<T, 
   );
 }
 
-async function initChainSdk(chain: Chain, account: {
+export async function initChainSdk(chain: Chain, account: {
   userSignKeyFile?: File,
   userSignCrtFile?: File,
   userPublicKeyFile?: File,
@@ -62,6 +62,7 @@ async function initChainSdk(chain: Chain, account: {
   return new Sdk.default.Sdk(
     chain.chainId,
     account.orgId,
+    //TODO: 如果本身就是text则不转换
     await file2Txt(account.userSignKeyFile),
     account.userSignCrtFile ? await file2Uint8Array(account.userSignCrtFile) : null,
     [
@@ -86,6 +87,7 @@ async function initChainSdk(chain: Chain, account: {
     chain.accountMode,
     {
       ...pick(setting, ['proxyHostname', 'proxyHostnameTls']),
+      //TODO: 如果本身就是text则不转换
       userPublicKeyFile: account.userPublicKeyFile ? await file2Txt(account.userPublicKeyFile) : null,
     },
   );
@@ -805,11 +807,39 @@ export async function retryOfficialChain(values: AccountForm) {
   }
 }
 
+export async function updateChainTLS(
+  chain:Chain, accountValues:AccountForm
+){
+    const { crtFileName, keyFileName } = await uploadCerts(accountValues.userTLSKeyFile, accountValues.userTLSCrtFile);
+    const pluginSetting = await chainStorageUtils.getSetting()
+    const newChain:Chain = {
+      ...chain, 
+      userTLSCrtFile:crtFileName, 
+      userTLSKeyFile:keyFileName,
+      proxyURL: pluginSetting.proxyHostnameTls
+    }
+    const chainConfig: { version: string } = await getChainConfig(newChain, {
+      userSignKeyFile: accountValues.userSignKeyFile,
+      userSignCrtFile: accountValues.userSignCrtFile,
+      userPublicKeyFile: accountValues.userPublicKeyFile,
+      orgId: accountValues.orgId,
+    });
+    console.log("chainConfig",chainConfig)
+    newChain.version = chainConfig.version;
+    return await chainStorageUtils.updateChain(chain.chainId, newChain)
+}
+
 export const isOfficialChain = (chain: Chain) => {
   if (settingStoreUtils.getDebug()) {
     return false;
   }
   return officialChainConfig.some(item => item.chainId === chain.chainId);
+};
+
+
+export const isLackTLSChain = (chain: Chain) => {
+  //chain.accountMode === 'permissionedWithCert' 
+  return chain?.tlsEnable && !chain.httpSupport && (!chain.userTLSKeyFile || !chain.userTLSCrtFile)
 };
 
 /**

@@ -35,6 +35,8 @@ import { SendRequestParam } from '../event-page';
 import { responseAccountInfo } from '../utils/utils';
 import { getNowSeconds, sendMessageToContentScript } from '../utils/tools';
 import deepEqual from 'deep-equal';
+import ChainImportPage from './chain-import-page';
+import AccountImportPage from './account-import-page';
 
 /**
  * @description
@@ -58,28 +60,20 @@ const initState: {
   currentTab: null,
 };
 
+const OPERATION_NAV_MAP = {
+  createUserContract:"/signature",
+  invokeUserContract:"/signature",
+  openConnect:"/accounts/connect",
+  openAccountSignature:"/accounts/signature",
+  importChainConfig:"/chains/import",
+  importAccountConfig:"/accounts/import"
+}
+
 export const navByMessage = (nav: NavigateFunction, temp: SendRequestParam) => {
-  console.log(temp);
-  switch (temp.operation) {
-    case 'createUserContract':
-    case 'invokeUserContract':
-      nav('/signature', {
-        state: temp,
-      });
-      break;
-    case 'openConnect':
-      nav('/accounts/connect', {
-        state: temp,
-      });
-      break;
-    case 'openAccountSignature':
-      nav('/accounts/signature', {
-        state: temp,
-      });
-      break;
-    default:
-      nav('/')
-  }
+  const navPath = OPERATION_NAV_MAP[temp.operation] || "/"
+  nav(navPath,{
+    state:temp
+  })
 }
 
 type Tab = chrome.tabs.Tab & { host?: string };
@@ -236,11 +230,15 @@ function CustomRoutes() {
           <Route path={'chains'}>
             <Route index element={<ChainsPage />} />
             <Route path={'new'} element={<ChainNewPage />} />
+            {/* 导入 */}
+            <Route path={'import'} element={<ChainImportPage />} /> 
             <Route path={':id'} element={<ChainDetailPage />} />
           </Route>
           <Route path={'accounts'}>
             <Route index element={<AccountsPage />} />
             <Route path={'new'} element={<AccountNewPage />} />
+            {/* 导入 */}
+            <Route path={'import'} element={<AccountImportPage />} /> 
             <Route path={'connect'} element={<AccountConnect />} />
             <Route path={'signature'} element={<AccountSignature />} />
             <Route path={'connect-setting'} element={<AccountConnectSetting />} />
