@@ -4,7 +4,7 @@
 dist
 !dist/.gitkeeper
 node_modules
-
+chainmaker-sdk
 web-sdk/chainmaker-pb-files/*
 !web-sdk/chainmaker-pb-files/.gitignore
 deploy/nginx/log/*

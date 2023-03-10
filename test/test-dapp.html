@@ -201,7 +201,91 @@
     插件操作切换账户记录:<button onclick="clearChangeAccount()">清空</button><div id="plugin-change-account"></div>
   </div>
   <input id="cc" name="cc" type="file" /> 
+
+  <br>
+  <button class="mt" onclick="importChainConfig()">
+    导入链配置
+  </button>
+
+  <br>
+  <button class="mt" onclick="importAccountConfig()">
+    导入链账户
+  </button>
   <script>
+
+    function importChainConfig (){
+      window.chainMaker.sendRequest('importChainConfig', {
+        body:{
+          'chainId':"chain1",
+          'chainName':"dev-chain1",
+          'nodeIp':"9.134.214.76:12301",
+          'tlsEnable':true, 
+          'accountMode':"permissionedWithCert",
+          'protocol':"GRPC", 
+          'hostName':"", 
+          'browserLink':""
+        }
+      }, res => {
+        console.log('importChainConfig complete', res);
+      })
+    }
+    function importAccountConfig (){
+      window.chainMaker.sendRequest('importAccountConfig', {
+        chainId:"chain1",
+        body:{
+          userSignKeyBase64:`-----BEGIN EC PRIVATE KEY-----
+MHcCAQEEIOZHjpg6BlCUeOorShh/Za+O+fBtwuAlKXXO1S38FfgWoAoGCCqGSM49
+AwEHoUQDQgAEfCYvX4qWwqNPCyVH+07sYUijx1QryBbedI9cSOJtTbnVL5VmJP8t
+SOEMYtl0juEGdLPUd7GyXhnmhlPmYolXhA==
+-----END EC PRIVATE KEY-----`,
+        userSignCrtBase64:`-----BEGIN CERTIFICATE-----
+MIICeDCCAh6gAwIBAgIDA1sPMAoGCCqGSM49BAMCMIGKMQswCQYDVQQGEwJDTjEQ
+MA4GA1UECBMHQmVpamluZzEQMA4GA1UEBxMHQmVpamluZzEfMB0GA1UEChMWd3gt
+b3JnMS5jaGFpbm1ha2VyLm9yZzESMBAGA1UECxMJcm9vdC1jZXJ0MSIwIAYDVQQD
+ExljYS53eC1vcmcxLmNoYWlubWFrZXIub3JnMB4XDTIyMTEwOTAzMDIxN1oXDTI3
+MTEwODAzMDIxN1owgZExCzAJBgNVBAYTAkNOMRAwDgYDVQQIEwdCZWlqaW5nMRAw
+DgYDVQQHEwdCZWlqaW5nMR8wHQYDVQQKExZ3eC1vcmcxLmNoYWlubWFrZXIub3Jn
+MQ8wDQYDVQQLEwZjbGllbnQxLDAqBgNVBAMTI2NsaWVudDEuc2lnbi53eC1vcmcx
+LmNoYWlubWFrZXIub3JnMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEfCYvX4qW
+wqNPCyVH+07sYUijx1QryBbedI9cSOJtTbnVL5VmJP8tSOEMYtl0juEGdLPUd7Gy
+XhnmhlPmYolXhKNqMGgwDgYDVR0PAQH/BAQDAgbAMCkGA1UdDgQiBCDjAnm5bYmU
+728ybFLi6YgAPwAWC6mtktlALTN5wzP4TTArBgNVHSMEJDAigCC8H0QZi/241LwR
+yuy5PcJaYCBBGtzXelhKDeicRu1h0jAKBggqhkjOPQQDAgNIADBFAiAsEC9rh463
+sX6Mji0xIgEMbvvMFmxoc2DPGir0ofXPVAIhAI8Z/9dYjB6joIed9qGLihKXTzAQ
+HrNPGY2S0junRA+j
+-----END CERTIFICATE-----`,
+        userPublicKeyBase64:``,
+        name: "node1",
+        crtName:"crtName",
+        address:'5xiUa2KfvreHiMNK7ZGCMcQt93aLoeXJLw7i8uA6W2m6',
+        orgId: "wx-org1.chainmaker.org",
+        userTLSCrtBase64:`-----BEGIN CERTIFICATE-----
+MIICjzCCAjagAwIBAgIDCC3CMAoGCCqGSM49BAMCMIGKMQswCQYDVQQGEwJDTjEQ
+MA4GA1UECBMHQmVpamluZzEQMA4GA1UEBxMHQmVpamluZzEfMB0GA1UEChMWd3gt
+b3JnMS5jaGFpbm1ha2VyLm9yZzESMBAGA1UECxMJcm9vdC1jZXJ0MSIwIAYDVQQD
+ExljYS53eC1vcmcxLmNoYWlubWFrZXIub3JnMB4XDTIyMTEwOTAzMDIxN1oXDTI3
+MTEwODAzMDIxN1owgZQxCzAJBgNVBAYTAkNOMRAwDgYDVQQIEwdCZWlqaW5nMRAw
+DgYDVQQHEwdCZWlqaW5nMR8wHQYDVQQKExZ3eC1vcmcxLmNoYWlubWFrZXIub3Jn
+MRMwEQYDVQQLEwpDaGFpbk1ha2VyMSswKQYDVQQDEyJjbGllbnQxLnRscy53eC1v
+cmcxLmNoYWlubWFrZXIub3JnMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEWHp7
+qRH+xlKAxDphOcPza9JFJ9F2r8lDP4khGManITpudlGG7neRsypM5KcMZwbsKfZ3
+UGRasyPuEXIK0ech36N/MH0wDgYDVR0PAQH/BAQDAgP4MBMGA1UdJQQMMAoGCCsG
+AQUFBwMCMCkGA1UdDgQiBCC0ZiuvxIqWVTxl1wdkasF9jdFmHrm2q4gnGvf5SKrA
+mTArBgNVHSMEJDAigCC8H0QZi/241LwRyuy5PcJaYCBBGtzXelhKDeicRu1h0jAK
+BggqhkjOPQQDAgNHADBEAiBFLpNCN/ekkU7XqF1vj2/vOBDSVvvO8kULE9XTWZmL
+TgIgW0C24hRX3DIiFaqig3zGP8K75MJI9ffeeNlQJiuftsc=
+-----END CERTIFICATE-----`,
+        userTLSKeyBase64:`-----BEGIN EC PRIVATE KEY-----
+MHcCAQEEIPO6eLXIUDU9gYVVHbI88RqORBz7OEYX1M90Oq34S8ABoAoGCCqGSM49
+AwEHoUQDQgAEWHp7qRH+xlKAxDphOcPza9JFJ9F2r8lDP4khGManITpudlGG7neR
+sypM5KcMZwbsKfZ3UGRasyPuEXIK0ech3w==
+-----END EC PRIVATE KEY-----`
+        }
+      }, res => {
+        console.log('importAccountConfig complete', res);
+      })
+    }
+
     document.getElementById("cc").onchange=function(e,s){
       console.log(e.target.files,s,document.getElementById("cc").value)
       

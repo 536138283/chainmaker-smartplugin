@@ -204,3 +204,28 @@ export const getAddressFromKeyPemFile = async function(file){
     const cert = await file2Txt(file);
     return getAddressFromKeyPem(cert);
 }
+
+// // 要检测一个公钥是否使用了SM2算法，你需要查看公钥的编码格式并解码。在SM2算法中，公钥编码格式为DER，公钥的前两个字节为0x30和0x59，如果这两个字节存在，则可以认为公钥使用了SM2算法。
+// export function isSM2PublicKey(publicKey) {
+//   // 解码公钥 
+//   // 不能有上下分割，有的话需要额外去除 MFkwEwYHKoZIzj0CAQYIKoEcz1UBgi0DQgAEHlQJdSh0WRlYGxAm0ZZtIlDzJm8fEiPz0wIAt/cry1tSLyMH9AjSKax+zWnFrLJQ2tBbEGtUnzkrypW8Yv
+//   const decodedPublicKey = atob(publicKey.replace(/\w+/g,""));
+//   // 检查公钥前两个字节是否为0x30 0x59
+//   if (decodedPublicKey.charCodeAt(0) === 0x30 && decodedPublicKey.charCodeAt(1) === 0x59) {
+//     return true;
+//   }
+//   return false;
+// }
+
+// // 要检测一个证书是否使用了SM2算法，你需要查看证书的公钥算法标识并判断其是否为SM2算法标识。在X.509证书中，公钥算法标识位于证书的subjectPublicKeyInfo字段中。
+// export function isSM2Certificate(certificate) {
+//   // 解析证书
+//   const parsedCertificate = x509.Certificate.fromPEM(certificate);
+//   // 获取公钥算法标识
+//   const publicKeyAlgorithm = parsedCertificate.tbsCertificate.subjectPublicKeyInfo.algorithm.algorithmId;
+//   // 判断算法标识是否为SM2算法标识
+//   if (publicKeyAlgorithm === '1.2.156.10197.1.301') {
+//     return true;
+//   }
+//   return false;
+// }

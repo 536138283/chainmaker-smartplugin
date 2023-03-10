@@ -5,7 +5,7 @@
  *
  */
 
-import {hexStringToUint8Array, isEC, isRSA, stringToUint8Array, uint8Array2hex, Uint8ArrayToString} from "../glue";
+import {hexStringToUint8Array, isEC, isRSA, isSM2PublicKey, stringToUint8Array, uint8Array2hex, Uint8ArrayToString} from "../glue";
 import grpc_web from "../grpc-web/common/block_pb";
 
 import {v4 as uuidv4} from "uuid";
@@ -53,8 +53,10 @@ import grpc_web0123456789101112131415161718 from "../grpc-web/config/log_config_
 import grpc_web012345678910111213141516171819 from "../grpc-web/discovery/discovery_pb";
 
 import grpc_web01234567891011121314151617181920 from "../grpc-web/store/store_pb";
+import { signDataSM3 } from "@tencent/chainmaker-jssdk/dist/grpc/utils/tools";
 
 const {KJUR, KEYUTIL, RSAKey} = require('jsrsasign');
+const sm2  = require("gmsm-sm2js")
 
 const createLogger = (service) => {
   return console;
@@ -108,13 +110,29 @@ const signDataSha256 = async (data, privateKey, format = 'raw') => {
   if (!isRSA(privateKey) && !isEC(privateKey)) {
     throw new Error('不支持该算法')
   }
-  const privateKeyObj = KEYUTIL.getKey(privateKey);
-  const signature = new KJUR.crypto.Signature({
-    alg: isRSA(privateKey) ? 'SHA256withRSA' : 'SHA256withECDSA'
-  });
-  signature.init(privateKeyObj);
-  signature.updateHex(uint8Array2hex(data));
-  const res = signature.sign();
+  console.log("signDataSha256 privateKey",privateKey)
+  const isSM2 = true;
+  let res
+  const a = uint8Array2hex(data)
+  if(isSM2) {
+    const sig1 = sm2.createSM2Signature()
+    sig1.init(privateKey)
+    //signHex
+    res = sig1.signHex(uint8Array2hex(data))
+    //console.log('hSig=' + hSig)
+    // const sig2 = sm2.createSM2Signature()
+    // sig2.init(pubKeyChain1)
+
+    // console.log("sm2,doSignature end", sig2.sm2Verify(hSig, 'emmansun'))
+  }else {
+    const privateKeyObj = KEYUTIL.getKey(privateKey);
+    const signature = new KJUR.crypto.Signature({
+      alg: isRSA(privateKey) ? 'SHA256withRSA' : 'SHA256withECDSA'
+    });
+    signature.init(privateKeyObj);
+    signature.updateHex(uint8Array2hex(data));
+    res = signature.sign();
+  }
   return format === 'raw' ? hexStringToUint8Array(res) : res;
 };
 
