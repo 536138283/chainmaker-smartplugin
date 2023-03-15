@@ -4,7 +4,13 @@ const rs = require('jsrsasign')
 const sm3  = require("gmsm-sm3js")
 const sm2  = require("gmsm-sm2js")
 const test = require('tape')
-
+ function toHex(str) {
+  let result = '';
+  for (let i = 0; i < str.length; i++) {
+    result += str.charCodeAt(i).toString(16);
+  }
+  return result;
+}
 
 const publicKeyPemFromAliKmsForSign = `-----BEGIN PUBLIC KEY-----
 MFkwEwYHKoZIzj0CAQYIKoEcz1UBgi0DQgAERrsLH25zLm2LIo6tivZM9afLprSX
@@ -138,11 +144,14 @@ Vikgt2z+0vPeB5anyoHoqdmKArpzlyVPibXlR+QBQ8aWB8nKdfi9uqq42w==
   const sig1 = sm2.createSM2Signature()
   sig1.init(priKeyChain1)
   //signHex
-  const hSig = sig1.sm2Sign('emmansun')
+  sig1.updateHex(toHex('emmansun'))
+  console.log("emmansun",toHex('emmansun'))
+  const hSig = sig1.sm2Sign()
   console.log('hSig=' + hSig)
   const sig2 = sm2.createSM2Signature()
   sig2.init(pubKeyChain1)
-  t.true(sig2.sm2Verify(hSig, 'emmansun'))
+  sig2.updateHex(toHex('emmansun'))
+  t.true(sig2.verify(hSig))
   t.end()
 })
 

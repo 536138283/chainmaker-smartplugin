@@ -11,6 +11,7 @@ import { Account, Chain, InvokeUserContract, UserContract } from './utils/interf
 import { TabIdentifier } from 'chrome-tab-identifier';
 import * as common_result_pb from '../web-sdk/grpc-web/common/result_pb';
 import { getNowSeconds, sendMessageToContentScript } from './utils/tools';
+import { type } from 'os';
 
 export type ChainMakerTicket = any;
 export type ChainMakerRequest<T, Y> = {
@@ -66,6 +67,7 @@ export type SendRequestImportAccountConfig = ChainMakerRequest<AccountParams, st
  */
 export type SendRequestParam = ChainMakerRequest<any, string>;
 
+type ResponseStatus ='info' | 'error' | 'warn' | 'success' | 'done';
 /**
  * 拓展程序回复网页消息结构
  */
@@ -90,7 +92,7 @@ export interface ExtensionResponse {
     /**
      * 如果是done/error，则为该ticket的最后一条消息，之后不会有任何消息发送
      */
-    status: 'info' | 'error' | 'warn' | 'success' | 'done';
+    status: ResponseStatus;
 
     /**
      * 单位秒，针对交易后发回的时间为准确的出块时间等价于如下字段
@@ -116,32 +118,125 @@ export interface ExtensionResponse {
 }
 
 const tabIdentifier = new TabIdentifier();
-const openPopup = (fn) => {
-  chrome.windows.create(
-    {
-      url: `popup.html`,
-      type: 'popup',
-      height: 620,
-      width: 357,
-      left: 100,
-      top: 100,
-      focused: true,
-    },
-    async function (v) {
-      // HACK
-      chrome.runtime.getPlatformInfo(function (info) {
-        if (info.os === 'win') {
-          // win下窗体宽度初始化时不正确
-          chrome.windows.update(v.id, { width: 357 + 16 });
+const openPopup = async () => {
+  return new Promise((resolve, reject) => {
+    chrome.windows.create(
+      {
+        url: `popup.html`,
+        type: 'popup',
+        height: 620,
+        width: 357,
+        left: 100,
+        top: 100,
+        focused: true,
+      },
+      async function (v) {
+        try {
+        
+          // HACK
+          chrome.runtime.getPlatformInfo(function (info) {
+            if (info.os === 'win') {
+              // win下窗体宽度初始化时不正确
+              chrome.windows.update(v.id, { width: 357 + 16 });
+            }
+          });
+          const existVid = await settingStoreUtils.getWindowId();
+          existVid && chrome.windows.get(existVid, window => {
+            window && chrome.windows.remove(existVid);
+          });
+          await settingStoreUtils.setWindowId(v.id);
+          resolve(existVid)
+        } catch (error) {
+          reject(error)
         }
       });
-      const existVid = await settingStoreUtils.getWindowId();
-      existVid && chrome.windows.get(existVid, window => {
-        window && chrome.windows.remove(existVid);
-      });
-      await settingStoreUtils.setWindowId(v.id);
-      await fn(v);
-    });
+  })
+}
+
+
+const getConnectAccounts = async ()=>{
+  return new Promise((resolve, reject) =>{
+    chrome.tabs.query(
+      { active: true },
+      async tabs => {
+        try {
+          const host = tabs[0].url?.match(/^https?:\/\/[^\/]+/)[0];
+          const currentChainAccounts = await chainStorageUtils.getCurrentChainAccounts();
+          const selectedChain = await chainStorageUtils.getSelectedChain();
+          const accounts = currentChainAccounts.filter(item => {
+            return item.authHosts?.indexOf(host) > -1;
+          }).map(ac => {
+            const { color, address, isCurrent } = ac;
+            return { color, address, isCurrent };
+          })
+          const {chainName,chainId} = selectedChain;
+          resolve({
+            accounts:accounts,
+            chain:{chainName,chainId},
+          })
+        } catch (error) {
+          reject(error)
+        }
+      }
+    );
+  })
+}
+
+type messageGreator =(request:ChainMakerRequest<any, any>) =>string;
+type operationAction = (request:ChainMakerRequest<any, any>)=>Promise<any>|any
+interface operationConfig {
+  // 操作类型
+  type: "GET_DATE" | "SET_DATE" | "PAGE_ACTION"
+  //消息状态
+  messageStatus: ResponseStatus
+  // 传递给dapp消息 @default 插件已唤起，请在插件继续操作
+  sendMessage?: string | messageGreator
+  // 操作行为，返回数据会传递给dapp
+  action?: operationAction
+}
+const defaultMessage = "插件已唤起，请在插件继续操作"
+const operationMap:Record<string, operationConfig> = {
+  "debug":{
+    type:"SET_DATE",
+    messageStatus:"success",
+    sendMessage:(request)=>request.body.debug ? 'debug模式开启，请小心操作' : 'debug模式已关闭',
+    action: async (request)=>{
+      if(!request.body) throw new Error("request.body不能为空")
+      await settingStoreUtils.setDebug(request.body.debug);
+    }
+  },
+  "createUserContract":{
+    type:"PAGE_ACTION",
+    messageStatus:"info",
+    sendMessage:"插件已唤起，请在插件上选择网络/账户发起上链请求"
+  },
+  "invokeUserContract":{
+    type:"PAGE_ACTION",
+    messageStatus:"info",
+    sendMessage:"插件已唤起，请在插件上选择网络/账户发起上链请求"
+  },
+  "openAccountSignature":{
+    type:"PAGE_ACTION",
+    messageStatus:"info",
+    sendMessage:"插件已唤起，请在插件上选择链接的账户"
+  },
+  "openConnect":{
+    type:"PAGE_ACTION",
+    messageStatus:"info",
+  },
+  "getConnectAccounts":{
+    type:"GET_DATE",
+    messageStatus:"done",
+    action: getConnectAccounts
+  },
+  "importChainConfig":{
+    type:"PAGE_ACTION",
+    messageStatus:"info",
+  },
+  "importAccountConfig":{
+    type:"PAGE_ACTION",
+    messageStatus:"info",
+  }
 }
 
 chrome.runtime.onMessage.addListener(async (request: ChainMakerRequest<any, any> & {
@@ -153,138 +248,51 @@ chrome.runtime.onMessage.addListener(async (request: ChainMakerRequest<any, any>
   //   { active: true, currentWindow: true },
   //   tabs => console.log(tabs[0])
   // );
-  // console.log(request);
-  if (!request || !request.tabId || request.from === 'chainmaker-plugin') {
+  const operationConfig = operationMap[request.operation]
+  if (!request || !request.tabId || request.from === 'chainmaker-plugin' || !operationConfig) {
     return true;
   }
   await chainStorageUtils.setActiveTabId(request.tabId);
-  if (request.operation === 'debug' && request.body) {
-    await settingStoreUtils.setDebug(request.body.debug);
-    sendMessageToContentScript({
-      operation: request.operation,
-      data: {
-        status: 'success',
-        detail: request.body.debug ? 'debug模式开启，请小心操作' : 'debug模式已关闭',
-        timestamp: getNowSeconds(),
-      },
-      ticket: request.ticket,
-    });
-  } else {
-    switch (request.operation) {
-      case 'createUserContract':
-      case 'invokeUserContract':
+  const {
+    type,
+    sendMessage,
+    action,
+  } = operationConfig
+  let info = null
+  let status:ResponseStatus = "info"
+  let message = typeof sendMessage === 'function'?sendMessage(request):sendMessage|| defaultMessage
+  try {
+    switch (type) {
+      case "SET_DATE":
+        await action?.(request)
+        status = "success"
+        break;
+      case "GET_DATE":
+        info = await action?.(request)
+        status = "success"
+        break;
+      case "PAGE_ACTION":
         await chainStorageUtils.setTempOperation(request);
-        // 每次开启新窗体，然后将存在的窗体删除
-        openPopup(async function (v) {
-          sendMessageToContentScript({
-            operation: request.operation,
-            data: {
-              status: 'info',
-              detail: '插件已唤起，请在插件上选择网络/账户发起上链请求',
-              timestamp: getNowSeconds(),
-            },
-            ticket: request.ticket,
-          });
-          sendResponse({
-            data: { status: 'done' },
-            operation: request.operation,
-            ticket: request.ticket,
-          });
-        });
+        await openPopup()
+        await action?.(request)
         break;
-      case 'openConnect':
-      case 'openAccountSignature':
-        await chainStorageUtils.setTempOperation(request);
-        openPopup(async function (v) {
-          sendMessageToContentScript({
-            operation: request.operation,
-            data: {
-              status: 'info',
-              detail: '插件已唤起，请在插件上选择链接的账户',
-              timestamp: getNowSeconds(),
-            },
-            ticket: request.ticket,
-          });
-          sendResponse({
-            data: { status: 'done' },
-            operation: request.operation,
-            ticket: request.ticket,
-          });
-        })
-        break;
-      case 'getConnectAccounts':
-        chrome.tabs.query(
-          { active: true },
-          async tabs => {
-            const host = tabs[0].url?.match(/^https?:\/\/[^\/]+/)[0];
-            const currentChainAccounts = await chainStorageUtils.getCurrentChainAccounts();
-            const selectedChain = await chainStorageUtils.getSelectedChain();
-            const accounts = currentChainAccounts.filter(item => {
-              return item.authHosts?.indexOf(host) > -1;
-            }).map(ac => {
-              const { color, address, isCurrent } = ac;
-              return { color, address, isCurrent };
-            })
-
-            const {chainName,chainId} = selectedChain;
-            sendMessageToContentScript({
-              data: {
-                status: 'done',
-                timestamp: getNowSeconds(),
-                info: {
-                  accounts:accounts,
-                  chain:{chainName,chainId},
-                }
-              },
-              operation: request.operation,
-              ticket: request.ticket,
-            });
-          }
-        );
-        break;
-      case 'importChainConfig':
-        await chainStorageUtils.setTempOperation(request);
-        openPopup(async function (v) {
-          sendMessageToContentScript({
-            operation: request.operation,
-            data: {
-              status: 'info',
-              detail: '插件已唤起，请在插件上确认导入链配置',
-              timestamp: getNowSeconds(),
-            },
-            ticket: request.ticket,
-          });
-          sendResponse({
-            data: { status: 'done' },
-            operation: request.operation,
-            ticket: request.ticket,
-          });
-        })
-        break;
-      case 'importAccountConfig':
-        await chainStorageUtils.setTempOperation(request);
-        openPopup(async function (v) {
-          sendMessageToContentScript({
-            operation: request.operation,
-            data: {
-              status: 'info',
-              detail: '插件已唤起，请在插件上确认导入账户配置',
-              timestamp: getNowSeconds(),
-            },
-            ticket: request.ticket,
-          });
-          sendResponse({
-            data: { status: 'done' },
-            operation: request.operation,
-            ticket: request.ticket,
-          });
-        })
-        break;
-        default:
+      default:
         break;
     }
+  } catch (error) {
+    status = "error"
+    message = String(error)
   }
-
+  sendMessageToContentScript({
+    operation: request.operation,
+    data: {
+      status,
+      detail:message,
+      info,
+      timestamp: getNowSeconds(),
+    },
+    ticket: request.ticket,
+  });
   return true;
 });
 

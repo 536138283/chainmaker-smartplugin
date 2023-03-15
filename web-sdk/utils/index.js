@@ -56,8 +56,9 @@ import grpc_web01234567891011121314151617181920 from "../grpc-web/store/store_pb
 import { signDataSM3 } from "@tencent/chainmaker-jssdk/dist/grpc/utils/tools";
 
 const {KJUR, KEYUTIL, RSAKey} = require('jsrsasign');
+// const {sm2, sm3} = require('sm-crypto')
+// const app = require("multi-crypto-js").Sm2Sm4;
 const sm2  = require("gmsm-sm2js")
-
 const createLogger = (service) => {
   return console;
 };
@@ -113,17 +114,17 @@ const signDataSha256 = async (data, privateKey, format = 'raw') => {
   console.log("signDataSha256 privateKey",privateKey)
   const isSM2 = true;
   let res
-  const a = uint8Array2hex(data)
+  const privateKeyObj = KEYUTIL.getKey(privateKey);
   if(isSM2) {
+
     const sig1 = sm2.createSM2Signature()
     sig1.init(privateKey)
-    //signHex
-    res = sig1.signHex(uint8Array2hex(data))
-    //console.log('hSig=' + hSig)
-    // const sig2 = sm2.createSM2Signature()
-    // sig2.init(pubKeyChain1)
-
-    // console.log("sm2,doSignature end", sig2.sm2Verify(hSig, 'emmansun'))
+    res = sig1.sm2Sign(uint8Array2hex(data))
+    // res = sig1.sHashHex(uint8Array2hex(data))
+    // res = signDataSM3(data, privateKey)
+    // console.timeEnd("sm2,doSignature")
+    // console.log("sm2,doSignature end", privateKeyObj, res )
+    // return res
   }else {
     const privateKeyObj = KEYUTIL.getKey(privateKey);
     const signature = new KJUR.crypto.Signature({
@@ -133,6 +134,7 @@ const signDataSha256 = async (data, privateKey, format = 'raw') => {
     signature.updateHex(uint8Array2hex(data));
     res = signature.sign();
   }
+  console.log("signDataSha256 res", res,"forma",format)
   return format === 'raw' ? hexStringToUint8Array(res) : res;
 };
 
