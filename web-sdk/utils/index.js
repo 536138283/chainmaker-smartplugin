@@ -53,12 +53,11 @@ import grpc_web0123456789101112131415161718 from "../grpc-web/config/log_config_
 import grpc_web012345678910111213141516171819 from "../grpc-web/discovery/discovery_pb";
 
 import grpc_web01234567891011121314151617181920 from "../grpc-web/store/store_pb";
-import { signDataSM3 } from "@tencent/chainmaker-jssdk/dist/grpc/utils/tools";
+// import { signDataSM3 } from "@tencent/chainmaker-jssdk/dist/grpc/utils/tools";
 
+ import { sm2SignWithPriKey, SM2_CURVE_NAME} from "./sm2Sign"
 const {KJUR, KEYUTIL, RSAKey} = require('jsrsasign');
-// const {sm2, sm3} = require('sm-crypto')
-// const app = require("multi-crypto-js").Sm2Sm4;
-const sm2  = require("gmsm-sm2js")
+
 const createLogger = (service) => {
   return console;
 };
@@ -111,22 +110,14 @@ const signDataSha256 = async (data, privateKey, format = 'raw') => {
   if (!isRSA(privateKey) && !isEC(privateKey)) {
     throw new Error('不支持该算法')
   }
-  console.log("signDataSha256 privateKey",privateKey)
+
   const isSM2 = true;
   let res
   const privateKeyObj = KEYUTIL.getKey(privateKey);
-  if(isSM2) {
-
-    const sig1 = sm2.createSM2Signature()
-    sig1.init(privateKey)
-    res = sig1.sm2Sign(uint8Array2hex(data))
-    // res = sig1.sHashHex(uint8Array2hex(data))
-    // res = signDataSM3(data, privateKey)
-    // console.timeEnd("sm2,doSignature")
-    // console.log("sm2,doSignature end", privateKeyObj, res )
-    // return res
+  console.log("privateKeyObj.curveName", privateKeyObj.curveName)
+  if(privateKeyObj.curveName ===  SM2_CURVE_NAME) {
+    res = sm2SignWithPriKey(uint8Array2hex(data), privateKey)
   }else {
-    const privateKeyObj = KEYUTIL.getKey(privateKey);
     const signature = new KJUR.crypto.Signature({
       alg: isRSA(privateKey) ? 'SHA256withRSA' : 'SHA256withECDSA'
     });
