@@ -140,6 +140,7 @@ export default function HomePage() {
         </footer>
         <AccountSelect onSelect={selectAccount} visible={accountSelectVisible} onClose={()=>setAccountSelectVisible(false)}/>
         <ConfirmModal title={'切换链账户授权'} confirmBtnText={'确定授权'}
+            cancelBtnText="暂不授权"
             ref={switchConfirmRef}>
             {`您准备切换的链账户“${currentAccount?.name}”尚未授权给“${currentTab?.host}”，请确定是否要授权。如果不授权的话，将临时中断和该Dapp的连接。`}
         </ConfirmModal>
