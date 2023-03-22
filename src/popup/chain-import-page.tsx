@@ -37,10 +37,6 @@ const chainValidateFieldMap = {
     required: true,
     validator:Validator.validateNodeIP
   },
-  // hostName:{
-  //   required: false,
-  //   validator:Validator.validateHostname
-  // }
 }
 const validateChainConfig = (config:Chain, fieldMap:Record<string, {required:boolean,validator:(any)=>string|undefined}>=chainValidateFieldMap )=>{
 
@@ -57,22 +53,6 @@ const validateChainConfig = (config:Chain, fieldMap:Record<string, {required:boo
         }
       }
     }
-    // // 验证导入内容
-    // const chainIdValidate = Validator.validateChainId(config.chainId)
-    // if(chainIdValidate) {
-    //   message.error({content: chainIdValidate})
-    //   return chainIdValidate
-    // }
-    // const nodeIpValidate = Validator.validateNodeIP(config.nodeIp)
-    // if(nodeIpValidate) {
-    //   message.error({content: nodeIpValidate})
-    //   return nodeIpValidate
-    // }
-    // const hostnameValidate = Validator.validateHostname(config.hostName)
-    // if(hostnameValidate) {
-    //   message.error({content: hostnameValidate})
-    //   return hostnameValidate
-    // }
 }
 
 function ChainImportPage() {
