@@ -121,9 +121,10 @@ function ChainImportPage() {
   }, [chainConfig]);
 
   const chainConfigList:TextInfoItem[] = [];
-   Object.keys(values).forEach(key=>{
+   Object.keys(chainFieldsLableMap).forEach(key=>{
     const label = chainFieldsLableMap[key]
-    if(label && values[key]!=="") chainConfigList.push({label, value:String(values[key])}) 
+    const value = values[key]
+    if(value || value===false) chainConfigList.push({label, value:String(value)}) 
   })
 
   return <DetailPage title={'请求添加链网络'} backUrl={'/chains'}>

@@ -1,11 +1,11 @@
 export const chainFieldsLableMap = {
-  chainId: "区块链ID",
   chainName: "区块链网络名称",
+  chainId: "区块链ID",
   nodeIp: "节点RPC服务地址",
-  tlsEnable: "是否开启TLS",
-  accountMode: "账户模式",
-  hostName: "TLS Hostname",
   protocol: "链通信协议",
+  accountMode: "账户模式",
+  tlsEnable: "是否开启TLS",
+  hostName: "TLS Hostname",
   browserLink: "区块链浏览器链接",
 };
 
