@@ -74,12 +74,12 @@ export class Validator {
 
   static validateNodeIP(nodeIP: string): string | undefined {
     if (!nodeIP || !nodeIP.length) {
-      return '请输入节点IP';
+      return '请输入节点RPC服务地址';
     }
-    const exp =
-      /^(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.(\d{1,2}|1\d\d|2[0-4]\d|25[0-5]):([0-9]|[1-9]\d{1,3}|[1-5]\d{4}|6[0-5]{2}[0-3][0-5])$/;
+    // 字母:/_数字.-
+    const exp = /^[\w\.\-\/:]+$/;
     if (!exp.test(nodeIP)) {
-      return '请输入正确的节点IP和端口';
+      return '请输入正确的节点RPC服务地址';
     }
     return undefined;
   }

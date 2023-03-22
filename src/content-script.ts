@@ -28,7 +28,6 @@ chrome.runtime.onMessage.addListener(
 window.addEventListener('message', function (event) {
   if (event.data.operation) {
     tabIdClient.getTabId().then(tabId => {
-      console.log("tabId",tabId)
       chrome.runtime.sendMessage({
         ...event.data,
         tabId,

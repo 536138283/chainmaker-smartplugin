@@ -69,7 +69,6 @@ function SubScribeContractPage() {
         } else {
           message.error({content:"查询不到该合约，请检查您输入的信息是否正确。"})
         }
-        console.log("symbol返回值",res)
       })
     }
   };

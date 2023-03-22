@@ -50,7 +50,7 @@
 ![](./deploy/doc/http/mac_ca2.png)
 
 
-3. 设置本地代理，将链接节点地址代理至证书域名
+3. 设置本地代理，将连接节点地址代理至证书域名
 
 > 安装完证书，如果是通过ip访问链节点，则浏览器会提示`ERR_CERT_COMMON_NAME_INVALID` 需要使用本地代理将ip代理至证书指定的hostName. 可通过选项`高级`，查看具体信息找到 `hostname`
 

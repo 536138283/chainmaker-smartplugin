@@ -135,8 +135,10 @@ export type ChainForm = Chain & {
 
 export type AccountForm = Account & {
   userSignKeyFile: File;
-  userSignCrtFile: File;
-  userPublicKeyFile: File;
+  userSignCrtFile: File;//?
+  userPublicKeyFile: File;//?
+  userTLSKeyFile:File //?
+  userTLSCrtFile:File//?
 };
 
 /**

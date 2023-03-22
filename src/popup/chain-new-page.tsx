@@ -30,7 +30,7 @@ export async function createCrtName(values: AccountForm, mode: Chain['accountMod
   if (mode === 'permissionedWithCert') {
     return await readNameFromCert(values.userSignCrtFile);
   }
- return null;
+  return null;
 }
 const protocolExtraMap = {
   GRPC:<ul className="tips-list">
@@ -113,9 +113,9 @@ function ChainNewPage() {
       userTLSCrtFile: null,
       nodeTLSCrtFile: null,
       version: null,
-      httpSupport: values.protocol==="HTTP"
+      httpSupport: values.protocol==="HTTP",
     };
-    console.log("chain == ", chain);
+  
     try {
       if (chain.tlsEnable && protocol!=="HTTP") {
         const { crtFileName, keyFileName } = await uploadCerts(values.userTLSKeyFile, values.userTLSCrtFile);
@@ -141,10 +141,9 @@ function ChainNewPage() {
 
       if(values.protocol==="HTTP"){
         try {
-          console.log("检测是否http")
           await getChainVersion(`http${chain.tlsEnable?'s':''}://${chain.nodeIp}`)
         } catch (e) {
-          console.log("getChainVersion error", e)
+          console.error("getChainVersion error", e)
           if(e.code === 0 && values.tlsEnable){
             // @ts-ignore
             httpFailRef.current.show();
@@ -163,7 +162,6 @@ function ChainNewPage() {
         userPublicKeyFile: values.userPublicKeyFile,
         orgId: account.orgId,
       });
-      console.log("chainConfig",chainConfig)
       
       chain.version = chainConfig.version;
       const [chains] = await Promise.all([
@@ -285,7 +283,7 @@ function ChainNewPage() {
               isSubmitted,
             })}
             message={fieldState.error?.message}
-            label={<GlossaryGuide title={'节点IP和端口'}/>}
+            label={<GlossaryGuide title={'节点RPC服务地址'}/>}
           >
             <Input
               size={'full'}
@@ -607,7 +605,7 @@ function ChainNewPage() {
       {'https请求失败，请检测tls证书是否被信任'}
     </ConfirmModal>
     <ConfirmModal title={'系统提示'} ref={chainFailRef} isHideConfirmBtn={true} cancelBtnText={"关闭"}>
-      {'添加链配置失败，请检测长安链节点配置是否支持HTTP协议且TLS使用单向验证模式oneway'}
+      {'添加链配置失败，请检测长安链节点配置是否支持HTTP协议、TLS验证模式是否配置正确'}
     </ConfirmModal>
   </DetailPage></>;
 }

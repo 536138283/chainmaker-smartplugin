@@ -70,7 +70,7 @@ function SignaturePage() {
                 if (!await preCheckForSignature(currentChain)) {
                     return;
                 }
-                console.log("======contractRequest: ",contractRequest,contractRequest.operation)
+               
                 if (contractRequest.operation === 'createUserContract') {
                     await createContract(currentChain.chainId,
                         accounts[+selectedAccountId], contractRequest.body, contractRequest.ticket);
@@ -78,7 +78,6 @@ function SignaturePage() {
                     await invokeContract(currentChain.chainId,
                         accounts[+selectedAccountId], contractRequest.body, contractRequest.ticket);
                     // 检查加入订阅
-                    console.log("contractRequest.body", contractRequest.body, contractRequest.ticket)
 
                 }
                 navigate('/tx-logs');

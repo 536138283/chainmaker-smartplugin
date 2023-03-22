@@ -94,7 +94,6 @@ function AccountSignature() {
     },[contractRequest]);
     useEffect(() => {
         const contractRequest = location.state as SendRequestParam;
-        console.log(contractRequest);
         const {chainId,accountAddress,body} = contractRequest;
         if (!chainId || !accountAddress) {
             navigate('/', {
@@ -143,9 +142,9 @@ function AccountSignature() {
     return <div className={'signature'}>
         <div className='page-title'>请求签名</div>
         <div className="current-web-info">
-            <img src={currentTab.favIconUrl} />
+            <img src={currentTab?.favIconUrl} />
             <div className="current-web-addr">
-                {currentTab.host}
+                {currentTab?.host}
             </div>
         </div>
         <Form layout={'vertical'}>

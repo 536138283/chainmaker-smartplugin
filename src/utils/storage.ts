@@ -637,7 +637,7 @@ export const contractStoreUtils = {
     // 判断是否已经订阅
     const subscribeList = await this.getSubscribe(chainId, contractName)
     if (!subscribeList.length) {
-      console.log(`addContractTx 合约${contractName} 未订阅`)
+      console.debug(`addContractTx 合约${contractName} 未订阅`)
       return
     }
     const txSourceList: ContractTxItem[] = await this.getContractTxs({ contractName, chainId })

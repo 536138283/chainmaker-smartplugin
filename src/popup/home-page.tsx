@@ -37,7 +37,7 @@ export default function HomePage() {
         const orgaccount = currentAccount;
         const account = await chainStorageUtils.setCurrentAccount(ac.address);
         setAccountSelectVisible(false);
-        if(orgaccount.authHosts?.includes(currentTab.host)&&!account.authHosts?.includes(currentTab.host)){
+        if(orgaccount.authHosts?.includes(currentTab?.host)&&!account.authHosts?.includes(currentTab?.host)){
             setCurrentAccount(account);
             // @ts-ignore
             switchConfirmRef.current.show({
@@ -47,7 +47,7 @@ export default function HomePage() {
                     if(!newAccount.authHosts){
                         newAccount.authHosts = [];
                     }
-                    newAccount.authHosts.push(currentTab.host);
+                    newAccount.authHosts.push(currentTab?.host);
                     await chainStorageUtils.setCurrentChainAccount(accounts);
                     chainStorageUtils.setCurrentAccount(ac.address).then((res)=>{
                         setCurrentAccount(res);
@@ -83,7 +83,7 @@ export default function HomePage() {
     },[currentAccount])
 
     useEffect(()=>{
-        if(currentTab?.host&&currentAccount?.authHosts?.includes(currentTab.host)){
+        if(currentTab?.host&&currentAccount?.authHosts?.includes(currentTab?.host)){
             setConnected(true);
             return;
         }
@@ -102,7 +102,7 @@ export default function HomePage() {
         <div className="home-t">
             <div className={`home-status ${connected?'link':''}`} onClick={toSetting}>
                 <div className="icon"></div>
-                {connected?currentTab.host:'未链接'}
+                {connected?currentTab?.host:'未连接'}
             </div>
             <div className="home-user">
                 {
@@ -112,8 +112,14 @@ export default function HomePage() {
                         <div className="home-account-code"><Text copyable>{currentAccount.address}</Text></div>
                     </> :
                     <>
-                        <HeaderIcon color="#BF760A&#F4EA2A" onClick={() => navigate('/accounts/new', { state: selectedChain })} classN='home-header' width={70} height={70}/>
-                        <div className="home-account">暂无数据，请先<span onClick={() => navigate('/accounts/new', { state: selectedChain })}>添加链账户</span></div>
+                        <HeaderIcon color="#BF760A&#F4EA2A" onClick={() => navigate('/accounts/new', { state: { 
+                            chain: selectedChain,
+                            initial: false
+                        }})} classN='home-header' width={70} height={70}/>
+                        <div className="home-account">暂无数据，请先<span onClick={() => navigate('/accounts/new', { state: { 
+                                    chain: selectedChain,
+                                    initial: false
+                                } })}>添加链账户</span></div>
                     </>
                 }
 

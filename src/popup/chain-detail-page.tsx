@@ -24,7 +24,7 @@ function ChainDetailPage() {
       <ReadonlyFormItem label={<GlossaryGuide title={'区块链ID'}/>} text={chain.chainId}/>
       <ReadonlyFormItem label={'区块链版本'} text={chain.version}/>
       {
-        !isOfficial && <ReadonlyFormItem label={<GlossaryGuide title={'节点IP和端口'}/>} text={chain.nodeIp}/>}
+        !isOfficial && <ReadonlyFormItem label={<GlossaryGuide title={'节点RPC服务地址'}/>} text={chain.nodeIp}/>}
       <ReadonlyFormItem label={'是否支持HTTP协议'}  text={chain.httpSupport?"支持":"不支持"} copyable={false}/>
       <ReadonlyFormItem label={'账户模式'} text={accountModeOptions.find(item => item.value === chain.accountMode).text}
                         copyable={false}/>

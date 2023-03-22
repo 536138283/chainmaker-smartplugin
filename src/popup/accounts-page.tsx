@@ -23,7 +23,10 @@ function AccountsPage() {
 
   const gotoClick = useCallback(() => {
     navigate(`/accounts/new`, {
-      state: selectedChain,
+      state: { 
+        chain: selectedChain,
+        initial: false
+      }
     });
   }, [selectedChain]);
   const deleteConfirmRef = useRef<typeof ConfirmModal>();

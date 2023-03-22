@@ -11,3 +11,4 @@ deploy/nginx/log/*
 deploy/nginx/ssl/*
 !deploy/nginx/log/.gitkeeper
 !deploy/nginx/ssl/.gitkeeper
+test/tmp/*

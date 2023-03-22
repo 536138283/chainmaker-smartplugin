@@ -17,6 +17,7 @@ import { TransactionInfo } from '../../web-sdk/grpc-web/common/transaction_pb';
 import { X509, KJUR, hex2b64 } from 'jsrsasign';
 import { Result } from '../../web-sdk/grpc-web/common/result_pb';
 import { getNowSeconds, sendMessageToContentScript } from './tools';
+import { expiredProxyServerURL, expiredProxyServerURL2 } from '../config/chain';
 
 interface ContractInfo {
   method?: string;
@@ -31,7 +32,7 @@ interface TXRequestBaseParams {
 /**
  * @description 代理服务地址
  */
-export function pick<T, K extends keyof T>(obj: T, paths: K[] = []): Pick<T, K> {
+export function pick<T extends Object, K extends keyof T>(obj: T, paths: K[] = []): Pick<T, K> {
   return paths.reduce((res: any, k) => {
     if (k in obj) {
       res[k] = obj[k];
@@ -52,7 +53,7 @@ export function omit<T, K extends keyof T>(obj: T, paths: K[] = []): Exclude<T, 
   );
 }
 
-async function initChainSdk(chain: Chain, account: {
+export async function initChainSdk(chain: Chain, account: {
   userSignKeyFile?: File,
   userSignCrtFile?: File,
   userPublicKeyFile?: File,
@@ -62,6 +63,7 @@ async function initChainSdk(chain: Chain, account: {
   return new Sdk.default.Sdk(
     chain.chainId,
     account.orgId,
+    //TODO: 如果本身就是text则不转换
     await file2Txt(account.userSignKeyFile),
     account.userSignCrtFile ? await file2Uint8Array(account.userSignCrtFile) : null,
     [
@@ -86,6 +88,7 @@ async function initChainSdk(chain: Chain, account: {
     chain.accountMode,
     {
       ...pick(setting, ['proxyHostname', 'proxyHostnameTls']),
+      //TODO: 如果本身就是text则不转换
       userPublicKeyFile: account.userPublicKeyFile ? await file2Txt(account.userPublicKeyFile) : null,
     },
   );
@@ -434,7 +437,6 @@ export async function symbol({ contractName, account, chainId }) {
   let { chainClient } = await initChainSdkFromStorage(chainId, account);
   try {
     const result = await chainClient.callUserContract.queryContract(queryContract) as Result.AsObject;
-    console.log(result);
     const txResults = result.contractResult
     const symbolResult = typeof txResults.result === "string" ? atob(txResults.result) : txResults.result;
     if (result.code === 0) {
@@ -443,7 +445,7 @@ export async function symbol({ contractName, account, chainId }) {
       throw new Error("查询失败" + symbolResult)
     }
   } catch (e) {
-    console.log(e);
+    console.error(e);
     // message.error({
     //   content: '查询失败' + e.toString(),
     // });
@@ -719,6 +721,11 @@ export const DEFAULT_BROWSER_LINK_PREFIX = 'chainmaker_testnet_chain/transaction
 /**
  * 官方内置链,ChainId需保持一致
  */
+
+// node1.chainmaker.org.cn 152.136.217.46 
+// node2.chainmaker.org.cn 49.232.86.161
+// node3.chainmaker.org.cn 82.157.120.56
+// node4.chainmaker.org.cn 152.136.210.129
 export const officialChainConfig: Chain[] = [
   {
     accountMode: 'permissionedWithCert',
@@ -805,12 +812,120 @@ export async function retryOfficialChain(values: AccountForm) {
   }
 }
 
+// 链未链接时，更新链信息
+export async function updateChainConfig(
+  chain:Chain, accountValues:AccountForm, lackTLS
+){
+
+    if(isOfficialChain(chain)){
+      return await retryOfficialChain(accountValues)
+    }
+    let newChain
+    const pluginSetting = await chainStorageUtils.getSetting()
+    if(lackTLS){
+      const { crtFileName, keyFileName } = await uploadCerts(accountValues.userTLSKeyFile, accountValues.userTLSCrtFile);
+      newChain = {
+        ...chain, 
+        userTLSCrtFile:crtFileName, 
+        userTLSKeyFile:keyFileName,
+        proxyURL: pluginSetting.proxyHostnameTls
+      }
+    }else {
+      newChain = {
+        ...chain,
+        proxyURL: chain.tlsEnable?pluginSetting.proxyHostnameTls:pluginSetting.proxyHostname
+      }
+    }
+    const chainConfig: { version: string } = await getChainConfig(newChain, {
+      userSignKeyFile: accountValues.userSignKeyFile,
+      userSignCrtFile: accountValues.userSignCrtFile,
+      userPublicKeyFile: accountValues.userPublicKeyFile,
+      orgId: accountValues.orgId,
+    });
+    newChain.version = chainConfig.version;
+    return await chainStorageUtils.updateChain(chain.chainId, newChain)
+}
+
 export const isOfficialChain = (chain: Chain) => {
   if (settingStoreUtils.getDebug()) {
     return false;
   }
   return officialChainConfig.some(item => item.chainId === chain.chainId);
 };
+
+
+export const isLackTLSChain = (chain: Chain) => {
+  //chain.accountMode === 'permissionedWithCert' 
+  return chain?.tlsEnable && !chain.httpSupport && (!chain.userTLSKeyFile || !chain.userTLSCrtFile)
+};
+
+
+const defaultOfficialChainNode = officialChainConfig[0]
+const checkUpdateVersion = "1.3.0"
+export const checkUpdateExpiredOfficialChainData = async ({chains,selectedChain}:{
+  chains:Chain[];
+  selectedChain:Chain
+})=>{
+
+  // 如果插件检测更新版本 与 当前保存的信息一致，则不检查更新
+  const currentCheckUpdateVersion = await chainStorageUtils.getData("CHECK_UPDATE_VERSION") 
+  console.debug("checkUpdateExpiredOfficialChainData",currentCheckUpdateVersion,checkUpdateVersion)
+  if(currentCheckUpdateVersion===checkUpdateVersion){
+    return  {
+      correctChains:chains,
+      correctSelectedChain:selectedChain
+    }
+  }
+
+  const setting =  await chainStorageUtils.getSetting()
+  // 如果有过期代理配置
+  if(setting.proxyHostname === expiredProxyServerURL || setting.proxyHostnameTls === expiredProxyServerURL2){
+    await chainStorageUtils.setSetting({
+      ...setting,
+      proxyHostname:CHAIN_MAKER.proxyServerURL,
+      proxyHostnameTls: CHAIN_MAKER.proxyServerURL2
+    })
+  }
+   // 如果有个过期测试链更新，
+  let officialChain  = null
+  let hasExpiredOfficialChain = false
+  let correctSelectedChain = selectedChain
+  const correctChains:Chain[] = chains.map(ele=>{
+    // 目前测试链只有cert，项目未进行可扩展设计。 添加pk链时需要注意扩展
+    if(isOfficialChain(ele)){
+      officialChain = { ...ele}
+
+      // 如果测试链代理地址为老地址，则更新
+      hasExpiredOfficialChain = officialChain.proxyURL === expiredProxyServerURL2
+      if(hasExpiredOfficialChain) {
+        officialChain.proxyURL = CHAIN_MAKER.proxyServerURL2
+      }
+
+      // TODO: 待连节点更新后需要更新
+      // 如果node不在onlien配置中=>过期，赋值[0]nodeIp
+      // hasExpiredOfficialChain =  !officialChainConfig.some((config)=>config.nodeIp===ele.nodeIp)
+      // if(hasExpiredOfficialChain) {
+      //   officialChain.nodeIp = defaultOfficialChainNode.nodeIp
+      //   officialChain.proxyURL = CHAIN_MAKER.proxyServerURL2
+      // }
+     
+      return officialChain
+    }
+    return ele
+  })
+  
+  if(hasExpiredOfficialChain) {
+    // 更新链列表
+    await chainStorageUtils.setChains(correctChains)
+    // 如果选中链是测试链，更新选中链
+    if(isOfficialChain(correctSelectedChain)) {
+      correctSelectedChain = officialChain
+      await chainStorageUtils.setSelectedChain(officialChain)
+    }
+  }
+  chainStorageUtils.setData("CHECK_UPDATE_VERSION", checkUpdateVersion, false) 
+  return { correctChains, correctSelectedChain }
+}
 
 /**
  * 文件名称后缀去掉
@@ -831,7 +946,6 @@ export async function getChainVersion(hostName) {
       console.error("onabort", err)
     }
     xhr.onreadystatechange = () => {
-      console.log(xhr)
     }
     xhr.onload = function () {
       if (xhr.status === 200) {

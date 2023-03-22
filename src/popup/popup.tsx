@@ -32,9 +32,11 @@ import AccountSignature from './account-signature';
 import AccountConnectSetting from './account-connect-setting';
 import '../iconsvg/index';
 import { SendRequestParam } from '../event-page';
-import { responseAccountInfo } from '../utils/utils';
+import { checkUpdateExpiredOfficialChainData, responseAccountInfo } from '../utils/utils';
 import { getNowSeconds, sendMessageToContentScript } from '../utils/tools';
 import deepEqual from 'deep-equal';
+import ChainImportPage from './chain-import-page';
+import AccountImportPage from './account-import-page';
 
 /**
  * @description
@@ -58,28 +60,20 @@ const initState: {
   currentTab: null,
 };
 
+const OPERATION_NAV_MAP = {
+  createUserContract:"/signature",
+  invokeUserContract:"/signature",
+  openConnect:"/accounts/connect",
+  openAccountSignature:"/accounts/signature",
+  importChainConfig:"/chains/import",
+  importAccountConfig:"/accounts/import"
+}
+
 export const navByMessage = (nav: NavigateFunction, temp: SendRequestParam) => {
-  console.log(temp);
-  switch (temp.operation) {
-    case 'createUserContract':
-    case 'invokeUserContract':
-      nav('/signature', {
-        state: temp,
-      });
-      break;
-    case 'openConnect':
-      nav('/accounts/connect', {
-        state: temp,
-      });
-      break;
-    case 'openAccountSignature':
-      nav('/accounts/signature', {
-        state: temp,
-      });
-      break;
-    default:
-      nav('/')
-  }
+  const navPath = OPERATION_NAV_MAP[temp.operation] || "/"
+  nav(navPath,{
+    state:temp
+  })
 }
 
 type Tab = chrome.tabs.Tab & { host?: string };
@@ -165,20 +159,7 @@ function CustomRoutes() {
     setIsLoggedIn(hideChainSelectPage.indexOf(pathname)===-1);
   },[pathname]);
   useEffect(() => {
-    chrome.tabs.query(
-      { active: true },
-      tabs => {
-        console.log(tabs[0]);
-        const tab = tabs[0];
-        const host = tab.url?.match(/^https?:\/\/[^\/]+/)?.[0];
-        if(host){
-          setCurrentTab({
-            ...tab,
-            host,
-          });
-        }
-      }
-    );
+
     const checkFn = async () => {
       const [loginRes, loginLifeRes, tempOperationRes] = await Promise.all([
         chainStorageUtils.getLogin(),
@@ -186,25 +167,48 @@ function CustomRoutes() {
         chainStorageUtils.getTempOperation(),
       ]);
       setHasInit(true);
-      if (!loginRes) {
-        return navigate('/login');
-      } else {
-        if (!loginLifeRes) {
-          await chainStorageUtils.setLoginLock();
-          return navigate('/login-lock', {
-            state: tempOperationRes,
-          });
+      chrome.tabs.query(
+        { active: true },
+        async (tabs) => {
+          const tab = tabs.find(ele=>ele.id === tempOperationRes?.tabId)
+          // const tab = tabs[0];
+          if(!tab)  setCurrentTab({} as Tab);
+          const host = tab?.url?.match(/^https?:\/\/[^\/]+/)?.[0];
+          if(host){
+            setCurrentTab({
+              ...tab,
+              host,
+            });
+          }
+          if (!loginRes) {
+            return navigate('/login');
+          } else {
+            if (!loginLifeRes) {
+              await chainStorageUtils.setLoginLock();
+              return navigate('/login-lock', {
+                state: tempOperationRes,
+              });
+            }
+            if (tempOperationRes) {
+              navByMessage(navigate, tempOperationRes)
+            } else {
+              return navigate('/');
+            }
+          }
         }
-        if (tempOperationRes) {
-          navByMessage(navigate, tempOperationRes)
-        } else {
-          return navigate('/');
-        }
-      }
+      );
+      
     };
-    Promise.all([chainStorageUtils.getChains(), chainStorageUtils.getSelectedChain(),chainStorageUtils.getCurrentAccount()]).then(([chains, selectedChain,currentAccount]) => {
-      setSelectedChain(selectedChain as Chain);
-      setChains(chains as Chain[]);
+    
+    Promise.all([
+      chainStorageUtils.getChains(),
+      chainStorageUtils.getSelectedChain(),
+      chainStorageUtils.getCurrentAccount(),
+    ]).then(async ([chains, selectedChain,currentAccount]) => {
+      // 检测更新过期的测试链数据
+      const {correctChains, correctSelectedChain} =  await checkUpdateExpiredOfficialChainData({chains, selectedChain})
+      setSelectedChain(correctSelectedChain);
+      setChains(correctChains);
       setCurrentAccount(currentAccount);
     }).then(checkFn);
 
@@ -236,11 +240,15 @@ function CustomRoutes() {
           <Route path={'chains'}>
             <Route index element={<ChainsPage />} />
             <Route path={'new'} element={<ChainNewPage />} />
+            {/* 导入 */}
+            <Route path={'import'} element={<ChainImportPage />} /> 
             <Route path={':id'} element={<ChainDetailPage />} />
           </Route>
           <Route path={'accounts'}>
             <Route index element={<AccountsPage />} />
             <Route path={'new'} element={<AccountNewPage />} />
+            {/* 导入 */}
+            <Route path={'import'} element={<AccountImportPage />} /> 
             <Route path={'connect'} element={<AccountConnect />} />
             <Route path={'signature'} element={<AccountSignature />} />
             <Route path={'connect-setting'} element={<AccountConnectSetting />} />

@@ -60,9 +60,11 @@ function UploadContainer(
     parentRef,
     () => ({
       status,
-      setDefaultValue: (filename: string) => {
+      setDefaultValue: (value: string | File) => {
         setStatus('success');
-        setFile(new File([''], filename));
+        const file = typeof value === 'string' ? new File([''], value) : value;
+        setFile(file);
+        onSuccess(file);
       },
     }),
     [status],

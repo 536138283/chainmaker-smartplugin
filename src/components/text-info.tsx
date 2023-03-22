@@ -12,16 +12,18 @@ export interface TextInfoItem extends StyledProps {
     href?: string;
 }
 export interface TextInfoProps extends StyledProps{
-    sourceData:  TextInfoItem[]
+    sourceData:  TextInfoItem[],
+    dense?: boolean
+    lableBold?: boolean
 }
-export function TextInfo ({sourceData, ...props}:TextInfoProps) {
+export function TextInfo ({sourceData, lableBold, className, dense, ...props}:TextInfoProps) {
 
-    return <div className="text-info-list" {...props}>
+    return <div className={`text-info-list ${lableBold?"text-info-dense":""} ${className||''}`} {...props}>
         {
             sourceData.map((ele,index)=>{
                 const {value, label, copyable, className="", style, href} = ele;
                 return <div key={index} className={"text-info-item "+className} style={style}>
-                    <div  className="text-info-label txs-h3">{label}</div>
+                    <div  className="text-info-label txs-h3" style={{fontWeight:lableBold?"bold":'normal'}}>{label}</div>
                     <div  className="text-info-value">
                         {href ? <a className='text-blue' href={href} target="_blank">{ value }</a> : <span>{value}</span>}{" "}
                         {copyable && value && <Copy text={String(value)} />}

@@ -15,7 +15,6 @@ export interface TsxItemProps extends ContractTxItem, SubscribeContractItem, Sty
 
 
 const FtTxHeader = (props) => {
-  console.log("FtTxHeader",props);
   const {to, FTPerName, amount, FTMinPrecision} = props;
   const num = isNaN(Number(amount)) ? 1 : Number(amount)
   const {currentAccount} = useChainStore()
