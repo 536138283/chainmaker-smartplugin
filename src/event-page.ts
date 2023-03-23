@@ -182,23 +182,23 @@ const getConnectAccounts = async ()=>{
   })
 }
 
-type messageGreator =(request:ChainMakerRequest<any, any>) =>string;
-type operationAction = (request:ChainMakerRequest<any, any>)=>Promise<any>|any
-interface operationConfig {
+type MessageGreator =(request:ChainMakerRequest<any, any>) =>string;
+type OperationAction = (request:ChainMakerRequest<any, any>)=>Promise<any>|any
+interface OperationConfig {
   // 操作类型
   type: "GET_DATE" | "SET_DATE" | "PAGE_ACTION"
-  //消息状态
-  messageStatus: ResponseStatus
+  //响应状态
+  resStatus: ResponseStatus
   // 传递给dapp消息 @default 插件已唤起，请在插件继续操作
-  sendMessage?: string | messageGreator
+  sendMessage?: string | MessageGreator
   // 操作行为，返回数据会传递给dapp
-  action?: operationAction
+  action?: OperationAction
 }
 const defaultMessage = "插件已唤起，请在插件继续操作"
-const operationMap:Record<string, operationConfig> = {
+const operationMap:Record<string, OperationConfig> = {
   "debug":{
     type:"SET_DATE",
-    messageStatus:"success",
+    resStatus:"success",
     sendMessage:(request)=>request.body.debug ? 'debug模式开启，请小心操作' : 'debug模式已关闭',
     action: async (request)=>{
       if(!request.body) throw new Error("request.body不能为空")
@@ -207,82 +207,99 @@ const operationMap:Record<string, operationConfig> = {
   },
   "createUserContract":{
     type:"PAGE_ACTION",
-    messageStatus:"info",
+    resStatus:"info",
     sendMessage:"插件已唤起，请在插件上选择网络/账户发起上链请求"
   },
   "invokeUserContract":{
     type:"PAGE_ACTION",
-    messageStatus:"info",
+    resStatus:"info",
     sendMessage:"插件已唤起，请在插件上选择网络/账户发起上链请求"
   },
   "openAccountSignature":{
     type:"PAGE_ACTION",
-    messageStatus:"info",
+    resStatus:"info",
     sendMessage:"插件已唤起，请在插件上选择链接的账户"
   },
   "openConnect":{
     type:"PAGE_ACTION",
-    messageStatus:"info",
+    resStatus:"info",
   },
   "getConnectAccounts":{
     type:"GET_DATE",
-    messageStatus:"done",
+    resStatus:"done",
     action: getConnectAccounts
   },
   "importChainConfig":{
     type:"PAGE_ACTION",
-    messageStatus:"info",
+    resStatus:"info",
   },
   "importAccountConfig":{
     type:"PAGE_ACTION",
-    messageStatus:"info",
+    resStatus:"info",
   }
 }
+
+class ChainMakerOperation {
+  strategies = {}
+  attatch(name:string, strategy:(resquest:ChainMakerRequest<any, any> & {
+    tabId: number;
+    from?: string;
+  },operationConfig:OperationConfig)=>Promise<any>) {
+      this.strategies[name] = strategy
+  }
+  async bootstrap(request, operationConfig):Promise<{message:string, status:ResponseStatus, info:any} > {
+    const {
+      type,
+      sendMessage,
+      resStatus,
+    } = operationConfig
+    let info = null
+    let status:ResponseStatus = resStatus || "info"
+    let message = typeof sendMessage === 'function'?sendMessage(request):sendMessage|| defaultMessage
+
+    if (!this.strategies[type]) {
+      status = "error"
+      message = `不支持operation类型,operation:${request.operation}, type:${type}`
+      console.error(message)
+    }else {
+      try {
+        info = await this.strategies[type](request, operationConfig)
+      } catch (error) {
+        status = "error"
+        message = String(error)
+        console.error(message)
+      }
+    }
+    return {status, message, info}
+  }
+}
+
+const chainMakerOperation = new ChainMakerOperation()
+
+chainMakerOperation.attatch("SET_DATA", async (request, operationConfig)=>{
+   operationConfig.action?.(request,)
+})
+chainMakerOperation.attatch("GET_DATA",async (request, operationConfig)=>{
+  return operationConfig.action?.(request)
+})
+chainMakerOperation.attatch("PAGE_ACTION",async (request, operationConfig)=>{
+  await chainStorageUtils.setTempOperation(request);
+  await openPopup()
+  return await operationConfig.action?.(request)
+})
+
 
 chrome.runtime.onMessage.addListener(async (request: ChainMakerRequest<any, any> & {
   tabId: number;
   from?: string;
 }, _sender, sendResponse) => {
   // onMessage must return "true" if response is async.
-  // chrome.tabs.query(
-  //   { active: true, currentWindow: true },
-  //   tabs => console.log(tabs[0])
-  // );
   const operationConfig = operationMap[request.operation]
   if (!request || !request.tabId || request.from === 'chainmaker-plugin' || !operationConfig) {
     return true;
   }
   await chainStorageUtils.setActiveTabId(request.tabId);
-  const {
-    type,
-    sendMessage,
-    action,
-  } = operationConfig
-  let info = null
-  let status:ResponseStatus = "info"
-  let message = typeof sendMessage === 'function'?sendMessage(request):sendMessage|| defaultMessage
-  try {
-    switch (type) {
-      case "SET_DATE":
-        await action?.(request)
-        status = "success"
-        break;
-      case "GET_DATE":
-        info = await action?.(request)
-        status = "success"
-        break;
-      case "PAGE_ACTION":
-        await chainStorageUtils.setTempOperation(request);
-        await openPopup()
-        await action?.(request)
-        break;
-      default:
-        break;
-    }
-  } catch (error) {
-    status = "error"
-    message = String(error)
-  }
+  const {message, status, info} = await chainMakerOperation.bootstrap(request, operationConfig)
   sendMessageToContentScript({
     operation: request.operation,
     data: {
