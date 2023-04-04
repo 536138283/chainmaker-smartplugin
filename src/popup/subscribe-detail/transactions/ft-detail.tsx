@@ -5,67 +5,64 @@
  *
  */
 
-import React, {  useEffect, useState } from 'react';
+import React from 'react';
 import { useLocation } from 'react-router-dom';
-import { DetailPage, ReadonlyFormItem } from '../../../utils/common';
-import {  Text } from 'tea-component';
-import { formatDate, DEFAULT_BROWSER_LINK_PREFIX } from '../../../utils/utils';
-import { contractStoreUtils, ContractTxItem, SubscribeContractItem } from '../../../utils/storage';
+import { DetailPage } from '../../../utils/common';
+import { Text } from 'tea-component';
+import { formatDate } from '../../../utils/utils';
+import { ContractTxItem, SubscribeContractItem } from '../../../utils/storage';
 import { useChainStore } from '../../popup';
 import { TextInfo, TextInfoItem } from '../../../components/text-info';
+import { DEFAULT_BROWSER_LINK_PREFIX } from '../../../config/chain';
 
-  export function FtDetailPage() {
+export function FtDetailPage() {
   const location = useLocation();
-  const {currentAccount} = useChainStore();
-  const accountId = currentAccount.address
-  const {txInfo, contractInfo, browserLink} = location.state as  { contractInfo :SubscribeContractItem, txInfo:ContractTxItem, browserLink?:string}
-  const {
-    txId,
-    method,
-    contractType,
-    timestamp,
-    from,
-    to,
-    amount,
-    height,
-  } = txInfo
-  const {
-    FTMinPrecision,
-    FTPerName,
-  } = contractInfo
-  const detailInfo:TextInfoItem[] = [
+  const { currentAccount } = useChainStore();
+  const accountId = currentAccount.address;
+  const { txInfo, contractInfo, browserLink } = location.state as {
+    contractInfo: SubscribeContractItem;
+    txInfo: ContractTxItem;
+    browserLink?: string;
+  };
+  const { txId, timestamp, from, to, amount, height } = txInfo;
+  const { FTMinPrecision, FTPerName } = contractInfo;
+  const detailInfo: TextInfoItem[] = [
     {
-     label:"发起用户",value:from
+      label: '发起用户',
+      value: from,
     },
     {
-     label:"接收用户",value:to, className:"split-line-bottom"
+      label: '接收用户',
+      value: to,
+      className: 'split-line-bottom',
     },
     {
-     label:"交易id",value:txId, copyable:true, href: browserLink && (browserLink + DEFAULT_BROWSER_LINK_PREFIX + txId)
-    }, 
-    {
-     label:"区块",value:height
+      label: '交易id',
+      value: txId,
+      copyable: true,
+      href: browserLink && browserLink + DEFAULT_BROWSER_LINK_PREFIX + txId,
     },
     {
-     label:"交易时间",value:formatDate(new Date(timestamp * 1000), 'YYYY-MM-DD HH:mm:ss')
-    }
-     
-   ]
-  const txType = to===accountId?"+":'-';
-  return <DetailPage title="详情" backUrl={'/subscribe-contract/contract-detail'} backState={contractInfo}>
-    <div className="split-line-bottom text-center">
-      <Text className="txs-h1" theme={txType === "+" ? 'success' : 'danger'}>
-        {txType} {Number(amount||0).toFixed(FTMinPrecision)} {FTPerName}
-      </Text>
-      <div className="txs-h3">  {txType === "+" ? '转入' : '转出'}</div> 
-    </div>
-    <div className="tx-detail tea-mt4n">
-      <TextInfo sourceData={detailInfo} />
-    </div>
-
-  </DetailPage>;
+      label: '区块',
+      value: height,
+    },
+    {
+      label: '交易时间',
+      value: formatDate(new Date(timestamp * 1000), 'YYYY-MM-DD HH:mm:ss'),
+    },
+  ];
+  const txType = to === accountId ? '+' : '-';
+  return (
+    <DetailPage title="详情" backUrl={'/subscribe-contract/contract-detail'} backState={contractInfo}>
+      <div className="split-line-bottom text-center">
+        <Text className="txs-h1" theme={txType === '+' ? 'success' : 'danger'}>
+          {txType} {Number(amount || 0).toFixed(FTMinPrecision)} {FTPerName}
+        </Text>
+        <div className="txs-h3"> {txType === '+' ? '转入' : '转出'}</div>
+      </div>
+      <div className="tx-detail tea-mt4n">
+        <TextInfo sourceData={detailInfo} />
+      </div>
+    </DetailPage>
+  );
 }
-
-
-
-

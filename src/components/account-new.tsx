@@ -5,32 +5,24 @@
  *
  */
 
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-import { ConfirmModal } from "../utils/common";
-import { Button, Form, Input, message } from "tea-component";
-import { Controller, useForm } from "react-hook-form";
-import formUtils, { Validator } from "../utils/form-utils";
-import { UploadFile } from "../utils/upload-file";
-import { Account, AccountForm, Chain, ChainForm } from "../utils/interface";
-import chainStorageUtils from "../utils/storage";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ConfirmModal } from '../utils/common';
+import { Button, Form, Input, message } from 'tea-component';
+import { Controller, useForm } from 'react-hook-form';
+import formUtils, { Validator } from '../utils/form-utils';
+import { UploadFile } from '../utils/upload-file';
+import { Account, AccountForm, Chain, ChainForm } from '../utils/interface';
+import chainStorageUtils from '../utils/storage';
 
-import {
-  getChainVersion,
-  isLackTLSChain,
-  trimFileNameSuffix,
-  updateChainConfig,
-} from "../utils/utils";
-import { useAccounts } from "../utils/hooks";
-import GlossaryGuide from "../utils/glossary-guide";
-import { useChainStore } from "../popup/popup";
-import { createCrtName } from "../popup/chain-new-page";
-import { getAddressFromKeyPemFile } from "../../web-sdk/glue";
+import { getChainVersion, isLackTLSChain, trimFileNameSuffix, updateChainConfig } from '../utils/utils';
+
+import { useAccounts } from '../utils/hooks';
+import GlossaryGuide from '../utils/glossary-guide';
+import { useChainStore } from '../popup/popup';
+import { createCrtName } from '../popup/chain-new-page';
+import { getAddressFromKeyPemFile } from '../../web-sdk/glue';
+import { isOfficialChain } from '../utils/official-chain';
+import { initChainSubscribe } from '../services/chain';
 
 interface AccountNewProps {
   chain: Chain;
@@ -41,14 +33,7 @@ interface AccountNewProps {
   onCancel: () => void;
 }
 
-function AccountNew({
-  chain,
-  initial,
-  defaultValues,
-  onSuccess,
-  onError,
-  onCancel,
-}: AccountNewProps) {
+function AccountNew({ chain, defaultValues, onSuccess, onError, onCancel }: AccountNewProps) {
   const {
     control,
     reset,
@@ -56,7 +41,7 @@ function AccountNew({
     getValues,
     setValue,
   } = useForm({
-    mode: "onBlur",
+    mode: 'onBlur',
   });
 
   const httpFailRef = useRef<typeof ConfirmModal>();
@@ -69,7 +54,7 @@ function AccountNew({
   // 异常处理
   useMemo(() => {
     if (!chain) {
-      const msg = "无效的chainId，请先添加链配置";
+      const msg = '无效的chainId，请先添加链配置';
       message.error({
         content: msg,
       });
@@ -93,10 +78,10 @@ function AccountNew({
       refSignKey.current?.setDefaultValue(defaultValues.userSignKeyFile);
       refSignCert.current?.setDefaultValue(defaultValues.userSignCrtFile);
       refPublicKey.current?.setDefaultValue(defaultValues.userPublicKeyFile);
-      setValue("orgId", defaultValues.orgId, {
+      setValue('orgId', defaultValues.orgId, {
         shouldValidate: true,
       });
-      setValue("name", defaultValues.name, {
+      setValue('name', defaultValues.name, {
         shouldValidate: true,
       });
     } else if (accounts.length) {
@@ -110,42 +95,40 @@ function AccountNew({
     setLoading(true);
     const values = getValues() as ChainForm & AccountForm;
     try {
-      const [userSignKeyFile, userSignCrtFile, userPublicKeyFile] =
-        await chainStorageUtils.uploadFiles([
-          values.userSignKeyFile,
-          values.userSignCrtFile,
-          values.userPublicKeyFile,
-        ]);
-
+      const [userSignKeyFile, userSignCrtFile, userPublicKeyFile] = await chainStorageUtils.uploadFiles([
+        values.userSignKeyFile,
+        values.userSignCrtFile,
+        values.userPublicKeyFile,
+      ]);
+      console.log('handleClick', values);
       // 未链接的http链验证
-      if (chain.protocol === "HTTP" && !chain.version) {
+      if (chain.protocol === 'HTTP' && !chain.version) {
         try {
-          console.debug("检测是否支持http", chain.nodeIp);
-          await getChainVersion(
-            `http${chain.tlsEnable ? "s" : ""}://${chain.nodeIp}`
-          );
+          console.debug('检测是否支持http', chain.nodeIp);
+          await getChainVersion(`http${chain.tlsEnable ? 's' : ''}://${chain.nodeIp}`);
         } catch (e) {
-          console.debug("getChainVersion error", e);
+          console.debug('getChainVersion error', e);
           if (e.code === 0 && chain.tlsEnable) {
             // @ts-ignore
             httpFailRef.current.show();
-          } else {
+            return;
+          }
+          if (!isOfficialChain(chain)) {
             // @ts-ignore
             chainFailRef.current.show();
+            setLoading(false);
+            return;
           }
-          setLoading(false);
-          return;
         }
       }
       // 构造account
       const address = await getAddressFromKeyPemFile(values.userSignKeyFile);
       const account: Account =
-        chain.accountMode === "public"
+        chain.accountMode === 'public'
           ? {
               userSignKeyFile,
               userPublicKeyFile,
-              name:
-                values.name || trimFileNameSuffix(values.userSignKeyFile.name),
+              name: values.name || trimFileNameSuffix(values.userSignKeyFile.name),
               crtName: await createCrtName(values, chain.accountMode),
               address,
             }
@@ -154,8 +137,7 @@ function AccountNew({
               userSignCrtFile,
               crtName: await createCrtName(values, values.accountMode),
               // 默认为证书文件名
-              name:
-                values.name || trimFileNameSuffix(values.userSignCrtFile.name),
+              name: values.name || trimFileNameSuffix(values.userSignCrtFile.name),
               orgId: values.orgId,
               address,
             };
@@ -166,30 +148,33 @@ function AccountNew({
         if (res) {
           setSelectedChain(res.updatedChain);
           setChains(res.chains);
+          await chainStorageUtils.setSelectedChain(res.updatedChain);
+          await initChainSubscribe(res.updatedChain);
         } else {
           message.error({
-            content: "区块链网络连接失败",
-            duration: 5000
+            content: '区块链网络连接失败',
+            duration: 5000,
           });
           setLoading(false);
           return;
         }
       }
-     
+
       // 更新账户
       await chainStorageUtils.addChainAccount(chain.chainId, account);
+
       setLoading(false);
       if (!currentAccount) {
         chainStorageUtils.setCurrentAccount(account.address).then((res) => {
           setCurrentAccount(res);
         });
       }
-      // 原子性？
+
       onSuccess?.();
     } catch (e) {
       setLoading(false);
       message.error({
-        content: "添加区块链账户失败\n" + e,
+        content: `添加区块链账户失败\n${e}`,
         duration: 5000,
       });
     }
@@ -198,7 +183,7 @@ function AccountNew({
   if (!chain) return null;
   return (
     <>
-      <Form layout={"vertical"}>
+      <Form layout={'vertical'}>
         <Controller
           control={control}
           name="name"
@@ -209,13 +194,13 @@ function AccountNew({
                 isValidating,
                 isSubmitted,
               })}
-              label={<GlossaryGuide title={"账户名称"} />}
+              label={<GlossaryGuide title={'账户名称'} />}
             >
-              <Input size={"full"} {...field} />
+              <Input size={'full'} {...field} />
             </Form.Item>
           )}
         />
-        {chain.accountMode === "permissionedWithCert" && (
+        {chain.accountMode === 'permissionedWithCert' && (
           <Controller
             control={control}
             rules={{
@@ -232,17 +217,17 @@ function AccountNew({
                 message={fieldState.error?.message}
                 label="用户所在组织ID"
               >
-                <Input size={"full"} {...field} />
+                <Input size={'full'} {...field} />
               </Form.Item>
             )}
           />
         )}
 
-        {chain.accountMode === "permissionedWithCert" && (
+        {chain.accountMode === 'permissionedWithCert' && (
           <Controller
             control={control}
             rules={{
-              required: "请输入",
+              required: '请输入',
             }}
             name="userSignCrtFile"
             render={({ field, fieldState }) => (
@@ -271,7 +256,7 @@ function AccountNew({
         <Controller
           control={control}
           rules={{
-            required: "请输入",
+            required: '请输入',
           }}
           name="userSignKeyFile"
           render={({ field, fieldState }) => (
@@ -296,7 +281,7 @@ function AccountNew({
             </Form.Item>
           )}
         />
-        {chain.accountMode === "public" && (
+        {chain.accountMode === 'public' && (
           <Controller
             control={control}
             name="userPublicKeyFile"
@@ -329,7 +314,7 @@ function AccountNew({
             <Controller
               control={control}
               rules={{
-                required: "请输入",
+                required: '请输入',
               }}
               name="userTLSCrtFile"
               render={({ field, fieldState }) => (
@@ -356,7 +341,7 @@ function AccountNew({
             <Controller
               control={control}
               rules={{
-                required: "请输入",
+                required: '请输入',
               }}
               name="userTLSKeyFile"
               render={({ field, fieldState }) => (
@@ -383,36 +368,26 @@ function AccountNew({
           </>
         ) : null}
       </Form>
-      <footer className={"mt-12n btn-group"}>
-        <Button type={"weak"} onClick={handleCancel}>
+      <footer className={'mt-12n btn-group'}>
+        <Button type={'weak'} onClick={handleCancel}>
           取消
         </Button>
         <Button
-          type={"primary"}
+          type={'primary'}
           disabled={!isValid}
-          onClick={handleClick}
+          onClick={() => {
+            handleClick();
+          }}
           loading={loading}
         >
           确认添加
         </Button>
       </footer>
-      <ConfirmModal
-        title={"系统提示"}
-        ref={httpFailRef}
-        isHideConfirmBtn={true}
-        cancelBtnText={"关闭"}
-      >
-        {"https请求失败，请检测tls证书是否被信任"}
+      <ConfirmModal title={'系统提示'} ref={httpFailRef} isHideConfirmBtn={true} cancelBtnText={'关闭'}>
+        {'https请求失败，请检测tls证书是否被信任'}
       </ConfirmModal>
-      <ConfirmModal
-        title={"系统提示"}
-        ref={chainFailRef}
-        isHideConfirmBtn={true}
-        cancelBtnText={"关闭"}
-      >
-        {
-          "添加链配置失败，请检测长安链节点配置是否支持HTTP协议、TLS验证模式是否配置正确"
-        }
+      <ConfirmModal title={'系统提示'} ref={chainFailRef} isHideConfirmBtn={true} cancelBtnText={'关闭'}>
+        {'添加链配置失败，请检测长安链节点配置是否支持HTTP协议、TLS验证模式是否配置正确'}
       </ConfirmModal>
     </>
   );

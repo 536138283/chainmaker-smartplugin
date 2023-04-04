@@ -1,4 +1,6 @@
-declare module "*.svg" {
+declare module '*.svg' {
   const content: any;
   export default content;
 }
+
+type ContractType = 'CMID' | 'CMDFA' | 'CMNFA' | 'GAS' | 'OTHER';

@@ -6,12 +6,19 @@
  */
 
 // Listen to messages sent from other parts of the extension.
-import chainStorageUtils, { settingStoreUtils } from './utils/storage';
-import { Account, Chain, InvokeUserContract, UserContract } from './utils/interface';
-import { TabIdentifier } from 'chrome-tab-identifier';
-import * as common_result_pb from '../web-sdk/grpc-web/common/result_pb';
-import { getNowSeconds, sendMessageToContentScript } from './utils/tools';
+import chainStorageUtils, { settingStoreUtils } from "./utils/storage";
+import {
+  Account,
+  Chain,
+  InvokeUserContract,
+  UserContract,
+} from "./utils/interface";
+import { TabIdentifier } from "chrome-tab-identifier";
+import * as common_result_pb from "../web-sdk/grpc-web/common/result_pb";
+import { getNowSeconds, sendMessageToContentScript } from "./utils/tools";
+import { type } from "os";
 
+type ResponseStatus = "info" | "error" | "warn" | "success" | "done";
 export type ChainMakerTicket = any;
 export type ChainMakerRequest<T, Y> = {
   operation: Y;
@@ -30,18 +37,23 @@ export type ChainMakerRequest<T, Y> = {
   accountAddress?: string;
   body?: T;
   tabId?: number;
-}
+};
 
 /**
  * 创建用户合约
  */
-export type CreateUserContractRequest = ChainMakerRequest<UserContract, 'createUserContract'>;
-
+export type CreateUserContractRequest = ChainMakerRequest<
+  UserContract,
+  "createUserContract"
+>;
 
 /**
  * 调用用户合约
  */
-export type InvokeUserContractRequest = ChainMakerRequest<InvokeUserContract, 'invokeUserContract'>;
+export type InvokeUserContractRequest = ChainMakerRequest<
+  InvokeUserContract,
+  "invokeUserContract"
+>;
 
 /**
  * 导入链
@@ -58,15 +70,18 @@ interface AccountParams {
   userSignCrtName?: string;
   userPublicKeyName?: string;
   // 文件内容
-  userSignKeyContent:string
-  userSignCrtContent:string
-  userPublicKeyContent:string
-  name:string,
-  crtName?:string,
-  address?:string,
-  orgId: string,
+  userSignKeyContent: string;
+  userSignCrtContent: string;
+  userPublicKeyContent: string;
+  name: string;
+  crtName?: string;
+  address?: string;
+  orgId: string;
 }
-export type SendRequestImportAccountConfig = ChainMakerRequest<AccountParams, string>;
+export type SendRequestImportAccountConfig = ChainMakerRequest<
+  AccountParams,
+  string
+>;
 /**
  * 调用通用
  */
@@ -96,7 +111,7 @@ export interface ExtensionResponse {
     /**
      * 如果是done/error，则为该ticket的最后一条消息，之后不会有任何消息发送
      */
-    status: 'info' | 'error' | 'warn' | 'success' | 'done';
+    status: ResponseStatus;
 
     /**
      * 单位秒，针对交易后发回的时间为准确的出块时间等价于如下字段
@@ -121,180 +136,191 @@ export interface ExtensionResponse {
   };
 }
 
-const tabIdentifier = new TabIdentifier();
-const openPopup = (fn) => {
-  chrome.windows.create(
-    {
-      url: `popup.html`,
-      type: 'popup',
-      height: 620,
-      width: 357,
-      left: 100,
-      top: 100,
-      focused: true,
-    },
-    async function (v) {
-      // HACK
-      chrome.runtime.getPlatformInfo(function (info) {
-        if (info.os === 'win') {
-          // win下窗体宽度初始化时不正确
-          chrome.windows.update(v.id, { width: 357 + 16 });
-        }
-      });
-      const existVid = await settingStoreUtils.getWindowId();
-      existVid && chrome.windows.get(existVid, window => {
-        window && chrome.windows.remove(existVid);
-      });
-      await settingStoreUtils.setWindowId(v.id);
-      await fn(v);
-    });
-}
-
-chrome.runtime.onMessage.addListener(async (request: ChainMakerRequest<any, any> & {
+type RuntimeMessageRequest = ChainMakerRequest<any, any> & {
   tabId: number;
   from?: string;
-}, _sender, sendResponse) => {
-  // onMessage must return "true" if response is async.
-  // chrome.tabs.query(
-  //   { active: true, currentWindow: true },
-  //   tabs => console.log(tabs[0])
-  // );
-  // console.log(request);
-  if (!request || !request.tabId || request.from === 'chainmaker-plugin') {
-    return true;
+};
+type MessageResults = {
+  message?: string;
+  info?: any;
+  status?: ResponseStatus;
+};
+const tabIdentifier = new TabIdentifier();
+const openPopup = async (request: RuntimeMessageRequest) => {
+  await chainStorageUtils.setTempOperation(request);
+  return new Promise((resolve, reject) => {
+    chrome.windows.create(
+      {
+        url: `popup.html`,
+        type: "popup",
+        height: 620,
+        width: 357,
+        left: 100,
+        top: 100,
+        focused: true,
+      },
+      async function (v) {
+        try {
+          // HACK
+          chrome.runtime.getPlatformInfo(function (info) {
+            if (info.os === "win") {
+              // win下窗体宽度初始化时不正确
+              chrome.windows.update(v.id, { width: 357 + 16 });
+            }
+          });
+          const existVid = await settingStoreUtils.getWindowId();
+          existVid &&
+            chrome.windows.get(existVid, (window) => {
+              window && chrome.windows.remove(existVid);
+            });
+          await settingStoreUtils.setWindowId(v.id);
+          resolve(existVid);
+        } catch (error) {
+          reject(error);
+        }
+      }
+    );
+  });
+};
+
+type Operationhandle = (
+  request: RuntimeMessageRequest
+) => Promise<MessageResults | void>;
+const defaultMessageResults: MessageResults = {
+  message: "插件已唤起，请在插件继续操作",
+  status: "info",
+};
+class ChainMakerOperationHandler {
+  handles: Record<string, Operationhandle> = {};
+  register(name: string, handle: Operationhandle) {
+    const nameList = name.replace(/\s/g,'').split(",");
+    nameList.forEach((name) => {
+      this.handles[name] = handle;
+    });
   }
-  await chainStorageUtils.setActiveTabId(request.tabId);
-  if (request.operation === 'debug' && request.body) {
-    await settingStoreUtils.setDebug(request.body.debug);
+  async bootstrap(request: RuntimeMessageRequest) {
+    try {
+      if (typeof this.handles[request.operation] !== "function") {
+        throw new Error(`operation '${request.operation}' 未注册`);
+      }
+      const result = await this.handles[request.operation](request) || {};
+      return { ...defaultMessageResults, ...result };
+    } catch (error) {
+      return {
+        status: "error",
+        message: String(error),
+      } as MessageResults;
+    }
+  }
+}
+const chainMakerOperationHandler = new ChainMakerOperationHandler();
+chainMakerOperationHandler.register("debug", async (request) => {
+  if (!request.body) {
+    return {
+      message: "request.body不能为空",
+      status: "error",
+    };
+  }
+  const value = request.body.debug;
+  await settingStoreUtils.setDebug(value);
+  return {
+    status: "success",
+    message: value ? "debug模式开启，请小心操作" : "debug模式已关闭",
+  };
+});
+chainMakerOperationHandler.register(
+  "createUserContract,invokeUserContract",
+  async (request) => {
+    await openPopup(request);
+    return {
+      message: "插件已唤起，请在插件上选择网络/账户发起上链请求",
+    };
+  }
+);
+
+chainMakerOperationHandler.register(
+  "openConnect,openAccountSignature",
+  async (request) => {
+    await openPopup(request);
+    return {
+      message: "插件已唤起，请在插件上选择连接的账户",
+    };
+  }
+);
+chainMakerOperationHandler.register(
+  "importChainConfig,importAccountConfig",
+  async (request) => {
+    await openPopup(request);
+  }
+);
+
+chainMakerOperationHandler.register("getConnectAccounts", async (request) => {
+  const info = await new Promise((resolve, reject) => {
+    chrome.tabs.query({ active: true }, async (tabs) => {
+      try {
+        const host = tabs[0].url?.match(/^https?:\/\/[^\/]+/)[0];
+        const currentChainAccounts =
+          await chainStorageUtils.getCurrentChainAccounts();
+        const selectedChain = await chainStorageUtils.getSelectedChain();
+        const accounts = currentChainAccounts
+          .filter((item) => {
+            return item.authHosts?.indexOf(host) > -1;
+          })
+          .map((ac) => {
+            const { color, address, isCurrent } = ac;
+            return { color, address, isCurrent };
+          });
+        const { chainName, chainId } = selectedChain;
+        resolve({
+          accounts: accounts,
+          chain: { chainName, chainId },
+        });
+      } catch (error) {
+        reject(error);
+      }
+    });
+  });
+  return { info, status: "done" };
+});
+
+chainMakerOperationHandler.handles
+
+chrome.runtime.onMessage.addListener(
+  async (request: RuntimeMessageRequest, _sender, sendResponse) => {
+    // onMessage must return "true" if response is async.
+    if (!request || !request.tabId || request.from === "chainmaker-plugin") {
+      return true;
+    }
+    await chainStorageUtils.setActiveTabId(request.tabId);
+
+    const { status, message, info } =
+    await chainMakerOperationHandler.bootstrap(request);
     sendMessageToContentScript({
       operation: request.operation,
       data: {
-        status: 'success',
-        detail: request.body.debug ? 'debug模式开启，请小心操作' : 'debug模式已关闭',
+        status,
+        detail: message,
+        info,
         timestamp: getNowSeconds(),
       },
       ticket: request.ticket,
     });
-  } else {
-    switch (request.operation) {
-      case 'createUserContract':
-      case 'invokeUserContract':
-        await chainStorageUtils.setTempOperation(request);
-        // 每次开启新窗体，然后将存在的窗体删除
-        openPopup(async function (v) {
-          sendMessageToContentScript({
-            operation: request.operation,
-            data: {
-              status: 'info',
-              detail: '插件已唤起，请在插件上选择网络/账户发起上链请求',
-              timestamp: getNowSeconds(),
-            },
-            ticket: request.ticket,
-          });
-          sendResponse({
-            data: { status: 'done' },
-            operation: request.operation,
-            ticket: request.ticket,
-          });
-        });
-        break;
-      case 'openConnect':
-      case 'openAccountSignature':
-        await chainStorageUtils.setTempOperation(request);
-        openPopup(async function (v) {
-          sendMessageToContentScript({
-            operation: request.operation,
-            data: {
-              status: 'info',
-              detail: '插件已唤起，请在插件上选择连接的账户',
-              timestamp: getNowSeconds(),
-            },
-            ticket: request.ticket,
-          });
-          sendResponse({
-            data: { status: 'done' },
-            operation: request.operation,
-            ticket: request.ticket,
-          });
-        })
-        break;
-      case 'getConnectAccounts':
-        chrome.tabs.query(
-          { active: true },
-          async tabs => {
-            const host = tabs[0].url?.match(/^https?:\/\/[^\/]+/)[0];
-            const currentChainAccounts = await chainStorageUtils.getCurrentChainAccounts();
-            const selectedChain = await chainStorageUtils.getSelectedChain();
-            const accounts = currentChainAccounts.filter(item => {
-              return item.authHosts?.indexOf(host) > -1;
-            }).map(ac => {
-              const { color, address, isCurrent } = ac;
-              return { color, address, isCurrent };
-            })
 
-            const {chainName,chainId} = selectedChain;
-            sendMessageToContentScript({
-              data: {
-                status: 'done',
-                timestamp: getNowSeconds(),
-                info: {
-                  accounts:accounts,
-                  chain:{chainName,chainId},
-                }
-              },
-              operation: request.operation,
-              ticket: request.ticket,
-            });
-          }
-        );
-        break;
-      case 'importChainConfig':
-        await chainStorageUtils.setTempOperation(request);
-        openPopup(async function (v) {
-          sendMessageToContentScript({
-            operation: request.operation,
-            data: {
-              status: 'info',
-              detail: '插件已唤起，请在插件上确认导入链配置',
-              timestamp: getNowSeconds(),
-            },
-            ticket: request.ticket,
-          });
-        })
-        break;
-      case 'importAccountConfig':
-        await chainStorageUtils.setTempOperation(request);
-        openPopup(async function (v) {
-          sendMessageToContentScript({
-            operation: request.operation,
-            data: {
-              status: 'info',
-              detail: '插件已唤起，请在插件上确认导入账户配置',
-              timestamp: getNowSeconds(),
-            },
-            ticket: request.ticket,
-          });
-        })
-        break;
-        default:
-        break;
-    }
+    return true;
   }
-
-  return true;
-});
+);
 
 chrome.runtime.onMessageExternal.addListener(async function (
   _request,
   sender,
-  sendResponse,
+  sendResponse
 ) {
   // console.log(_request);
   return true;
 });
 
 chrome.runtime.onConnect.addListener(function (port) {
-  if (port.name === 'popup') {
+  if (port.name === "popup") {
     port.onDisconnect.addListener(async function () {
       const [login, lock] = await Promise.all([
         chainStorageUtils.getLogin(),

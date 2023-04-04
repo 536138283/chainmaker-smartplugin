@@ -35,7 +35,18 @@ module.exports = (env = {}) => ({
       test: /\.svg$/,
       use: [{
         loader: 'svg-sprite-loader',
-      }]
+      },
+    ]
+    },{
+      include: path.resolve(__dirname, './src/'),
+      test: /\.png$/,
+      use: [{
+        loader: 'url-loader',
+        options: {
+          limit: 8192,
+        },
+      },
+    ]
     }]
   }, resolve: {
     extensions: [".ts", ".tsx", ".js"]

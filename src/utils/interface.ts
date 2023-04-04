@@ -59,10 +59,10 @@ export interface Chain {
    */
   httpSupport?: boolean;
 
-   /**
+  /**
    * @description 选择协议
    */
-  protocol?: 'GRPC'|'HTTP'
+  protocol?: 'GRPC' | 'HTTP';
   /**
    * @description  证书的颁发组织
    */
@@ -71,6 +71,10 @@ export interface Chain {
    * @description  浏览器链接
    */
   browserLink?: string;
+  /**
+   * @description  是否启用gas
+   */
+  enableGas?: boolean;
 }
 
 export type Account = {
@@ -122,8 +126,7 @@ export type Account = {
    * 授权过的的hosts
    */
   authHosts?: string[];
-}
-
+};
 
 export type ChainForm = Chain & {
   userTLSKeyFile: File;
@@ -135,10 +138,10 @@ export type ChainForm = Chain & {
 
 export type AccountForm = Account & {
   userSignKeyFile: File;
-  userSignCrtFile: File;//?
-  userPublicKeyFile: File;//?
-  userTLSKeyFile:File //?
-  userTLSCrtFile:File//?
+  userSignCrtFile: File; // ?
+  userPublicKeyFile: File; // ?
+  userTLSKeyFile: File; // ?
+  userTLSCrtFile: File; // ?
 };
 
 /**
@@ -166,9 +169,16 @@ export interface UserContract {
   params: {
     [index: string]: string | number;
   };
+
+  /**
+   * 开启gas的链合约执行需要limit
+   */
+  limit?: {
+    gasLimit: number;
+  };
 }
 
-export type InvokeUserContract = Pick<UserContract, 'contractName' | 'params'> & {
+export type InvokeUserContract = Pick<UserContract, 'contractName' | 'params' | 'limit'> & {
   method: string;
 };
 
@@ -186,13 +196,13 @@ export interface TxLog {
   timestamp: number;
   code: number;
   // 上链日志状态
-  status: "pending"|'done';
+  status: 'pending' | 'done';
   // 上链操作用户位于地址
-  accountId:string;
+  accountId: string;
   // 以下上链合约信息（同步交易记录时必须）
-  contractName?:string;
-  params?:Record<string, any>;
-  method?:string;
+  contractName?: string;
+  params?: Record<string, any>;
+  method?: string;
 }
 
 /**
@@ -206,5 +216,3 @@ export interface PluginSetting {
    */
   lockLife: number;
 }
-
-

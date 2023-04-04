@@ -200,7 +200,6 @@
     <div>
       插件操作切换账户记录:<button onclick="clearChangeAccount()">清空</button><div id="plugin-change-account"></div>
     </div>
-    <input id="cc" name="cc" type="file" /> 
   
     <br>
     <hr />
@@ -273,20 +272,7 @@
           console.log('importAccountConfig complete', res);
         })
       }
-  
-      document.getElementById("cc").onchange=function(e,s){
-        console.log(e.target.files,s,document.getElementById("cc").value)
-        
-        const reader = new FileReader();
-        // reader.addEventListener(
-        //   'load',
-        //   () => {
-        //     onFileChange(reader.result as string);
-        //   },
-        //   false,
-        // );
-        // reader.readAsText(file);
-      }
+
       async function createUserContract() {
         let contractFile = document.getElementsByName('contractFile')[0].files[0];
         const chainId = document.getElementById('chainId').value;
@@ -301,8 +287,9 @@
           contractName,
           contractVersion: 'v1.0.0',
           contractFile: await file2BinaryString(contractFile),
-          runtimeType: 'DOCKER_GO',//'WASMER',
-          params: params ? JSON.parse(params) : {}
+          runtimeType: 'DOCKER_GO',//'WASMER', //
+          params: params ? JSON.parse(params) : {},
+          // limit:{ gasLimit: 1000 }
         };
         window.chainMaker.createUserContract({
           body,
@@ -408,8 +395,7 @@
           };
   
           reader.addEventListener('load', readFile);
-          reader.readAsArrayBuffer(file)
-          //reader.readAsBinaryString(file);
+          reader.readAsBinaryString(file);
         });
       }
   

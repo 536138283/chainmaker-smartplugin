@@ -4,19 +4,18 @@
  *  SPDX-License-Identifier: Apache-2.0
  *
  */
-import utils from "../utils";
-import chainStorageUtils from '../../src/utils/storage';
-import { sendHttpsRequest } from "./httpRequest"
-import {hexStringToUint8Array, isEC, isRSA, stringToUint8Array, uint8Array2hex, Uint8ArrayToString} from "../glue";
+import utils from '../utils';
+import { sendHttpsRequest } from './httpRequest';
 const logger = utils.createLogger('node');
 export default class Node {
   constructor(nodeConfigArray, requestTimeout, additionalSetting) {
     logger.debug(`Create node pool: ${JSON.stringify(nodeConfigArray, null, 4)}`);
     // 单次请求如果超过requestTimeout，则前端提示超时
-    if (!requestTimeout) this.requestTimeout = 30000; else this.requestTimeout = requestTimeout;
+    if (!requestTimeout) this.requestTimeout = 30000;
+    else this.requestTimeout = requestTimeout;
     this.client = {};
     nodeConfigArray.forEach((config) => {
-      const {nodeAddr, tlsEnable, options} = config;
+      const { nodeAddr, tlsEnable, options } = config;
       if (typeof nodeAddr !== 'string') throw new Error('[nodeAddr] must be a string');
 
       const grpcOption = {
@@ -25,13 +24,13 @@ export default class Node {
         'grpc.max_reconnect_backoff_ms': 1024,
       };
       if (tlsEnable) {
-        const {['hostName']: sslTargetNameOverride} = options;
+        const { ['hostName']: sslTargetNameOverride } = options;
         if (sslTargetNameOverride) {
           grpcOption['grpc.ssl_target_name_override'] = sslTargetNameOverride;
           grpcOption['grpc.default_authority'] = sslTargetNameOverride;
         }
       }
-      this.client[nodeAddr] = new utils.api.RpcNodePromiseClient(nodeAddr, null, grpcOption,);
+      this.client[nodeAddr] = new utils.api.RpcNodePromiseClient(nodeAddr, null, grpcOption);
     });
     this.clientArray = Object.values(this.client);
     this.addrArray = Object.keys(this.client);
@@ -46,7 +45,8 @@ export default class Node {
   getClient(nodeAddr) {
     if (nodeAddr) return this.client[nodeAddr];
     const client = this.clientArray[this.clientIndex];
-    if (this.clientIndex + 1 >= this.clientNum) this.clientIndex = 0; else this.clientIndex += 1;
+    if (this.clientIndex + 1 >= this.clientNum) this.clientIndex = 0;
+    else this.clientIndex += 1;
     return client;
   }
 
@@ -54,69 +54,81 @@ export default class Node {
    * code为0代表成功
    * 请求地址切换到代理服务器
    */
-   async sendRequest(request, srcRes = false, nodeAddr) {
+  async sendRequest(request, srcRes = false, nodeAddr) {
     logger.debug(`sendRequest: `, request.toObject());
-    var nodeConfig = this.nodeConfigArray[this.clientIndex];
+    const nodeConfig = this.nodeConfigArray[this.clientIndex];
     const client = this.getClient(nodeAddr);
-    const meta  = {
-      'X-Grpc-node': nodeConfig.nodeAddr, ...(nodeConfig.tlsEnable ? {
-        'X-Grpc-ssl-cert': nodeConfig.certFileName,
-        'X-Grpc-ssl-cert-key': nodeConfig.certKeyFileName,
-        'X-Grpc-ssl_target_name_override': nodeConfig.options.hostName
-      } : {})
+    const meta = {
+      'X-Grpc-node': nodeConfig.nodeAddr,
+      ...(nodeConfig.tlsEnable
+        ? {
+            'X-Grpc-ssl-cert': nodeConfig.certFileName,
+            'X-Grpc-ssl-cert-key': nodeConfig.certKeyFileName,
+            'X-Grpc-ssl_target_name_override': nodeConfig.options.hostName,
+          }
+        : {}),
     };
-    var sendRequest; 
-    const httpSupport = nodeConfig.httpSupport
-    if(httpSupport){
-      meta.url = `http${nodeConfig.tlsEnable?"s":''}://${nodeConfig.nodeAddr}/v1/sendrequest`
-      sendRequest = sendHttpsRequest
-      
-    }else {
+    let sendRequest;
+    const { httpSupport } = nodeConfig;
+    if (httpSupport) {
+      meta.url = `http${nodeConfig.tlsEnable ? 's' : ''}://${nodeConfig.nodeAddr}/v1/sendrequest`;
+      sendRequest = sendHttpsRequest;
+    } else {
       client.hostname_ = nodeConfig.tlsEnable ? this.proxy_hostname_tls : this.proxy_hostname;
-      sendRequest = client.sendRequest.bind(client)
+      sendRequest = client.sendRequest.bind(client);
     }
-    return new Promise(((resolve, reject) => {
+    return new Promise((resolve, reject) => {
       const sendTimeout = setTimeout(() => {
         clearTimeout(sendTimeout);
         return reject(new Error('REQUEST_TIMEOUT'));
       }, this.requestTimeout);
 
-      sendRequest(request, meta).then((response) => {
-        clearTimeout(sendTimeout);
-        if(httpSupport){
-          logger.debug('debug get sendRequest response:', response);
-          if (srcRes && response.contractResult && response.contractResult.result) {
-            resolve(response.contractResult.result);
-          }else {
-            resolve(response) 
-          }
-        
-        }else {
-          const res = response.toObject();
-          logger.debug('debug get sendRequest response:', res);
-      
-          if (response.getCode() !== 0) {
-            reject(response);
-            return;
-          }
-          if (srcRes) {
-            if (response.getContractResult() && response.getContractResult().getResult()) {
-              resolve(response.getContractResult().getResult());
-              //result.txId
-              return
+      sendRequest(request, meta)
+        .then((response) => {
+          clearTimeout(sendTimeout);
+          if (httpSupport) {
+            logger.debug('debug get sendRequest response:', response);
+            if (srcRes && response.contractResult && response.contractResult.result) {
+              resolve(response.contractResult.result);
+            } else {
+              resolve(response);
             }
+          } else {
+            const res = response.toObject();
+            logger.debug('debug get sendRequest response:', res);
+
+            if (response.getCode() !== 0) {
+              reject(response);
+              return;
+            }
+            if (srcRes) {
+              if (response.getContractResult() && response.getContractResult().getResult()) {
+                resolve(response.getContractResult().getResult());
+                // result.txId
+                return;
+              }
+            }
+            resolve(res);
           }
-          resolve(res);
-        }
-      }).catch((err) => {
-        const errorInfo = `call sendRequest error: ${err}`;
-        reject(errorInfo);
-      });
-    }));
+        })
+        .catch((err) => {
+          const errorInfo = `call sendRequest error: ${err}`;
+          reject(errorInfo);
+        });
+    });
   }
 
   async sendPayload(userInfo, payload, srcRes = false, endorsements = [], nodeAddr) {
-    const request = await utils.newRequest(userInfo.orgID, userInfo.userSignCertBytes, userInfo.isFullCert, userInfo.authType, payload, userInfo.userSignKeyBytes, userInfo.pkByte, endorsements);
+    const request = await utils.newRequest(
+      userInfo.orgID,
+      userInfo.userSignCertBytes,
+      userInfo.isFullCert,
+      userInfo.authType,
+      payload,
+      userInfo.userSignKeyBytes,
+      userInfo.pkByte,
+      endorsements,
+    );
     return await this.sendRequest(request, srcRes, nodeAddr);
   }
 

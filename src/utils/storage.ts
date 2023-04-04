@@ -8,8 +8,9 @@
 import { default as localforage } from 'localforage';
 import { Account, Chain, PluginSetting, TxLog } from './interface';
 import { v4 as uuidv4 } from 'uuid';
-import { CreateUserContractRequest, ExtensionResponse, InvokeUserContractRequest, SendRequestParam } from '../event-page';
+import { CreateUserContractRequest, InvokeUserContractRequest, SendRequestParam } from '../event-page';
 import md5 from 'md5';
+import { CONTRACT_TYPE_REPLACE_MAP } from '../config/contract';
 
 function binaryStringToFile(fileStr: string) {
   const array = new Uint8Array(fileStr.length);
@@ -34,7 +35,6 @@ const settingStore = localforage.createInstance({
   driver: localforage.INDEXEDDB,
 });
 
-
 /**
  * setting用于非跟链有直接关系，不考虑存储周期的数据，比如窗体ID缓存
  */
@@ -56,7 +56,8 @@ const headColors = [
   '#FF577F&#FFD384',
   '#905E96&#FFD372',
   '#874C62&#A7D2CB',
-  '#AC4425&#F0F2B6'];
+  '#AC4425&#F0F2B6',
+];
 
 export const getColor = async () => {
   const color = await settingStoreUtils.getColor();
@@ -71,15 +72,15 @@ export const getColor = async () => {
   //   newColor = Color.rgb((arr[0] + 135) % 255, (arr[1] + 141) % 255, (arr[2] + 147) % 255).hex();
   // }
   let index = headColors.indexOf(color);
-  if(index>-1&&index<11){
+  if (index > -1 && index < 11) {
     index += 1;
-  }else{
+  } else {
     index = 0;
   }
   const newColor = headColors[index];
   settingStoreUtils.setColor(newColor);
   return newColor;
-}
+};
 /**
  * 默认配置
  */
@@ -93,7 +94,6 @@ export const initSettingValues: PluginSetting = {
 };
 
 const localForgeUtils = {
-
   /**
    * @param expire 单位是秒
    */
@@ -106,11 +106,11 @@ const localForgeUtils = {
 
   getData: async <T>(store: LocalForage, key: string): Promise<any> => {
     const expireData: {
-      expire: number,
-      data: T
+      expire: number;
+      data: T;
     } = await store.getItem(key);
     if (expireData) {
-      if ((typeof expireData.expire === 'number') && expireData.expire < Date.now()) {
+      if (typeof expireData.expire === 'number' && expireData.expire < Date.now()) {
         await store.removeItem(key);
         return null;
       }
@@ -118,24 +118,26 @@ const localForgeUtils = {
     }
     return null;
   },
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   removeData: <T>(store: LocalForage, key: string) => {
     store.removeItem(key);
   },
 };
 
 export default class chainStorageUtils {
-
   /**
    * @param expire 单位是秒
    */
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   static async setData<T>(key: string, data: T, expire: number | false) {
     await localForgeUtils.setData(chainStore, key, data, expire);
   }
-
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   static async getData<T>(key: string) {
     return await localForgeUtils.getData(chainStore, key);
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   static async removeData<T>(key: string) {
     await localForgeUtils.removeData(chainStore, key);
   }
@@ -145,8 +147,8 @@ export default class chainStorageUtils {
    * @param chain
    */
   static async addChain(chain: Chain): Promise<Chain[]> {
-    const chains = (await chainStorageUtils.getData('chain_list') as Chain[]) ?? [];
-    let newChains = [chain, ...chains];
+    const chains = ((await chainStorageUtils.getData('chain_list')) as Chain[]) ?? [];
+    const newChains = [chain, ...chains];
     await chainStorageUtils.setData('chain_list', newChains, false);
     return newChains;
   }
@@ -155,43 +157,40 @@ export default class chainStorageUtils {
    * 获取链列表
    */
   static async getChains() {
-    return (await chainStorageUtils.getData('chain_list') as Chain[]) ?? [];
+    return ((await chainStorageUtils.getData('chain_list')) as Chain[]) ?? [];
   }
   /**
    * 根据chainId获取chain详情
-   * @param chainId 
-   * @returns 
+   * @param chainId
+   * @returns
    */
   static async getChain(chainId: Chain['chainId']): Promise<Chain | undefined> {
-    let chains = (await chainStorageUtils.getData('chain_list') as Chain[]) ?? [];
+    const chains = ((await chainStorageUtils.getData('chain_list')) as Chain[]) ?? [];
     if (chains.length) {
-      return chains.find(item => item.chainId === chainId);
+      return chains.find((item) => item.chainId === chainId);
     }
   }
 
   static async setChains(chains: Chain[]) {
-    return (await chainStorageUtils.setData('chain_list', chains, false));
+    return await chainStorageUtils.setData('chain_list', chains, false);
   }
 
   static async deleteChain(index: number) {
-    const chains = (await chainStorageUtils.getData('chain_list') as Chain[]) ?? [];
+    const chains = ((await chainStorageUtils.getData('chain_list')) as Chain[]) ?? [];
     const chainsDeleted = chains.splice(index, 1);
     await chainStorageUtils.setData('chain_list', chains, false);
-    chainsDeleted.forEach(item => {
-      Promise.all([
-        contractStoreUtils.abortSubscribe(item.chainId),
-        chainStorageUtils.emptyChainAccount(item.chainId),
-      ]);
+    chainsDeleted.forEach((item) => {
+      Promise.all([contractStoreUtils.abortSubscribe(item.chainId), chainStorageUtils.emptyChainAccount(item.chainId)]);
     });
     return chains;
   }
 
   static async updateChain(chainId: Chain['chainId'], p: Partial<Chain>) {
-    let chains = (await chainStorageUtils.getData('chain_list') as Chain[]) ?? [];
+    const chains = ((await chainStorageUtils.getData('chain_list')) as Chain[]) ?? [];
     let updatedChain: Chain;
-    chains.forEach(item => {
+    chains.forEach((item) => {
       if (item.chainId === chainId) {
-        Object.keys(p).forEach(k => {
+        Object.keys(p).forEach((k) => {
           item[k] = p[k];
         });
         updatedChain = item;
@@ -216,7 +215,7 @@ export default class chainStorageUtils {
   }
 
   static async getUploadFile(id: string): Promise<File | null> {
-    return await (chainStore.getItem(`file_${id}`));
+    return await chainStore.getItem(`file_${id}`);
   }
 
   static async getUploadFiles(ids: string[]): Promise<(File | null)[]> {
@@ -230,7 +229,6 @@ export default class chainStorageUtils {
     await chainStorageUtils.setData('login_token', md5(password), false);
     return;
   }
-
 
   static async getLogin(): Promise<string | null> {
     return chainStorageUtils.getData('login_token');
@@ -262,7 +260,6 @@ export default class chainStorageUtils {
     return;
   }
 
-
   static async getLoginLock() {
     return await chainStorageUtils.getData<boolean>('login_lock');
   }
@@ -282,11 +279,10 @@ export default class chainStorageUtils {
   static async addChainAccount(chainId: string, account: Account) {
     account.color = await getColor();
     const accounts = await chainStorageUtils.getChainAccounts(chainId);
-    let newAccounts = [account, ...accounts];
+    const newAccounts = [account, ...accounts];
     await chainStorageUtils.setData(`chain_account_${chainId}`, newAccounts, false);
     return newAccounts;
   }
-
 
   static async emptyChainAccount(chainId: string) {
     await chainStorageUtils.removeData(`chain_account_${chainId}`);
@@ -300,11 +296,11 @@ export default class chainStorageUtils {
   }
   /**
    * 获取链下所有账号
-   * @param chainId 
-   * @returns 
+   * @param chainId
+   * @returns
    */
   static async getChainAccounts(chainId: string) {
-    return (await chainStorageUtils.getData(`chain_account_${chainId}`) as Account[]) ?? [];
+    return ((await chainStorageUtils.getData(`chain_account_${chainId}`)) as Account[]) ?? [];
   }
 
   static async setChainAccount(chainId: string, accounts: Account[]) {
@@ -317,7 +313,7 @@ export default class chainStorageUtils {
     if (!chain?.chainId) {
       return [];
     }
-    return (await chainStorageUtils.getData(`chain_account_${chain?.chainId}`) as Account[]) ?? [];
+    return ((await chainStorageUtils.getData(`chain_account_${chain?.chainId}`)) as Account[]) ?? [];
   }
 
   static async setCurrentChainAccount(accounts: Account[]) {
@@ -330,25 +326,25 @@ export default class chainStorageUtils {
 
   /**
    * 获取当前登录的账号，默认为链的第一个
-   * @returns 
+   * @returns
    */
   static async getCurrentAccount() {
     const chain = (await chainStorageUtils.getData(`active_chain`)) as Chain;
     if (!chain?.chainId) {
       return undefined;
     }
-    const chainId = chain.chainId;
-    const accounts = (await chainStorageUtils.getData(`chain_account_${chainId}`) as Account[]) ?? [];
-    const account = accounts.find(ac => ac.isCurrent);
+    const { chainId } = chain;
+    const accounts = ((await chainStorageUtils.getData(`chain_account_${chainId}`)) as Account[]) ?? [];
+    const account = accounts.find((ac) => ac.isCurrent);
     if (account) {
       return account;
-    } else if (accounts[0]) {
+    }
+    if (accounts[0]) {
       accounts[0].isCurrent = true;
       await chainStorageUtils.setData(`chain_account_${chainId}`, accounts, false);
       return accounts[0];
-    } else {
-      return undefined;
     }
+    return undefined;
   }
 
   // 根据addr设置当前链帐号
@@ -357,13 +353,13 @@ export default class chainStorageUtils {
     if (!chain?.chainId) {
       return undefined;
     }
-    const chainId = chain.chainId;
-    const accounts = (await chainStorageUtils.getData(`chain_account_${chainId}`) as Account[]) ?? [];
+    const { chainId } = chain;
+    const accounts = ((await chainStorageUtils.getData(`chain_account_${chainId}`)) as Account[]) ?? [];
     let resAccount;
-    accounts.forEach(ac => {
+    accounts.forEach((ac) => {
       ac.isCurrent = ac.address === address;
-    })
-    const account = accounts.find(ac => ac.isCurrent)
+    });
+    const account = accounts.find((ac) => ac.isCurrent);
     if (account) {
       // await chainStorageUtils.setData('log_account',account[0],false);
       resAccount = account;
@@ -377,7 +373,7 @@ export default class chainStorageUtils {
   }
 
   static async getTxLogs(chainId: Chain['chainId']) {
-    return (await chainStorageUtils.getData(`tx_logs_${chainId}`) as TxLog[]) ?? [];
+    return ((await chainStorageUtils.getData(`tx_logs_${chainId}`)) as TxLog[]) ?? [];
   }
 
   static async updateTxLogs(chainId: Chain['chainId'], logs: TxLog[]) {
@@ -397,9 +393,8 @@ export default class chainStorageUtils {
    * @description 针对创建合约，需要将文件临时存储
    * @param log
    */
-  static async setTempOperation(log: SendRequestParam,
-  ) {
-    if (log.body && log.body?.contractFile) {
+  static async setTempOperation(log: SendRequestParam) {
+    if (log.body?.contractFile) {
       log.body.contractFile = await chainStorageUtils.uploadFile(binaryStringToFile(log.body.contractFile));
     }
     await chainStorageUtils.setData(`temp_operation`, log, false);
@@ -409,13 +404,15 @@ export default class chainStorageUtils {
    * @description 拿出来之后就删除DB存储，只能消费一次
    */
   static async getTempOperation() {
-    let item = await chainStorageUtils.getData(`temp_operation`) as unknown as (CreateUserContractRequest | InvokeUserContractRequest | SendRequestParam);
+    const item = (await chainStorageUtils.getData(`temp_operation`)) as unknown as
+      | CreateUserContractRequest
+      | InvokeUserContractRequest
+      | SendRequestParam;
     if (item) {
       await chainStorageUtils.removeData('temp_operation');
     }
     return item;
   }
-
 
   static async setActiveTabId(tabId: number) {
     await chainStorageUtils.setData(`active_tab_id`, tabId, false);
@@ -426,17 +423,17 @@ export default class chainStorageUtils {
   }
 
   static async getSetting(): Promise<PluginSetting> {
-    let setting = await chainStorageUtils.getData<PluginSetting>('setting');
+    const setting = await chainStorageUtils.getData<PluginSetting>('setting');
     if (setting === null) {
       await chainStorageUtils.setSetting(initSettingValues);
       return initSettingValues;
     }
     return setting;
-  };
+  }
 
   static async setSetting(setting: PluginSetting) {
     return await chainStorageUtils.setData('setting', setting, false);
-  };
+  }
 
   static clearData() {
     return chainStore.clear();
@@ -447,39 +444,26 @@ export default class chainStorageUtils {
   }
 
   static async getSelectedChain() {
-    const chain = await (await chainStorageUtils.getData(`active_chain`)) as Chain;
+    const chain = (await await chainStorageUtils.getData(`active_chain`)) as Chain;
     if (chain) {
-      return chain
+      return chain;
     }
     const chains = await chainStorageUtils.getChains();
-    return chains[0]
+    return chains[0];
   }
 }
 
 export const settingStoreUtils = {
-  getWindowId: () => {
-    return localForgeUtils.getData(settingStore, `window_id`);
-  },
-  setWindowId: (id: number) => {
-    return localForgeUtils.setData(settingStore, `window_id`, id, false);
-  },
+  getWindowId: () => localForgeUtils.getData(settingStore, `window_id`),
+  setWindowId: (id: number) => localForgeUtils.setData(settingStore, `window_id`, id, false),
 
   setDebug: (debug: boolean) => {
     localStorage.setItem('debug', String(debug));
   },
-  getDebug: () => {
-    return localStorage.getItem('debug') === 'true';
-  },
-  getColor: () => {
-    return localForgeUtils.getData(settingStore, `account-color`);
-  },
-  setColor: (color: string) => {
-    return localForgeUtils.setData(settingStore, `account-color`, color, false);
-  },
+  getDebug: () => localStorage.getItem('debug') === 'true',
+  getColor: () => localForgeUtils.getData(settingStore, `account-color`),
+  setColor: (color: string) => localForgeUtils.setData(settingStore, `account-color`, color, false),
 };
-
-export type ContractType = "FT" | "NFT" | "OTHER"
-
 
 export interface SubscribeContractItem {
   accountId?: string;
@@ -488,7 +472,7 @@ export interface SubscribeContractItem {
   contractType: ContractType;
   FTPerName?: string;
   FTMinPrecision?: number;
-  balance?:string|Uint8Array;
+  balance?: string | Uint8Array;
 }
 
 export interface ContractTxItem {
@@ -501,10 +485,8 @@ export interface ContractTxItem {
   height?: number;
   params?: string;
   operator?: string;
-  contractType: ContractType
+  contractType: ContractType;
 }
-
-
 
 export interface NFTMetaData {
   /**
@@ -512,100 +494,107 @@ export interface NFTMetaData {
    */
   auther?: string;
   /**
-  * @description 发行机构
-  */
+   * @description 发行机构
+   */
   orgName?: string;
   /**
-  * @description 发行品类型， 支持图片，视频，音频
-  * @default 'image'
-  */
-  seriesType?: 'image' | 'video' | 'audio'
+   * @description 发行品类型， 支持图片，视频，音频
+   * @default 'image'
+   */
+  seriesType?: 'image' | 'video' | 'audio';
   /**
    * @description 发行品名称
    */
   name?: string;
   /**
- * @description 发行品描述
- */
+   * @description 发行品描述
+   */
   description?: string;
   /**
-  * @description 发行品地址
-  */
+   * @description 发行品地址
+   */
   image: string;
   /**
-  * @description 发行品hash
-  */
+   * @description 发行品hash
+   */
   seriesHash?: string;
-
 }
 
 export interface ContractNFTItem extends NFTMetaData {
   tokenId: string;
 }
 
-
 // 删除用户、删除链，添加订阅数据时发现账户不存在， 则取消当前账号下的订阅
 // 取消订阅时 keys
-const txMaxLength = 1000
+const txMaxLength = 1000;
 export const contractStoreUtils = {
   async getSubscribe(chainId?: string, contractName?: string) {
-    const subscribeList: SubscribeContractItem[] = await contractStore.getItem(`${chainId}_subscribe_list`) || [];
+    const subscribeList: SubscribeContractItem[] = (await contractStore.getItem(`${chainId}_subscribe_list`)) || [];
     if (contractName) {
       return subscribeList.filter((ele) => {
-        return ele.contractName === contractName
-      })
+        if (ele.contractName === contractName) {
+          // 类型转换，兼容历史类型 FT,NFT
+          if (CONTRACT_TYPE_REPLACE_MAP[ele.contractType]) {
+            // eslint-disable-next-line no-param-reassign
+            ele.contractType = CONTRACT_TYPE_REPLACE_MAP[ele.contractType];
+          }
+          return true;
+        }
+        return false;
+      });
     }
-    return subscribeList
+
+    return subscribeList;
   },
   async setSubscribe(chainId: string, contractInfo: SubscribeContractItem) {
-    //{contractName,contractType,FTPerName,FTMinPrecision}
-    const subscribeList = await this.getSubscribe(chainId)
-    let repeat = ""
-    subscribeList.forEach((ele, index) => {
+    // {contractName,contractType,FTPerName,FTMinPrecision}
+    const subscribeList = await this.getSubscribe(chainId);
+    let repeat = '';
+    subscribeList.forEach((ele) => {
       if (ele.contractName === contractInfo.contractName) {
-        console.warn("合约名称重复: contractName", contractInfo.contractName)
-        repeat = contractInfo.contractName
+        console.warn('合约名称重复: contractName', contractInfo.contractName);
+        repeat = contractInfo.contractName;
       }
-    })
+    });
     if (repeat) {
-      throw new Error("合约名称重复,contractName:" + repeat)
+      throw new Error(`合约名称重复,contractName:${repeat}`);
     }
-    subscribeList.push(contractInfo)
+    subscribeList.push(contractInfo);
 
     return contractStore.setItem(`${chainId}_subscribe_list`, subscribeList);
   },
   async abortSubscribe(chainId: string, contractName?: string) {
     // 取消合约订阅
     if (contractName) {
-      const subscribeList = await this.getSubscribe(chainId)
-      let has, index
+      const subscribeList = await this.getSubscribe(chainId);
+      let has;
+      let index;
       subscribeList.forEach((ele, i) => {
         if (ele.contractName === contractName) {
-          has = true
-          index = i
+          has = true;
+          index = i;
         }
-      })
+      });
       if (!has) {
-        return console.warn("合不存在: contractName", contractName)
+        return console.warn('合不存在: contractName', contractName);
       }
-      subscribeList.splice(index, 1)
+      subscribeList.splice(index, 1);
       // 清除链合约数据
-      const keys = await contractStore.keys()
-      keys.forEach(async (key) => {
-        if (new RegExp(`\^${chainId}_${contractName}_`).test(key)) {
-          await contractStore.removeItem(key)
+      const keys = await contractStore.keys();
+      for (const key of keys) {
+        if (new RegExp(`^${chainId}_${contractName}_`).test(key)) {
+          await contractStore.removeItem(key);
         }
-      })
+      }
       // 更新订阅列表
       return contractStore.setItem(`${chainId}_subscribe_list`, subscribeList);
-    } else {
-      //清除账号，订阅数据， 所有合约数据
-      const keys = await contractStore.keys()
-      keys.forEach(async (key) => {
-        if (new RegExp(`\^${chainId}_`).test(key)) {
-          await contractStore.removeItem(key)
-        }
-      })
+    }
+    // 清除账号，订阅数据， 所有合约数据
+    const keys = await contractStore.keys();
+    for (const key of keys) {
+      if (new RegExp(`^${chainId}_`).test(key)) {
+        await contractStore.removeItem(key);
+      }
     }
   },
   // 账户
@@ -614,63 +603,85 @@ export const contractStoreUtils = {
     contractName,
     accountId,
     pageSize = 10,
-    pageIndex
+    pageIndex,
   }: {
-    chainId: string,
-    contractName: string,
-    accountId?: string,
-    pageSize?: number,
-    pageIndex?: number,
+    chainId: string;
+    contractName: string;
+    accountId?: string;
+    pageSize?: number;
+    pageIndex?: number;
   }) {
-    let result: T[] = await contractStore.getItem(`${chainId}_${contractName}_txs`) || [];
+    let result: T[] = (await contractStore.getItem(`${chainId}_${contractName}_txs`)) || [];
     if (accountId) {
-      result = result.filter(({ operator, from, to }) => operator === accountId || from === accountId || to === accountId)
+      result = result.filter(
+        ({ operator, from, to }) => operator === accountId || from === accountId || to === accountId,
+      );
+      // 类型转换，兼容历史类型 FT,NFT
+      result.forEach((ele) => {
+        if (CONTRACT_TYPE_REPLACE_MAP[ele.contractType]) {
+          // eslint-disable-next-line no-param-reassign
+          ele.contractType = CONTRACT_TYPE_REPLACE_MAP[ele.contractType];
+        }
+      });
     }
     if (pageIndex === undefined) {
-      return result
+      return result;
     }
-    return result.splice(pageSize * pageIndex, pageSize)
+    return result.splice(pageSize * pageIndex, pageSize);
   },
-  async addContractTxs({ chainId, contractName, txList }: {
-    chainId: string, contractName: string, txList: ContractTxItem[]
+  async addContractTxs({
+    chainId,
+    contractName,
+    txList,
+  }: {
+    chainId: string;
+    contractName: string;
+    txList: ContractTxItem[];
   }) {
     // 判断是否已经订阅
-    const subscribeList = await this.getSubscribe(chainId, contractName)
+    const subscribeList = await this.getSubscribe(chainId, contractName);
     if (!subscribeList.length) {
-      console.debug(`addContractTx 合约${contractName} 未订阅`)
-      return
+      console.debug(`addContractTx 合约${contractName} 未订阅`);
+      return;
     }
-    const txSourceList: ContractTxItem[] = await this.getContractTxs({ contractName, chainId })
+    const txSourceList: ContractTxItem[] = await this.getContractTxs({ contractName, chainId });
     txList.forEach((ele) => {
-      const repeat = txSourceList.some(item => item.txId === ele.txId)
+      const repeat = txSourceList.some((item) => item.txId === ele.txId);
       if (!repeat) {
-        txSourceList.unshift(ele)
-        if (txSourceList.length > txMaxLength) txSourceList.pop()
+        txSourceList.unshift(ele);
+        if (txSourceList.length > txMaxLength) txSourceList.pop();
       }
-    })
+    });
     return contractStore.setItem(`${chainId}_${contractName}_txs`, txSourceList);
   },
 
   async getContractBalance({ accountId, chainId, contractName }) {
-    const results: string = await contractStore.getItem(`${chainId}_${contractName}_${accountId}_balance`) || ""
-    return results
+    const results: string = (await contractStore.getItem(`${chainId}_${contractName}_${accountId}_balance`)) || '';
+    return results;
   },
   async setContractBalance({ accountId, chainId, contractName, balance }) {
-    const results: ContractNFTItem[] = await contractStore.setItem(`${chainId}_${contractName}_${accountId}_balance`, balance)
-    return results
+    const results: ContractNFTItem[] = await contractStore.setItem(
+      `${chainId}_${contractName}_${accountId}_balance`,
+      balance,
+    );
+    return results;
   },
   async getContractNFT({ accountId, chainId, contractName }) {
-    const results: ContractNFTItem[] = await contractStore.getItem(`${chainId}_${contractName}_${accountId}_nft`) || []
-    return results
+    const results: ContractNFTItem[] =
+      (await contractStore.getItem(`${chainId}_${contractName}_${accountId}_nft`)) || [];
+    return results;
   },
-  async setContractNFT({ accountId, chainId, contractName, NFTList }: {
-    chainId: string
+  async setContractNFT({
+    accountId,
+    chainId,
+    contractName,
+    NFTList,
+  }: {
+    chainId: string;
     accountId: string;
     contractName: string;
-    NFTList: ContractNFTItem[]
+    NFTList: ContractNFTItem[];
   }) {
-    return await contractStore.setItem(`${chainId}_${contractName}_${accountId}_nft`, NFTList)
-  }
+    return await contractStore.setItem(`${chainId}_${contractName}_${accountId}_nft`, NFTList);
+  },
 };
-
-

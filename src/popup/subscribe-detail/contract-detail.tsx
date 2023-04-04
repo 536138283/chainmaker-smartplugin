@@ -5,25 +5,32 @@
  *
  */
 
-import React, { CSSProperties, memo, useEffect, useState } from 'react';
+import React from 'react';
 import { useLocation } from 'react-router-dom';
+import { CONTRACT_TYPE } from '../../config/contract';
 import { SubscribeContractItem } from '../../utils/storage';
+import { CMIDContractPage } from './contracts/cmid-contract';
 
-import { FtContractPage } from './contracts/ft-contract';
-import { NftContractPage } from './contracts/nft-contract';
+import { CMDFAContractPage } from './contracts/ft-contract';
+import { GASContractPage } from './contracts/GAS-contract';
+import { CMNFAContractPage } from './contracts/nft-contract';
 import { OtherContractPage } from './contracts/other-contract';
 
- 
 export function ContractDetailPage(props) {
-    const location = useLocation();
-    const contractInfo = location.state as SubscribeContractItem
-    const { contractType } = contractInfo
-    switch(contractType){
-        case "FT":
-            return <FtContractPage {...props} />
-        case "NFT":
-            return <NftContractPage {...props} />
-        default:
-            return <OtherContractPage {...props} />
-    }
+  const location = useLocation();
+  const contractInfo = location.state as SubscribeContractItem;
+  const { contractType } = contractInfo;
+  console.log(contractInfo);
+  switch (contractType) {
+    case CONTRACT_TYPE.CMDFA:
+      return <CMDFAContractPage {...props} />;
+    case CONTRACT_TYPE.CMNFA:
+      return <CMNFAContractPage {...props} />;
+    case CONTRACT_TYPE.CMID:
+      return <CMIDContractPage {...props} />;
+    case CONTRACT_TYPE.GAS:
+      return <GASContractPage {...props} />;
+    default:
+      return <OtherContractPage {...props} />;
+  }
 }

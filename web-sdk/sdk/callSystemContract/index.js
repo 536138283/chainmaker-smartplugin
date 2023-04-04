@@ -8,7 +8,7 @@ import utils from "../../utils";
 
 import * as cv from "../../utils/constValue";
 import {delay} from "../../glue";
-
+import {GasAccountFunction} from "../../grpc-web/syscontract/account_manager_pb"
 class CallSystemContract {
   constructor(chainID, userInfo, node) {
     this.node = node;
@@ -21,6 +21,8 @@ class CallSystemContract {
       sequence: cv.DEFAULT_SEQUENCE,
     };
   }
+  
+  // 系统合约查询
 
   // return promise
   async getTxByTxId(txId) {
@@ -167,7 +169,7 @@ class CallSystemContract {
   // return promise
   async getNodeChainList(nodeAddr) {
     if (this.node.client[nodeAddr]) {
-      const payload = utils.buildPayload({
+      const payload = utils.buildPayload({ 
         parameters: {}, ...this.commonObj,
         method: utils.enum2str(utils.sysContract.ChainQueryFunction, utils.sysContract.ChainQueryFunction.GET_NODE_CHAIN_LIST,),
       });
@@ -188,6 +190,21 @@ class CallSystemContract {
     response = utils.discovery.ChainInfo.deserializeBinary(response).toObject();
     return response;
   }
+
+
+  async gasAccountGas(address) {
+    const payload = utils.buildPayload({
+      parameters: {
+        address_key:address
+      },
+      ...this.commonObj,
+      contractName: utils.enum2str(utils.sysContract.SystemContract, utils.sysContract.SystemContract.ACCOUNT_MANAGER),
+      method: utils.enum2str(GasAccountFunction, GasAccountFunction.GET_BALANCE),
+    });
+    return await this.sendSystemContractPayload(payload);
+  }
+
+  //GasAccountFunction
 
   // return promise
   async sendSystemContractPayload(payload, srcRes = false, nodeAddr) {
@@ -221,7 +238,7 @@ class CallSystemContract {
   async getSyncResult(txId, options={}){
     
     const {outTime, minInterval, startTime} = Object.assign({
-      minInterval:500, 
+      minInterval:2000, 
       startTime: Date.now(),
       outTime: this.node.requestTimeout || 10000
     }, options)
