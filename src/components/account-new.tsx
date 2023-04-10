@@ -100,7 +100,6 @@ function AccountNew({ chain, defaultValues, onSuccess, onError, onCancel }: Acco
         values.userSignCrtFile,
         values.userPublicKeyFile,
       ]);
-      console.log('handleClick', values);
       // 未链接的http链验证
       if (chain.protocol === 'HTTP' && !chain.version) {
         try {

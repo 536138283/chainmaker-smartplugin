@@ -412,12 +412,19 @@ footer {
   }
 }
 
-.signature {
-  width:317px;
-  margin:0 auto;
+.signature-wrapper {
+  overflow: hidden;
+  height:600px;
   display: flex;
   flex-direction: column;
-  height: 100%;
+  margin: 0 auto;
+  width: 317px;
+}
+.signature {
+  width: 317px;
+  padding-right: 20px;
+  overflow-y: auto;
+  overflow-x: hidden;
   .tea-textarea{
     height: 150px;
   }
@@ -440,11 +447,17 @@ footer {
   }
 
   .tea-form {
-    width: 320px;
+    width: 317px;
   }
 
   footer {
     height: 106px;
+  }
+  .signature-options {
+    width: 317px;
+    display: flex;
+    justify-content: space-between;
+    padding: 20px 0;
   }
 }
 

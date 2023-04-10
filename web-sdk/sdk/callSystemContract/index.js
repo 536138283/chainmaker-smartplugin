@@ -29,7 +29,11 @@ class CallSystemContract {
     const parameters = {};
     parameters[cv.keys.KeyBlockContractTxId] = txId;
     const payload = utils.buildPayload({
-      parameters, ...this.commonObj,
+      parameters:{
+        ...parameters,
+        "truncateValueLen":"10000",
+        "truncateModel":"truncate"
+      }, ...this.commonObj,
       method: utils.enum2str(utils.sysContract.ChainQueryFunction, utils.sysContract.ChainQueryFunction.GET_TX_BY_TX_ID,),
     });
     let response = await this.sendSystemContractPayload(payload, true);
@@ -237,56 +241,34 @@ class CallSystemContract {
   //}
   async getSyncResult(txId, options={}){
     
-    const {outTime, minInterval, startTime} = Object.assign({
+    const {outTime, minInterval, startTime, tryNumber} = Object.assign({
       minInterval:2000, 
       startTime: Date.now(),
-      outTime: this.node.requestTimeout || 10000
+      outTime: this.node.requestTimeout || 10000,
+      tryNumber:1
     }, options)
+ 
     try {
       const  tx = await this.getTxByTxId(txId);
-      if (tx && tx.transaction && tx.transaction.result && tx.transaction.result.contractResult) {
-        console.log(`getSyncResult success，txId：${txId}，tx：`, tx);
+      if (tx?.transaction?.result?.contractResult) {
+        console.debug(`getSyncResult success，txId：${txId}，tx：`, tx);
         return tx
       }else {
-        const useTime = Date.now()-startTime
-        if(useTime>=outTime) {
-          // 超时
-          console.log(`getSyncResult timeout,txId:${txId}，tx：`, tx);
-          return "TIME_OUT"
-        }
-        if(useTime<minInterval){
-          await new Promise((res) => setTimeout(res, minInterval-useTime))
-        }
-        return await this.getSyncResult(txId, {outTime, minInterval, startTime})
+        throw new Error("交易未完成")
       }
     } catch (e) {
       const useTime = Date.now()-startTime
       if(useTime>=outTime) {
         // 超时
-        console.log(`getSyncResult timeout,txId:${txId}，err：`, e);
+        console.warn(`getSyncResult timeout,txId:${txId}，err：`, e);
         return "TIME_OUT"
       }
-      if(useTime<minInterval){
-        await new Promise((res) => setTimeout(res, minInterval-useTime))
+      if(useTime<minInterval*tryNumber){
+        await new Promise((res) => setTimeout(res, minInterval*tryNumber-useTime))
       }
-      return await this.getSyncResult(txId, {startTime, outTime, minInterval})
+      return await this.getSyncResult(txId, {startTime, outTime, minInterval, tryNumber:tryNumber+1})
     }
-    // if (tx && tx.transaction && tx.transaction.result && tx.transaction.result.contractResult) {
-    //   console.log(`getSyncResult success，txId：${txId}，tx：`, tx);
-    //   return tx
-    // }else {
-    //   const now = Date.now()-start
-    //   if(now>=outTime) {
-    //     // 超时
-    //     console.log(`getSyncResult timeout,txId:${txId}，tx：`, tx);
-    //     return tx
-    //   }
-    //   const interval = now-start
-    //   if(interval<minInterval){
-    //     await new Promise((res) => setTimeout(res,500-interval))
-    //   }
-    //   return await this.loopQueryTxByTxId(txId, {outTime, minInterval})
-    // }
+
   }
 }
 

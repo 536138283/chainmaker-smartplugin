@@ -10,7 +10,7 @@ import { message } from 'tea-component';
 import { ContractList } from './contract-list';
 import { ConfirmModal, ProductGuideLink } from '../../utils/common';
 import { Account } from '../../utils/interface';
-import chainStorageUtils from '../../utils/storage';
+import chainStorageUtils, { contractStoreUtils } from '../../utils/storage';
 import { useChainStore } from '../popup';
 import { AccountSelect } from '../account/account-select';
 import HeaderIcon from '../account/heaederIcon';
@@ -18,6 +18,7 @@ import { getNowSeconds, sendMessageToContentScript } from '../../utils/tools';
 import { responseAccountInfo } from '../../utils/utils';
 import { getBalanceGas } from '../../services/gas';
 import { AccountCard } from './account-card';
+import { CONTRACT_TYPE } from '../../config/contract';
 
 export default function HomePage() {
   const navigate = useNavigate();
@@ -27,7 +28,7 @@ export default function HomePage() {
   const [accountSelectVisible, setAccountSelectVisible] = useState(false);
   const { selectedChain, currentAccount, setCurrentAccount, currentTab } = useChainStore();
   const switchConfirmRef = useRef<typeof ConfirmModal>();
-  const [gasBalance, setGasBalance] = useState('');
+  const [gasBalance, setGasBalance] = useState(0);
   const openSelect = useCallback(() => {
     if (currentAccount) {
       setAccountSelectVisible(true);
@@ -94,9 +95,28 @@ export default function HomePage() {
     setConnected(false);
 
     // 获取gas selectedChain, currentAccount
-    getBalanceGas({ chainId: selectedChain.chainId, account: currentAccount }).then((result) => {
-      setGasBalance(result);
-    });
+    if (currentAccount && selectedChain.enableGas) {
+      contractStoreUtils
+        .getContractBalance({
+          accountId: currentAccount.address,
+          chainId: selectedChain.chainId,
+          contractName: CONTRACT_TYPE.GAS,
+        })
+        .then((cacheBalance) => {
+          cacheBalance && setGasBalance(+cacheBalance);
+          getBalanceGas({ chainId: selectedChain.chainId, account: currentAccount }).then((result) => {
+            if (result !== +cacheBalance) {
+              setGasBalance(result);
+              contractStoreUtils.setContractBalance({
+                accountId: currentAccount.address,
+                chainId: selectedChain.chainId,
+                contractName: CONTRACT_TYPE.GAS,
+                balance: result,
+              });
+            }
+          });
+        });
+    }
   }, [currentAccount]);
   useEffect(() => {
     const state = location.state as any;

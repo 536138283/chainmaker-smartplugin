@@ -45,7 +45,7 @@ export function CMIDContractPage() {
           <p className="indentity-title">身份认证</p>
           <p>链账户地址：</p>
           <p>{accountId}</p>
-          <p>{indentityData.text}</p>
+          <p>已通过{indentityData.text}</p>
           <div className="indentity-card-footer">
             <p>{indentityData.orgId}</p>
             <p>{indentityData.time}</p>

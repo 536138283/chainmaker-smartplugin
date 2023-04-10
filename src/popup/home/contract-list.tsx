@@ -23,7 +23,7 @@ const Row = (contractList, gasBalance) =>
           className={'flex-space-between contract-list-item'}
           onClick={() => {
             navigate(`/subscribe-contract/contract-detail`, {
-              state: { ...contract, gasBalance },
+              state: { ...contract, balance: gasBalance },
             });
           }}
         >
@@ -59,7 +59,7 @@ const Row = (contractList, gasBalance) =>
     );
   });
 
-export function ContractList({ gasBalance, ...props }: { gasBalance: string }) {
+export function ContractList({ gasBalance, ...props }: { gasBalance: number }) {
   // const location = useLocation();
   // const navigate = useNavigate();
 

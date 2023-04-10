@@ -6,7 +6,7 @@
  */
 
 import React, { CSSProperties, memo, useEffect, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { DetailPage } from '../../../utils/common';
 import { Status } from 'tea-component';
 
@@ -17,27 +17,13 @@ import { ContractLogo } from '../../../components/contract-logo';
 import { TxsItem } from '../../../components/txs-item';
 import { getBalanceGas } from '../../../services/gas';
 
-const Row = (list, contract, browserLink) =>
+const Row = (list, contract) =>
   // eslint-disable-next-line react/display-name
   memo(({ index, style }: { index: number; style: CSSProperties }) => {
     const item = list[index];
-    const navigate = useNavigate();
     return (
       <div key={index} style={style}>
-        <TxsItem
-          {...item}
-          {...contract}
-          copyable={false}
-          onClick={() =>
-            navigate('/subscribe-contract/transaction-detail', {
-              state: {
-                txInfo: item,
-                contractInfo: contract,
-                browserLink,
-              },
-            })
-          }
-        />
+        <TxsItem {...item} {...contract} copyable={false} />
       </div>
     );
   });
@@ -51,13 +37,12 @@ export function GASContractPage() {
   const { selectedChain, currentAccount } = useChainStore();
   const accountId = currentAccount?.address;
   const chainId = selectedChain?.chainId;
-  const browserLink = selectedChain?.browserLink;
 
   useEffect(() => {
     // 查询合约余额
     if (!accountId) return;
     getBalanceGas({ chainId: selectedChain.chainId, account: currentAccount }).then((result) => {
-      setGasBalance(result);
+      setGasBalance(`${result}`);
     });
 
     // 查询转账交易
@@ -92,7 +77,7 @@ export function GASContractPage() {
             width={'100%'}
             className={'txlogs-vtable'}
           >
-            {Row(txList, contractInfo, browserLink)}
+            {Row(txList, contractInfo)}
           </FixedSizeList>
         )}
       </div>

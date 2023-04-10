@@ -26,7 +26,21 @@ class CallUserContract {
       txType: utils.common.TxType.INVOKE_CONTRACT,
       parameters: params,
     });
-    return this.sendContractRequest(payload, [], withSyncResult);
+
+    try {
+      return this.sendContractRequest(payload, [], withSyncResult);
+    } catch (error) {
+    // 如果执行合约请求超时，需要跳转至交易列表页面，不按照请求错误处理
+    if(error.message==="REQUEST_TIMEOUT"){
+      return {
+        txId:payload.getTxId(),
+        contractResult:"REQUEST_TIMEOUT"
+      }
+    } else {
+      throw error;
+    }
+  }
+    
   }
 
   // return promise

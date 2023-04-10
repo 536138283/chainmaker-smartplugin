@@ -1,3 +1,4 @@
+/* eslint-disable prettier/prettier */
 /*
  *
  *  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
@@ -24,7 +25,7 @@ const GLOSSARY_INFO: { [index: string]: React.ReactNode } = {
   '指定签名账户': '签名账户由Dapp指定，不可修改，确定签名后将使用该账户的私钥对上文信息进行签名，并返回给Dapp',
   '是否开启TLS': <p>使用http协议时，建议使用机构颁发的tls证书，开发时可选择信任节点提供的自签证书进行调试
     <a target="_blank"
-       href="https://docs.chainmaker.org.cn/dev/%E9%95%BF%E5%AE%89%E9%93%BEWeb3%E6%8F%92%E4%BB%B6.html#id18">
+       href="https://docs.chainmaker.org.cn/dev/%E9%95%BF%E5%AE%89%E9%93%BEWeb3%E6%8F%92%E4%BB%B6.html#id18" rel="noreferrer">
       (参考文档)
     </a>
   </p>,
@@ -33,6 +34,7 @@ const GLOSSARY_INFO: { [index: string]: React.ReactNode } = {
     <p>浏览器地址示例：https://explorer-testnet.chainmaker.org.cn/</p>
     <p>超链接格式示例：区块链浏览器地址/chainid/transaction/txid</p>
   </div>,
+  'GAS消耗最大值限制':'如果您的链开启了GAS计费，则往链上发送交易时，需要消耗GAS作为资源服务费。此处预估的GAS消耗量仅作为参考，实际消耗量以交易最终执行结果为准。此处可设置最大能接受的GAS消耗量，如果交易执行后实际消耗的GAS量小于最大值，则扣除实际的量，如果大于最大值，则扣除预设的最大值，且交易执行失败。'
 };
 
 /**

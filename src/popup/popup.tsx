@@ -91,16 +91,33 @@ export const useChainStore = create<{
   setChains: (chains: Chain[]) => void;
   setSelectedChain: (chains: Chain) => void;
   setCurrentAccount: (account: Account) => void;
+  updateSelectData: ({ chain, account }: { chain: Chain; account: Account }) => Promise<void>;
   reset: () => void;
   setInitialized: (b: Boolean) => void;
   setCurrentTab: (tab?: Tab) => void;
-}>((set: any) => ({
+}>((set: any, get) => ({
   ...initState,
   setChains: (chains) =>
     set((state) => ({
       ...state,
       chains,
     })),
+  async updateSelectData({ chain, account }) {
+    let { currentAccount, selectedChain } = get();
+    if (chain?.chainId !== selectedChain.chainId) {
+      await chainStorageUtils.setSelectedChain(chain);
+      selectedChain = chain;
+    }
+    if (account?.address !== currentAccount.address) {
+      await chainStorageUtils.setCurrentAccount(account.address);
+      currentAccount = account;
+    }
+    set((state) => ({
+      ...state,
+      selectedChain,
+      currentAccount,
+    }));
+  },
   setSelectedChain: (chain) =>
     set((state) => ({
       ...state,

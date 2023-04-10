@@ -6,7 +6,7 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Button, Form, Input, Select } from 'tea-component';
+import { Button, Form, Input, message, Select } from 'tea-component';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { SignatureConfirmModal } from '../utils/common';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -15,7 +15,9 @@ import { createContract, invokeContract, preCheckForSignature } from '../utils/u
 import { useChainStore } from './popup';
 import GlossaryGuide from '../utils/glossary-guide';
 import chainStorageUtils from '../utils/storage';
-import { queryForecastGas } from '../services/gas';
+import { getBalanceGas, queryForecastGas } from '../services/gas';
+import { Account } from '../utils/interface';
+import formUtils from '../utils/form-utils';
 
 function SignaturePage() {
   const location = useLocation();
@@ -24,26 +26,30 @@ function SignaturePage() {
   const {
     control,
     setValue,
-    formState: { isValid },
+    formState: { isValid, isValidating, isSubmitted },
   } = useForm({
     mode: 'onBlur',
   });
   const selectedChainId: string = useWatch({ name: 'chainId', control });
   const selectedAccountId: string = useWatch({ name: 'accountId', control });
-  const { currentTab, selectedChain, currentAccount, chains } = useChainStore();
+  const gasLimit: string = useWatch({ name: 'gasLimit', control });
+  const { currentTab, selectedChain, currentAccount, chains, updateSelectData } = useChainStore();
   const [chainOptions, setChainOptions] = useState([]);
-  const [accounts, setAccounts] = useState([]);
+  const [accounts, setAccounts] = useState<Account[]>([]);
   // const accounts = useAccounts(selectedChain?.chainId);
   const [loading, setLoading] = useState(false);
   const [forecasGas, setForecasGas] = useState(0);
-  const currentChain = useMemo(
-    () => chains.find(async (chain) => chain.chainId === selectedChainId),
-    [selectedChainId],
+  const [gasBalance, setGasBalance] = useState(0);
+
+  const curChain = useMemo(() => chains.find((chain) => chain.chainId === selectedChainId), [selectedChainId]);
+  const curAccount = useMemo(
+    () => accounts.find((account) => account.address === selectedAccountId),
+    [selectedAccountId, accounts],
   );
   const accountOptions = useMemo(
     () =>
-      accounts.map((item, index) => ({
-        value: String(index),
+      accounts.map((item) => ({
+        value: item.address,
         text: item.name,
       })),
     [accounts],
@@ -54,48 +60,57 @@ function SignaturePage() {
   // 当区块链与账户已选择，且支持gas时，进行query
   useEffect(() => {
     (async function () {
-      const currentAccount = accounts[+selectedAccountId];
-      if (selectedChainId && currentAccount && currentChain.enableGas) {
-        console.log('queryForecastGas', selectedChainId, selectedAccountId, currentAccount, currentChain);
-        const { gasUsed } = await queryForecastGas(
-          currentChain.chainId,
-          accounts[+selectedAccountId],
-          contractRequest.body,
-          contractRequest.operation === 'createUserContract' ? 'init' : 'invoke',
-        );
-        setForecasGas(gasUsed);
+      if (curAccount?.userPublicKeyFile && curChain?.enableGas) {
+        setLoading(true);
+        try {
+          // 查余额
+          const balance = await getBalanceGas({ chainId: curChain.chainId, account: curAccount });
+          // TODO: 防止DOCKER_GO合约太大签名同步阻塞ui， 待优化
+          if (contractRequest.body.runtimeType === 'DOCKER_GO') {
+            await new Promise((res) => setTimeout(res, 300));
+          }
+          // 查预计消耗
+          const { gasUsed } = await queryForecastGas(
+            curChain.chainId,
+            curAccount,
+            contractRequest.body,
+            contractRequest.operation === 'createUserContract' ? 'init' : 'invoke',
+          );
+          setForecasGas(gasUsed);
+
+          setGasBalance(balance);
+          if (gasUsed > balance) {
+            // 余额不足，无法交易
+            message.warning({ content: '账号gas余额不足，无法进行交易' });
+          } else if (gasUsed * 1.1 > balance) {
+            // 余额不充足
+            setValue('gasLimit', balance, { shouldValidate: true });
+          } else {
+            setValue('gasLimit', Math.ceil(gasUsed * 1.1), { shouldValidate: true });
+          }
+        } catch (e) {}
       }
+      setLoading(false);
     })();
-  }, [selectedChainId, selectedAccountId, accounts, currentChain]);
+  }, [curAccount]);
 
   const requestContract = useCallback(async () => {
     try {
       setLoading(true);
-      let currentChain = selectedChain;
-      chains.forEach((chain) => {
-        if (chain.chainId === selectedChainId) {
-          currentChain = chain;
-        }
-      });
-      if (!(await preCheckForSignature(currentChain))) {
+      if (!(await preCheckForSignature(curChain))) {
         return;
+      }
+      if (curChain.enableGas) {
+        Object.assign(contractRequest.body, { limit: { gasLimit: Number(gasLimit) } });
       }
       // _GAS_LIMIT: userContract.limit?.gasLimit || 20000000,
       if (contractRequest.operation === 'createUserContract') {
-        await createContract(
-          currentChain.chainId,
-          accounts[+selectedAccountId],
-          contractRequest.body,
-          contractRequest.ticket,
-        );
+        await createContract(curChain.chainId, curAccount, contractRequest.body, contractRequest.ticket);
       } else {
-        await invokeContract(
-          currentChain.chainId,
-          accounts[+selectedAccountId],
-          contractRequest.body,
-          contractRequest.ticket,
-        );
+        await invokeContract(curChain.chainId, curAccount, contractRequest.body, contractRequest.ticket);
       }
+      // 更新选中链，账户
+      await updateSelectData({ chain: curChain, account: curAccount });
       // 检查加入订阅
       navigate('/tx-logs');
       chainStorageUtils.setLastTransTime();
@@ -103,7 +118,8 @@ function SignaturePage() {
     } finally {
       setLoading(false);
     }
-  }, [contractRequest, selectedChain, accounts, selectedAccountId, selectedChainId]);
+  }, [curAccount, gasLimit]);
+
   const onSubmit = useCallback(async () => {
     if (await chainStorageUtils.getLastTransTime()) {
       await requestContract();
@@ -117,24 +133,21 @@ function SignaturePage() {
 
   useEffect(() => {
     const state = location.state as SendRequestParam;
+    const defaultAddress = state?.accountAddress || currentAccount.address;
     chainStorageUtils.getChainAccounts(selectedChainId).then((accounts) => {
       setAccounts(accounts);
-      let index = 0;
-      const address = state?.accountAddress || currentAccount.address;
-      if (address) {
-        const account = accounts.find((ac) => ac.address === address);
-        const ind = accounts.indexOf(account);
-        if (ind > -1) {
-          index = ind;
-        }
+      let curAdrress = defaultAddress;
+      if (!accounts.some((ac) => ac.address === defaultAddress)) {
+        curAdrress = accounts[0]?.address;
       }
-      setValue('accountId', String(index), { shouldValidate: true });
+      setValue('accountId', curAdrress, { shouldValidate: true });
     });
   }, [selectedChainId]);
 
   const backToHome = useCallback(() => {
     navigate('/');
   }, []);
+
   useEffect(() => {
     const state = location.state as SendRequestParam;
     setContractRequest(state);
@@ -147,75 +160,111 @@ function SignaturePage() {
     const chainId = state?.chainId || selectedChain.chainId || chains[0].chainId;
     setValue('chainId', chainId, { shouldValidate: true });
   }, []);
-  console.log('forecasGas', forecasGas);
+
+  // 启动gas的链， 预估消耗gas不小于余额， gas上限不小于预估消耗gas
+  const disableGas = curChain?.enableGas && (!forecasGas || forecasGas > gasBalance || +gasLimit < forecasGas);
+
   return (
-    <div className={'signature'}>
-      <div className="page-title">请求发起交易</div>
-      <div className="current-web-info">
-        <img src={currentTab?.favIconUrl} />
-        <div className="current-web-addr">{currentTab?.host}</div>
-      </div>
-      <Form layout={'vertical'}>
-        <Form.Item label={<GlossaryGuide title={'待上链信息'} />}>
-          <Input size={'full'} readOnly multiline value={JSON.stringify(contractRequest?.body)} />
-        </Form.Item>
-        <Controller
-          control={control}
-          rules={{
-            required: '请输入',
-          }}
-          name="chainId"
-          render={({ field }) => (
-            <Form.Item label={<GlossaryGuide title={'选择签名账户'} />}>
-              <Select
-                size={'full'}
-                matchButtonWidth
-                appearance="button"
-                options={chainOptions}
-                placeholder="区块链网络名称"
-                {...field}
-              />
-            </Form.Item>
-          )}
-        />
-        <Controller
-          control={control}
-          rules={{
-            required: '请输入',
-          }}
-          name="accountId"
-          render={({ field }) => (
-            <Form.Item>
-              <Select
-                size={'full'}
-                appearance="button"
-                matchButtonWidth
-                options={accountOptions}
-                placeholder="请选择账户"
-                {...field}
-              />
-            </Form.Item>
-          )}
-        />
-      </Form>
-      <div className={'flex-grow'} />
-      <div className="page-options">
-        <div className="connect-concel connect-bt" onClick={backToHome}>
-          取消
+    <div className="signature-wrapper">
+      <div className={'signature'}>
+        <div className="page-title">请求发起交易</div>
+        <div className="current-web-info">
+          <img src={currentTab?.favIconUrl} />
+          <div className="current-web-addr">{currentTab?.host}</div>
         </div>
-        <Button
-          type={'primary'}
-          className="connect-sub connect-bt"
-          disabled={!isValid || !Boolean(contractRequest)}
-          onClick={() => {
-            onSubmit();
-          }}
-          loading={loading}
-        >
-          确定发起
-        </Button>
+        <Form layout={'vertical'}>
+          <Form.Item label={<GlossaryGuide title={'待上链信息'} />}>
+            <Input size={'full'} readOnly multiline value={JSON.stringify(contractRequest?.body)} />
+          </Form.Item>
+          <Controller
+            control={control}
+            rules={{
+              required: '请输入',
+            }}
+            name="chainId"
+            render={({ field }) => (
+              <Form.Item label={<GlossaryGuide title={'选择签名账户'} />}>
+                <Select
+                  size={'full'}
+                  matchButtonWidth
+                  appearance="button"
+                  options={chainOptions}
+                  placeholder="区块链网络名称"
+                  {...field}
+                />
+              </Form.Item>
+            )}
+          />
+          <Controller
+            control={control}
+            rules={{
+              required: '请输入',
+            }}
+            name="accountId"
+            render={({ field }) => (
+              <Form.Item>
+                <Select
+                  size={'full'}
+                  appearance="button"
+                  matchButtonWidth
+                  options={accountOptions}
+                  placeholder="请选择账户"
+                  {...field}
+                />
+              </Form.Item>
+            )}
+          />
+
+          {curChain?.enableGas && (
+            <Controller
+              control={control}
+              rules={{
+                required: '请输入',
+                min: forecasGas,
+                max: gasBalance,
+              }}
+              name="gasLimit"
+              render={({ field, fieldState }) => (
+                <Form.Item
+                  label={<GlossaryGuide title={'GAS消耗最大值限制'} />}
+                  status={formUtils.getStatus({
+                    fieldState,
+                    isValidating,
+                    isSubmitted,
+                  })}
+                  message={fieldState.error && 'GAS消耗最大值限制不能小于预计消耗，不能大于账户余额'}
+                  extra={
+                    <div className="flex-space-between">
+                      <span>账户余额: {gasBalance}</span>
+                      <span>预计该交易GAS消耗: {forecasGas}</span>
+                    </div>
+                  }
+                >
+                  <Input size={'full'} placeholder="GAS消耗最大值限制" {...field} />
+                </Form.Item>
+              )}
+            />
+          )}
+        </Form>
+        <div className={'flex-grow'} />
+        <div className="signature-options">
+          <div className="connect-concel connect-bt" onClick={backToHome}>
+            取消
+          </div>
+          <Button
+            type={'primary'}
+            className="connect-sub connect-bt"
+            disabled={!isValid || !Boolean(contractRequest) || disableGas}
+            onClick={() => {
+              onSubmit();
+            }}
+            loading={loading}
+          >
+            确定发起
+          </Button>
+        </div>
+        <SignatureConfirmModal ref={signatureConfirmRef} />
       </div>
-      <SignatureConfirmModal ref={signatureConfirmRef} />
     </div>
   );
 }

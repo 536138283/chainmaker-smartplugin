@@ -15,7 +15,7 @@ export default class Node {
     else this.requestTimeout = requestTimeout;
     this.client = {};
     nodeConfigArray.forEach((config) => {
-      const { nodeAddr, tlsEnable, options } = config;
+      const { nodeAddr, tlsEnable, options } = config; // 49.232.86.161:12302
       if (typeof nodeAddr !== 'string') throw new Error('[nodeAddr] must be a string');
 
       const grpcOption = {
@@ -88,6 +88,10 @@ export default class Node {
           clearTimeout(sendTimeout);
           if (httpSupport) {
             logger.debug('debug get sendRequest response:', response);
+            if (response.code !== 0) {
+              reject(response);
+              return;
+            }
             if (srcRes && response.contractResult && response.contractResult.result) {
               resolve(response.contractResult.result);
             } else {

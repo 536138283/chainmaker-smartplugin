@@ -8,7 +8,7 @@ interface AccountCardProps {
   enableGas: boolean;
   account: Account;
   onOpenSelect: () => void;
-  gasBalance: string;
+  gasBalance: number;
 }
 
 export const AccountCard = (props: AccountCardProps) =>

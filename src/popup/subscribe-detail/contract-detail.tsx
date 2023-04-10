@@ -20,7 +20,7 @@ export function ContractDetailPage(props) {
   const location = useLocation();
   const contractInfo = location.state as SubscribeContractItem;
   const { contractType } = contractInfo;
-  console.log(contractInfo);
+
   switch (contractType) {
     case CONTRACT_TYPE.CMDFA:
       return <CMDFAContractPage {...props} />;

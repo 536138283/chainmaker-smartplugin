@@ -494,9 +494,6 @@ function ChainNewPage() {
             <>
               <Controller
                 control={control}
-                rules={{
-                  validate: Validator.validateOrgId,
-                }}
                 name="hostName"
                 render={({ field, fieldState }) => (
                   <Form.Item

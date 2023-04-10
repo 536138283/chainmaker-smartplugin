@@ -50,7 +50,6 @@ export async function getiIdentityData({ account, chainId, contractName }) {
       orgId: metaData.orgId,
       time: formatDate(new Date(metaData.timestamp * 1000), 'YYYY-MM-DD HH:mm:ss'),
     };
-    console.log(metaData, results);
     return results;
   } catch (error) {
     // 不弹窗提示，视图层兼容展示

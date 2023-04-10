@@ -472,7 +472,7 @@ export interface SubscribeContractItem {
   contractType: ContractType;
   FTPerName?: string;
   FTMinPrecision?: number;
-  balance?: string | Uint8Array;
+  balance?: string;
 }
 
 export interface ContractTxItem {

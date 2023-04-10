@@ -64,8 +64,20 @@ export default class UserContract {
       contractName, contractVersion, runtimeType, contractFilePath, params,
     });
     const endorsers = await this.getEndorsements(payload, userInfoList);
-    const res = await this.sendContractManageRequest(payload, endorsers, withSyncResult);
-    return res;
+    try {
+      const res = await this.sendContractManageRequest(payload, endorsers, withSyncResult);
+      return res;
+    } catch (error) {
+      // 如果创建合约请求超时，需要跳转至交易列表页面，不按照请求错误处理
+      if(error.message==="REQUEST_TIMEOUT"){
+        return {
+          txId:payload.getTxId(),
+          contractResult:"REQUEST_TIMEOUT"
+        }
+      } else {
+        throw error;
+      }
+    }
   }
 
   createContractUpgradePayload({contractName, contractVersion, runtimeType, contractFilePath, params}) {

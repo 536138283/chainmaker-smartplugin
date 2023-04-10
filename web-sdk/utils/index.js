@@ -55,6 +55,7 @@ import grpc_web012345678910111213141516171819 from '../grpc-web/discovery/discov
 import grpc_web01234567891011121314151617181920 from '../grpc-web/store/store_pb';
 
 import { sm2SignWithPriKey, SM2_CURVE_NAME } from './sm2Sign';
+// import { sm2SignWithPriKey, SM2_CURVE_NAME } from '../../test/tmp/sm3-sm2';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { KJUR, KEYUTIL } = require('jsrsasign');
 
@@ -222,12 +223,9 @@ const buildPayload = (config) => {
     }
     delete kv.parameters._GAS_LIMIT;
     delete kv.parameters._QUERY_CONTRACT;
-    console.log('_QUERY_CONTRACT', payload.toObject());
 
     payload = buildKeyValuePair(payload, kv.parameters);
     delete kv.parameters;
-
-    console.log('_QUERY_CONTRACT buildKeyValuePair', payload.toObject(), isQuery);
   }
   Object.keys(kv).forEach((key) => {
     if (PAYLOAD_KEY.includes(key)) {
@@ -235,7 +233,6 @@ const buildPayload = (config) => {
       payload[PAYLOAD_KEY_METHOD[key]](kv[key]);
     }
   });
-  console.log('buildPayload', payload.toObject(), config);
   return payload;
 };
 

@@ -28,7 +28,7 @@ const FtTxHeader = (props: TsxItemProps) => {
   );
 };
 
-const CMIDTxHeader = (props: TsxItemProps) => {
+const GASTxHeader = (props: TsxItemProps) => {
   const { to, amount } = props;
   const { currentAccount } = useChainStore();
   const txType = to === currentAccount.address ? '+' : '-';
@@ -43,7 +43,7 @@ const CMIDTxHeader = (props: TsxItemProps) => {
 };
 
 const txHeaderMap = {
-  [CONTRACT_TYPE.CMID]: CMIDTxHeader,
+  [CONTRACT_TYPE.GAS]: GASTxHeader,
   [CONTRACT_TYPE.CMDFA]: FtTxHeader,
   [CONTRACT_TYPE.OTHER]: ({ method }: TsxItemProps) => <div className="txs-h3">{method}</div>,
 };

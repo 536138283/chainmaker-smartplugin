@@ -168,7 +168,7 @@ export async function createContract(
       detail: '正在发起创建合约',
     },
   });
-  const { chain, chainClient } = await initChainSdkFromStorage(chainId, account, { timeout: 100000 });
+  const { chain, chainClient } = await initChainSdkFromStorage(chainId, account, { timeout: 10000 });
   const userContractFile = await chainStorageUtils.getUploadFile(userContract.contractFile);
 
   try {
@@ -180,7 +180,7 @@ export async function createContract(
       runtimeType: userContract.runtimeType,
       params: {
         ...userContract.params,
-        _GAS_LIMIT: userContract.limit?.gasLimit || 20000000,
+        _GAS_LIMIT: userContract.limit?.gasLimit,
       },
       userInfoList: [chainClient.userInfo],
       withSyncResult: true,
@@ -213,7 +213,7 @@ export async function createContract(
           params: userContract.params,
           method: 'INIT_CONTRACT',
         },
-        contractResult,
+        contractResult: result.contractResult,
       });
     }
 
@@ -423,7 +423,7 @@ export async function balanceOf({ contractName, account, chainId }) {
     const txResults = result.contractResult;
     const balanceOfResult = typeof txResults.result === 'string' ? atob(txResults.result) : txResults.result;
     if (result.code === 0) {
-      return balanceOfResult;
+      return balanceOfResult as string;
     }
     throw new Error(`查询余额失败${balanceOfResult}`);
   } catch (e) {
@@ -477,16 +477,12 @@ export async function addSubscibeTxs({ chainId, account, contractInfo, contractR
     contractType,
   };
   switch (contractType) {
-    case CONTRACT_TYPE.CMID:
+    case CONTRACT_TYPE.GAS:
       // gas系统合约, 记录当前账户， gas消费额， to为空永用于扩展分发gas
-      if (methodName === 'transfer' || methodName === 'transferFrom') {
-        Object.assign(txInfo, {
-          from: accountId,
-          amount: String(contractResult.transaction.result.gasUsed),
-        });
-      } else {
-        txInfo = null;
-      }
+      Object.assign(txInfo, {
+        from: accountId,
+        amount: String(contractResult.transaction.result.contractResult.gasUsed),
+      });
 
       break;
 
@@ -521,6 +517,7 @@ export async function addSubscibeTxs({ chainId, account, contractInfo, contractR
     default:
       txInfo = null;
   }
+  console.log('addContractTxs', txInfo);
   if (txInfo) {
     await contractStoreUtils.addContractTxs({ chainId, contractName, txList: [txInfo] });
   }
@@ -528,16 +525,18 @@ export async function addSubscibeTxs({ chainId, account, contractInfo, contractR
 
 export async function getSyncLogResult({ chainId, account, log }: TXRequestBaseParams & { log: TxLog }) {
   const { chainClient } = await initChainSdkFromStorage(chainId, account, { timeout: 20000 });
+  const { txId, contractName, params = {}, method, timestamp } = log;
+  // 10分钟未查询到结果（包含无交易）交易状态改为过期
+  const isTimeOut = Date.now() / 1000 - timestamp >= 600;
   try {
-    const { txId, contractName, params = {}, method } = log;
     // const  tx = await this.getTxByTxId(txId);
     // if (tx && tx.transaction && tx.transaction.result && tx.transaction.result.contractResult) {
 
     // }
     const result = (await chainClient.callSystemContract.getTxByTxId(txId)) as TransactionInfo.AsObject;
 
-    if (!result?.transaction?.result?.contractResult) {
-      throw new Error('数据同步失败');
+    if (!result?.transaction?.result?.contractResult && isTimeOut) {
+      return { code: 1 };
     }
     // if (typeof result === "string") {
     //   //超时
@@ -545,20 +544,21 @@ export async function getSyncLogResult({ chainId, account, log }: TXRequestBaseP
     // }
     const { contractResult } = result.transaction.result;
     const { code } = contractResult;
-    // 添加gas订阅交易记录
-    if (contractResult.gasUsed) {
-      addSubscibeTxs({
-        chainId,
-        account,
-        contractInfo: {
-          contractName: CONTRACT_TYPE.GAS,
-          params,
-          method,
-        },
-        contractResult,
-      });
-    }
+
     if (code === 0) {
+      // 添加gas订阅交易记录
+      if (contractResult.gasUsed) {
+        addSubscibeTxs({
+          chainId,
+          account,
+          contractInfo: {
+            contractName: CONTRACT_TYPE.GAS,
+            params,
+            method,
+          },
+          contractResult: result,
+        });
+      }
       // 计入订阅
       if (method && method !== 'create') {
         addSubscibeTxs({
@@ -576,10 +576,9 @@ export async function getSyncLogResult({ chainId, account, log }: TXRequestBaseP
     return contractResult;
   } catch (e) {
     console.error(e);
-    // message.error({
-    //   content: '同步交易状态失败' + e.toString(),
-    // });
-
+    if (isTimeOut) {
+      return { code: 1 };
+    }
     throw new Error(e);
   }
 }
