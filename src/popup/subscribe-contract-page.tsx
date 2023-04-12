@@ -19,8 +19,8 @@ import { CONTRACT_TYPE } from '../config/contract';
 
 const ContractTypeOptions = [
   { text: 'CMID（区块链身份认证）', value: CONTRACT_TYPE.CMID },
-  { text: 'CMDFA（同质化数字资产）', value: CONTRACT_TYPE.CMID },
-  { text: 'CMNFA（非同质化数字资产）', value: CONTRACT_TYPE.CMID },
+  { text: 'CMDFA（同质化数字资产）', value: CONTRACT_TYPE.CMDFA },
+  { text: 'CMNFA（非同质化数字资产）', value: CONTRACT_TYPE.CMNFA },
   { text: '其他类', value: CONTRACT_TYPE.OTHER },
 ];
 
@@ -99,7 +99,7 @@ function SubScribeContractPage() {
           <Input size={'full'} onBlur={getSymbol} onChange={setContractName} />
         </Form.Item>
 
-        {contractType === CONTRACT_TYPE.CMID && (
+        {contractType === CONTRACT_TYPE.CMDFA && (
           <>
             <Form.Item label={<GlossaryGuide title={'FT简称'} />}>
               <Input size={'full'} value={FTPerName} onChange={setFTPerName} />
@@ -131,7 +131,7 @@ function SubScribeContractPage() {
         <Button
           type={'primary'}
           className={'btn-lg'}
-          disabled={!isValid || (contractType === CONTRACT_TYPE.CMID && (!FTPerName || !contractName))}
+          disabled={!isValid || (contractType === CONTRACT_TYPE.CMDFA && (!FTPerName || !contractName))}
           onClick={() => {
             onSubmit();
           }}

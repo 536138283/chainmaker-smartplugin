@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text } from 'tea-component';
+import { Text, Copy } from 'tea-component';
 import { Account } from '../../utils/interface';
 import HeaderIcon from '../account/heaederIcon';
 
@@ -34,9 +34,10 @@ const showHeadandTail = (str, limit) => {
 const GasCard = ({ account, gasBalance, onOpenSelect }: AccountCardProps) => (
   <div className="account-gas-card">
     <div className="gas-account">
-      <HeaderIcon color={account?.color} onClick={onOpenSelect} width={36} height={36} />
+      <HeaderIcon color={account?.color} width={36} height={36} onClick={onOpenSelect} />
       <div className="gas-account-code">
-        <Text copyable>{showHeadandTail(account.address, 12)}</Text>
+        <Text onClick={onOpenSelect}>{showHeadandTail(account.address, 12)}</Text>{' '}
+        <Copy text={account.address} onCopy={() => false} />
       </div>
     </div>
     <div className="gas-balance">

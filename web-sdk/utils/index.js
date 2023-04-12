@@ -54,8 +54,12 @@ import grpc_web012345678910111213141516171819 from '../grpc-web/discovery/discov
 
 import grpc_web01234567891011121314151617181920 from '../grpc-web/store/store_pb';
 
-import { sm2SignWithPriKey, SM2_CURVE_NAME } from './sm2Sign';
-// import { sm2SignWithPriKey, SM2_CURVE_NAME } from '../../test/tmp/sm3-sm2';
+// import { sm2SignWithPriKey, SM2_CURVE_NAME } from './sm2Sign';
+
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const { sm2SignWithPriKey, SM2_CURVE_NAME } = require('./sm3Sm2.js');
+
+// const sig = sm2SignWithPriKey(toHex('emmansun'), privateKey);
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { KJUR, KEYUTIL } = require('jsrsasign');
 

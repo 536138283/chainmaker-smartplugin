@@ -48,7 +48,7 @@ export const queryForecastGas = async (
   } catch (e) {
     console.error(e);
     message.error({
-      content: `发起上链查询失败${e.toString()}`,
+      content: `发起上链查询失败${e.message || e.toString()}`,
     });
     throw e;
   }
