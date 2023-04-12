@@ -12,7 +12,7 @@ import { SubscribeContractItem } from '../../utils/storage';
 import { CMIDContractPage } from './contracts/cmid-contract';
 
 import { CMDFAContractPage } from './contracts/ft-contract';
-import { GASContractPage } from './contracts/GAS-contract';
+import { GASContractPage } from './contracts/gas-contract';
 import { CMNFAContractPage } from './contracts/nft-contract';
 import { OtherContractPage } from './contracts/other-contract';
 
