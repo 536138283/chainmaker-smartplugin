@@ -39,4 +39,12 @@ export const PROTOCOL_MODE: Record<string, 'HTTP' | 'GRPC'> = {
 
 export const DEFAULT_HOSTNAME = 'chainmaker.org';
 export const DEFAULT_BROWSER_LINK = 'https://explorer-testnet.chainmaker.org.cn/';
-export const DEFAULT_BROWSER_LINK_PREFIX = 'chainmaker_testnet_chain/transaction/';
+export const getBrowserTransactionLink = ({
+  browserLink,
+  chainId,
+  txId,
+}: {
+  chainId: string;
+  txId: string;
+  browserLink: string;
+}) => `${browserLink + chainId}/` + `transaction/${txId}`;

@@ -259,7 +259,7 @@ export async function queryNFTNewestTxs({ chainId, account, contractName, tokenI
       tokenId, // selectedAccountId
       time: Math.round(Date.now() / 1000),
     },
-    method: 'tokenLatestTxInfo',
+    method: 'TokenLatestTxInfo',
     withSyncResult: true,
   };
   const { chainClient } = await initChainSdkFromStorage(chainId, account);
@@ -289,7 +289,7 @@ export async function queryNFTList({ chainId, account, contractName }) {
       account: accountId, // selectedAccountId
       time: Math.round(Date.now() / 1000),
     },
-    method: 'accountTokens',
+    method: 'AccountTokens',
     withSyncResult: true,
   };
   const { chainClient } = await initChainSdkFromStorage(chainId, account);
@@ -344,7 +344,7 @@ export async function getNFTMetadata({ tokenId, contractName, account, chainId }
       tokenId, // selectedAccountId
       time: Math.round(Date.now() / 1000),
     },
-    method: 'tokenMetadata',
+    method: 'TokenMetadata',
     withSyncResult: true,
   };
   try {
@@ -374,7 +374,7 @@ export async function getNFTTokenURI({ tokenId, contractName, account, chainId }
       tokenId, // selectedAccountId
       time: Math.round(Date.now() / 1000),
     },
-    method: 'tokenURI',
+    method: 'TokenURI',
     withSyncResult: true,
   };
   try {
@@ -414,7 +414,7 @@ export async function balanceOf({ contractName, account, chainId }) {
       account: account.address, // selectedAccountId
       time: Math.round(Date.now() / 1000),
     },
-    method: 'balanceOf',
+    method: 'BalanceOf',
     withSyncResult: true,
   };
   const { chainClient } = await initChainSdkFromStorage(chainId, account);
@@ -441,7 +441,7 @@ export async function symbol({ contractName, account, chainId }) {
     params: {
       time: Math.round(Date.now() / 1000),
     },
-    method: 'symbol',
+    method: 'Symbol',
     withSyncResult: true,
   };
 
@@ -488,13 +488,13 @@ export async function addSubscibeTxs({ chainId, account, contractInfo, contractR
 
     case CONTRACT_TYPE.CMDFA:
       // 只记录转账类型的交易 FT
-      if (methodName === 'transfer' || methodName === 'transferFrom' || methodName === 'mint') {
+      if (methodName === 'Transfer' || methodName === 'TransferFrom' || methodName === 'Mint') {
         Object.assign(txInfo, {
-          from: methodName === 'transferFrom' ? String(params.owner) || String(params.from) : accountId,
+          from: methodName === 'TransferFrom' ? String(params.owner) || String(params.from) : accountId,
           to: String(params.to) || params.account,
           amount: String(params.amount),
         });
-        if (methodName === 'mint') {
+        if (methodName === 'Mint') {
           delete txInfo.from;
         }
       } else {

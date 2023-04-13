@@ -14,7 +14,7 @@ import { FixedSizeList } from 'react-window';
 import { contractStoreUtils, SubscribeContractItem } from '../../../utils/storage';
 import { useChainStore } from '../../popup';
 import { TxsItem } from '../../../components/txs-item';
-import { DEFAULT_BROWSER_LINK_PREFIX } from '../../../config/chain';
+import { getBrowserTransactionLink } from '../../../config/chain';
 
 const Row = (logs, contract, browserLink) =>
   // eslint-disable-next-line react/display-name
@@ -23,7 +23,11 @@ const Row = (logs, contract, browserLink) =>
 
     return (
       <div key={index} style={style}>
-        <TxsItem {...item} {...contract} href={browserLink && browserLink + DEFAULT_BROWSER_LINK_PREFIX + item.txId} />
+        <TxsItem
+          {...item}
+          {...contract}
+          href={browserLink && getBrowserTransactionLink({ browserLink, txId: item.txId, chainId: item.chainId })}
+        />
       </div>
     );
   });

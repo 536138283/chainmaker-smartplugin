@@ -91,7 +91,7 @@
     <hr />
     <br />
   
-    <h2>erc20 mint</h2>
+    <h2>erc20 Mint</h2>
     <label for="nftContractName">
       合约名称
       <input type="text" name="nfMintContractName" id="nfMintContractName" value="erc20">举例：erc20
@@ -112,7 +112,7 @@
     <hr />
     <br />
   
-    <h2>nft mint</h2>
+    <h2>nft Mint</h2>
     <label for="nftContractName">
       合约名称
       <input type="text" name="nftContractName" id="nftContractName" value="erc721">举例：erc721
@@ -312,7 +312,7 @@
               to: erc20To,
               time: Date.now() / 1000 | 0,
             },
-            method: 'transfer'
+            method: 'Transfer'
           },
           ticket: Date.now().toString()
         })
@@ -334,7 +334,7 @@
               amount:"1000",
               time: Date.now() / 1000 | 0,
             },
-            method: 'mint'
+            method: 'Mint'
           },
           ticket: Date.now().toString()
         })
@@ -358,7 +358,7 @@
               tokenId:Date.now() / 1000,
               time: Date.now() / 1000 | 0,
             },
-            method: 'mint'
+            method: 'Mint'
           },
           ticket: Date.now().toString()
         })

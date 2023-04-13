@@ -13,12 +13,13 @@ import { formatDate } from '../../../utils/utils';
 import { ContractTxItem, SubscribeContractItem } from '../../../utils/storage';
 import { useChainStore } from '../../popup';
 import { TextInfo, TextInfoItem } from '../../../components/text-info';
-import { DEFAULT_BROWSER_LINK_PREFIX } from '../../../config/chain';
+import { getBrowserTransactionLink } from '../../../config/chain';
 
 export function FtDetailPage() {
   const location = useLocation();
-  const { currentAccount } = useChainStore();
+  const { currentAccount, selectedChain } = useChainStore();
   const accountId = currentAccount.address;
+  const chainId = selectedChain?.chainId;
   const { txInfo, contractInfo, browserLink } = location.state as {
     contractInfo: SubscribeContractItem;
     txInfo: ContractTxItem;
@@ -40,7 +41,7 @@ export function FtDetailPage() {
       label: '交易id',
       value: txId,
       copyable: true,
-      href: browserLink && browserLink + DEFAULT_BROWSER_LINK_PREFIX + txId,
+      href: browserLink && getBrowserTransactionLink({ browserLink, txId, chainId }),
     },
     {
       label: '区块',

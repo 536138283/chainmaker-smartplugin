@@ -13,7 +13,7 @@ import { ContractNFTItem, SubscribeContractItem } from '../../../utils/storage';
 import { useChainStore } from '../../popup';
 import { NFTImage } from '../../../components/nft-image';
 import { TextInfo, TextInfoItem } from '../../../components/text-info';
-import { DEFAULT_BROWSER_LINK_PREFIX } from '../../../config/chain';
+import { getBrowserTransactionLink } from '../../../config/chain';
 
 export function NftDetailPage() {
   const location = useLocation();
@@ -78,7 +78,7 @@ export function NftDetailPage() {
       label: '交易id',
       value: txId,
       copyable: true,
-      href: browserLink && browserLink + DEFAULT_BROWSER_LINK_PREFIX + txId,
+      href: browserLink && getBrowserTransactionLink({ browserLink, txId, chainId: selectedChain.chainId }),
     },
     {
       label: '区块',

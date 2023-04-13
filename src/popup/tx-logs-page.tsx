@@ -14,7 +14,7 @@ import { formatDate, getSyncLogResult } from '../utils/utils';
 import { FixedSizeList } from 'react-window';
 import { TxLog } from '../utils/interface';
 import chainStorageUtils from '../utils/storage';
-import { DEFAULT_BROWSER_LINK_PREFIX } from '../config/chain';
+import { getBrowserTransactionLink } from '../config/chain';
 
 const Row = (logs: TxLog[], refreshLog: (log: TxLog & { index: number }) => void, browserLink?: string) =>
   // eslint-disable-next-line react/display-name
@@ -48,7 +48,7 @@ const Row = (logs: TxLog[], refreshLog: (log: TxLog & { index: number }) => void
             <div></div>
           </div>
           <ReadonlyFormItem
-            href={browserLink && browserLink + DEFAULT_BROWSER_LINK_PREFIX + item.txId}
+            href={browserLink && getBrowserTransactionLink({ browserLink, txId: item.txId, chainId: item.chainId })}
             text={item.txId}
             theme={'transparent'}
           />

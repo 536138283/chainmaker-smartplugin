@@ -1,10 +1,7 @@
 /* eslint-disable */
 const navigator = {}
 const rs = require('jsrsasign');
-console.log(rs.KJUR.crypto, rs.CryptoJS);
 const { CryptoJS, KJUR } = rs;
-
-
 
 // sm3
 (function () {
