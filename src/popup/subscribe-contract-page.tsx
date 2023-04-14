@@ -65,7 +65,7 @@ function SubScribeContractPage() {
   }, [selectedChain.chainId, FTPerName, contractType, contractName]);
 
   const getSymbol = () => {
-    if (contractName && contractType === CONTRACT_TYPE.CMID) {
+    if (contractName && contractType === CONTRACT_TYPE.CMDFA) {
       symbol({ contractName, account: currentAccount, chainId: selectedChain.chainId }).then(
         (res: string | undefined) => {
           if (res) {

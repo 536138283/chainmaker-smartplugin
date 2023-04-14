@@ -299,7 +299,7 @@ export async function queryNFTList({ chainId, account, contractName }) {
     if (result.code !== 0) throw new Error(`查询nft失败,txResults:${txResults.result}`);
     const accountTokensResult = atob(String(txResults.result));
 
-    const tokens = JSON.parse(accountTokensResult).Tokens;
+    const { tokens } = JSON.parse(accountTokensResult);
     // eslint-disable-next-line @typescript-eslint/naming-convention
     const NFTList = [];
     // 获取tokens metaData
@@ -315,10 +315,10 @@ export async function queryNFTList({ chainId, account, contractName }) {
     // // 获取更新nfg数据
     if (tokens.length) {
       const taskList = [];
-      // eslint-disable-next-line @typescript-eslint/prefer-for-of
-      for (let i = 0; i < tokens.length; i++) {
-        taskList.push(getNFTMetadata({ account, chainId, contractName, tokenId: tokens[i] }));
+      for (const tokenId of tokens) {
+        taskList.push(getNFTMetadata({ account, chainId, contractName, tokenId }));
       }
+      // getNFTMetadata 已做错无兼容，失败是返回 undefined不会 reject
       const taskListRes = await Promise.all(taskList);
       taskListRes.forEach((ele) => {
         if (ele) {
