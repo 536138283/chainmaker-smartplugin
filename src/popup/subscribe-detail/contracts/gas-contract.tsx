@@ -30,9 +30,9 @@ const Row = (list, contract) =>
 
 export function GASContractPage() {
   const location = useLocation();
-  const contractInfo = location.state as SubscribeContractItem & { balance: string };
+  const contractInfo = location.state as SubscribeContractItem & { gasBalance: string };
   const [txList, setTxsList] = useState([]);
-  const { contractName, contractIcon, balance } = contractInfo;
+  const { contractName, contractIcon, gasBalance: balance } = contractInfo;
   const [gasBalance, setGasBalance] = useState(balance);
   const { selectedChain, currentAccount } = useChainStore();
   const accountId = currentAccount?.address;

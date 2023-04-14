@@ -271,6 +271,7 @@ export async function queryNFTNewestTxs({ chainId, account, contractName, tokenI
     return JSON.parse(tsxInfo);
   } catch (e) {
     console.error(e);
+    return {};
     // message.error({
     //   content: '查询nft交易记录失败' + e.toString(),
     // });
@@ -329,6 +330,7 @@ export async function queryNFTList({ chainId, account, contractName }) {
     contractStoreUtils.setContractNFT({ chainId, accountId, contractName, NFTList });
     return NFTList;
   } catch (e) {
+    return [];
     console.error(e);
     // message.error({
     //   content: '查询nft列表失败:' + e.toString(),

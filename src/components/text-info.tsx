@@ -19,7 +19,7 @@ export function TextInfo({ sourceData, lableBold, className, dense, ...props }: 
     <div className={`text-info-list ${lableBold ? 'text-info-dense' : ''} ${className || ''}`} {...props}>
       {sourceData.map((ele, index) => {
         const { value, label, copyable, className = '', style, href } = ele;
-        return value !== 0 && !value ? (
+        return value || value === 0 ? (
           <div key={index} className={`text-info-item ${className}`} style={style}>
             <div className="text-info-label txs-h3" style={{ fontWeight: lableBold ? 'bold' : 'normal' }}>
               {label}

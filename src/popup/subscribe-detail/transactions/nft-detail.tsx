@@ -82,11 +82,11 @@ export function NftDetailPage() {
     },
     {
       label: '区块',
-      value: String(height),
+      value: height,
     },
     {
       label: '交易时间',
-      value: formatDate(new Date(timestamp * 1000), 'YYYY-MM-DD HH:mm:ss'),
+      value: timestamp && formatDate(new Date(timestamp * 1000), 'YYYY-MM-DD HH:mm:ss'),
     },
   ];
   return (
