@@ -253,9 +253,9 @@ function SignaturePage() {
                   }
                   extra={
                     <div className="flex-space-between">
-                      <span>账户余额: {gasBalance}</span>
-                      <span>
-                        预计该交易GAS消耗:{' '}
+                      <p>账户余额: {gasBalance}</p>
+                      <p className="flex">
+                        <span>预计该交易GAS消耗: </span>
                         {queryGasStatus === QUERY_STATUS.LOADING ? (
                           <i className="ss-icon">
                             <Icon size="s" type="loading" />
@@ -263,7 +263,7 @@ function SignaturePage() {
                         ) : (
                           forecasGas
                         )}
-                      </span>
+                      </p>
                     </div>
                   }
                 >
