@@ -6,7 +6,7 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Button, Form, Input, message, Select } from 'tea-component';
+import { Button, Form, Input, Select, Icon } from 'tea-component';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { SignatureConfirmModal } from '../utils/common';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -18,6 +18,13 @@ import chainStorageUtils from '../utils/storage';
 import { getBalanceGas, queryForecastGas } from '../services/gas';
 import { Account } from '../utils/interface';
 import formUtils from '../utils/form-utils';
+
+const QUERY_STATUS = {
+  NULL: 'null',
+  LOADING: 'loading',
+  ERROR: 'error',
+  SUCCESS: 'success',
+};
 
 function SignaturePage() {
   const location = useLocation();
@@ -38,6 +45,7 @@ function SignaturePage() {
   const [accounts, setAccounts] = useState<Account[]>([]);
   // const accounts = useAccounts(selectedChain?.chainId);
   const [loading, setLoading] = useState(false);
+  const [queryGasStatus, setQueryGasStatus] = useState(QUERY_STATUS.NULL);
   const [forecasGas, setForecasGas] = useState(0);
   const [gasBalance, setGasBalance] = useState(0);
 
@@ -61,7 +69,7 @@ function SignaturePage() {
   useEffect(() => {
     (async function () {
       if (curAccount?.userPublicKeyFile && curChain?.enableGas) {
-        setLoading(true);
+        setQueryGasStatus(QUERY_STATUS.LOADING);
         try {
           // 查余额
           const balance = await getBalanceGas({ chainId: curChain.chainId, account: curAccount });
@@ -81,16 +89,18 @@ function SignaturePage() {
           setGasBalance(balance);
           if (gasUsed > balance) {
             // 余额不足，无法交易
-            message.warning({ content: '账号gas余额不足，无法进行交易' });
+            // message.warning({ content: '账号gas余额不足，无法进行交易' });
           } else if (gasUsed * 1.1 > balance) {
             // 余额不充足
             setValue('gasLimit', balance, { shouldValidate: true });
           } else {
             setValue('gasLimit', Math.ceil(gasUsed * 1.1), { shouldValidate: true });
           }
-        } catch (e) {}
+          setQueryGasStatus(QUERY_STATUS.SUCCESS);
+        } catch (e) {
+          setQueryGasStatus(QUERY_STATUS.ERROR);
+        }
       }
-      setLoading(false);
     })();
   }, [curAccount]);
 
@@ -227,16 +237,33 @@ function SignaturePage() {
               render={({ field, fieldState }) => (
                 <Form.Item
                   label={<GlossaryGuide title={'GAS消耗最大值限制'} />}
-                  status={formUtils.getStatus({
-                    fieldState,
-                    isValidating,
-                    isSubmitted,
-                  })}
-                  message={fieldState.error && 'GAS消耗最大值限制不能小于预计消耗，不能大于账户余额'}
+                  status={
+                    queryGasStatus === QUERY_STATUS.ERROR
+                      ? 'error'
+                      : formUtils.getStatus({
+                          fieldState,
+                          isValidating,
+                          isSubmitted,
+                        })
+                  }
+                  message={
+                    queryGasStatus === QUERY_STATUS.ERROR
+                      ? '预估GAS消耗量失败，请检查交易信息是否有误'
+                      : fieldState.error && 'GAS消耗最大值限制不能小于预计消耗，不能大于账户余额'
+                  }
                   extra={
                     <div className="flex-space-between">
                       <span>账户余额: {gasBalance}</span>
-                      <span>预计该交易GAS消耗: {forecasGas}</span>
+                      <span>
+                        预计该交易GAS消耗:{' '}
+                        {queryGasStatus === QUERY_STATUS.LOADING ? (
+                          <i className="ss-icon">
+                            <Icon size="s" type="loading" />
+                          </i>
+                        ) : (
+                          forecasGas
+                        )}
+                      </span>
                     </div>
                   }
                 >

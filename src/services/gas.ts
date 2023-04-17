@@ -6,7 +6,6 @@
  */
 // GetBalance(address []byte) (uint64, error)
 
-import { message } from 'tea-component';
 import { Result } from '../../web-sdk/grpc-web/common/result_pb';
 
 import { Account, InvokeUserContract, UserContract } from '../utils/interface';
@@ -47,9 +46,9 @@ export const queryForecastGas = async (
     return await invokeContract(chainId, account, userContract as InvokeUserContract);
   } catch (e) {
     console.error(e);
-    message.error({
-      content: `发起上链查询失败${e.message || e.toString()}`,
-    });
+    // message.error({
+    //   content: `发起上链查询失败${e.message || e.toString()}`,
+    // });
     throw e;
   }
 };
