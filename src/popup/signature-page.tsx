@@ -175,7 +175,7 @@ function SignaturePage() {
   const disableGas = curChain?.enableGas && (!forecasGas || forecasGas > gasBalance || +gasLimit < forecasGas);
 
   return (
-    <div className="signature-wrapper">
+    <div className="transaction-wrapper">
       <div className={'signature'}>
         <div className="page-title">请求发起交易</div>
         <div className="current-web-info">

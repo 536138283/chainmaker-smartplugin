@@ -26,7 +26,6 @@ export function CMIDContractPage() {
   const accountId = currentAccount?.address;
   const chainId = selectedChain?.chainId;
   const disableCancel = isOfficialChainPK(selectedChain);
-
   useEffect(() => {
     // 查询合约余额
     if (!accountId) return;
@@ -37,7 +36,7 @@ export function CMIDContractPage() {
   }, [accountId, contractName]);
 
   const isAuth = indentityData && indentityData?.level !== IdentityLevel.UN_AUTH;
-  const blankText = indentityData?.level === IdentityLevel.UN_AUTH ? '当前链账户尚未通过认证' : '暂无相关记录';
+
   return (
     <DetailPage title={'合约详情'} className="free-width" backUrl={'/'}>
       {isAuth ? (
@@ -56,7 +55,7 @@ export function CMIDContractPage() {
           icon={loading ? 'loading' : 'blank'}
           size={'l'}
           className="cancel-bold"
-          title={loading ? '加载中...' : blankText}
+          title={loading ? '加载中...' : '当前链账户尚未通过认证'}
         />
       )}
 

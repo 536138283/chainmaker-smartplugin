@@ -596,7 +596,6 @@ function adaptSM2 (ecdsa) {
         const dp1Inv = d.add(rs.BigInteger.ONE).modInverse(n)
         s = s.multiply(dp1Inv).mod(n)
       } while (s.signum() === 0)
-      console.log("signHex,r,s", r,s)
       return rs.ECDSA.biRSSigToASN1Sig(r, s)
     }
 
@@ -673,7 +672,7 @@ exports.sm2SignWithPriKey = (hexData, prviey) => {
   const pubHex = keyObj.pubKeyHex;
   const hash = pubHex.slice(2, 130);
   const dgst = getSM3Digest(hexData, hash);
-  console.log("dgst",dgst)
+ 
   //aa7f6fb98b02efeee0316c1b0d4e4827b0aa35b27421aa63d89f2d461b81faaa
   //sm3 => aa7f6fb98b02efeee0316c1b0d4e4827b0aa35b27421aa63d89f2d461b81faaa
  return keyObj.signHex(dgst, keyObj.prvKeyHex);

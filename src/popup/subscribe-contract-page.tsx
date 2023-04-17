@@ -18,9 +18,9 @@ import { createIconToken } from '../components/contract-logo';
 import { CONTRACT_TYPE } from '../config/contract';
 
 const ContractTypeOptions = [
-  { text: 'CMID（区块链身份认证）', value: CONTRACT_TYPE.CMID },
   { text: 'CMDFA（同质化数字资产）', value: CONTRACT_TYPE.CMDFA },
   { text: 'CMNFA（非同质化数字资产）', value: CONTRACT_TYPE.CMNFA },
+  { text: 'CMID（区块链身份认证）', value: CONTRACT_TYPE.CMID },
   { text: '其他类', value: CONTRACT_TYPE.OTHER },
 ];
 

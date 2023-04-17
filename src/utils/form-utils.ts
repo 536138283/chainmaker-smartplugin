@@ -27,8 +27,8 @@ function getStatus({
 
 export function getHostName(string) {
   try {
-    let url = new URL(string);
-    return `${url.protocol}//${url.hostname}:${url.port}`;
+    const url = new URL(string);
+    return `${url.protocol}//${url.hostname}${url.port ? `:${url.port}` : ''}`;
   } catch (_) {
     return null;
   }

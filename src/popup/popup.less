@@ -420,54 +420,65 @@ footer {
   }
 }
 
-.signature-wrapper {
+
+.transaction-wrapper {
   overflow: hidden;
   height:600px;
   display: flex;
   flex-direction: column;
   margin: 0 auto;
   width: 317px;
+  .signature {
+    width: 317px;
+    padding-right: 20px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    display:block;
+    height:auto
+  }
 }
 .signature {
-  width: 317px;
-  padding-right: 20px;
-  overflow-y: auto;
-  overflow-x: hidden;
-  .tea-textarea{
-    height: 150px;
-  }
-  .tea-form .tea-form__controls{
-    padding-right: 0;
-    padding-bottom: 0;
-  }
-  .placeholder {
-    flex-grow: 1;
-    height: 1px;
-  }
-  .tea-form--vertical .tea-form__label{
-    margin-bottom: 8px;
-     label{
-      margin-top:20px;
+  width:317px;
+  margin:0 auto;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+    .tea-textarea{
+      height: 150px;
+    }
+    .tea-form .tea-form__controls{
+      padding-right: 0;
+      padding-bottom: 0;
+    }
+    .placeholder {
+      flex-grow: 1;
+      height: 1px;
+    }
+    .tea-form--vertical .tea-form__label{
+      margin-bottom: 8px;
+      label{
+        margin-top:20px;
+      }
+    }
+    .login-img {
+      margin-top: 24px;
+    }
+
+    .tea-form {
+      width: 317px;
+    }
+
+    footer {
+      height: 106px;
+    }
+    .signature-options {
+      width: 317px;
+      display: flex;
+      justify-content: space-between;
+      padding: 20px 0;
     }
   }
-  .login-img {
-    margin-top: 24px;
-  }
-
-  .tea-form {
-    width: 317px;
-  }
-
-  footer {
-    height: 106px;
-  }
-  .signature-options {
-    width: 317px;
-    display: flex;
-    justify-content: space-between;
-    padding: 20px 0;
-  }
-}
 
 
 .lock {

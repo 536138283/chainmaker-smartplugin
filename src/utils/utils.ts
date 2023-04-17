@@ -9,12 +9,12 @@ import moment from 'moment';
 import { Account, AccountForm, Chain, InvokeUserContract, TxLog, UserContract } from './interface';
 import chainStorageUtils, { ContractNFTItem, contractStoreUtils, ContractTxItem } from './storage';
 import * as Sdk from '../../web-sdk';
-import { file2Txt, file2Uint8Array } from '../../web-sdk/glue';
+import { file2Txt, file2Uint8Array, toHex } from '../../web-sdk/glue';
 import { ChainMakerTicket } from '../event-page';
 import { message } from 'tea-component';
 import { TransactionInfo } from '../../web-sdk/grpc-web/common/transaction_pb';
 
-import { X509, KJUR, hex2b64 } from 'jsrsasign';
+import { X509, KJUR, hex2b64, KEYUTIL } from 'jsrsasign';
 import { Result } from '../../web-sdk/grpc-web/common/result_pb';
 import { ChainConfig } from '../../web-sdk/grpc-web/config/chain_config_pb.d';
 
@@ -22,6 +22,8 @@ import { getNowSeconds, sendMessageToContentScript } from './tools';
 import { isOfficialChain, retryOfficialChain } from './official-chain';
 import { CONTRACT_TYPE } from '../config/contract';
 
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const { sm2SignWithPriKey, SM2_CURVE_NAME } = require('../../web-sdk/utils/sm3Sm2.js');
 interface ContractInfo {
   method?: string;
   params?: Record<string, any>;
@@ -852,10 +854,19 @@ export const shortStr = (str: string, start = 12, end = 12) => {
 export const accountSign = async (account: Account, str: string) => {
   const userPrivateKeyFile = await chainStorageUtils.getUploadFile(account.userSignKeyFile);
   const privateKey = await file2Txt(userPrivateKeyFile);
-  const sig = new KJUR.crypto.Signature({ alg: 'SHA1withRSA' });
-  sig.init(privateKey);
-  sig.updateString(str);
-  return hex2b64(sig.sign());
+  //
+  const privateKeyObj = KEYUTIL.getKey(privateKey);
+  let res;
+  if (privateKeyObj.curveName === SM2_CURVE_NAME) {
+    res = sm2SignWithPriKey(toHex(str), privateKey);
+  } else {
+    const sig = new KJUR.crypto.Signature({ alg: 'SHA1withRSA' });
+    sig.init(privateKey);
+    sig.updateString(str);
+    res = sig.sign();
+  }
+
+  return hex2b64(res);
 };
 
 const base64Chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'.split('');

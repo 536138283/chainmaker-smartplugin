@@ -88,12 +88,7 @@ export default function HomePage() {
   }, [currentAccount]);
 
   useEffect(() => {
-    if (currentTab?.host && currentAccount?.authHosts?.includes(currentTab?.host)) {
-      setConnected(true);
-      return;
-    }
-    setConnected(false);
-
+    setConnected(currentTab?.host && currentAccount?.authHosts?.includes(currentTab?.host));
     // 获取gas selectedChain, currentAccount
     if (currentAccount && selectedChain.enableGas) {
       contractStoreUtils
@@ -103,7 +98,7 @@ export default function HomePage() {
           contractName: CONTRACT_TYPE.GAS,
         })
         .then((cacheBalance) => {
-          cacheBalance && setGasBalance(+cacheBalance);
+          setGasBalance(+cacheBalance || 0);
           getBalanceGas({ chainId: selectedChain.chainId, account: currentAccount }).then((result) => {
             if (result !== +cacheBalance) {
               setGasBalance(result);
