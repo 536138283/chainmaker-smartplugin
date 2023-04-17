@@ -38,7 +38,7 @@ function SubScribeContractPage() {
 
   const { selectedChain, currentAccount } = useChainStore();
   const [loading] = useState(false);
-  const [contractType, setContractType] = useState<ContractType>(CONTRACT_TYPE.CMID);
+  const [contractType, setContractType] = useState<ContractType>(CONTRACT_TYPE.CMDFA);
   const [FTPerName, setFTPerName] = useState('');
   const [contractName, setContractName] = useState('');
   const navigate = useNavigate();
