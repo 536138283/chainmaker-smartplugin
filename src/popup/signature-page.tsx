@@ -34,6 +34,7 @@ function SignaturePage() {
     control,
     setValue,
     formState: { isValid, isValidating, isSubmitted },
+    resetField,
   } = useForm({
     mode: 'onBlur',
   });
@@ -68,11 +69,13 @@ function SignaturePage() {
   // 当区块链与账户已选择，且支持gas时，进行query
   useEffect(() => {
     (async function () {
+      resetField('gasLimit');
       if (curAccount?.userPublicKeyFile && curChain?.enableGas) {
         setQueryGasStatus(QUERY_STATUS.LOADING);
         try {
           // 查余额
           const balance = await getBalanceGas({ chainId: curChain.chainId, account: curAccount });
+          setGasBalance(balance);
           // TODO: 防止DOCKER_GO合约太大签名同步阻塞ui， 待优化
           if (contractRequest.body.runtimeType === 'DOCKER_GO') {
             await new Promise((res) => setTimeout(res, 300));
@@ -85,8 +88,6 @@ function SignaturePage() {
             contractRequest.operation === 'createUserContract' ? 'init' : 'invoke',
           );
           setForecasGas(gasUsed);
-
-          setGasBalance(balance);
           if (gasUsed > balance) {
             // 余额不足，无法交易
             // message.warning({ content: '账号gas余额不足，无法进行交易' });
