@@ -16,14 +16,20 @@ import { useChainStore } from '../../popup';
 import { ContractLogo } from '../../../components/contract-logo';
 import { TxsItem } from '../../../components/txs-item';
 import { getBalanceGas } from '../../../services/gas';
+import { getBrowserTransactionLink } from '../../../config/chain';
 
-const Row = (list, contract) =>
+const Row = ({ list, contract, browserLink, chainId }) =>
   // eslint-disable-next-line react/display-name
   memo(({ index, style }: { index: number; style: CSSProperties }) => {
     const item = list[index];
     return (
       <div key={index} style={style}>
-        <TxsItem {...item} {...contract} copyable={false} />
+        <TxsItem
+          {...item}
+          {...contract}
+          copyable={false}
+          href={browserLink && getBrowserTransactionLink({ browserLink, txId: item.txId, chainId })}
+        />
       </div>
     );
   });
@@ -37,11 +43,12 @@ export function GASContractPage() {
   const { selectedChain, currentAccount } = useChainStore();
   const accountId = currentAccount?.address;
   const chainId = selectedChain?.chainId;
+  const browserLink = selectedChain?.browserLink;
 
   useEffect(() => {
     // 查询合约余额
     if (!accountId) return;
-    getBalanceGas({ chainId: selectedChain.chainId, account: currentAccount }).then((result) => {
+    getBalanceGas({ chainId, account: currentAccount }).then((result) => {
       setGasBalance(`${result}`);
     });
 
@@ -77,7 +84,7 @@ export function GASContractPage() {
             width={'100%'}
             className={'txlogs-vtable'}
           >
-            {Row(txList, contractInfo)}
+            {Row({ list: txList, contract: contractInfo, browserLink, chainId })}
           </FixedSizeList>
         )}
       </div>
