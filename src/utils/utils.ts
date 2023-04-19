@@ -494,8 +494,8 @@ export async function addSubscibeTxs({ chainId, account, contractInfo, contractR
       // 只记录转账类型的交易 FT
       if (methodName === 'Transfer' || methodName === 'TransferFrom' || methodName === 'Mint') {
         Object.assign(txInfo, {
-          from: methodName === 'TransferFrom' ? String(params.owner) || String(params.from) : accountId,
-          to: String(params.to) || params.account,
+          from: methodName === 'TransferFrom' ? String(params.owner || params.from) : accountId,
+          to: String(params.to || params.account),
           amount: String(params.amount),
         });
         if (methodName === 'Mint') {
