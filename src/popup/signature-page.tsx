@@ -47,7 +47,7 @@ function SignaturePage() {
   // const accounts = useAccounts(selectedChain?.chainId);
   const [loading, setLoading] = useState(false);
   const [queryGasStatus, setQueryGasStatus] = useState(QUERY_STATUS.NULL);
-  const [forecasGas, setForecasGas] = useState(0);
+  const [forecasGas, setForecasGas] = useState(null); // 兼容系统合约不返回gasuse
   const [gasBalance, setGasBalance] = useState(0);
 
   const curChain = useMemo(() => chains.find((chain) => chain.chainId === selectedChainId), [selectedChainId]);
@@ -72,6 +72,8 @@ function SignaturePage() {
       resetField('gasLimit');
       if (curAccount?.userPublicKeyFile && curChain?.enableGas) {
         setQueryGasStatus(QUERY_STATUS.LOADING);
+        setGasBalance(0);
+        setForecasGas(null);
         try {
           // 查余额
           const balance = await getBalanceGas({ chainId: curChain.chainId, account: curAccount });
@@ -81,7 +83,7 @@ function SignaturePage() {
             await new Promise((res) => setTimeout(res, 300));
           }
           // 查预计消耗
-          const { gasUsed } = await queryForecastGas(
+          const { gasUsed = 0 } = await queryForecastGas(
             curChain.chainId,
             curAccount,
             contractRequest.body,
@@ -173,7 +175,7 @@ function SignaturePage() {
   }, []);
 
   // 启动gas的链， 预估消耗gas不小于余额， gas上限不小于预估消耗gas
-  const disableGas = curChain?.enableGas && (!forecasGas || forecasGas > gasBalance || +gasLimit < forecasGas);
+  const disableGas = curChain?.enableGas && (forecasGas === null || forecasGas > gasBalance || +gasLimit < forecasGas);
 
   return (
     <div className="transaction-wrapper">
@@ -262,7 +264,7 @@ function SignaturePage() {
                             <Icon size="s" type="loading" />
                           </i>
                         ) : (
-                          forecasGas
+                          forecasGas || 0
                         )}
                       </p>
                     </div>

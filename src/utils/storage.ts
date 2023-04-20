@@ -397,6 +397,12 @@ export default class chainStorageUtils {
     if (log.body?.contractFile) {
       log.body.contractFile = await chainStorageUtils.uploadFile(binaryStringToFile(log.body.contractFile));
     }
+    // 将参数中的特殊文件内容进行转存
+    if (log.body?.params?.CONTRACT_BYTECODE) {
+      log.body.params.CONTRACT_BYTECODE = await chainStorageUtils.uploadFile(
+        binaryStringToFile(log.body?.params?.CONTRACT_BYTECODE),
+      );
+    }
     await chainStorageUtils.setData(`temp_operation`, log, false);
   }
 

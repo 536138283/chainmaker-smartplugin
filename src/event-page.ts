@@ -6,19 +6,14 @@
  */
 
 // Listen to messages sent from other parts of the extension.
-import chainStorageUtils, { settingStoreUtils } from "./utils/storage";
-import {
-  Account,
-  Chain,
-  InvokeUserContract,
-  UserContract,
-} from "./utils/interface";
-import { TabIdentifier } from "chrome-tab-identifier";
-import * as common_result_pb from "../web-sdk/grpc-web/common/result_pb";
-import { getNowSeconds, sendMessageToContentScript } from "./utils/tools";
-import { type } from "os";
+import chainStorageUtils, { settingStoreUtils } from './utils/storage';
+import { Account, Chain, InvokeUserContract, UserContract } from './utils/interface';
+import { TabIdentifier } from 'chrome-tab-identifier';
+import * as common_result_pb from '../web-sdk/grpc-web/common/result_pb';
+import { getNowSeconds, sendMessageToContentScript } from './utils/tools';
+import { type } from 'os';
 
-type ResponseStatus = "info" | "error" | "warn" | "success" | "done";
+type ResponseStatus = 'info' | 'error' | 'warn' | 'success' | 'done';
 export type ChainMakerTicket = any;
 export type ChainMakerRequest<T, Y> = {
   operation: Y;
@@ -42,18 +37,12 @@ export type ChainMakerRequest<T, Y> = {
 /**
  * 创建用户合约
  */
-export type CreateUserContractRequest = ChainMakerRequest<
-  UserContract,
-  "createUserContract"
->;
+export type CreateUserContractRequest = ChainMakerRequest<UserContract, 'createUserContract'>;
 
 /**
  * 调用用户合约
  */
-export type InvokeUserContractRequest = ChainMakerRequest<
-  InvokeUserContract,
-  "invokeUserContract"
->;
+export type InvokeUserContractRequest = ChainMakerRequest<InvokeUserContract, 'invokeUserContract'>;
 
 /**
  * 导入链
@@ -78,10 +67,7 @@ interface AccountParams {
   address?: string;
   orgId: string;
 }
-export type SendRequestImportAccountConfig = ChainMakerRequest<
-  AccountParams,
-  string
->;
+export type SendRequestImportAccountConfig = ChainMakerRequest<AccountParams, string>;
 /**
  * 调用通用
  */
@@ -152,18 +138,18 @@ const openPopup = async (request: RuntimeMessageRequest) => {
     chrome.windows.create(
       {
         url: `popup.html`,
-        type: "popup",
+        type: 'popup',
         height: 620,
         width: 357,
         left: 100,
         top: 100,
         focused: true,
       },
-      async function (v) {
+      async (v) => {
         try {
           // HACK
-          chrome.runtime.getPlatformInfo(function (info) {
-            if (info.os === "win") {
+          chrome.runtime.getPlatformInfo((info) => {
+            if (info.os === 'win') {
               // win下窗体宽度初始化时不正确
               chrome.windows.update(v.id, { width: 357 + 16 });
             }
@@ -178,101 +164,87 @@ const openPopup = async (request: RuntimeMessageRequest) => {
         } catch (error) {
           reject(error);
         }
-      }
+      },
     );
   });
 };
 
-type Operationhandle = (
-  request: RuntimeMessageRequest
-) => Promise<MessageResults | void>;
+type Operationhandle = (request: RuntimeMessageRequest) => Promise<MessageResults | void>;
 const defaultMessageResults: MessageResults = {
-  message: "插件已唤起，请在插件继续操作",
-  status: "info",
+  message: '插件已唤起，请在插件继续操作',
+  status: 'info',
 };
 class ChainMakerOperationHandler {
   handles: Record<string, Operationhandle> = {};
   register(name: string, handle: Operationhandle) {
-    const nameList = name.replace(/\s/g,'').split(",");
+    const nameList = name.replace(/\s/g, '').split(',');
     nameList.forEach((name) => {
       this.handles[name] = handle;
     });
   }
   async bootstrap(request: RuntimeMessageRequest) {
     try {
-      if (typeof this.handles[request.operation] !== "function") {
+      if (typeof this.handles[request.operation] !== 'function') {
         throw new Error(`operation '${request.operation}' 未注册`);
       }
-      const result = await this.handles[request.operation](request) || {};
+      const result = (await this.handles[request.operation](request)) || {};
       return { ...defaultMessageResults, ...result };
     } catch (error) {
       return {
-        status: "error",
+        status: 'error',
         message: String(error),
       } as MessageResults;
     }
   }
 }
 const chainMakerOperationHandler = new ChainMakerOperationHandler();
-chainMakerOperationHandler.register("debug", async (request) => {
+chainMakerOperationHandler.register('debug', async (request) => {
   if (!request.body) {
     return {
-      message: "request.body不能为空",
-      status: "error",
+      message: 'request.body不能为空',
+      status: 'error',
     };
   }
   const value = request.body.debug;
   await settingStoreUtils.setDebug(value);
   return {
-    status: "success",
-    message: value ? "debug模式开启，请小心操作" : "debug模式已关闭",
+    status: 'success',
+    message: value ? 'debug模式开启，请小心操作' : 'debug模式已关闭',
   };
 });
-chainMakerOperationHandler.register(
-  "createUserContract,invokeUserContract",
-  async (request) => {
-    await openPopup(request);
-    return {
-      message: "插件已唤起，请在插件上选择网络/账户发起上链请求",
-    };
-  }
-);
+chainMakerOperationHandler.register('createUserContract,invokeUserContract', async (request) => {
+  await openPopup(request);
+  return {
+    message: '插件已唤起，请在插件上选择网络/账户发起上链请求',
+  };
+});
 
-chainMakerOperationHandler.register(
-  "openConnect,openAccountSignature",
-  async (request) => {
-    await openPopup(request);
-    return {
-      message: "插件已唤起，请在插件上选择连接的账户",
-    };
-  }
-);
-chainMakerOperationHandler.register(
-  "importChainConfig,importAccountConfig",
-  async (request) => {
-    await openPopup(request);
-  }
-);
+chainMakerOperationHandler.register('openConnect,openAccountSignature', async (request) => {
+  await openPopup(request);
+  return {
+    message: '插件已唤起，请在插件上选择连接的账户',
+  };
+});
+chainMakerOperationHandler.register('importChainConfig,importAccountConfig', async (request) => {
+  await openPopup(request);
+});
 
-chainMakerOperationHandler.register("getConnectAccounts", async (request) => {
+chainMakerOperationHandler.register('getConnectAccounts', async (request) => {
   const info = await new Promise((resolve, reject) => {
     chrome.tabs.query({ active: true }, async (tabs) => {
       try {
         const host = tabs[0].url?.match(/^https?:\/\/[^\/]+/)[0];
-        const currentChainAccounts =
-          await chainStorageUtils.getCurrentChainAccounts();
+        const currentChainAccounts = await chainStorageUtils.getCurrentChainAccounts();
         const selectedChain = await chainStorageUtils.getSelectedChain();
         const accounts = currentChainAccounts
-          .filter((item) => {
-            return item.authHosts?.indexOf(host) > -1;
-          })
+          .filter((item) => item.authHosts?.indexOf(host) > -1)
           .map((ac) => {
             const { color, address, isCurrent } = ac;
             return { color, address, isCurrent };
           });
         const { chainName, chainId } = selectedChain;
         resolve({
-          accounts: accounts,
+          accounts,
           chain: { chainName, chainId },
         });
       } catch (error) {
@@ -280,52 +252,43 @@ chainMakerOperationHandler.register("getConnectAccounts", async (request) => {
       }
     });
   });
-  return { info, status: "done" };
+  return { info, status: 'done' };
 });
 
-chainMakerOperationHandler.handles
+chainMakerOperationHandler.handles;
 
-chrome.runtime.onMessage.addListener(
-  async (request: RuntimeMessageRequest, _sender, sendResponse) => {
-    // onMessage must return "true" if response is async.
-    if (!request || !request.tabId || request.from === "chainmaker-plugin") {
-      return true;
-    }
-    await chainStorageUtils.setActiveTabId(request.tabId);
-
-    const { status, message, info } =
-    await chainMakerOperationHandler.bootstrap(request);
-    sendMessageToContentScript({
-      operation: request.operation,
-      data: {
-        status,
-        detail: message,
-        info,
-        timestamp: getNowSeconds(),
-      },
-      ticket: request.ticket,
-    });
-
+chrome.runtime.onMessage.addListener(async (request: RuntimeMessageRequest, _sender, sendResponse) => {
+  // onMessage must return "true" if response is async.
+  if (!request || !request.tabId || request.from === 'chainmaker-plugin') {
     return true;
   }
-);
+  await chainStorageUtils.setActiveTabId(request.tabId);
 
-chrome.runtime.onMessageExternal.addListener(async function (
-  _request,
-  sender,
-  sendResponse
-) {
-  // console.log(_request);
+  const { status, message, info } = await chainMakerOperationHandler.bootstrap(request);
+  sendMessageToContentScript({
+    operation: request.operation,
+    data: {
+      status,
+      detail: message,
+      info,
+      timestamp: getNowSeconds(),
+    },
+    ticket: request.ticket,
+  });
+
   return true;
 });
 
-chrome.runtime.onConnect.addListener(function (port) {
-  if (port.name === "popup") {
-    port.onDisconnect.addListener(async function () {
-      const [login, lock] = await Promise.all([
-        chainStorageUtils.getLogin(),
-        chainStorageUtils.getLoginLock(),
-      ]);
+chrome.runtime.onMessageExternal.addListener(
+  async (_request, sender, sendResponse) =>
+    // console.log(_request);
+    true,
+);
+
+chrome.runtime.onConnect.addListener((port) => {
+  if (port.name === 'popup') {
+    port.onDisconnect.addListener(async () => {
+      const [login, lock] = await Promise.all([chainStorageUtils.getLogin(), chainStorageUtils.getLoginLock()]);
       if (login && !lock) {
         chainStorageUtils.setLoginLife();
       }

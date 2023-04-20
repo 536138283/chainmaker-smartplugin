@@ -82,6 +82,12 @@ async function initContract(chainId: string, account: Account, userContract: Use
 
 async function invokeContract(chainId: string, account: Account, userContract: InvokeUserContract) {
   const { chainClient } = await initChainSdkFromStorage(chainId, account, { timeout: 10000 });
+
+  // 对执行合约时的合约文件进行转换
+  if (userContract.params.CONTRACT_BYTECODE) {
+    const userContractFile = await chainStorageUtils.getUploadFile(userContract.params.CONTRACT_BYTECODE as string);
+    userContract.params.CONTRACT_BYTECODE = await file2Uint8Array(userContractFile);
+  }
   const result = (await chainClient.callUserContract.invokeUserContract({
     contractName: userContract.contractName,
     params: {
