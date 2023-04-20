@@ -189,6 +189,19 @@ export async function createContract(
     })) as { contractResult: TransactionInfo.AsObject; txId: string };
     if (typeof result.contractResult === 'string') {
       // 超时
+      sendMessageToContentScript({
+        operation: 'createUserContract',
+        data: {
+          status: 'done',
+          timestamp: Date.now() / 1000,
+          detail: '上链等待超时',
+          info: {
+            status: 'timeout',
+            txId: result.txId,
+          },
+        },
+        ticket,
+      });
       return await chainStorageUtils.addTxLog({
         txId: result.txId,
         chainId: chain.chainId,
@@ -235,6 +248,10 @@ export async function createContract(
         timestamp: result.contractResult.blockTimestamp,
         detail: contractResult.message,
         chainNodeResult: result.contractResult.transaction.result,
+        info: {
+          status: 'success',
+          txId: result.contractResult.transaction.payload.txId,
+        },
       },
       ticket,
     });
@@ -598,25 +615,43 @@ export async function invokeContract(
 ) {
   const { chain, chainClient } = await initChainSdkFromStorage(chainId, account, { timeout: 10000 });
 
+  const queryParameters: Record<string, any> = {
+    ...userContract.params,
+    // 添加gaslimit
+    _GAS_LIMIT: userContract.limit?.gasLimit,
+  };
   // 对执行合约时的合约文件进行转换
   if (userContract.params.CONTRACT_BYTECODE) {
     const userContractFile = await chainStorageUtils.getUploadFile(userContract.params.CONTRACT_BYTECODE as string);
-    userContract.params.CONTRACT_BYTECODE = await file2Uint8Array(userContractFile);
+    queryParameters.CONTRACT_BYTECODE = await file2Uint8Array(userContractFile);
   }
 
   try {
     const result = (await chainClient.callUserContract.invokeUserContract({
       contractName: userContract.contractName,
-      params: {
-        ...userContract.params,
-        _GAS_LIMIT: userContract.limit?.gasLimit,
-      },
+      params: queryParameters,
       method: userContract.method,
       withSyncResult: true,
-    })) as { contractResult: TransactionInfo.AsObject; txId: string };
+    })) as {
+      contractResult: TransactionInfo.AsObject;
+      txId: string;
+    };
 
     if (typeof result.contractResult === 'string') {
       // 超时
+      sendMessageToContentScript({
+        operation: 'createUserContract',
+        data: {
+          status: 'done',
+          timestamp: Date.now() / 1000,
+          detail: '上链等待超时',
+          info: {
+            status: 'timeout',
+            txId: result.txId,
+          },
+        },
+        ticket,
+      });
       return await chainStorageUtils.addTxLog({
         txId: result.txId,
         chainId: chain.chainId,
@@ -652,6 +687,10 @@ export async function invokeContract(
         timestamp: result.contractResult.blockTimestamp,
         detail: contractResult.message,
         chainNodeResult: result.contractResult.transaction.result,
+        info: {
+          status: 'success',
+          txId: result.contractResult.transaction.payload.txId,
+        },
       },
       ticket,
     });
