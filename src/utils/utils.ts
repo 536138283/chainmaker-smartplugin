@@ -640,7 +640,7 @@ export async function invokeContract(
     if (typeof result.contractResult === 'string') {
       // 超时
       sendMessageToContentScript({
-        operation: 'createUserContract',
+        operation: 'invokeUserContract',
         data: {
           status: 'done',
           timestamp: Date.now() / 1000,
