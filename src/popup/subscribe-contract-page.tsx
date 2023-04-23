@@ -71,7 +71,7 @@ function SubScribeContractPage() {
           if (res) {
             setFTPerName(res);
           } else {
-            message.error({ content: '查询不到该合约，请检查您输入的信息是否正确。' });
+            message.error({ content: '查询不到该合约，请检查您输入的信息是否正确，合约状态是否正常。' });
           }
         },
       );

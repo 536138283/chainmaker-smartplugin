@@ -16,7 +16,7 @@ import { useChainStore } from '../../popup';
 import { TxsItem } from '../../../components/txs-item';
 import { getBrowserTransactionLink } from '../../../config/chain';
 
-const Row = (logs, contract, browserLink) =>
+const Row = (logs, contract, browserLink, chainId) =>
   // eslint-disable-next-line react/display-name
   memo(({ index, style }: { index: number; style: CSSProperties }) => {
     const item = logs[index];
@@ -26,7 +26,7 @@ const Row = (logs, contract, browserLink) =>
         <TxsItem
           {...item}
           {...contract}
-          href={browserLink && getBrowserTransactionLink({ browserLink, txId: item.txId, chainId: item.chainId })}
+          href={browserLink && getBrowserTransactionLink({ browserLink, txId: item.txId, chainId })}
         />
       </div>
     );
@@ -68,7 +68,7 @@ export function OtherContractPage() {
             width={'100%'}
             className={'txlogs-vtable'}
           >
-            {Row(txList, contractInfo, browserLink)}
+            {Row(txList, contractInfo, browserLink, chainId)}
           </FixedSizeList>
         )}
       </div>

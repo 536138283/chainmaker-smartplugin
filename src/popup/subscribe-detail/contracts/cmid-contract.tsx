@@ -25,7 +25,7 @@ export function CMIDContractPage() {
   const { selectedChain, currentAccount } = useChainStore();
   const accountId = currentAccount?.address;
   const chainId = selectedChain?.chainId;
-  const disableCancel = isOfficialChainPK(selectedChain);
+  const disableCancel = isOfficialChainPK(selectedChain) && contractName === 'identity';
   useEffect(() => {
     // 查询合约余额
     if (!accountId) return;

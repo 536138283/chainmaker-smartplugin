@@ -180,6 +180,7 @@ const newRequest = async (
   }
   const sender = await newEndorsement(orgID, isFullCert, authType, userCertBytes, payload, userPrivateKey, pkByte);
   request.setSender(sender);
+  // 添加背书
   request.addEndorsers(sender);
   return request;
 };

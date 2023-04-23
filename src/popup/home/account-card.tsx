@@ -25,10 +25,9 @@ const NormalCard = ({ account, onOpenSelect }: AccountCardProps) => (
 );
 
 const showHeadandTail = (str, limit) => {
-  if (str.lengt <= limit * 2) return str;
-  const max = str.length - 1;
+  if (str.length <= limit * 2) return str;
   const head = str.substring(0, limit);
-  const tail = str.substring(max - limit, max);
+  const tail = str.substring(str.length - limit, str.length);
   return `${head}......${tail}`;
 };
 const GasCard = ({ account, gasBalance, onOpenSelect }: AccountCardProps) => (
