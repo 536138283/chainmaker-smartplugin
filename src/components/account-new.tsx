@@ -173,7 +173,7 @@ function AccountNew({ chain, defaultValues, onSuccess, onError, onCancel }: Acco
     } catch (e) {
       setLoading(false);
       message.error({
-        content: `添加区块链账户失败\n${e}`,
+        content: `添加区块链账户失败\n${e.message || e}`,
         duration: 5000,
       });
     }

@@ -4,3 +4,4 @@ declare module '*.svg' {
 }
 
 type ContractType = 'CMID' | 'CMDFA' | 'CMNFA' | 'GAS' | 'OTHER';
+type OfficialChainId = 'chainmaker_testnet_chain' | 'chainmaker_testnet_pk';

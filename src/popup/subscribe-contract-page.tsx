@@ -60,7 +60,7 @@ function SubScribeContractPage() {
         }, 1000);
       })
       .catch((err) => {
-        message.error({ content: `订阅失败:${err}` });
+        message.error({ content: `订阅失败:${err.message || err}` });
       });
   }, [selectedChain.chainId, FTPerName, contractType, contractName]);
 

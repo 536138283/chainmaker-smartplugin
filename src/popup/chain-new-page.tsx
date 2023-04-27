@@ -212,7 +212,7 @@ function ChainNewPage() {
       console.error(e);
       setLoading(false);
       message.error({
-        content: `添加区块链网络失败\n${e}`,
+        content: `添加区块链网络失败\n${e.message || e}`,
         duration: 5000,
       });
     }

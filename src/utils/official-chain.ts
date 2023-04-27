@@ -1,5 +1,5 @@
 import { ACCOUNT_MODE, expiredProxyServerURL, expiredProxyServerURL2 } from '../config/chain';
-import { OFFICIAL_CHAIN_CERT, OFFICIAL_CHAIN_PK } from '../config/official-chain';
+import { OFFICIAL_CHAIN_CERT, OFFICIAL_CHAIN_MAP, OFFICIAL_CHAIN_PK } from '../config/official-chain';
 import { AccountForm, Chain } from '../utils/interface';
 import chainStorageUtils, { settingStoreUtils } from './storage';
 import { getChainConfig } from './utils';
@@ -86,32 +86,31 @@ export const checkUpdateExpiredOfficialChainData = async ({
   const correctChains: Chain[] = chains.map((ele) => {
     // 目前测试链只有cert，项目未进行可扩展设计。 添加pk链时需要注意扩展
     if (isOfficialChain(ele)) {
+      // 当前官方链
       const officialChain = { ...ele };
-      // 如果测试链代理地址为老地址，则更新
-      hasExpiredOfficialChain = officialChain.proxyURL === expiredProxyServerURL2;
-      if (hasExpiredOfficialChain) {
-        // 测试链纠正
-        officialChain.proxyURL = CHAIN_MAKER.proxyServerURL2;
-        // 选中链纠正
-        if (correctSelectedChain.chainId === officialChain.chainId) {
-          correctSelectedChain = officialChain;
-          selectedChainExpired = true;
-        }
-      }
+      // 当前官方链节点列表
+      const chainNodeList = OFFICIAL_CHAIN_MAP[ele.chainId as OfficialChainId];
 
-      // const chainList = ele.accountMode === ACCOUNT_MODE.CERT ? OFFICIAL_CHAIN_CERT : OFFICIAL_CHAIN_PK;
-      // TODO: 待连节点更新后需要更新
-      // 如果node不在onlien配置中=>过期，赋值[0]nodeIp
-      // hasExpiredOfficialChain = !chainList.some((config) => config.nodeIp === ele.nodeIp);
-      // if (hasExpiredOfficialChain) {
-      //   officialChain.nodeIp = chainList[0].nodeIp;
-      //   officialChain.proxyURL = CHAIN_MAKER.proxyServerURL2;
-      //   // 选中链纠正
-      //   if (correctSelectedChain.chainId === officialChain.chainId) {
-      //     correctSelectedChain = officialChain;
-      //     selectedChainExpired = true;
-      //   }
-      // }
+      // 如果node不在onlien配置中=>过期，赋值[0]nodeIp (节点更新后需要更新历史数据)
+      const hasExpiredNode = !chainNodeList.some((config) => config.nodeIp === ele.nodeIp);
+      // 代理过期
+      const hasExpiredProxy = officialChain.proxyURL === expiredProxyServerURL2;
+
+      hasExpiredOfficialChain = hasExpiredProxy || hasExpiredNode;
+
+      // 代理过去更新
+      if (hasExpiredProxy) {
+        officialChain.proxyURL = CHAIN_MAKER.proxyServerURL2;
+      }
+      // 节点过期更新
+      if (hasExpiredNode) {
+        officialChain.nodeIp = chainNodeList[0].nodeIp;
+      }
+      // 选中链纠正
+      if (hasExpiredOfficialChain && correctSelectedChain.chainId === officialChain.chainId) {
+        correctSelectedChain = officialChain;
+        selectedChainExpired = true;
+      }
 
       return officialChain;
     }
