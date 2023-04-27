@@ -1,4 +1,9 @@
-import { ACCOUNT_MODE, expiredProxyServerURL, expiredProxyServerURL2 } from '../config/chain';
+import {
+  ACCOUNT_MODE,
+  DEFAULT_PK_CHAIN_BROWSER_LINK,
+  expiredProxyServerURL,
+  expiredProxyServerURL2,
+} from '../config/chain';
 import { OFFICIAL_CHAIN_CERT, OFFICIAL_CHAIN_MAP, OFFICIAL_CHAIN_PK } from '../config/official-chain';
 import { AccountForm, Chain } from '../utils/interface';
 import chainStorageUtils, { settingStoreUtils } from './storage';
@@ -105,7 +110,12 @@ export const checkUpdateExpiredOfficialChainData = async ({
       // 节点过期更新
       if (hasExpiredNode) {
         officialChain.nodeIp = chainNodeList[0].nodeIp;
+        // 如果是pk链需要更新浏览器地址地址
+        if (officialChain.accountMode === ACCOUNT_MODE.PK) {
+          officialChain.browserLink = DEFAULT_PK_CHAIN_BROWSER_LINK;
+        }
       }
+
       // 选中链纠正
       if (hasExpiredOfficialChain && correctSelectedChain.chainId === officialChain.chainId) {
         correctSelectedChain = officialChain;

@@ -1,5 +1,11 @@
 import { Chain } from '../utils/interface';
-import { ACCOUNT_MODE, DEFAULT_BROWSER_LINK, DEFAULT_HOSTNAME, PROTOCOL_MODE } from './chain';
+import {
+  ACCOUNT_MODE,
+  DEFAULT_BROWSER_LINK,
+  DEFAULT_HOSTNAME,
+  DEFAULT_PK_CHAIN_BROWSER_LINK,
+  PROTOCOL_MODE,
+} from './chain';
 
 /**
  * 官方内置链,ChainId需保持一致
@@ -90,7 +96,7 @@ export const OFFICIAL_CHAIN_PK: Chain[] = [
     httpSupport: true,
     version: null,
     proxyURL: CHAIN_MAKER.proxyServerURL2,
-    browserLink: DEFAULT_BROWSER_LINK,
+    browserLink: DEFAULT_PK_CHAIN_BROWSER_LINK,
   },
   {
     accountMode: ACCOUNT_MODE.PK,
@@ -109,7 +115,7 @@ export const OFFICIAL_CHAIN_PK: Chain[] = [
     httpSupport: true,
     version: null,
     proxyURL: CHAIN_MAKER.proxyServerURL2,
-    browserLink: DEFAULT_BROWSER_LINK,
+    browserLink: DEFAULT_PK_CHAIN_BROWSER_LINK,
   },
   {
     accountMode: ACCOUNT_MODE.PK,
@@ -128,7 +134,7 @@ export const OFFICIAL_CHAIN_PK: Chain[] = [
     httpSupport: true,
     version: null,
     proxyURL: CHAIN_MAKER.proxyServerURL2,
-    browserLink: DEFAULT_BROWSER_LINK,
+    browserLink: DEFAULT_PK_CHAIN_BROWSER_LINK,
   },
   {
     accountMode: ACCOUNT_MODE.PK,
@@ -147,7 +153,7 @@ export const OFFICIAL_CHAIN_PK: Chain[] = [
     httpSupport: true,
     version: null,
     proxyURL: CHAIN_MAKER.proxyServerURL2,
-    browserLink: DEFAULT_BROWSER_LINK,
+    browserLink: DEFAULT_PK_CHAIN_BROWSER_LINK,
   },
 ];
 
