@@ -117,10 +117,18 @@
       合约名称
       <input type="text" name="nftContractName" id="nftContractName" value="erc721">举例：erc721
     </label>
+    <label for="nftCategoryName">
+      nft分类名称
+      <input type="text" name="nftCategoryName" id="nftCategoryName" value="">举例：erc721
+    </label>
+    <label for="nftCategoryURI">
+      nft分类uri
+      <input type="text" name="nftCategoryURI" id="nftCategoryURI" value="">
+    </label>
     <label for="nftTo">
       目标账户
       <input type="text" name="nftTo" id="nftTo"
-        value="075c22b39f9a7bc1af488b1086010ce9a3b8222a">举例：075c22b39f9a7bc1af488b1086010ce9a3b8222a
+        value="">
     </label>
     <label for="tokenURI">
       tokenURI
@@ -134,14 +142,18 @@
         "auther":"hillman",
         "orgName":"北京美好景象图片有限公司",
         "seriesName":"皮影",
-        "seriesDesc":"皮影戏皮影戏皮影戏",
-        "seriesUrl":"https://file.wespace.cn/savepath/gl_data_file/2020-12-18/b1/af0d51f03823d6fc33b09a0468e9229a5e1605dd26063263abd0a6ec382d89af.jpg",
+        "description":"皮影戏皮影戏皮影戏",
+        "image":"https://file.wespace.cn/savepath/gl_data_file/2020-12-18/b1/af0d51f03823d6fc33b09a0468e9229a5e1605dd26063263abd0a6ec382d89af.jpg",
         "seriesHash":"WSPtWMYHC5M"
       }
     </textarea>
+   
     </label>
     <button class="mt" onclick="nftMint()">
       发行
+    </button><br />
+    <button class="mt" onclick="createOrSetCategory()">
+      设置分类
     </button><br />
     <hr />
     <br />
@@ -340,20 +352,49 @@
         })
       }
       
+      function createOrSetCategory(){
+        const nftContractName = document.getElementById('nftContractName').value;
+        const nftCategoryName = document.getElementById('nftCategoryName').value;
+        const nftCategoryURI = document.getElementById('nftCategoryURI').value;
+       
+        if (!contractName) {
+          return;
+        }
+        
+        window.chainMaker.invokeUserContract({
+          body: {
+            contractName: nftContractName,
+            params: {
+              category: JSON.stringify({
+                categoryName: nftCategoryName,
+                categoryURI: nftCategoryURI
+              }),
+              tokenId:Date.now() / 1000,
+              time: Date.now() / 1000 | 0,
+            },
+            method: 'CreateOrSetCategory'
+          },
+          ticket: Date.now().toString()
+        })
+      }
+  
       function nftMint(){
         const nftContractName = document.getElementById('nftContractName').value;
         const nftTo = document.getElementById('nftTo').value;
         const tokenURI = document.getElementById('tokenURI').value;
         const metadata = document.getElementById('metadata').value;
+        const nftCategoryName = document.getElementById('nftCategoryName').value;
         if (!contractName) {
           return;
         }
+        
         window.chainMaker.invokeUserContract({
           body: {
             contractName: nftContractName,
             params: {
               to:nftTo,
               metadata,
+              categoryName: nftCategoryName, //asdf123
               tokenURI,
               tokenId:Date.now() / 1000,
               time: Date.now() / 1000 | 0,
