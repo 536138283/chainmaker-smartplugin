@@ -38,7 +38,6 @@ export type ChainMakerRequest<T, Y> = {
  * 创建用户合约
  */
 export type CreateUserContractRequest = ChainMakerRequest<UserContract, 'createUserContract'>;
-
 /**
  * 调用用户合约
  */
@@ -145,6 +144,7 @@ const openPopup = async (request: RuntimeMessageRequest) => {
         top: 100,
         focused: true,
       },
+      // eslint-disable-next-line @typescript-eslint/no-misused-promises
       async (v) => {
         try {
           // HACK
@@ -182,7 +182,7 @@ class ChainMakerOperationHandler {
       this.handles[name] = handle;
     });
   }
-  async bootstrap(request: RuntimeMessageRequest) {
+  async bootstrap(request: RuntimeMessageRequest): Promise<MessageResults> {
     try {
       if (typeof this.handles[request.operation] !== 'function') {
         throw new Error(`operation '${request.operation}' 未注册`);
@@ -193,7 +193,7 @@ class ChainMakerOperationHandler {
       return {
         status: 'error',
         message: String(error),
-      } as MessageResults;
+      };
     }
   }
 }
@@ -231,6 +231,7 @@ chainMakerOperationHandler.register('importChainConfig,importAccountConfig', asy
 
 chainMakerOperationHandler.register('getConnectAccounts', async (request) => {
   const info = await new Promise((resolve, reject) => {
+    // eslint-disable-next-line @typescript-eslint/no-misused-promises
     chrome.tabs.query({ active: true }, async (tabs) => {
       try {
         const host = tabs[0].url?.match(/^https?:\/\/[^\/]+/)[0];
@@ -254,8 +255,6 @@ chainMakerOperationHandler.register('getConnectAccounts', async (request) => {
   });
   return { info, status: 'done' };
 });
-
-chainMakerOperationHandler.handles;
 
 chrome.runtime.onMessage.addListener(async (request: RuntimeMessageRequest, _sender, sendResponse) => {
   // onMessage must return "true" if response is async.

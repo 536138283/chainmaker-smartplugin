@@ -44,7 +44,7 @@
     </label>
     <label for="chainId">
       链ID
-      <input type="text" value="chainmaker_testnet_chain" name="chainId" id="chainId">举例：chainmaker_testnet_chain
+      <input type="text" value="chainmaker_testnet_pk" name="chainId" id="chainId">举例：chainmaker_testnet_chain
     </label>
     <label for="accountAddress">
       用户地址
@@ -293,6 +293,7 @@
         window.chainMaker.createUserContract({
           body,
           accountAddress,
+          chainId,
           contractName,
           ticket: Date.now().toString()
         })

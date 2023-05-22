@@ -10,7 +10,7 @@ import { Result } from '../../web-sdk/grpc-web/common/result_pb';
 
 import { Account, InvokeUserContract, UserContract } from '../utils/interface';
 import chainStorageUtils from '../utils/storage';
-import { initChainSdkFromStorage } from '../utils/utils';
+import { getChainConfig, initChainSdkFromStorage } from '../utils/utils';
 import { file2Uint8Array } from '../../web-sdk/glue';
 
 export const getBalanceGas = async ({ account, chainId }: { account: Account; chainId: string }) => {
@@ -41,7 +41,52 @@ export const queryForecastGas = async (
 ) => {
   try {
     if (type === 'init') {
-      return await initContract(chainId, account, userContract as UserContract);
+      const contractParams = userContract as UserContract;
+
+      // INVALID = 0,
+      // NATIVE = 1,
+      // WASMER = 2,
+      // WXVM = 3,
+      // GASM = 4,
+      // EVM = 5,
+      // DOCKER_GO = 6,
+      // JAVA = 7,
+      // GO
+      if (contractParams.runtimeType === 'DOCKER_GO') {
+        // DOCKER_GO 合约安装本地预估gas
+        const chain = await chainStorageUtils.getChain(chainId);
+        const [userSignKeyFile, userSignCrtFile, userPublicKeyFile] = await chainStorageUtils.getUploadFiles([
+          account.userSignKeyFile,
+          account.userSignCrtFile,
+          account.userPublicKeyFile,
+        ]);
+        const { accountConfig } = await getChainConfig(chain, {
+          ...account,
+          userSignKeyFile,
+          userSignCrtFile,
+          userPublicKeyFile,
+        });
+        const { installBaseGas, installGasPrice } = accountConfig;
+        if (installBaseGas) {
+          // 预估 gas = install_base_gas + install_gas_price * [len(contractName) + len(contractVersion)，len(bytecode) + len(runtime-type) + len(TxId)] * 1.4
+          const userContractFile = await chainStorageUtils.getUploadFile(contractParams.contractFile);
+          console.log('userContractFile', userContractFile);
+          const txIdLen = 64;
+          const gasUsed =
+            installBaseGas +
+            installGasPrice *
+              (contractParams.contractName.length +
+                contractParams.contractVersion.length +
+                contractParams.runtimeType.length +
+                userContractFile.size + // 格式不同，大小会发生改变
+                txIdLen) *
+              1.4;
+          console.debug('gasUsed', gasUsed);
+          return { gasUsed: Math.ceil(gasUsed) };
+        }
+      }
+      // 兼容版本
+      return await initContract(chainId, account, contractParams);
     }
     return await invokeContract(chainId, account, userContract as InvokeUserContract);
   } catch (e) {
@@ -50,6 +95,7 @@ export const queryForecastGas = async (
     //   content: `发起上链查询失败${e.message || e.toString()}`,
     // });
     throw e;
+    // 18 + 107
   }
 };
 /* @description 上链

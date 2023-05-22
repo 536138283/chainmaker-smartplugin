@@ -4,7 +4,7 @@ import {
   expiredProxyServerURL,
   expiredProxyServerURL2,
 } from '../config/chain';
-import { OFFICIAL_CHAIN_CERT, OFFICIAL_CHAIN_MAP, OFFICIAL_CHAIN_PK } from '../config/official-chain';
+import { OFFICIAL_CHAIN_MAP } from '../config/official-chain';
 import { AccountForm, Chain } from '../utils/interface';
 import chainStorageUtils, { settingStoreUtils } from './storage';
 import { getChainConfig } from './utils';
@@ -21,17 +21,27 @@ import { getChainConfig } from './utils';
 export async function retryOfficialChain(values: AccountForm, chain: Chain) {
   let chainConfig = null;
   let okChain: Chain;
-  // 兼容
-  const chainList = chain.accountMode === ACCOUNT_MODE.CERT ? OFFICIAL_CHAIN_CERT : OFFICIAL_CHAIN_PK;
-  for (const officialChain of chainList) {
+  // TODO: 改为通过chainid获取 chainList
+
+  for (const rpc of chain.rpcs) {
     try {
-      chainConfig = await getChainConfig(officialChain, {
-        userSignKeyFile: values.userSignKeyFile,
-        userSignCrtFile: values.userSignCrtFile,
-        userPublicKeyFile: values.userPublicKeyFile,
-        orgId: values.orgId,
-      });
-      okChain = officialChain;
+      const currentConfig = {
+        ...chain,
+        nodeIp: rpc.url,
+      };
+      chainConfig = await getChainConfig(
+        {
+          ...chain,
+          nodeIp: rpc.url,
+        },
+        {
+          userSignKeyFile: values.userSignKeyFile,
+          userSignCrtFile: values.userSignCrtFile,
+          userPublicKeyFile: values.userPublicKeyFile,
+          orgId: values.orgId,
+        },
+      );
+      okChain = currentConfig;
       break;
     } catch (e) {
       console.error(e);
@@ -50,13 +60,9 @@ export const isOfficialChain = (chain: Chain) => {
   if (settingStoreUtils.getDebug()) {
     return false;
   }
-  return (
-    OFFICIAL_CHAIN_CERT.some((item) => item.chainId === chain.chainId) ||
-    OFFICIAL_CHAIN_PK.some((item) => item.chainId === chain.chainId)
-  );
+  return chain.chainId in OFFICIAL_CHAIN_MAP;
 };
 
-export const isOfficialChainPK = (chain: Chain) => OFFICIAL_CHAIN_PK.some((item) => item.chainId === chain.chainId);
 const checkUpdateVersion = '1.4.0';
 export const checkUpdateExpiredOfficialChainData = async ({
   chains,
@@ -91,13 +97,13 @@ export const checkUpdateExpiredOfficialChainData = async ({
   const correctChains: Chain[] = chains.map((ele) => {
     // 目前测试链只有cert，项目未进行可扩展设计。 添加pk链时需要注意扩展
     if (isOfficialChain(ele)) {
-      // 当前官方链
+      // 当前存储官方链
       const officialChain = { ...ele };
-      // 当前官方链节点列表
-      const chainNodeList = OFFICIAL_CHAIN_MAP[ele.chainId as OfficialChainId];
+      // 当前配置官方链
+      const officialChainConfig = OFFICIAL_CHAIN_MAP[ele.chainId as OfficialChainId];
 
       // 如果node不在onlien配置中=>过期，赋值[0]nodeIp (节点更新后需要更新历史数据)
-      const hasExpiredNode = !chainNodeList.some((config) => config.nodeIp === ele.nodeIp);
+      const hasExpiredNode = !officialChainConfig.rpcs.some((config) => config.url === ele.nodeIp);
       // 代理过期
       const hasExpiredProxy = officialChain.proxyURL === expiredProxyServerURL2;
 
@@ -107,9 +113,11 @@ export const checkUpdateExpiredOfficialChainData = async ({
       if (hasExpiredProxy) {
         officialChain.proxyURL = CHAIN_MAKER.proxyServerURL2;
       }
-      // 节点过期更新
+      // TODO: 节点过期更新（是否重新获取版本, 或在切换链时自动获取链配置更新）
       if (hasExpiredNode) {
-        officialChain.nodeIp = chainNodeList[0].nodeIp;
+        officialChain.nodeIp = officialChainConfig.nodeIp;
+        officialChain.rpcs = officialChainConfig.rpcs;
+        officialChain.default_contract = officialChainConfig.default_contract;
         // 如果是pk链需要更新浏览器地址地址
         if (officialChain.accountMode === ACCOUNT_MODE.PK) {
           officialChain.browserLink = DEFAULT_PK_CHAIN_BROWSER_LINK;

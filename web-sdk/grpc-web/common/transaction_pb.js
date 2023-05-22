@@ -152,7 +152,8 @@ proto.common.Transaction.toObject = function(includeInstance, msg) {
     sender: (f = msg.getSender()) && common_request_pb.EndorsementEntry.toObject(includeInstance, f),
     endorsersList: jspb.Message.toObjectList(msg.getEndorsersList(),
     common_request_pb.EndorsementEntry.toObject, includeInstance),
-    result: (f = msg.getResult()) && common_result_pb.Result.toObject(includeInstance, f)
+    result: (f = msg.getResult()) && common_result_pb.Result.toObject(includeInstance, f),
+    payer: (f = msg.getPayer()) && common_request_pb.EndorsementEntry.toObject(includeInstance, f)
   };
 
   if (includeInstance) {
@@ -208,6 +209,11 @@ proto.common.Transaction.deserializeBinaryFromReader = function(msg, reader) {
       var value = new common_result_pb.Result;
       reader.readMessage(value,common_result_pb.Result.deserializeBinaryFromReader);
       msg.setResult(value);
+      break;
+    case 5:
+      var value = new common_request_pb.EndorsementEntry;
+      reader.readMessage(value,common_request_pb.EndorsementEntry.deserializeBinaryFromReader);
+      msg.setPayer(value);
       break;
     default:
       reader.skipField();
@@ -268,6 +274,14 @@ proto.common.Transaction.serializeBinaryToWriter = function(message, writer) {
       4,
       f,
       common_result_pb.Result.serializeBinaryToWriter
+    );
+  }
+  f = message.getPayer();
+  if (f != null) {
+    writer.writeMessage(
+      5,
+      f,
+      common_request_pb.EndorsementEntry.serializeBinaryToWriter
     );
   }
 };
@@ -419,6 +433,43 @@ proto.common.Transaction.prototype.clearResult = function() {
  */
 proto.common.Transaction.prototype.hasResult = function() {
   return jspb.Message.getField(this, 4) != null;
+};
+
+
+/**
+ * optional EndorsementEntry payer = 5;
+ * @return {?proto.common.EndorsementEntry}
+ */
+proto.common.Transaction.prototype.getPayer = function() {
+  return /** @type{?proto.common.EndorsementEntry} */ (
+    jspb.Message.getWrapperField(this, common_request_pb.EndorsementEntry, 5));
+};
+
+
+/**
+ * @param {?proto.common.EndorsementEntry|undefined} value
+ * @return {!proto.common.Transaction} returns this
+*/
+proto.common.Transaction.prototype.setPayer = function(value) {
+  return jspb.Message.setWrapperField(this, 5, value);
+};
+
+
+/**
+ * Clears the message field making it undefined.
+ * @return {!proto.common.Transaction} returns this
+ */
+proto.common.Transaction.prototype.clearPayer = function() {
+  return this.setPayer(undefined);
+};
+
+
+/**
+ * Returns whether this field is set.
+ * @return {boolean}
+ */
+proto.common.Transaction.prototype.hasPayer = function() {
+  return jspb.Message.getField(this, 5) != null;
 };
 
 

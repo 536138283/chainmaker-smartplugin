@@ -19,6 +19,11 @@ export class TxRequest extends jspb.Message {
   clearEndorsersList(): TxRequest;
   addEndorsers(value?: EndorsementEntry, index?: number): EndorsementEntry;
 
+  getPayer(): EndorsementEntry | undefined;
+  setPayer(value?: EndorsementEntry): TxRequest;
+  hasPayer(): boolean;
+  clearPayer(): TxRequest;
+
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): TxRequest.AsObject;
   static toObject(includeInstance: boolean, msg: TxRequest): TxRequest.AsObject;
@@ -32,6 +37,7 @@ export namespace TxRequest {
     payload?: Payload.AsObject,
     sender?: EndorsementEntry.AsObject,
     endorsersList: Array<EndorsementEntry.AsObject>,
+    payer?: EndorsementEntry.AsObject,
   }
 }
 

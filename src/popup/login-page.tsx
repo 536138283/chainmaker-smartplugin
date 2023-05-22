@@ -13,7 +13,8 @@ import chainStorageUtils from '../utils/storage';
 import { ProductGuideLink } from '../utils/common';
 import { useChainStore } from './popup';
 import formUtils from '../utils/form-utils';
-import { OFFICIAL_CHAIN_CERT, OFFICIAL_CHAIN_PK } from '../config/official-chain';
+import { OFFICIAL_CHAIN_MAP, DEFAULT_CHAIN } from '../config/official-chain';
+import { Chain } from '../utils/interface';
 const { Password } = Input;
 
 // function LoginPage({  }: {
@@ -32,14 +33,10 @@ function LoginPage() {
     chainStorageUtils.setLogin(getValues().password).then(async () => {
       // onLogged();
       setInitialized(false);
-
-      await chainStorageUtils.addChain(OFFICIAL_CHAIN_CERT[0]);
-      const [chains] = await Promise.all([
-        chainStorageUtils.addChain(OFFICIAL_CHAIN_PK[0]),
-        chainStorageUtils.setSelectedChain(OFFICIAL_CHAIN_PK[0]),
-      ]);
-      setChains(chains);
-      setSelectedChain(chains[0]);
+      const chains = Object.keys(OFFICIAL_CHAIN_MAP).map((chainId) => OFFICIAL_CHAIN_MAP[chainId]);
+      await Promise.all([chainStorageUtils.setChains(chains), chainStorageUtils.setSelectedChain(DEFAULT_CHAIN)]);
+      setChains(chains as Chain[]);
+      setSelectedChain(DEFAULT_CHAIN);
       setLoading(false);
       navigate('/');
     });

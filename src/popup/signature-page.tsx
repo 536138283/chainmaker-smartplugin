@@ -28,6 +28,7 @@ const QUERY_STATUS = {
 
 function SignaturePage() {
   const location = useLocation();
+  const requestParams = location.state as SendRequestParam;
   const [contractRequest, setContractRequest] = useState<SendRequestParam>();
   const navigate = useNavigate();
   const {
@@ -198,6 +199,7 @@ function SignaturePage() {
             render={({ field }) => (
               <Form.Item label={<GlossaryGuide title={'选择签名账户'} />}>
                 <Select
+                  disabled={!!requestParams?.chainId}
                   size={'full'}
                   matchButtonWidth
                   appearance="button"

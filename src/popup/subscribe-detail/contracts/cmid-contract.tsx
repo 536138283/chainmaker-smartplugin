@@ -11,7 +11,6 @@ import { DetailPage, CancelSubscribe } from '../../../utils/common';
 import { Status } from 'tea-component';
 import { SubscribeContractItem } from '../../../utils/storage';
 import { useChainStore } from '../../popup';
-import { isOfficialChainPK } from '../../../utils/official-chain';
 import { getiIdentityData, IdentityData, IdentityLevel } from '../../../services/identity';
 
 import './cmid-contract.less';
@@ -25,7 +24,8 @@ export function CMIDContractPage() {
   const { selectedChain, currentAccount } = useChainStore();
   const accountId = currentAccount?.address;
   const chainId = selectedChain?.chainId;
-  const disableCancel = isOfficialChainPK(selectedChain) && contractName === 'identity';
+  // 默认合约不能取消
+  const disableCancel = selectedChain.default_contract?.some((contact) => contact.contractName === contractName);
   useEffect(() => {
     // 查询合约余额
     if (!accountId) return;

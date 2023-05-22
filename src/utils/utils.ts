@@ -135,6 +135,7 @@ export async function getChainConfig(
     orgId: account.orgId,
   });
   const chainConfig = await chainClient.chainConfig.getChainConfig();
+  console.debug('===getChainConfig===', chainConfig);
   return chainConfig;
 }
 
@@ -169,24 +170,51 @@ export async function createContract(
       timestamp: getNowSeconds(),
       detail: '正在发起创建合约',
     },
-  });
+  }); // 3
   const { chain, chainClient } = await initChainSdkFromStorage(chainId, account, { timeout: 10000 });
   const userContractFile = await chainStorageUtils.getUploadFile(userContract.contractFile);
 
+  let result;
+
   try {
-    const result = (await chainClient.userContractMgr.createUserContract({
-      ...userContract,
-      contractName: userContract.contractName,
-      contractVersion: userContract.contractVersion,
-      contractFilePath: await file2Uint8Array(userContractFile),
-      runtimeType: userContract.runtimeType,
-      params: {
-        ...userContract.params,
-        _GAS_LIMIT: userContract.limit?.gasLimit,
-      },
-      userInfoList: [chainClient.userInfo],
-      withSyncResult: true,
-    })) as { contractResult: TransactionInfo.AsObject; txId: string };
+    // 多签投票部署
+    if (userContract.MULTI_SIGN_REQ) {
+      result = (await chainClient.callUserContract.invokeUserContract({
+        contractName: 'MULTI_SIGN',
+        method: 'REQ',
+        params: {
+          SYS_CONTRACT_NAME: 'CONTRACT_MANAGE',
+          SYS_METHOD: 'INIT_CONTRACT',
+          CONTRACT_RUNTIME_TYPE: 'DOCKER_GO',
+          CONTRACT_NAME: userContract.contractName,
+          CONTRACT_VERSION: userContract.contractVersion,
+          CONTRACT_BYTECODE: await file2Uint8Array(userContractFile),
+          params: {
+            ...userContract.params,
+            _GAS_LIMIT: userContract.limit?.gasLimit,
+          },
+        },
+        withSyncResult: true,
+      })) as {
+        contractResult: TransactionInfo.AsObject;
+        txId: string;
+      };
+    } else {
+      // 常规部署
+      result = (await chainClient.userContractMgr.createUserContract({
+        ...userContract,
+        contractName: userContract.contractName,
+        contractVersion: userContract.contractVersion,
+        contractFilePath: await file2Uint8Array(userContractFile),
+        runtimeType: userContract.runtimeType,
+        params: {
+          ...userContract.params,
+          _GAS_LIMIT: userContract.limit?.gasLimit,
+        },
+        userInfoList: [chainClient.userInfo],
+        withSyncResult: true,
+      })) as { contractResult: TransactionInfo.AsObject; txId: string };
+    }
     if (typeof result.contractResult === 'string') {
       // 超时
       sendMessageToContentScript({
@@ -855,6 +883,7 @@ export async function updateChainConfig(chain: Chain, accountValues: AccountForm
   });
   newChain.version = chainConfig.version;
   newChain.enableGas = chainConfig.accountConfig?.enableGas;
+
   return await chainStorageUtils.updateChain(chain.chainId, newChain);
 }
 
@@ -955,11 +984,11 @@ export const base64decode = (str) => {
   }
 };
 
-export const responseAccountInfo = (account, host?: string) =>
-  account.map((account) => {
+export const responseAccountInfo = (accounts, host?: string) =>
+  accounts.map((account) => {
     if (account) {
-      const { color, address, isCurrent, authHosts } = account;
-      return { color, address, isCurrent, isConnect: host ? authHosts?.includes(host) : false };
+      const { color, address, isCurrent, authHosts, name, signBase64, use } = account;
+      return { color, name, address, isCurrent, isConnect: host ? authHosts?.includes(host) : false, signBase64 };
     }
     return account;
   });

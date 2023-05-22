@@ -1032,7 +1032,8 @@ proto.syscontract.MultiQuery.Parameter = {
 proto.syscontract.MultiSignFunction = {
   REQ: 0,
   VOTE: 1,
-  QUERY: 2
+  QUERY: 2,
+  TRIG: 3
 };
 
 /**
@@ -1050,7 +1051,8 @@ proto.syscontract.MultiSignStatus = {
   PROCESSING: 0,
   ADOPTED: 1,
   REFUSED: 2,
-  FAILED: 3
+  FAILED: 3,
+  PASSED: 4
 };
 
 /**

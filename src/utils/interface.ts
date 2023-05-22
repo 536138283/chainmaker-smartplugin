@@ -75,6 +75,15 @@ export interface Chain {
    * @description  是否启用gas
    */
   enableGas?: boolean;
+
+  /**
+   * @description  默认订阅合约
+   */
+  default_contract?: { contractName: string; contractType: ContractType }[];
+  /**
+   * @description  多节点连rpc地址列表
+   */
+  rpcs?: { url: string }[];
 }
 
 export type Account = {
@@ -169,7 +178,10 @@ export interface UserContract {
   params: {
     [index: string]: string | number;
   };
-
+  /**
+   * 是否使用多签投票部署
+   */
+  MULTI_SIGN_REQ?: boolean;
   /**
    * 开启gas的链合约执行需要limit
    */
