@@ -208,7 +208,12 @@ const sleep = (second) =>
 const buildPayload = (config) => {
   const kv = Object.assign({}, config);
   if (!kv.txId) {
-    kv.txId = newTxID();
+    if (kv.parameters?._TX_ID) {
+      kv.txId = kv.parameters._TX_ID;
+      delete kv.parameters._TX_ID;
+    } else {
+      kv.txId = newTxID();
+    }
   }
   kv.timestamp = (Date.now() / 1000) | 0;
   kv.expirationTime = 0;

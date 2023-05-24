@@ -107,7 +107,7 @@ export const CHAINMAKER_PK_TEST: Chain = {
   httpSupport: true,
   version: null,
   // proxyURL: CHAIN_MAKER.proxyServerURL2,
-  browserLink: 'http://172.16.12.170:17763',
+  browserLink: 'http://172.16.12.170:17763/',
   rpcs: [
     {
       url: '172.16.12.170:12394',
