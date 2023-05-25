@@ -189,10 +189,8 @@ export async function createContract(
           CONTRACT_NAME: userContract.contractName,
           CONTRACT_VERSION: userContract.contractVersion,
           CONTRACT_BYTECODE: await file2Uint8Array(userContractFile),
-          params: {
-            ...userContract.params,
-            _GAS_LIMIT: userContract.limit?.gasLimit,
-          },
+          ...userContract.params,
+          _GAS_LIMIT: userContract.limit?.gasLimit,
         },
         withSyncResult: true,
       })) as {
