@@ -9,7 +9,7 @@ import moment from 'moment';
 import { Account, AccountForm, Chain, InvokeUserContract, TxLog, UserContract } from './interface';
 import chainStorageUtils, { ContractNFTItem, contractStoreUtils, ContractTxItem } from './storage';
 import * as Sdk from '../../web-sdk';
-import { file2Txt, file2Uint8Array, toHex } from '../../web-sdk/glue';
+import { file2Txt, file2Uint8Array, isRSA, isEC } from '../../web-sdk/glue';
 import { ChainMakerTicket } from '../event-page';
 import { message } from 'tea-component';
 import { TransactionInfo } from '../../web-sdk/grpc-web/common/transaction_pb';
@@ -925,19 +925,32 @@ export const shortStr = (str: string, start = 12, end = 12) => {
   }
   return str;
 };
-
-export const accountSign = async (account: Account, str: string) => {
+/**
+ * @description
+ * @author svenmanli
+ * @date 25/05/2023
+ * @param {Account} account
+ * @param {hexString} hexStr the hex string
+ * @return {*} base64 sig
+ */
+export const accountSign = async (account: Account, hexStr: string) => {
   const userPrivateKeyFile = await chainStorageUtils.getUploadFile(account.userSignKeyFile);
   const privateKey = await file2Txt(userPrivateKeyFile);
   //
+  if (!isRSA(privateKey) && !isEC(privateKey)) {
+    throw new Error('不支持该算法');
+  }
   const privateKeyObj = KEYUTIL.getKey(privateKey);
   let res;
   if (privateKeyObj.curveName === SM2_CURVE_NAME) {
-    res = sm2SignWithPriKey(toHex(str), privateKey);
+    // hexStr
+    res = sm2SignWithPriKey(hexStr, privateKey);
   } else {
-    const sig = new KJUR.crypto.Signature({ alg: 'SHA1withRSA' });
+    const sig = new KJUR.crypto.Signature({
+      alg: isRSA(privateKey) ? 'SHA256withRSA' : 'SHA256withECDSA',
+    });
     sig.init(privateKey);
-    sig.updateString(str);
+    sig.updateHex(hexStr);
     res = sig.sign();
   }
 
