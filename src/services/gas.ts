@@ -80,7 +80,7 @@ export const queryForecastGas = async (
                 contractParams.runtimeType.length +
                 userContractFile.size + // 格式不同，大小会发生改变
                 txIdLen) *
-              1.4;
+              1.3;
           console.debug('gasUsed', gasUsed);
           return { gasUsed: Math.ceil(gasUsed) };
         }

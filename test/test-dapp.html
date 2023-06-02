@@ -193,6 +193,7 @@
     <button class="mt" onclick="getConnectAccounts()">
       重新拉取当前插件授权用户
     </button>
+   
     <div>
       web 主动拉取获取授权的用户列表 :<div id="get-connect-accounts"></div>
     </div>
@@ -249,6 +250,14 @@
     <button class="mt" onclick="importAccountConfig()">
       导入链账户
     </button>
+
+
+    <br>
+    <input placeholder="待签名内容 hex string" />
+    <input placeholder="待签名内容 hex string" />
+    <button class="mt" onclick="getAccountSignature()">
+      指定账号签名
+    </button>
     <script>
   
       function importChainConfig (){
@@ -290,7 +299,7 @@
         const chainId = document.getElementById('chainId').value;
         const accountAddress = document.getElementById('accountAddress').value;
         const contractName = document.getElementById('contractName').value;
-        const params = document.getElementById('contractParams').value;
+        const params = document.getElementById('contractParams').value; 
         if (!contractFile || !contractName) {
           return;
         }
@@ -356,6 +365,8 @@
         const nftContractName = document.getElementById('nftContractName').value;
         const nftCategoryName = document.getElementById('nftCategoryName').value;
         const nftCategoryURI = document.getElementById('nftCategoryURI').value;
+    
+        
        
         if (!contractName) {
           return;
@@ -371,6 +382,7 @@
               }),
               tokenId:Date.now() / 1000,
               time: Date.now() / 1000 | 0,
+           
             },
             method: 'CreateOrSetCategory'
           },
@@ -479,6 +491,13 @@
       function getConnectAccounts(){
         window.chainMaker.sendRequest('getConnectAccounts', {}, res => {
           document.getElementById("get-connect-accounts").innerHTML = JSON.stringify(res.info);
+        })
+      }
+
+
+      function getAccountSignature(){
+        window.chainMaker.sendRequest('getAccountSignature', {}, res => {
+          document.getElementById("accountSignature").innerHTML = JSON.stringify(res.info);
         })
       }
   

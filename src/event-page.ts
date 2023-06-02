@@ -125,11 +125,18 @@ type RuntimeMessageRequest = ChainMakerRequest<any, any> & {
   tabId: number;
   from?: string;
 };
-type MessageResults = {
+interface MessageResults {
   message?: string;
-  info?: any;
+  info?: MessageInfo;
   status?: ResponseStatus;
+}
+
+type MessageInfo = {
+  status: 'timeout' | 'success' | 'error';
+  detail?: string;
+  [key: string]: any;
 };
+
 const tabIdentifier = new TabIdentifier();
 const openPopup = async (request: RuntimeMessageRequest) => {
   await chainStorageUtils.setTempOperation(request);
@@ -229,8 +236,8 @@ chainMakerOperationHandler.register('importChainConfig,importAccountConfig', asy
   await openPopup(request);
 });
 
-chainMakerOperationHandler.register('getConnectAccounts', async (request) => {
-  const info = await new Promise((resolve, reject) => {
+chainMakerOperationHandler.register('getConnectAccounts', async () => {
+  const info: MessageInfo = await new Promise((resolve) => {
     // eslint-disable-next-line @typescript-eslint/no-misused-promises
     chrome.tabs.query({ active: true }, async (tabs) => {
       try {
@@ -245,20 +252,31 @@ chainMakerOperationHandler.register('getConnectAccounts', async (request) => {
           });
         const { chainName, chainId } = selectedChain;
         resolve({
+          status: 'success',
           accounts,
           chain: { chainName, chainId },
         });
       } catch (error) {
-        reject(error);
+        resolve({
+          status: 'error',
+          accounts: [],
+          chain: {},
+          detail: error.message,
+        });
       }
     });
   });
   return { info, status: 'done' };
 });
 
+chainMakerOperationHandler.register('getAccountSignature', async (request) => {
+  await openPopup(request);
+});
+
+// eslint-disable-next-line @typescript-eslint/no-misused-promises, @typescript-eslint/no-unused-vars
 chrome.runtime.onMessage.addListener(async (request: RuntimeMessageRequest, _sender, sendResponse) => {
   // onMessage must return "true" if response is async.
-  if (!request || !request.tabId || request.from === 'chainmaker-plugin') {
+  if (!request?.tabId || request.from === 'chainmaker-plugin') {
     return true;
   }
   await chainStorageUtils.setActiveTabId(request.tabId);
@@ -279,6 +297,7 @@ chrome.runtime.onMessage.addListener(async (request: RuntimeMessageRequest, _sen
 });
 
 chrome.runtime.onMessageExternal.addListener(
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars, @typescript-eslint/no-misused-promises
   async (_request, sender, sendResponse) =>
     // console.log(_request);
     true,
@@ -286,6 +305,7 @@ chrome.runtime.onMessageExternal.addListener(
 
 chrome.runtime.onConnect.addListener((port) => {
   if (port.name === 'popup') {
+    // eslint-disable-next-line @typescript-eslint/no-misused-promises
     port.onDisconnect.addListener(async () => {
       const [login, lock] = await Promise.all([chainStorageUtils.getLogin(), chainStorageUtils.getLoginLock()]);
       if (login && !lock) {

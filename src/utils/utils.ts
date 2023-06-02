@@ -284,7 +284,7 @@ export async function createContract(
   } catch (e) {
     console.error(e);
     message.error({
-      content: `创建合约失败${e.toString()}`,
+      content: `部署合约失败，请检查参数是否正确`,
     });
     sendMessageToContentScript({
       operation: 'createUserContract',
@@ -746,7 +746,7 @@ export async function invokeContract(
   } catch (e) {
     console.error(e);
     message.error({
-      content: `发起上链失败${e.toString()}`,
+      content: `发起上链失败，请检查参数是否正确`,
     });
     sendMessageToContentScript({
       operation: 'invokeUserContract',
@@ -923,36 +923,55 @@ export const shortStr = (str: string, start = 12, end = 12) => {
   }
   return str;
 };
+
+/**
+ * 使用私钥签名
+ * @param hexContent
+ * @param privateKey 私钥字符串
+ * @param alg ?sm2
+ * @returns signHex
+ */
+export const priKeySign = ({
+  hexContent,
+  privateKey,
+  alg,
+}: {
+  hexContent: string;
+  privateKey: string;
+  alg?: 'sm2';
+}) => {
+  let res;
+  const privateKeyObj = KEYUTIL.getKey(privateKey);
+  console.debug('privateKeyObj.curveName', privateKeyObj.curveName, privateKeyObj);
+  if (privateKeyObj.curveName === SM2_CURVE_NAME || alg === 'sm2') {
+    res = sm2SignWithPriKey(hexContent, privateKey);
+  } else if (!isRSA(privateKey) && !isEC(privateKey)) {
+    throw new Error('不支持该算法');
+  } else {
+    const signature = new KJUR.crypto.Signature({
+      alg: isRSA(privateKey) ? 'SHA256withRSA' : 'SHA256withECDSA',
+    });
+    signature.init(privateKeyObj);
+    signature.updateHex(hexContent);
+    res = signature.sign();
+  }
+  return res;
+};
+
 /**
  * @description
  * @author svenmanli
  * @date 25/05/2023
  * @param {Account} account
  * @param {hexString} hexStr the hex string
+ * @param {string} base64 'base64' | 'hex'
  * @return {*} base64 sig
  */
-export const accountSign = async (account: Account, hexStr: string) => {
+export const accountSign = async (account: Account, hexStr: string, resCode: 'base64' | 'hex' = 'base64') => {
   const userPrivateKeyFile = await chainStorageUtils.getUploadFile(account.userSignKeyFile);
   const privateKey = await file2Txt(userPrivateKeyFile);
-  //
-  if (!isRSA(privateKey) && !isEC(privateKey)) {
-    throw new Error('不支持该算法');
-  }
-  const privateKeyObj = KEYUTIL.getKey(privateKey);
-  let res;
-  if (privateKeyObj.curveName === SM2_CURVE_NAME) {
-    // hexStr
-    res = sm2SignWithPriKey(hexStr, privateKey);
-  } else {
-    const sig = new KJUR.crypto.Signature({
-      alg: isRSA(privateKey) ? 'SHA256withRSA' : 'SHA256withECDSA',
-    });
-    sig.init(privateKey);
-    sig.updateHex(hexStr);
-    res = sig.sign();
-  }
-
-  return hex2b64(res);
+  const signHex = priKeySign({ hexContent: hexStr, privateKey });
+  return resCode === 'hex' ? signHex : hex2b64(signHex);
 };
 
 const base64Chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'.split('');

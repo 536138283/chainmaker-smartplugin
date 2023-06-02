@@ -147,7 +147,7 @@ export default function AccountConnect() {
           singAccount.pubKey = await file2Txt(userPublicKeyFile);
         } else if (selectAc.userSignCrtFile) {
           const userSignCrtFile = await chainStorageUtils.getUploadFile(selectAc.userSignCrtFile);
-          singAccount.priCrt = await file2Txt(userSignCrtFile);
+          singAccount.signCrt = await file2Txt(userSignCrtFile);
         }
         signAccounts.push(singAccount);
       }

@@ -1,0 +1,146 @@
+<!--
+  ~ /*
+  ~  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
+  ~  SPDX-License-Identifier: Apache-2.0
+  ~  */
+  -->
+
+  <!DOCTYPE html>
+  <html lang="en">
+  
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="shortcut icon" type="image/png"
+      href="https://git.chainmaker.org.cn/uploads/-/system/appearance/favicon/1/favicon.ico" id="favicon"
+      data-original-href="https://git.chainmaker.org.cn/uploads/-/system/appearance/favicon/1/favicon.ico">
+    <title>Test Dapp</title>
+    <script src="./js/jsrsasign.js"></script>
+    <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.2.3/css/bootstrap.min.css" rel="stylesheet"  crossorigin="anonymous">
+    <script src="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.2.3/js/bootstrap.bundle.min.js"  crossorigin="anonymous"></script>
+    <style></style>
+  </head>
+ <body>
+
+
+  <div class="card text-center">
+    <div class="card-header">
+      Dapp接入插件测试
+    </div>
+    <div class="card-body">
+      <h5 class="card-title">基础参数</h5>
+      <p class="card-text">
+        <div class="mb-3 row">
+          <label for="chainId" class="col-sm-2 col-form-label">链ID</label>
+          <div class="col-sm-10">
+            <input type="text"  class="form-control" id="chainId" value="chainmaker_testnet_pk">
+          </div>
+        </div>
+        <div class="mb-3 row">
+          <label for="accountAddress" class="col-sm-2 col-form-label">用户地址</label>
+          <div class="col-sm-10">
+            <input type="text" class="form-control" id="accountAddress" value="83148941c02bb58703f5295b5487ae15f4cf97c4">
+          </div>
+        </div>
+      </p>
+    </div>
+  </div>
+ <br>
+
+ <div class="container">
+  <ul class="nav nav-pills mb-3" id="pills-tab" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active" id="pills-home-tab" data-bs-toggle="pill" data-bs-target="#pills-home" type="button" role="tab" aria-controls="pills-home" aria-selected="true">交易</button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="pills-account-tab" data-bs-toggle="pill" data-bs-target="#pills-account" type="button" role="tab" aria-controls="pills-account" aria-selected="false">账户操作</button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="pills-profile-tab" data-bs-toggle="pill" data-bs-target="#pills-profile" type="button" role="tab" aria-controls="pills-profile" aria-selected="false">FT</button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="pills-contact-tab" data-bs-toggle="pill" data-bs-target="#pills-contact" type="button" role="tab" aria-controls="pills-contact" aria-selected="false">NFT</button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="pills-disabled-tab" data-bs-toggle="pill" data-bs-target="#pills-disabled" type="button" role="tab" aria-controls="pills-disabled" aria-selected="false" >导入配置</button>
+    </li>
+  </ul>
+
+</div>
+
+<div class="container">
+  <div class="tab-content" id="pills-tabContent">
+    <div class="tab-pane fade show active" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab" tabindex="0">
+
+      
+    </div>
+    <div class="tab-pane fade" id="pills-account" role="tabpanel" aria-labelledby="pills-account-tab" tabindex="0">
+      
+      <div class="card text-center">
+        <div class="card-header">
+          获取账户签名
+        </div>
+        <div class="card-body">
+          <div class="mb-3 row">
+            <label for="accountSignContent" class="col-sm-2 col-form-label">待签名内容(非hex)</label>
+            <div class="col-sm-10">
+              <input type="text"  class="form-control" id="accountSignContent" value="">
+            </div>
+          </div>
+          <div class="mb-3 row">
+            <button type="button" class="btn btn-primary" onclick="getAccountSign()">获取签名</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <div class="tab-pane fade" id="pills-profile" role="tabpanel" aria-labelledby="pills-profile-tab" tabindex="0">...</div>
+    <div class="tab-pane fade" id="pills-contact" role="tabpanel" aria-labelledby="pills-contact-tab" tabindex="0">...</div>
+    <div class="tab-pane fade" id="pills-disabled" role="tabpanel" aria-labelledby="pills-disabled-tab" tabindex="0">...</div>
+  </div>
+</div>
+
+
+<script>
+
+
+  const chainId = document.getElementById("chainId");
+  const accountAddress = document.getElementById("accountAddress");
+  const accountSignContent = document.getElementById("accountSignContent");
+  function getAccountSign(){
+    window.chainMaker.sendRequest('getAccountSignature', {
+      chainId: chainId.value,
+      accountAddress: accountAddress.value,
+      body:{
+        hexContent: toHex(accountSignContent.value)
+      }
+    }, res => {
+      console.log(res)
+      //document.getElementById("accountSignature").innerHTML = JSON.stringify(res.info);
+    })
+
+  
+    // window.chainMaker.sendRequest('getConnectAccounts', {
+   
+    // }, res => {
+    //   console.log(res)
+    //   //document.getElementById("accountSignature").innerHTML = JSON.stringify(res.info);
+    // })
+
+    
+  }
+
+
+
+
+  function toHex(str) {
+    let result = '';
+    for (let i = 0; i < str.length; i++) {
+      result += str.charCodeAt(i).toString(16);
+    }
+    return result;
+  }
+</script>
+ </body>
+  
+  </html>

@@ -488,7 +488,7 @@ rs.crypto.ECParameterDB.regist(
 ); // alias
 
 const getNameFunc = rs.ECDSA.getName;
-console.log(rs.KJUR.crypto, rs.CryptoJS);
+
 rs.ECDSA.getName = function (s) {
   // {1, 2, 156, 10197, 1, 301}
   if (s === '2a811ccf5501822d') {

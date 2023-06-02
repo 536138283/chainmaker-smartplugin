@@ -19,10 +19,12 @@ import { responseAccountInfo } from '../../utils/utils';
 import { getBalanceGas } from '../../services/gas';
 import { AccountCard } from './account-card';
 import { CONTRACT_TYPE } from '../../config/contract';
+import { useGetAccountSignature } from '../../services/events';
 
 export default function HomePage() {
   const navigate = useNavigate();
   const location = useLocation();
+  useGetAccountSignature(location.state);
   //   const [contracts, setContracts] = useState([]);
   const [connected, setConnected] = useState(false);
   const [accountSelectVisible, setAccountSelectVisible] = useState(false);
