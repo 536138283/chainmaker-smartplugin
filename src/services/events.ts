@@ -21,7 +21,7 @@ export const useGetAccountSignature = (request) => {
           }
           const userPublicKeyFile = await chainStorageUtils.getUploadFile(account.userPublicKeyFile);
           const pubKey = await file2Txt(userPublicKeyFile);
-          const hexSign = await accountSign(account, hexContent, 'hex');
+          const hexSign = await accountSign({ account, hexStr: hexContent, resCode: 'hex' });
           console.log('getAccountSignature success', hexSign);
           info = { status: 'success', hexSign, pubKey };
         } catch (error) {

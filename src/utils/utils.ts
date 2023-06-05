@@ -965,12 +965,24 @@ export const priKeySign = ({
  * @param {Account} account
  * @param {hexString} hexStr the hex string
  * @param {string} base64 'base64' | 'hex'
+ * @param {string} alg 'sm2' | 'hex'
  * @return {*} base64 sig
  */
-export const accountSign = async (account: Account, hexStr: string, resCode: 'base64' | 'hex' = 'base64') => {
+
+export const accountSign = async ({
+  account,
+  hexStr,
+  resCode = 'base64',
+  alg,
+}: {
+  account: Account;
+  hexStr: string;
+  resCode?: 'base64' | 'hex';
+  alg?: 'sm2';
+}) => {
   const userPrivateKeyFile = await chainStorageUtils.getUploadFile(account.userSignKeyFile);
   const privateKey = await file2Txt(userPrivateKeyFile);
-  const signHex = priKeySign({ hexContent: hexStr, privateKey });
+  const signHex = priKeySign({ hexContent: hexStr, privateKey, alg });
   return resCode === 'hex' ? signHex : hex2b64(signHex);
 };
 

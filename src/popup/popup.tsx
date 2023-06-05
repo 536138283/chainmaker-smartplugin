@@ -68,7 +68,6 @@ const OPERATION_NAV_MAP = {
   openAccountSignature: '/accounts/signature',
   importChainConfig: '/chains/import',
   importAccountConfig: '/accounts/import',
-  getAccountSignature: '/',
 };
 
 export const navByMessage = (nav: NavigateFunction, temp: SendRequestParam) => {

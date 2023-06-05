@@ -139,7 +139,7 @@ export default function AccountConnect() {
       for (let i = 0; i < ac.length; i++) {
         // 签名
         const selectAc = ac[i];
-        const signBase64 = await accountSign(selectAc, selectAc.address);
+        const signBase64 = await accountSign({ account: selectAc, hexStr: selectAc.address });
         const singAccount = { ...resAccounts[i], signBase64 };
         // 提前公钥户证书
         if (selectAc.userPublicKeyFile) {

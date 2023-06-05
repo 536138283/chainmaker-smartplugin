@@ -18,11 +18,11 @@ import chainStorageUtils from '../utils/storage';
 import { ContractLogo } from '../components/contract-logo';
 import { Account } from '../utils/interface';
 import { getNowSeconds, sendMessageToContentScript } from '../utils/tools';
-import { toHex } from '../../web-sdk/glue';
+import { toHex, file2Txt } from '../../web-sdk/glue';
 
 function AccountSignature() {
   const location = useLocation();
-  const contractRequest = location.state as SendRequestParam;
+  const signRequest = location.state as SendRequestParam;
   const navigate = useNavigate();
   const {
     control,
@@ -37,33 +37,49 @@ function AccountSignature() {
   const [loading, setLoading] = useState(false);
 
   const signatureConfirmRef = useRef();
-  const sendMessage = useCallback((info) => {
-    const contractRequest = location.state as SendRequestParam;
-    sendMessageToContentScript({
-      operation: contractRequest.operation,
-      ticket: contractRequest.ticket,
-      data: {
-        status: 'done',
-        timestamp: getNowSeconds(),
-        info,
-      },
-    });
-  }, []);
+  const sendMessage = useCallback(
+    (info) => {
+      sendMessageToContentScript({
+        operation: signRequest.operation,
+        ticket: signRequest.ticket,
+        data: {
+          status: 'done',
+          timestamp: getNowSeconds(),
+          info,
+        },
+      });
+    },
+    [signRequest],
+  );
   const onSubmit = useCallback(async () => {
     const doConfirm = async () => {
       try {
         setLoading(true);
-        const signCode = await accountSign(account, toHex(contractRequest.body));
-        sendMessage({
-          code: 0,
-          res: signCode,
-        });
+        if (typeof signRequest.body === 'object') {
+          const { resCode, hexContent, alg } = signRequest.body;
+          const signContent = await accountSign({ account, hexStr: hexContent, resCode, alg });
+          const userPublicKeyFile = await chainStorageUtils.getUploadFile(account.userPublicKeyFile);
+          const pubKey = await file2Txt(userPublicKeyFile);
+          sendMessage({
+            status: 'success',
+            signContent,
+            pubKey,
+          });
+        } else {
+          // 兼容老版本
+          sendMessage({
+            status: 0,
+            res: await accountSign({ account, hexStr: toHex(signRequest.body) }),
+          });
+        }
+
         chainStorageUtils.setLastTransTime();
         navigate('/');
       } catch (e) {
+        console.warn('openAccountSignature error:', e);
         sendMessage({
-          code: 2,
-          res: '插件异常退出',
+          status: 'error',
+          detail: `插件异常退出:${e.message}`,
         });
       } finally {
         setLoading(false);
@@ -77,7 +93,7 @@ function AccountSignature() {
         confirm: doConfirm,
       });
     }
-  }, [contractRequest, account]);
+  }, [signRequest, account]);
 
   const backToHome = useCallback(() => {
     navigate('/');
@@ -85,14 +101,14 @@ function AccountSignature() {
 
   const onCancel = useCallback(() => {
     sendMessage({
-      code: 1,
-      res: '插件取消验签',
+      status: 'error',
+      detail: '插件取消验签',
     });
     backToHome();
-  }, [contractRequest]);
+  }, [signRequest]);
   useEffect(() => {
-    const contractRequest = location.state as SendRequestParam;
-    const { chainId, accountAddress, body } = contractRequest;
+    const signRequest = location.state as SendRequestParam;
+    const { chainId, accountAddress, body } = signRequest;
     if (!chainId || !accountAddress) {
       navigate('/', {
         state: {
@@ -100,8 +116,8 @@ function AccountSignature() {
         },
       });
       sendMessage({
-        code: 2,
-        res: '缺少链ID或者用户地址',
+        status: 'error',
+        detail: '缺少链ID或者用户地址',
       });
       return;
     }
@@ -112,8 +128,8 @@ function AccountSignature() {
         },
       });
       sendMessage({
-        code: 2,
-        res: '缺少验签随机字符串',
+        status: 'error',
+        detail: '缺少待签名内容',
       });
       return;
     }
@@ -121,8 +137,8 @@ function AccountSignature() {
       const account = accounts.find((ac) => ac.address === accountAddress);
       if (!account) {
         sendMessage({
-          code: 2,
-          res: '您指定的区块链网络或者链账户未添加到插件里，请检查信息后重试。',
+          status: 'error',
+          detail: '您指定的区块链网络或者链账户未添加到插件里，请检查信息后重试。',
         });
         navigate('/', {
           state: {
@@ -145,7 +161,7 @@ function AccountSignature() {
       </div>
       <Form layout={'vertical'}>
         <Form.Item label={<GlossaryGuide title={'待签名信息'} />}>
-          <Input size={'full'} readOnly multiline value={contractRequest?.body} />
+          <Input size={'full'} readOnly multiline value={signRequest?.body} />
         </Form.Item>
 
         <Form.Item label={<GlossaryGuide title={'指定签名账户'} />}>
@@ -164,7 +180,7 @@ function AccountSignature() {
         <Button
           type={'primary'}
           className="connect-sub connect-bt"
-          disabled={!isValid || !Boolean(contractRequest)}
+          disabled={!isValid || !Boolean(signRequest)}
           onClick={onSubmit}
           loading={loading}
         >

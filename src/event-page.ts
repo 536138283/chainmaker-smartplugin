@@ -7,11 +7,10 @@
 
 // Listen to messages sent from other parts of the extension.
 import chainStorageUtils, { settingStoreUtils } from './utils/storage';
-import { Account, Chain, InvokeUserContract, UserContract } from './utils/interface';
-import { TabIdentifier } from 'chrome-tab-identifier';
+import { Chain, InvokeUserContract, UserContract } from './utils/interface';
+
 import * as common_result_pb from '../web-sdk/grpc-web/common/result_pb';
 import { getNowSeconds, sendMessageToContentScript } from './utils/tools';
-import { type } from 'os';
 
 type ResponseStatus = 'info' | 'error' | 'warn' | 'success' | 'done';
 export type ChainMakerTicket = any;
@@ -137,7 +136,6 @@ type MessageInfo = {
   [key: string]: any;
 };
 
-const tabIdentifier = new TabIdentifier();
 const openPopup = async (request: RuntimeMessageRequest) => {
   await chainStorageUtils.setTempOperation(request);
   return new Promise((resolve, reject) => {
@@ -267,10 +265,6 @@ chainMakerOperationHandler.register('getConnectAccounts', async () => {
     });
   });
   return { info, status: 'done' };
-});
-
-chainMakerOperationHandler.register('getAccountSignature', async (request) => {
-  await openPopup(request);
 });
 
 // eslint-disable-next-line @typescript-eslint/no-misused-promises, @typescript-eslint/no-unused-vars
