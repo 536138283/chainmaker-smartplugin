@@ -65,6 +65,29 @@ interface AccountParams {
   address?: string;
   orgId: string;
 }
+
+/**
+ * 账户签名
+ */
+export interface AccountSignParams {
+  /**
+   * 返回编码格式
+   * @default 'base64'
+   */
+  resCode?: 'hex' | 'base64';
+  /**
+   * 待签名十六进制字符
+   * @default 'base64'
+   */
+  hexContent: string;
+  /**
+   * 指定算法，目只支持知道sm；，默认会根据私钥header信息和 ec椭圆曲线算法参数识别
+   */
+  alg?: 'sm2';
+}
+
+export type SendRequestAccountSignParams = ChainMakerRequest<AccountSignParams, string>;
+
 export type SendRequestImportAccountConfig = ChainMakerRequest<AccountParams, string>;
 /**
  * 调用通用
@@ -131,8 +154,8 @@ interface MessageResults {
 }
 
 type MessageInfo = {
-  status: 'timeout' | 'success' | 'error';
-  detail?: string;
+  code: number;
+  res?: string;
   [key: string]: any;
 };
 const tabIdentifier = new TabIdentifier();
@@ -250,13 +273,13 @@ chainMakerOperationHandler.register('getConnectAccounts', async () => {
           });
         const { chainName, chainId } = selectedChain;
         resolve({
-          status: 'success',
+          code: 0,
           accounts,
           chain: { chainName, chainId },
         });
       } catch (error) {
         resolve({
-          status: 'error',
+          code: 2,
           accounts: [],
           chain: {},
           detail: error.message,

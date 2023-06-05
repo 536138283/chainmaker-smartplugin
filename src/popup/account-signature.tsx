@@ -10,28 +10,25 @@ import { Button, Form, Input } from 'tea-component';
 import { useForm } from 'react-hook-form';
 import { SignatureConfirmModal } from '../utils/common';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { SendRequestParam } from '../event-page';
-import { accountSign, createContract, invokeContract, preCheckForSignature } from '../utils/utils';
+import { SendRequestAccountSignParams } from '../event-page';
+import { accountSign } from '../utils/utils';
 import { useChainStore } from './popup';
 import GlossaryGuide from '../utils/glossary-guide';
 import chainStorageUtils from '../utils/storage';
-import { ContractLogo } from '../components/contract-logo';
 import { Account } from '../utils/interface';
 import { getNowSeconds, sendMessageToContentScript } from '../utils/tools';
 import { toHex, file2Txt } from '../../web-sdk/glue';
 
 function AccountSignature() {
   const location = useLocation();
-  const signRequest = location.state as SendRequestParam;
+  const signRequest = location.state as SendRequestAccountSignParams;
   const navigate = useNavigate();
   const {
-    control,
-    setValue,
     formState: { isValid },
   } = useForm({
     mode: 'onBlur',
   });
-  const { currentTab, currentAccount, chains } = useChainStore();
+  const { currentTab } = useChainStore();
   const [chainId, setChainId] = useState<string>();
   const [account, setAccount] = useState<Account>();
   const [loading, setLoading] = useState(false);
@@ -61,14 +58,14 @@ function AccountSignature() {
           const userPublicKeyFile = await chainStorageUtils.getUploadFile(account.userPublicKeyFile);
           const pubKey = await file2Txt(userPublicKeyFile);
           sendMessage({
-            status: 'success',
+            code: 0,
             signContent,
             pubKey,
           });
         } else {
           // 兼容老版本
           sendMessage({
-            status: 0,
+            code: 0,
             res: await accountSign({ account, hexStr: toHex(signRequest.body) }),
           });
         }
@@ -78,8 +75,8 @@ function AccountSignature() {
       } catch (e) {
         console.warn('openAccountSignature error:', e);
         sendMessage({
-          status: 'error',
-          detail: `插件异常退出:${e.message}`,
+          code: 2,
+          res: `插件异常退出:${e.message}`,
         });
       } finally {
         setLoading(false);
@@ -101,13 +98,13 @@ function AccountSignature() {
 
   const onCancel = useCallback(() => {
     sendMessage({
-      status: 'error',
-      detail: '插件取消验签',
+      code: 1,
+      res: '插件取消验签',
     });
     backToHome();
   }, [signRequest]);
   useEffect(() => {
-    const signRequest = location.state as SendRequestParam;
+    const signRequest = location.state as SendRequestAccountSignParams;
     const { chainId, accountAddress, body } = signRequest;
     if (!chainId || !accountAddress) {
       navigate('/', {
@@ -116,8 +113,8 @@ function AccountSignature() {
         },
       });
       sendMessage({
-        status: 'error',
-        detail: '缺少链ID或者用户地址',
+        code: 2,
+        res: '缺少链ID或者用户地址',
       });
       return;
     }
@@ -128,8 +125,8 @@ function AccountSignature() {
         },
       });
       sendMessage({
-        status: 'error',
-        detail: '缺少待签名内容',
+        code: 2,
+        res: '缺少待签名内容',
       });
       return;
     }
@@ -137,8 +134,8 @@ function AccountSignature() {
       const account = accounts.find((ac) => ac.address === accountAddress);
       if (!account) {
         sendMessage({
-          status: 'error',
-          detail: '您指定的区块链网络或者链账户未添加到插件里，请检查信息后重试。',
+          code: 2,
+          res: '您指定的区块链网络或者链账户未添加到插件里，请检查信息后重试。',
         });
         navigate('/', {
           state: {
@@ -161,7 +158,7 @@ function AccountSignature() {
       </div>
       <Form layout={'vertical'}>
         <Form.Item label={<GlossaryGuide title={'待签名信息'} />}>
-          <Input size={'full'} readOnly multiline value={signRequest?.body} />
+          <Input size={'full'} readOnly multiline value={signRequest?.body?.hexContent || String(signRequest?.body)} />
         </Form.Item>
 
         <Form.Item label={<GlossaryGuide title={'指定签名账户'} />}>

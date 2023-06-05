@@ -222,7 +222,7 @@ export async function createContract(
           timestamp: Date.now() / 1000,
           detail: '上链等待超时',
           info: {
-            status: 'timeout',
+            code: 3,
             txId: result.txId,
           },
         },
@@ -275,7 +275,7 @@ export async function createContract(
         detail: contractResult.message,
         chainNodeResult: result.contractResult.transaction.result,
         info: {
-          status: 'success',
+          code: 0,
           txId: result.contractResult.transaction.payload.txId,
         },
       },
@@ -289,8 +289,11 @@ export async function createContract(
     sendMessageToContentScript({
       operation: 'createUserContract',
       data: {
-        status: 'error',
-        detail: JSON.stringify(e),
+        info: {
+          code: 2,
+          res: JSON.stringify(e),
+        },
+        status: 'done',
       },
       ticket,
     });
@@ -672,7 +675,7 @@ export async function invokeContract(
           timestamp: Date.now() / 1000,
           detail: '上链等待超时',
           info: {
-            status: 'timeout',
+            code: 3,
             txId: result.txId,
           },
         },
@@ -714,7 +717,7 @@ export async function invokeContract(
         detail: contractResult.message,
         chainNodeResult: result.contractResult.transaction.result,
         info: {
-          status: 'success',
+          code: 0,
           txId: result.contractResult.transaction.payload.txId,
         },
       },
@@ -751,8 +754,11 @@ export async function invokeContract(
     sendMessageToContentScript({
       operation: 'invokeUserContract',
       data: {
-        status: 'error',
-        detail: JSON.stringify(e),
+        status: 'done',
+        info: {
+          code: 2,
+          res: JSON.stringify(e),
+        },
       },
       ticket,
     });
