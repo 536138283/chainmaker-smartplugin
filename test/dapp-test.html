@@ -5,22 +5,23 @@
   ~  */
   -->
 
-  <!DOCTYPE html>
-  <html lang="en">
-  
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="shortcut icon" type="image/png"
-      href="https://git.chainmaker.org.cn/uploads/-/system/appearance/favicon/1/favicon.ico" id="favicon"
-      data-original-href="https://git.chainmaker.org.cn/uploads/-/system/appearance/favicon/1/favicon.ico">
-    <title>Test Dapp</title>
-    <script src="./js/jsrsasign.js"></script>
-    <link href="./bootstrap.min.css" rel="stylesheet"  crossorigin="anonymous">
-    <script src="./bootstrap.bundle.min.js"  crossorigin="anonymous"></script>
-    <style></style>
-  </head>
- <body>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="shortcut icon" type="image/png"
+    href="https://git.chainmaker.org.cn/uploads/-/system/appearance/favicon/1/favicon.ico" id="favicon"
+    data-original-href="https://git.chainmaker.org.cn/uploads/-/system/appearance/favicon/1/favicon.ico">
+  <title>Test Dapp</title>
+  <script src="./js/jsrsasign.js"></script>
+  <link href="./bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+  <script src="./bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+  <style></style>
+</head>
+
+<body>
 
 
   <div class="card text-center">
@@ -30,116 +31,478 @@
     <div class="card-body">
       <h5 class="card-title">基础参数</h5>
       <p class="card-text">
-        <div class="mb-3 row">
-          <label for="chainId" class="col-sm-2 col-form-label">链ID</label>
-          <div class="col-sm-10">
-            <input type="text"  class="form-control" id="chainId" value="chainmaker_testnet_pk">
-          </div>
+      <div class="mb-3 row">
+        <label for="chainId" class="col-sm-2 col-form-label">链ID</label>
+        <div class="col-sm-10">
+          <input type="text" class="form-control" id="chainId" value="chainmaker_testnet_pk">
         </div>
-        <div class="mb-3 row">
-          <label for="accountAddress" class="col-sm-2 col-form-label">用户地址</label>
-          <div class="col-sm-10">
-            <input type="text" class="form-control" id="accountAddress" value="83148941c02bb58703f5295b5487ae15f4cf97c4">
-          </div>
+      </div>
+      <div class="mb-3 row">
+        <label for="accountAddress" class="col-sm-2 col-form-label">用户地址</label>
+        <div class="col-sm-10">
+          <input type="text" class="form-control" id="accountAddress" value="83148941c02bb58703f5295b5487ae15f4cf97c4">
         </div>
+      </div>
       </p>
     </div>
   </div>
- <br>
+  <br>
 
- <div class="container">
-  <ul class="nav nav-pills mb-3" id="pills-tab" role="tablist">
-    <li class="nav-item" role="presentation">
-      <button class="nav-link active" id="pills-home-tab" data-bs-toggle="pill" data-bs-target="#pills-home" type="button" role="tab" aria-controls="pills-home" aria-selected="true">交易</button>
-    </li>
-    <li class="nav-item" role="presentation">
-      <button class="nav-link" id="pills-account-tab" data-bs-toggle="pill" data-bs-target="#pills-account" type="button" role="tab" aria-controls="pills-account" aria-selected="false">账户操作</button>
-    </li>
-    <li class="nav-item" role="presentation">
-      <button class="nav-link" id="pills-profile-tab" data-bs-toggle="pill" data-bs-target="#pills-profile" type="button" role="tab" aria-controls="pills-profile" aria-selected="false">FT</button>
-    </li>
-    <li class="nav-item" role="presentation">
-      <button class="nav-link" id="pills-contact-tab" data-bs-toggle="pill" data-bs-target="#pills-contact" type="button" role="tab" aria-controls="pills-contact" aria-selected="false">NFT</button>
-    </li>
-    <li class="nav-item" role="presentation">
-      <button class="nav-link" id="pills-disabled-tab" data-bs-toggle="pill" data-bs-target="#pills-disabled" type="button" role="tab" aria-controls="pills-disabled" aria-selected="false" >导入配置</button>
-    </li>
-  </ul>
+  <div class="container">
+    <ul class="nav nav-pills mb-3" id="pills-tab" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="pills-home-tab" data-bs-toggle="pill" data-bs-target="#pills-home"
+          type="button" role="tab" aria-controls="pills-home" aria-selected="true">交易</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="pills-account-tab" data-bs-toggle="pill" data-bs-target="#pills-account"
+          type="button" role="tab" aria-controls="pills-account" aria-selected="false">账户操作</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="pills-profile-tab" data-bs-toggle="pill" data-bs-target="#pills-profile"
+          type="button" role="tab" aria-controls="pills-profile" aria-selected="false">FT</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="pills-contact-tab" data-bs-toggle="pill" data-bs-target="#pills-contact"
+          type="button" role="tab" aria-controls="pills-contact" aria-selected="false">NFT</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="pills-disabled-tab" data-bs-toggle="pill" data-bs-target="#pills-disabled"
+          type="button" role="tab" aria-controls="pills-disabled" aria-selected="false">导入配置</button>
+      </li>
+    </ul>
 
-</div>
+  </div>
 
-<div class="container">
-  <div class="tab-content" id="pills-tabContent">
-    <div class="tab-pane fade show active" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab" tabindex="0">
-
-      
-    </div>
-    <div class="tab-pane fade" id="pills-account" role="tabpanel" aria-labelledby="pills-account-tab" tabindex="0">
-      
-      <div class="card text-center">
-        <div class="card-header">
-          获取账户签名
+  <div class="container">
+    <div class="tab-content" id="pills-tabContent">
+      <div class="tab-pane fade show active" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab"
+        tabindex="0">
+        <div class="card text-center">
+          <div class="card-header">
+            部署/执行合约
+          </div>
+          <div class="card-body">
+            <div class="mb-3 row">
+              <label for="contractName" class="col-sm-2 col-form-label">合约名称</label>
+              <div class="col-sm-10">
+                <input type="text" class="form-control" id="contractName" value="">
+              </div>
+            </div>
+            <div class="mb-3 row">
+              <label for="contractFile" class="col-sm-2 col-form-label">合约文件</label>
+              <div class="col-sm-10">
+                <input type="file" class="form-control" name="contractFile" id="contractFile">
+              </div>
+            </div>
+            <div class="mb-3 row">
+              <label for="contractParams" class="col-sm-2 col-form-label">Params</label>
+              <div class="col-sm-10">
+                <textarea type="text" class="form-control" name="contractParams" id="contractParams"></textarea>
+              </div>
+            </div>
+            <div class="mb-3 ">
+              <button type="button" class="btn btn-primary" onclick="createUserContract()">创建合约</button>
+              <button type="button" class="btn btn-primary" onclick="invokeUserContract()">执行合约</button>
+            </div>
+          </div>
         </div>
-        <div class="card-body">
-          <div class="mb-3 row">
-            <label for="accountSignContent" class="col-sm-2 col-form-label">待签名内容(hex)</label>
-            <div class="col-sm-10">
-              <input type="text"  class="form-control" id="accountSignContent" value="">
+
+      </div>
+      <div class="tab-pane fade" id="pills-account" role="tabpanel" aria-labelledby="pills-account-tab" tabindex="0">
+
+        <div class="card text-center">
+          <div class="card-header">
+            获取账户签名
+          </div>
+          <div class="card-body">
+            <div class="mb-3 row">
+              <label for="accountSignContent" class="col-sm-2 col-form-label">待签名内容(hex)</label>
+              <div class="col-sm-10">
+                <input type="text" class="form-control" id="accountSignContent" value="">
+              </div>
+            </div>
+            <div class="mb-3 row">
+              <label for="accountSignResult" class="col-sm-2 col-form-label">签名结果</label>
+              <div class="col-sm-10">
+                <textarea type="text" disabled class="form-control" id="accountSignResult" value=""></textarea>
+              </div>
+            </div>
+            <div class="mb-3 row">
+              <button type="button" class="btn btn-primary" onclick="getAccountSign()">获取签名</button>
             </div>
           </div>
-          <div class="mb-3 row">
-            <label for="accountSignContent" class="col-sm-2 col-form-label">签名结果</label>
-            <div class="col-sm-10">
-              <textarea type="text"  disabled class="form-control" id="accountSignResult" value="" ></textarea>
+        </div>
+
+      </div>
+      <div class="tab-pane fade" id="pills-profile" role="tabpanel" aria-labelledby="pills-profile-tab" tabindex="0">
+        <div class="card text-center">
+          <div class="card-header">
+            erc20 transfer
+          </div>
+          <div class="card-body">
+            <div class="mb-3 row">
+              <label for="erc20ContractName" class="col-sm-2 col-form-label">合约名称</label>
+              <div class="col-sm-10">
+                <input type="text" class="form-control" id="erc20ContractName" value="">
+              </div>
+            </div>
+            <div class="mb-3 row">
+              <label for="erc20To" class="col-sm-2 col-form-label">目标账户</label>
+              <div class="col-sm-10">
+                <input type="text" class="form-control" id="erc20To" value="">
+              </div>
+            </div>
+            <div class="mb-3 row">
+              <label for="erc20ToSum" class="col-sm-2 col-form-label">转账数量</label>
+              <div class="col-sm-10">
+                <input type="number" class="form-control" id="erc20ToSum" value="">
+              </div>
+            </div>
+            <div class="mb-3 row">
+              <button type="button" class="btn btn-primary" onclick="transfer()">转账</button>
             </div>
           </div>
-          <div class="mb-3 row">
-            <button type="button" class="btn btn-primary" onclick="getAccountSign()">获取签名</button>
+        </div>
+
+      </div>
+      <div class="tab-pane fade" id="pills-contact" role="tabpanel" aria-labelledby="pills-contact-tab" tabindex="0">
+        <div class="card text-center">
+          <div class="card-header">
+            NFT合约
+          </div>
+          <div class="card-body">
+            <div class="mb-3 row">
+              <label for="nftCategoryName" class="col-sm-2 col-form-label">nft分类名称</label>
+              <div class="col-sm-10">
+                <input type="text" class="form-control" id="nftCategoryName" value="">
+              </div>
+            </div>
+            <div class="mb-3 row">
+              <label for="nftCategoryURI" class="col-sm-2 col-form-label">nft分类uri</label>
+              <div class="col-sm-10">
+                <input type="text" class="form-control" id="nftCategoryURI" value="">
+              </div>
+            </div>
+            <div class="mb-3 row">
+              <label for="nftTo" class="col-sm-2 col-form-label">目标账户</label>
+              <div class="col-sm-10">
+                <input type="text" class="form-control" id="nftTo" value="">
+              </div>
+            </div>
+            <div class="mb-3 row">
+              <label for="tokenURI" class="col-sm-2 col-form-label">tokenURI</label>
+              <div class="col-sm-10">
+                <input type="text" class="form-control" id="tokenURI" value="">
+              </div>
+            </div>
+
+            <div class="mb-3 row">
+              <label for="metadata" class="col-sm-2 col-form-label">metadata</label>
+              <div class="col-sm-10">
+                <textarea type="text" disabled class="form-control" id="metadata" value="" style="height:200px">
+                {
+                  "auther":"hillman",
+                  "orgName":"北京美好景象图片有限公司",
+                  "seriesName":"皮影",
+                  "description":"皮影戏皮影戏皮影戏",
+                  "image":"https://file.wespace.cn/savepath/gl_data_file/2020-12-18/b1/af0d51f03823d6fc33b09a0468e9229a5e1605dd26063263abd0a6ec382d89af.jpg",
+                  "seriesHash":"WSPtWMYHC5M"
+                }
+              </textarea>
+              </div>
+            </div>
+            <div class="mb-3">
+              <button type="button" class="btn btn-primary" onclick="nftMint()">发行 </button>
+              <button type="button" class="btn btn-primary" onclick="createOrSetCategory()">设置分类 </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <div class="tab-pane fade" id="pills-disabled" role="tabpanel" aria-labelledby="pills-disabled-tab" tabindex="0">
+
+        <div class="card text-center">
+          <div class="card-header">
+            导入账户配置
+          </div>
+          <div class="card-body">
+            <div class="mb-3 row">
+              <label for="importAcountChainId" class="col-sm-2 col-form-label">账户所在链id</label>
+              <div class="col-sm-10">
+                <input type="text" class="form-control" id="importAcountChainId" value="">
+              </div>
+            </div>
+            <div class="mb-3 row">
+              <label for="importAcountOrgId" class="col-sm-2 col-form-label">组织id</label>
+              <div class="col-sm-10">
+                <input type="text" class="form-control" id="importAcountOrgId" value="">
+              </div>
+            </div>
+            <div class="mb-3 row">
+              <label for="importAcountUserName" class="col-sm-2 col-form-label">账户名称</label>
+              <div class="col-sm-10">
+                <input type="text" class="form-control" id="importAcountUserName" value="">
+              </div>
+            </div>
+            <div class="mb-3 row">
+              <label for="importAcountuserSignKeyContent" class="col-sm-2 col-form-label">账户签名私钥</label>
+              <div class="col-sm-10">
+                <input type="text" class="form-control" id="importAcountuserSignKeyContent" value="">
+              </div>
+            </div>
+            <div class="mb-3 row">
+              <label for="importAcountuserPublicKeyContent" class="col-sm-2 col-form-label"> 账户公钥（pk模式需要）</label>
+              <div class="col-sm-10">
+                <input type="text" class="form-control" id="importAcountuserPublicKeyContent" value="">
+              </div>
+            </div>
+            <div class="mb-3 row">
+              <label for="importAcountuserSignCrtContent" class="col-sm-2 col-form-label"> 账户签名证书（cert模式需要）</label>
+              <div class="col-sm-10">
+                <input type="text" class="form-control" id="importAcountuserSignCrtContent" value="">
+              </div>
+            </div>
+
+            <div class="mb-3 row">
+              <button type="button" class="btn btn-primary" onclick="importAccountConfig()">导入链账户</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card text-center">
+          <div class="card-header">
+            导入链配置
+          </div>
+          <div class="card-body">
+            <div class="mb-3 row">
+              <label for="importChainConfigParams" class="col-sm-2 col-form-label">Params</label>
+              <div class="col-sm-10">
+                <textarea type="text" class="form-control" name="importChainConfigParams" id="importChainConfigParams"
+                  style="height:200px">
+                  {
+                    "chainId":"chain1",
+                    "chainName":"dev-chain1",
+                    "nodeIp":"9.134.214.76:12301",
+                    "tlsEnable":true,
+                    "accountMode":"permissionedWithCert",
+                    "protocol":"GRPC",
+                    "hostName":"",
+                    "browserLink":""
+                  }
+              </textarea>
+              </div>
+            </div>
+
+            <div class="mb-3 row">
+              <button type="button" class="btn btn-primary" onclick="importChainConfig()">导入链配置</button>
+            </div>
           </div>
         </div>
       </div>
-
     </div>
-    <div class="tab-pane fade" id="pills-profile" role="tabpanel" aria-labelledby="pills-profile-tab" tabindex="0">...</div>
-    <div class="tab-pane fade" id="pills-contact" role="tabpanel" aria-labelledby="pills-contact-tab" tabindex="0">...</div>
-    <div class="tab-pane fade" id="pills-disabled" role="tabpanel" aria-labelledby="pills-disabled-tab" tabindex="0">...</div>
   </div>
-</div>
 
 
-<script>
+  <script>
 
 
-  const chainId = document.getElementById("chainId");
-  const accountAddress = document.getElementById("accountAddress");
-  const accountSignContent = document.getElementById("accountSignContent");
-  function getAccountSign(){
-    window.chainMaker.sendRequest('openAccountSignature', {
-      chainId: chainId.value,
-      accountAddress: accountAddress.value,
-      body:{
-        hexContent: toHex(accountSignContent.value),
-        resCode: "hex",
-        alg:"sm2"
-      }
-    }, res => {
-      console.log(res)
-      document.getElementById("accountSignResult").innerHTML = JSON.stringify(res.info.signContent || res.info.detail);
-    })
+    const chainId = document.getElementById("chainId");
+    const accountAddress = document.getElementById("accountAddress");
+    const accountSignContent = document.getElementById("accountSignContent");
+    function getAccountSign() {
+      window.chainMaker.sendRequest('openAccountSignature', {
+        chainId: chainId.value,
+        accountAddress: accountAddress.value,
+        body: {
+          hexContent: toHex(accountSignContent.value),
+          resCode: "hex",
+          alg: "sm2"
+        }
+      }, res => {
+        console.log(res)
+        document.getElementById("accountSignResult").innerHTML = JSON.stringify(res.info.signContent || res.info.detail);
+      })
 
-  }
-
-
-
-
-  function toHex(str) {
-    let result = '';
-    for (let i = 0; i < str.length; i++) {
-      result += str.charCodeAt(i).toString(16);
     }
-    return result;
-  }
-</script>
- </body>
-  
-  </html>
+
+    // 创建合约
+    async function createUserContract() {
+      let contractFile = document.getElementsByName('contractFile')[0].files[0];
+      const contractName = document.getElementById('contractName').value;
+      const params = document.getElementById('contractParams').value;
+      if (!contractFile || !contractName) {
+        return;
+      }
+      const body = {
+        contractName,
+        contractVersion: 'v1.0.0',
+        contractFile: await file2BinaryString(contractFile),
+        runtimeType: 'DOCKER_GO',//'WASMER', //
+        params: params ? JSON.parse(params) : {},
+        // limit:{ gasLimit: 1000 }
+      };
+      window.chainMaker.createUserContract({
+        body,
+        accountAddress: accountAddress.value,
+        chainId: chainId.value,
+        contractName,
+        ticket: Date.now().toString()
+      })
+    }
+    function invokeUserContract(type) {
+      const contractName = document.getElementById('contractName').value;
+      const params = JSON.parse(document.getElementById('contractParams').value)
+
+      if (!contractName) {
+        return;
+      }
+      window.chainMaker.invokeUserContract({
+        accountAddress: accountAddress.value,
+        chainId: chainId.value,
+        body: {
+          contractName,
+          params: {
+            file_hash: '1234567890',
+            file_name: 'test.txt',
+            ...params,
+            time: Date.now() / 1000 | 0,
+          },
+          method: 'save'
+        },
+        ticket: Date.now().toString()
+      })
+    }
+
+
+    //nft
+    function createOrSetCategory() {
+      const nftContractName = document.getElementById('nftContractName').value;
+      const nftCategoryName = document.getElementById('nftCategoryName').value;
+      const nftCategoryURI = document.getElementById('nftCategoryURI').value;
+
+      if (!contractName) {
+        return;
+      }
+
+      window.chainMaker.invokeUserContract({
+        body: {
+          contractName: nftContractName,
+          params: {
+            category: JSON.stringify({
+              categoryName: nftCategoryName,
+              categoryURI: nftCategoryURI
+            }),
+            tokenId: Date.now() / 1000,
+            time: Date.now() / 1000 | 0,
+          },
+          method: 'CreateOrSetCategory'
+        },
+        ticket: Date.now().toString()
+      })
+    }
+
+    function nftMint() {
+      const nftContractName = document.getElementById('nftContractName').value;
+      const nftTo = document.getElementById('nftTo').value;
+      const tokenURI = document.getElementById('tokenURI').value;
+      const metadata = document.getElementById('metadata').value;
+      const nftCategoryName = document.getElementById('nftCategoryName').value;
+      if (!contractName) {
+        return;
+      }
+
+      window.chainMaker.invokeUserContract({
+        body: {
+          contractName: nftContractName,
+          params: {
+            to: nftTo,
+            metadata,
+            categoryName: nftCategoryName,
+            tokenURI,
+            tokenId: Date.now() / 1000,
+            time: Date.now() / 1000 | 0,
+          },
+          method: 'Mint'
+        },
+        ticket: Date.now().toString()
+      })
+    }
+
+
+    // ft转账
+    function transfer() {
+      const erc20ContractName = document.getElementById('erc20ContractName').value;
+      const erc20To = document.getElementById('erc20To').value;
+      const erc20ToSum = document.getElementById('erc20ToSum').value;
+      window.chainMaker.invokeUserContract({
+        body: {
+          contractName: erc20ContractName,
+          params: {
+            amount: erc20ToSum,
+            to: erc20To,
+            time: Date.now() / 1000 | 0,
+          },
+          method: 'Transfer'
+        },
+        ticket: Date.now().toString()
+      })
+    }
+
+
+    function importChainConfig() {
+      let params = null;
+      try {
+        params = JSON.parse(document.getElementById('importChainConfigParams').value)
+        window.chainMaker.sendRequest('importChainConfig', {
+          body: params
+        }, res => {
+          console.log('importChainConfig complete', res);
+        })
+      } catch (error) {
+        console.error(error);
+      }
+
+    }
+    function importAccountConfig() {
+      window.chainMaker.sendRequest('importAccountConfig', {
+        chainId: document.getElementById("importAcountChainId").value,
+        body: {
+          userSignKeyName: "clent.sig.key",
+          userSignCrtName: "clent.cert.crt",
+          userPublicKeyName: "clent.pub.pem",
+          userSignKeyContent: document.getElementById("importAcountuserSignKeyContent").value,
+          userSignCrtContent: document.getElementById("importAcountuserSignCrtContent").value || '',
+          userPublicKeyContent: document.getElementById("importAcountuserPublicKeyContent").value || '',
+          name: document.getElementById("importAcountUserName").value,
+          orgId: document.getElementById("importAcountOrgId").value,
+        }
+      }, res => {
+        console.log('importAccountConfig complete', res);
+      })
+    }
+
+    // 工具方法
+    function file2BinaryString(file) {
+      return new Promise(function (resolve) {
+        const reader = new FileReader();
+        const readFile = function () {
+          resolve(reader.result);
+        };
+
+        reader.addEventListener('load', readFile);
+        reader.readAsBinaryString(file);
+      });
+    }
+
+    function toHex(str) {
+      let result = '';
+      for (let i = 0; i < str.length; i++) {
+        result += str.charCodeAt(i).toString(16);
+      }
+      return result;
+    }
+  </script>
+</body>
+
+</html>
