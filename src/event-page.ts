@@ -8,7 +8,7 @@
 // Listen to messages sent from other parts of the extension.
 import chainStorageUtils, { settingStoreUtils } from './utils/storage';
 import { Chain, InvokeUserContract, UserContract } from './utils/interface';
-
+import { TabIdentifier } from 'chrome-tab-identifier';
 import * as common_result_pb from '../web-sdk/grpc-web/common/result_pb';
 import { getNowSeconds, sendMessageToContentScript } from './utils/tools';
 
@@ -135,7 +135,7 @@ type MessageInfo = {
   detail?: string;
   [key: string]: any;
 };
-
+const tabIdentifier = new TabIdentifier();
 const openPopup = async (request: RuntimeMessageRequest) => {
   await chainStorageUtils.setTempOperation(request);
   return new Promise((resolve, reject) => {

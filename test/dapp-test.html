@@ -16,8 +16,8 @@
       data-original-href="https://git.chainmaker.org.cn/uploads/-/system/appearance/favicon/1/favicon.ico">
     <title>Test Dapp</title>
     <script src="./js/jsrsasign.js"></script>
-    <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.2.3/css/bootstrap.min.css" rel="stylesheet"  crossorigin="anonymous">
-    <script src="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.2.3/js/bootstrap.bundle.min.js"  crossorigin="anonymous"></script>
+    <link href="./bootstrap.min.css" rel="stylesheet"  crossorigin="anonymous">
+    <script src="./bootstrap.bundle.min.js"  crossorigin="anonymous"></script>
     <style></style>
   </head>
  <body>
@@ -118,11 +118,12 @@
       chainId: chainId.value,
       accountAddress: accountAddress.value,
       body:{
-        hexContent: toHex(accountSignContent.value)
+        hexContent: toHex(accountSignContent.value),
+        resCode: "hex",
+        alg:"sm2"
       }
     }, res => {
       console.log(res)
-      
       document.getElementById("accountSignResult").innerHTML = JSON.stringify(res.info.signContent || res.info.detail);
     })
 
