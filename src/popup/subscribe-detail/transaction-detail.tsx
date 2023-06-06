@@ -12,6 +12,7 @@ import { SubscribeContractItem } from '../../utils/storage';
 
 import { FtDetailPage } from './transactions/ft-detail';
 import { NftDetailPage } from './transactions/nft-detail';
+import { CmeviDetailPage } from './transactions/cmevi-detail';
 
 export function TransactionDetailPage(props) {
   const location = useLocation();
@@ -22,6 +23,8 @@ export function TransactionDetailPage(props) {
       return <FtDetailPage {...props} />;
     case CONTRACT_TYPE.CMNFA:
       return <NftDetailPage {...props} />;
+    case CONTRACT_TYPE.CMEVI:
+      return <CmeviDetailPage {...props} />;
     default:
       return null;
   }

@@ -559,6 +559,15 @@ export async function addSubscibeTxs({ chainId, account, contractInfo, contractR
     //     to: String(params.to),
     //   })
     //   break;
+    case CONTRACT_TYPE.CMEVI:
+      // 存证合约执行Evidence时，保存参数中的Id和Hash
+      if (methodName === 'Evidence') {
+        Object.assign(txInfo, {
+          id: params.Id,
+          hash: params.Hash,
+        });
+      }
+      break;
     case 'OTHER':
       Object.assign(txInfo, {
         operator: accountId,
@@ -1040,3 +1049,10 @@ export const responseAccountInfo = (accounts, host?: string) =>
     }
     return account;
   });
+
+export const showHeadandTail = (str, limit) => {
+  if (str.length <= limit * 2) return str;
+  const head = str.substring(0, limit);
+  const tail = str.substring(str.length - limit, str.length);
+  return `${head}......${tail}`;
+};

@@ -4,6 +4,7 @@ import { Account } from '../../utils/interface';
 import HeaderIcon from '../account/heaederIcon';
 
 import './home.less';
+import { showHeadandTail } from '../../utils/utils';
 interface AccountCardProps {
   enableGas: boolean;
   account: Account;
@@ -24,12 +25,6 @@ const NormalCard = ({ account, onOpenSelect }: AccountCardProps) => (
   </>
 );
 
-const showHeadandTail = (str, limit) => {
-  if (str.length <= limit * 2) return str;
-  const head = str.substring(0, limit);
-  const tail = str.substring(str.length - limit, str.length);
-  return `${head}......${tail}`;
-};
 const GasCard = ({ account, gasBalance, onOpenSelect }: AccountCardProps) => (
   <div className="account-gas-card">
     <div className="gas-account">

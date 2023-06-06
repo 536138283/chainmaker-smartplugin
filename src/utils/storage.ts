@@ -492,6 +492,9 @@ export interface ContractTxItem {
   params?: string;
   operator?: string;
   contractType: ContractType;
+  // 存证合约需要
+  eviId?: string;
+  eviHash?: string;
 }
 
 export interface NFTMetaData {
