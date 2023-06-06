@@ -154,8 +154,11 @@ interface MessageResults {
 }
 
 type MessageInfo = {
-  code: number;
+  // 成功，取消，错误，超时
+  code: 0 | 1 | 2 | 3;
+  // 错误信息
   res?: string;
+  // 接口自定义返回
   [key: string]: any;
 };
 const tabIdentifier = new TabIdentifier();
@@ -282,7 +285,7 @@ chainMakerOperationHandler.register('getConnectAccounts', async () => {
           code: 2,
           accounts: [],
           chain: {},
-          detail: error.message,
+          res: error.message,
         });
       }
     });
