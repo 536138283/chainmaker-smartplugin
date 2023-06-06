@@ -118,6 +118,8 @@ const newTxID = () => {
 
 /**
  * 将Uint8Array数据进行私钥签名
+ * 数字签名类型有 RSA,ECDSA,DSA，算法类型（{MD5,SHA1,SHA224,SHA256,SHA384,SHA512,RIPEMD160})
+ * 支持SHA256withRSA， SHA256withECDSA， sm2
  * @param data
  * @param privateKey 私钥字符串
  * @param format，支持值raw/hex
@@ -129,7 +131,7 @@ const signDataSha256 = async (data, privateKey, format = 'raw') => {
   }
   let res;
   const privateKeyObj = KEYUTIL.getKey(privateKey);
-  console.debug('privateKeyObj.curveName', privateKeyObj.curveName);
+  console.debug('privateKeyObj.curveName', privateKeyObj.curveName, privateKeyObj);
   if (privateKeyObj.curveName === SM2_CURVE_NAME) {
     res = sm2SignWithPriKey(uint8Array2hex(data), privateKey);
   } else {
@@ -206,7 +208,12 @@ const sleep = (second) =>
 const buildPayload = (config) => {
   const kv = Object.assign({}, config);
   if (!kv.txId) {
-    kv.txId = newTxID();
+    if (kv.parameters?._TX_ID) {
+      kv.txId = kv.parameters._TX_ID;
+      delete kv.parameters._TX_ID;
+    } else {
+      kv.txId = newTxID();
+    }
   }
   kv.timestamp = (Date.now() / 1000) | 0;
   kv.expirationTime = 0;

@@ -17,5 +17,7 @@ export enum SystemContract {
   CROSS_TRANSACTION = 11,
   PUBKEY_MANAGE = 12,
   ACCOUNT_MANAGER = 13,
+  RELAY_CROSS = 17,
+  TRANSACTION_MANAGER = 18,
   T = 99,
 }

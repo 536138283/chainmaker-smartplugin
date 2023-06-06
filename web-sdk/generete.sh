@@ -8,9 +8,9 @@
 # 拉取指定版本的PB文件，生成grpc-web代码
 rm -rf chainmaker-pb-files grpc-web
 
-git clone https://git.chainmaker.org.cn/chainmaker/pb.git chainmaker-pb-files
+git clone git@git.code.tencent.com:ChainMaker/pb.git chainmaker-pb-files
 cd chainmaker-pb-files
-git checkout tags/v2.3.0
+git checkout v2.3.1.2_qc
 cd ../
 cp -r google chainmaker-pb-files
 

@@ -5,9 +5,11 @@ import { ConfirmModal } from '../utils/common';
 import { Account } from '../utils/interface';
 import chainStorageUtils from '../utils/storage';
 import { getNowSeconds, sendMessageToContentScript } from '../utils/tools';
-import { responseAccountInfo } from '../utils/utils';
+import { accountSign, responseAccountInfo } from '../utils/utils';
 import { AccountListComponent } from './account/account-list';
 import { useChainStore } from './popup';
+import { file2Txt } from '../../web-sdk/glue';
+
 export default function AccountConnect() {
   const location = useLocation();
   const pageState = location.state as SendRequestParam;
@@ -131,17 +133,36 @@ export default function AccountConnect() {
     const ac = accounts.filter((item) => item.authHosts?.includes(currentTab?.host));
     const currentAccount = accounts.filter((item) => item.isCurrent)[0];
     const { chainName, chainId } = selectedChain;
-    sendMessage({
-      code: 0,
-      accounts: responseAccountInfo(ac, currentTab?.host),
-      chain: { chainName, chainId },
-    });
-    chainStorageUtils.setCurrentChainAccount(accounts).then(() => {
-      chainStorageUtils.setCurrentAccount(currentAccount.address).then((res) => {
-        setCurrentAccount(res);
-        navigate('/');
+    const resAccounts = responseAccountInfo(ac, currentTab?.host);
+    const signAccounts = [];
+    (async () => {
+      for (let i = 0; i < ac.length; i++) {
+        // 签名
+        const selectAc = ac[i];
+        const signBase64 = await accountSign({ account: selectAc, hexStr: selectAc.address });
+        const singAccount = { ...resAccounts[i], signBase64 };
+        // 提前公钥户证书
+        if (selectAc.userPublicKeyFile) {
+          const userPublicKeyFile = await chainStorageUtils.getUploadFile(selectAc.userPublicKeyFile);
+          singAccount.pubKey = await file2Txt(userPublicKeyFile);
+        } else if (selectAc.userSignCrtFile) {
+          const userSignCrtFile = await chainStorageUtils.getUploadFile(selectAc.userSignCrtFile);
+          singAccount.signCrt = await file2Txt(userSignCrtFile);
+        }
+        signAccounts.push(singAccount);
+      }
+      sendMessage({
+        code: 0,
+        accounts: signAccounts,
+        chain: { chainName, chainId },
       });
-    });
+      chainStorageUtils.setCurrentChainAccount(accounts).then(() => {
+        chainStorageUtils.setCurrentAccount(currentAccount.address).then((res) => {
+          setCurrentAccount(res);
+          navigate('/');
+        });
+      });
+    })();
   }, [accounts, pageState]);
   return (
     <div className="connect-web-page">

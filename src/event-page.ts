@@ -7,11 +7,10 @@
 
 // Listen to messages sent from other parts of the extension.
 import chainStorageUtils, { settingStoreUtils } from './utils/storage';
-import { Account, Chain, InvokeUserContract, UserContract } from './utils/interface';
+import { Chain, InvokeUserContract, UserContract } from './utils/interface';
 import { TabIdentifier } from 'chrome-tab-identifier';
 import * as common_result_pb from '../web-sdk/grpc-web/common/result_pb';
 import { getNowSeconds, sendMessageToContentScript } from './utils/tools';
-import { type } from 'os';
 
 type ResponseStatus = 'info' | 'error' | 'warn' | 'success' | 'done';
 export type ChainMakerTicket = any;
@@ -38,7 +37,6 @@ export type ChainMakerRequest<T, Y> = {
  * 创建用户合约
  */
 export type CreateUserContractRequest = ChainMakerRequest<UserContract, 'createUserContract'>;
-
 /**
  * 调用用户合约
  */
@@ -67,6 +65,29 @@ interface AccountParams {
   address?: string;
   orgId: string;
 }
+
+/**
+ * 账户签名
+ */
+export interface AccountSignParams {
+  /**
+   * 返回编码格式
+   * @default 'base64'
+   */
+  resCode?: 'hex' | 'base64';
+  /**
+   * 待签名十六进制字符
+   * @default 'base64'
+   */
+  hexContent: string;
+  /**
+   * 指定算法，目只支持知道sm；，默认会根据私钥header信息和 ec椭圆曲线算法参数识别
+   */
+  alg?: 'sm2';
+}
+
+export type SendRequestAccountSignParams = ChainMakerRequest<AccountSignParams, string>;
+
 export type SendRequestImportAccountConfig = ChainMakerRequest<AccountParams, string>;
 /**
  * 调用通用
@@ -126,10 +147,19 @@ type RuntimeMessageRequest = ChainMakerRequest<any, any> & {
   tabId: number;
   from?: string;
 };
-type MessageResults = {
+interface MessageResults {
   message?: string;
-  info?: any;
+  info?: MessageInfo;
   status?: ResponseStatus;
+}
+
+type MessageInfo = {
+  // 成功，取消，错误，超时
+  code: 0 | 1 | 2 | 3;
+  // 错误信息
+  res?: string;
+  // 接口自定义返回
+  [key: string]: any;
 };
 const tabIdentifier = new TabIdentifier();
 const openPopup = async (request: RuntimeMessageRequest) => {
@@ -145,6 +175,7 @@ const openPopup = async (request: RuntimeMessageRequest) => {
         top: 100,
         focused: true,
       },
+      // eslint-disable-next-line @typescript-eslint/no-misused-promises
       async (v) => {
         try {
           // HACK
@@ -182,7 +213,7 @@ class ChainMakerOperationHandler {
       this.handles[name] = handle;
     });
   }
-  async bootstrap(request: RuntimeMessageRequest) {
+  async bootstrap(request: RuntimeMessageRequest): Promise<MessageResults> {
     try {
       if (typeof this.handles[request.operation] !== 'function') {
         throw new Error(`operation '${request.operation}' 未注册`);
@@ -193,7 +224,7 @@ class ChainMakerOperationHandler {
       return {
         status: 'error',
         message: String(error),
-      } as MessageResults;
+      };
     }
   }
 }
@@ -229,8 +260,9 @@ chainMakerOperationHandler.register('importChainConfig,importAccountConfig', asy
   await openPopup(request);
 });
 
-chainMakerOperationHandler.register('getConnectAccounts', async (request) => {
-  const info = await new Promise((resolve, reject) => {
+chainMakerOperationHandler.register('getConnectAccounts', async () => {
+  const info: MessageInfo = await new Promise((resolve) => {
+    // eslint-disable-next-line @typescript-eslint/no-misused-promises
     chrome.tabs.query({ active: true }, async (tabs) => {
       try {
         const host = tabs[0].url?.match(/^https?:\/\/[^\/]+/)[0];
@@ -244,22 +276,27 @@ chainMakerOperationHandler.register('getConnectAccounts', async (request) => {
           });
         const { chainName, chainId } = selectedChain;
         resolve({
+          code: 0,
           accounts,
           chain: { chainName, chainId },
         });
       } catch (error) {
-        reject(error);
+        resolve({
+          code: 2,
+          accounts: [],
+          chain: {},
+          res: error.message,
+        });
       }
     });
   });
   return { info, status: 'done' };
 });
 
-chainMakerOperationHandler.handles;
-
+// eslint-disable-next-line @typescript-eslint/no-misused-promises, @typescript-eslint/no-unused-vars
 chrome.runtime.onMessage.addListener(async (request: RuntimeMessageRequest, _sender, sendResponse) => {
   // onMessage must return "true" if response is async.
-  if (!request || !request.tabId || request.from === 'chainmaker-plugin') {
+  if (!request?.tabId || request.from === 'chainmaker-plugin') {
     return true;
   }
   await chainStorageUtils.setActiveTabId(request.tabId);
@@ -280,6 +317,7 @@ chrome.runtime.onMessage.addListener(async (request: RuntimeMessageRequest, _sen
 });
 
 chrome.runtime.onMessageExternal.addListener(
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars, @typescript-eslint/no-misused-promises
   async (_request, sender, sendResponse) =>
     // console.log(_request);
     true,
@@ -287,6 +325,7 @@ chrome.runtime.onMessageExternal.addListener(
 
 chrome.runtime.onConnect.addListener((port) => {
   if (port.name === 'popup') {
+    // eslint-disable-next-line @typescript-eslint/no-misused-promises
     port.onDisconnect.addListener(async () => {
       const [login, lock] = await Promise.all([chainStorageUtils.getLogin(), chainStorageUtils.getLoginLock()]);
       if (login && !lock) {

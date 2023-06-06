@@ -690,4 +690,7 @@ export const contractStoreUtils = {
   }) {
     return await contractStore.setItem(`${chainId}_${contractName}_${accountId}_nft`, NFTList);
   },
+  clearData() {
+    return contractStore.clear();
+  },
 };

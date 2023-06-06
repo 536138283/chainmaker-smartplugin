@@ -26,6 +26,11 @@ export class Transaction extends jspb.Message {
   hasResult(): boolean;
   clearResult(): Transaction;
 
+  getPayer(): common_request_pb.EndorsementEntry | undefined;
+  setPayer(value?: common_request_pb.EndorsementEntry): Transaction;
+  hasPayer(): boolean;
+  clearPayer(): Transaction;
+
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): Transaction.AsObject;
   static toObject(includeInstance: boolean, msg: Transaction): Transaction.AsObject;
@@ -40,6 +45,7 @@ export namespace Transaction {
     sender?: common_request_pb.EndorsementEntry.AsObject,
     endorsersList: Array<common_request_pb.EndorsementEntry.AsObject>,
     result?: common_result_pb.Result.AsObject,
+    payer?: common_request_pb.EndorsementEntry.AsObject,
   }
 }
 

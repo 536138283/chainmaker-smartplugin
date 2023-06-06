@@ -28,6 +28,7 @@ const QUERY_STATUS = {
 
 function SignaturePage() {
   const location = useLocation();
+  const requestParams = location.state as SendRequestParam;
   const [contractRequest, setContractRequest] = useState<SendRequestParam>();
   const navigate = useNavigate();
   const {
@@ -42,6 +43,7 @@ function SignaturePage() {
   const selectedAccountId: string = useWatch({ name: 'accountId', control });
   const gasLimit: string = useWatch({ name: 'gasLimit', control });
   const { currentTab, selectedChain, currentAccount, chains, updateSelectData } = useChainStore();
+  const [disableSelectChain, setDisableSelectChain] = useState(false);
   const [chainOptions, setChainOptions] = useState([]);
   const [accounts, setAccounts] = useState<Account[]>([]);
   // const accounts = useAccounts(selectedChain?.chainId);
@@ -170,8 +172,10 @@ function SignaturePage() {
         text: chain.chainName,
       })),
     );
-    const chainId = state?.chainId || selectedChain.chainId || chains[0].chainId;
+    const validChainId = chains.some((chain) => chain.chainId === state?.chainId);
+    const chainId = validChainId ? state?.chainId : selectedChain.chainId || chains[0].chainId;
     setValue('chainId', chainId, { shouldValidate: true });
+    setDisableSelectChain(validChainId);
   }, []);
 
   // 启动gas的链， 预估消耗gas不小于余额， gas上限不小于预估消耗gas
@@ -198,6 +202,7 @@ function SignaturePage() {
             render={({ field }) => (
               <Form.Item label={<GlossaryGuide title={'选择签名账户'} />}>
                 <Select
+                  disabled={disableSelectChain}
                   size={'full'}
                   matchButtonWidth
                   appearance="button"

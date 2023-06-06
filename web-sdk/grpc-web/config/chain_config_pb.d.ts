@@ -251,6 +251,15 @@ export class GasAccountConfig extends jspb.Message {
   getDefaultGas(): number;
   setDefaultGas(value: number): GasAccountConfig;
 
+  getDefaultGasPrice(): number;
+  setDefaultGasPrice(value: number): GasAccountConfig;
+
+  getInstallBaseGas(): number;
+  setInstallBaseGas(value: number): GasAccountConfig;
+
+  getInstallGasPrice(): number;
+  setInstallGasPrice(value: number): GasAccountConfig;
+
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): GasAccountConfig.AsObject;
   static toObject(includeInstance: boolean, msg: GasAccountConfig): GasAccountConfig.AsObject;
@@ -265,6 +274,9 @@ export namespace GasAccountConfig {
     gasCount: number,
     enableGas: boolean,
     defaultGas: number,
+    defaultGasPrice: number,
+    installBaseGas: number,
+    installGasPrice: number,
   }
 }
 
@@ -469,6 +481,9 @@ export class ContractConfig extends jspb.Message {
   clearDisabledNativeContractList(): ContractConfig;
   addDisabledNativeContract(value: string, index?: number): ContractConfig;
 
+  getOnlyCreatorCanUpgrade(): boolean;
+  setOnlyCreatorCanUpgrade(value: boolean): ContractConfig;
+
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): ContractConfig.AsObject;
   static toObject(includeInstance: boolean, msg: ContractConfig): ContractConfig.AsObject;
@@ -481,6 +496,7 @@ export namespace ContractConfig {
   export type AsObject = {
     enableSqlSupport: boolean,
     disabledNativeContractList: Array<string>,
+    onlyCreatorCanUpgrade: boolean,
   }
 }
 
@@ -523,6 +539,11 @@ export class Vm extends jspb.Message {
   getAddrType(): AddrType;
   setAddrType(value: AddrType): Vm;
 
+  getNative(): VmNative | undefined;
+  setNative(value?: VmNative): Vm;
+  hasNative(): boolean;
+  clearNative(): Vm;
+
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): Vm.AsObject;
   static toObject(includeInstance: boolean, msg: Vm): Vm.AsObject;
@@ -535,6 +556,45 @@ export namespace Vm {
   export type AsObject = {
     supportListList: Array<string>,
     addrType: AddrType,
+    pb_native?: VmNative.AsObject,
+  }
+}
+
+export class VmNative extends jspb.Message {
+  getMultisign(): MultiSign | undefined;
+  setMultisign(value?: MultiSign): VmNative;
+  hasMultisign(): boolean;
+  clearMultisign(): VmNative;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): VmNative.AsObject;
+  static toObject(includeInstance: boolean, msg: VmNative): VmNative.AsObject;
+  static serializeBinaryToWriter(message: VmNative, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): VmNative;
+  static deserializeBinaryFromReader(message: VmNative, reader: jspb.BinaryReader): VmNative;
+}
+
+export namespace VmNative {
+  export type AsObject = {
+    multisign?: MultiSign.AsObject,
+  }
+}
+
+export class MultiSign extends jspb.Message {
+  getEnableManualRun(): boolean;
+  setEnableManualRun(value: boolean): MultiSign;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): MultiSign.AsObject;
+  static toObject(includeInstance: boolean, msg: MultiSign): MultiSign.AsObject;
+  static serializeBinaryToWriter(message: MultiSign, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): MultiSign;
+  static deserializeBinaryFromReader(message: MultiSign, reader: jspb.BinaryReader): MultiSign;
+}
+
+export namespace MultiSign {
+  export type AsObject = {
+    enableManualRun: boolean,
   }
 }
 

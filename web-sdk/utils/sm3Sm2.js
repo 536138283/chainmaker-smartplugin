@@ -449,8 +449,17 @@ const getSM3Digest = exports.getSM3Digest = function (msg, pubKeyHex) {
   return smDigest.GetHex(smHash).toString();
 };
 
-// 添加sm2扩展
-const SM2_BIT_SIZE = 256;
+// 添加sm2 KEYUTIL 扩展 start
+const SM3_SIZE = 32
+const SM3_SIZE_BIT_SIZE = 5
+
+const SM2_BIT_SIZE = 256
+const SM2_BYTE_SIZE = 32
+const UNCOMPRESSED = 0x04
+const SM2_SIGN_ALG = 'SM3withSM2'
+const DEFAULT_UID = '1234567812345678'
+const MAX_RETRY = 100
+
 const SM2_CURVE_NAME = 'sm2p256v1';
 exports.SM2_CURVE_NAME = SM2_CURVE_NAME
 const SM2_CURVE_PARAM_P = 'FFFFFFFEFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00000000FFFFFFFFFFFFFFFF';
@@ -459,6 +468,11 @@ const SM2_CURVE_PARAM_B = '28E9FA9E9D9F5E344D5A9E4BCF6509A7F39789F515AB8F92DDBCB
 const SM2_CURVE_PARAM_N = 'FFFFFFFEFFFFFFFFFFFFFFFFFFFFFFFF7203DF6B21C6052B53BBF40939D54123';
 const SM2_CURVE_PARAM_GX = '32C4AE2C1F1981195F9904466A39C9948FE30BBFF2660BE1715A4589334C74C7';
 const SM2_CURVE_PARAM_GY = 'BC3736A2F4F6779C59BDCEE36B692153D0A9877CC62A474002DF32E52139F0A0';
+
+
+
+const CIPHERTEXT_ENCODING_PLAIN = 0
+const CIPHERTEXT_ENCODING_ASN1 = 1
 
 rs.crypto.ECParameterDB.regist(
   SM2_CURVE_NAME, // name / p = 2**256 - 2**224 - 2**96 + 2**64 - 1
@@ -474,7 +488,7 @@ rs.crypto.ECParameterDB.regist(
 ); // alias
 
 const getNameFunc = rs.ECDSA.getName;
-console.log(rs.KJUR.crypto, rs.CryptoJS);
+
 rs.ECDSA.getName = function (s) {
   // {1, 2, 156, 10197, 1, 301}
   if (s === '2a811ccf5501822d') {
@@ -482,6 +496,63 @@ rs.ECDSA.getName = function (s) {
   }
   return getNameFunc(s);
 };
+// 注册OID参数
+rs.asn1.x509.OID.name2oidList[SM2_SIGN_ALG] = '1.2.156.10197.1.501'
+rs.asn1.x509.OID.name2oidList[SM2_CURVE_NAME] = '1.2.156.10197.1.301'
+
+// 添加sm2 KEYUTIL 扩展 END
+
+// demo
+// const rasKeypair = KEYUTIL.generateKeypair('EC', SM2_CURVE_NAME);
+// const publicPEM = KEYUTIL.getPEM(rasKeypair.pubKeyObj, 'PKCS8PUB');
+// const privatePEM = KEYUTIL.getPEM(rasKeypair.prvKeyObj, 'PKCS8PRV');
+// console.log('privatePEM, publicPEM', rasKeypair, privatePEM, publicPEM);
+
+
+// 添加sm2 ec 签名加密扩展 
+const defaultEncryptFunc = rs.Cipher.encrypt
+rs.Cipher.encrypt = function (s, keyObj, algName) {
+  if (keyObj instanceof rs.ECDSA && keyObj.isPublic && keyObj.curveName === SM2_CURVE_NAME) {
+    return encrypt(keyObj, s, algName)
+  }
+  return defaultEncryptFunc(s, keyObj, algName)
+}
+
+const defaultDecryptFunc = rs.Cipher.decrypt
+rs.Cipher.decrypt = function (hex, keyObj, algName) {
+  if (keyObj instanceof rs.ECDSA && keyObj.isPrivate && keyObj.curveName === SM2_CURVE_NAME) {
+    return decryptHex(keyObj, hex)
+  }
+  return defaultDecryptFunc(hex, keyObj, algName)
+}
+
+if (!rs.BigInteger.prototype.toByteArrayUnsigned) {
+  /**
+ * Returns a byte array representation of the big integer.
+ *
+ * This returns the absolute of the contained value in big endian
+ * form. A value of zero results in an empty array.
+ */
+  rs.BigInteger.prototype.toByteArrayUnsigned = function () {
+    const byteArray = this.toByteArray()
+    return byteArray[0] === 0 ? byteArray.slice(1) : byteArray
+  }
+}
+
+class EncrypterOptions {
+  constructor (encodingFormat) {
+    if (encodingFormat !== CIPHERTEXT_ENCODING_PLAIN && encodingFormat !== CIPHERTEXT_ENCODING_ASN1) {
+      throw new Error('SM2: unsupport ciphertext encoding format')
+    }
+    this.encodingFormat = encodingFormat
+  }
+
+  getEncodingFormat () {
+    return this.encodingFormat
+  }
+}
+
+const DEFAULT_SM2_ENCRYPT_OPTIONS = new EncrypterOptions(CIPHERTEXT_ENCODING_PLAIN)
 
 const sm2 = Symbol('sm2')
 function adaptSM2 (ecdsa) {
@@ -490,6 +561,8 @@ function adaptSM2 (ecdsa) {
   // @return {string} encrypted hex content
   if (!ecdsa[sm2]) {
     ecdsa[sm2] = true
+    
+    // 加密解密暂时未使用，未进行扩展，sm3暂时未实现
     ecdsa.encrypt = function (data, opts = DEFAULT_SM2_ENCRYPT_OPTIONS) {
       const Q = rs.ECPointFp.decodeFromHex(this.ecparams.curve, this.pubKeyHex)
       return this.encryptRaw(data, Q, opts)

@@ -192,7 +192,8 @@ proto.common.TxRequest.toObject = function(includeInstance, msg) {
     payload: (f = msg.getPayload()) && proto.common.Payload.toObject(includeInstance, f),
     sender: (f = msg.getSender()) && proto.common.EndorsementEntry.toObject(includeInstance, f),
     endorsersList: jspb.Message.toObjectList(msg.getEndorsersList(),
-    proto.common.EndorsementEntry.toObject, includeInstance)
+    proto.common.EndorsementEntry.toObject, includeInstance),
+    payer: (f = msg.getPayer()) && proto.common.EndorsementEntry.toObject(includeInstance, f)
   };
 
   if (includeInstance) {
@@ -244,6 +245,11 @@ proto.common.TxRequest.deserializeBinaryFromReader = function(msg, reader) {
       reader.readMessage(value,proto.common.EndorsementEntry.deserializeBinaryFromReader);
       msg.addEndorsers(value);
       break;
+    case 4:
+      var value = new proto.common.EndorsementEntry;
+      reader.readMessage(value,proto.common.EndorsementEntry.deserializeBinaryFromReader);
+      msg.setPayer(value);
+      break;
     default:
       reader.skipField();
       break;
@@ -293,6 +299,14 @@ proto.common.TxRequest.serializeBinaryToWriter = function(message, writer) {
   if (f.length > 0) {
     writer.writeRepeatedMessage(
       3,
+      f,
+      proto.common.EndorsementEntry.serializeBinaryToWriter
+    );
+  }
+  f = message.getPayer();
+  if (f != null) {
+    writer.writeMessage(
+      4,
       f,
       proto.common.EndorsementEntry.serializeBinaryToWriter
     );
@@ -409,6 +423,43 @@ proto.common.TxRequest.prototype.addEndorsers = function(opt_value, opt_index) {
  */
 proto.common.TxRequest.prototype.clearEndorsersList = function() {
   return this.setEndorsersList([]);
+};
+
+
+/**
+ * optional EndorsementEntry payer = 4;
+ * @return {?proto.common.EndorsementEntry}
+ */
+proto.common.TxRequest.prototype.getPayer = function() {
+  return /** @type{?proto.common.EndorsementEntry} */ (
+    jspb.Message.getWrapperField(this, proto.common.EndorsementEntry, 4));
+};
+
+
+/**
+ * @param {?proto.common.EndorsementEntry|undefined} value
+ * @return {!proto.common.TxRequest} returns this
+*/
+proto.common.TxRequest.prototype.setPayer = function(value) {
+  return jspb.Message.setWrapperField(this, 4, value);
+};
+
+
+/**
+ * Clears the message field making it undefined.
+ * @return {!proto.common.TxRequest} returns this
+ */
+proto.common.TxRequest.prototype.clearPayer = function() {
+  return this.setPayer(undefined);
+};
+
+
+/**
+ * Returns whether this field is set.
+ * @return {boolean}
+ */
+proto.common.TxRequest.prototype.hasPayer = function() {
+  return jspb.Message.getField(this, 4) != null;
 };
 
 

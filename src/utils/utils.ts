@@ -9,7 +9,7 @@ import moment from 'moment';
 import { Account, AccountForm, Chain, InvokeUserContract, TxLog, UserContract } from './interface';
 import chainStorageUtils, { ContractNFTItem, contractStoreUtils, ContractTxItem } from './storage';
 import * as Sdk from '../../web-sdk';
-import { file2Txt, file2Uint8Array, toHex } from '../../web-sdk/glue';
+import { file2Txt, file2Uint8Array, isRSA, isEC } from '../../web-sdk/glue';
 import { ChainMakerTicket } from '../event-page';
 import { message } from 'tea-component';
 import { TransactionInfo } from '../../web-sdk/grpc-web/common/transaction_pb';
@@ -135,6 +135,7 @@ export async function getChainConfig(
     orgId: account.orgId,
   });
   const chainConfig = await chainClient.chainConfig.getChainConfig();
+  console.debug('===getChainConfig===', chainConfig);
   return chainConfig;
 }
 
@@ -169,24 +170,49 @@ export async function createContract(
       timestamp: getNowSeconds(),
       detail: '正在发起创建合约',
     },
-  });
+  }); // 3
   const { chain, chainClient } = await initChainSdkFromStorage(chainId, account, { timeout: 10000 });
   const userContractFile = await chainStorageUtils.getUploadFile(userContract.contractFile);
 
+  let result;
+
   try {
-    const result = (await chainClient.userContractMgr.createUserContract({
-      ...userContract,
-      contractName: userContract.contractName,
-      contractVersion: userContract.contractVersion,
-      contractFilePath: await file2Uint8Array(userContractFile),
-      runtimeType: userContract.runtimeType,
-      params: {
-        ...userContract.params,
-        _GAS_LIMIT: userContract.limit?.gasLimit,
-      },
-      userInfoList: [chainClient.userInfo],
-      withSyncResult: true,
-    })) as { contractResult: TransactionInfo.AsObject; txId: string };
+    // 多签投票部署
+    if (userContract.MULTI_SIGN_REQ) {
+      result = (await chainClient.callUserContract.invokeUserContract({
+        contractName: 'MULTI_SIGN',
+        method: 'REQ',
+        params: {
+          SYS_CONTRACT_NAME: 'CONTRACT_MANAGE',
+          SYS_METHOD: 'INIT_CONTRACT',
+          CONTRACT_RUNTIME_TYPE: 'DOCKER_GO',
+          CONTRACT_NAME: userContract.contractName,
+          CONTRACT_VERSION: userContract.contractVersion,
+          CONTRACT_BYTECODE: await file2Uint8Array(userContractFile),
+          ...userContract.params,
+          _GAS_LIMIT: userContract.limit?.gasLimit,
+        },
+        withSyncResult: true,
+      })) as {
+        contractResult: TransactionInfo.AsObject;
+        txId: string;
+      };
+    } else {
+      // 常规部署
+      result = (await chainClient.userContractMgr.createUserContract({
+        ...userContract,
+        contractName: userContract.contractName,
+        contractVersion: userContract.contractVersion,
+        contractFilePath: await file2Uint8Array(userContractFile),
+        runtimeType: userContract.runtimeType,
+        params: {
+          ...userContract.params,
+          _GAS_LIMIT: userContract.limit?.gasLimit,
+        },
+        userInfoList: [chainClient.userInfo],
+        withSyncResult: true,
+      })) as { contractResult: TransactionInfo.AsObject; txId: string };
+    }
     if (typeof result.contractResult === 'string') {
       // 超时
       sendMessageToContentScript({
@@ -196,7 +222,7 @@ export async function createContract(
           timestamp: Date.now() / 1000,
           detail: '上链等待超时',
           info: {
-            status: 'timeout',
+            code: 3,
             txId: result.txId,
           },
         },
@@ -249,7 +275,7 @@ export async function createContract(
         detail: contractResult.message,
         chainNodeResult: result.contractResult.transaction.result,
         info: {
-          status: 'success',
+          code: 0,
           txId: result.contractResult.transaction.payload.txId,
         },
       },
@@ -258,13 +284,16 @@ export async function createContract(
   } catch (e) {
     console.error(e);
     message.error({
-      content: `创建合约失败${e.toString()}`,
+      content: `部署合约失败，请检查参数是否正确`,
     });
     sendMessageToContentScript({
       operation: 'createUserContract',
       data: {
-        status: 'error',
-        detail: JSON.stringify(e),
+        info: {
+          code: 2,
+          res: JSON.stringify(e),
+        },
+        status: 'done',
       },
       ticket,
     });
@@ -646,7 +675,7 @@ export async function invokeContract(
           timestamp: Date.now() / 1000,
           detail: '上链等待超时',
           info: {
-            status: 'timeout',
+            code: 3,
             txId: result.txId,
           },
         },
@@ -688,7 +717,7 @@ export async function invokeContract(
         detail: contractResult.message,
         chainNodeResult: result.contractResult.transaction.result,
         info: {
-          status: 'success',
+          code: 0,
           txId: result.contractResult.transaction.payload.txId,
         },
       },
@@ -720,13 +749,16 @@ export async function invokeContract(
   } catch (e) {
     console.error(e);
     message.error({
-      content: `发起上链失败${e.toString()}`,
+      content: `发起上链失败，请检查参数是否正确`,
     });
     sendMessageToContentScript({
       operation: 'invokeUserContract',
       data: {
-        status: 'error',
-        detail: JSON.stringify(e),
+        status: 'done',
+        info: {
+          code: 2,
+          res: JSON.stringify(e),
+        },
       },
       ticket,
     });
@@ -855,6 +887,7 @@ export async function updateChainConfig(chain: Chain, accountValues: AccountForm
   });
   newChain.version = chainConfig.version;
   newChain.enableGas = chainConfig.accountConfig?.enableGas;
+
   return await chainStorageUtils.updateChain(chain.chainId, newChain);
 }
 
@@ -897,22 +930,66 @@ export const shortStr = (str: string, start = 12, end = 12) => {
   return str;
 };
 
-export const accountSign = async (account: Account, str: string) => {
+/**
+ * 使用私钥签名
+ * @param hexContent
+ * @param privateKey 私钥字符串
+ * @param alg ?sm2
+ * @returns signHex
+ */
+export const priKeySign = ({
+  hexContent,
+  privateKey,
+  alg,
+}: {
+  hexContent: string;
+  privateKey: string;
+  alg?: 'sm2';
+}) => {
+  let res;
+  const privateKeyObj = KEYUTIL.getKey(privateKey);
+  console.debug('privateKeyObj.curveName', privateKeyObj.curveName, privateKeyObj);
+  if (privateKeyObj.curveName === SM2_CURVE_NAME || alg === 'sm2') {
+    res = sm2SignWithPriKey(hexContent, privateKey);
+  } else if (!isRSA(privateKey) && !isEC(privateKey)) {
+    throw new Error('不支持该算法');
+  } else {
+    const signature = new KJUR.crypto.Signature({
+      alg: isRSA(privateKey) ? 'SHA256withRSA' : 'SHA256withECDSA',
+    });
+    signature.init(privateKeyObj);
+    signature.updateHex(hexContent);
+    res = signature.sign();
+  }
+  return res;
+};
+
+/**
+ * @description
+ * @author svenmanli
+ * @date 25/05/2023
+ * @param {Account} account
+ * @param {hexString} hexStr the hex string
+ * @param {string} base64 'base64' | 'hex'
+ * @param {string} alg 'sm2' | 'hex'
+ * @return {*} base64 sig
+ */
+
+export const accountSign = async ({
+  account,
+  hexStr,
+  resCode = 'base64',
+  alg,
+}: {
+  account: Account;
+  hexStr: string;
+  resCode?: 'base64' | 'hex';
+  alg?: 'sm2';
+}) => {
   const userPrivateKeyFile = await chainStorageUtils.getUploadFile(account.userSignKeyFile);
   const privateKey = await file2Txt(userPrivateKeyFile);
-  //
-  const privateKeyObj = KEYUTIL.getKey(privateKey);
-  let res;
-  if (privateKeyObj.curveName === SM2_CURVE_NAME) {
-    res = sm2SignWithPriKey(toHex(str), privateKey);
-  } else {
-    const sig = new KJUR.crypto.Signature({ alg: 'SHA1withRSA' });
-    sig.init(privateKey);
-    sig.updateString(str);
-    res = sig.sign();
-  }
-
-  return hex2b64(res);
+  const signHex = priKeySign({ hexContent: hexStr, privateKey, alg });
+  return resCode === 'hex' ? signHex : hex2b64(signHex);
 };
 
 const base64Chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'.split('');
@@ -955,11 +1032,11 @@ export const base64decode = (str) => {
   }
 };
 
-export const responseAccountInfo = (account, host?: string) =>
-  account.map((account) => {
+export const responseAccountInfo = (accounts, host?: string) =>
+  accounts.map((account) => {
     if (account) {
-      const { color, address, isCurrent, authHosts } = account;
-      return { color, address, isCurrent, isConnect: host ? authHosts?.includes(host) : false };
+      const { color, address, isCurrent, authHosts, name, signBase64 } = account;
+      return { color, name, address, isCurrent, isConnect: host ? authHosts?.includes(host) : false, signBase64 };
     }
     return account;
   });
