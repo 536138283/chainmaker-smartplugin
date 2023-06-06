@@ -85,7 +85,7 @@ export const OFFICIAL_TEST_CHAIN_PK: Chain = {
   default_contract: [
     {
       contractType: CONTRACT_TYPE.CMID,
-      contractName: 'identity',
+      contractName: 'official_identity',
     },
   ],
 };
@@ -125,7 +125,7 @@ export const CHAINMAKER_PK_TEST: Chain = {
   default_contract: [
     {
       contractType: CONTRACT_TYPE.CMID,
-      contractName: 'identity',
+      contractName: 'official_identity',
     },
   ],
 };
