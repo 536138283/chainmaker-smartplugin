@@ -44,7 +44,7 @@ export function CMEVIContractPage() {
   const location = useLocation();
   const contractInfo = location.state as SubscribeContractItem & { balance: string };
   const [txList, setTxsList] = useState([]);
-  const { contractName, contractIcon } = contractInfo;
+  const { contractName } = contractInfo;
   const { selectedChain, currentAccount } = useChainStore();
   const accountId = currentAccount?.address;
   const chainId = selectedChain?.chainId;
