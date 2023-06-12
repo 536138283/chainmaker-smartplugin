@@ -5,16 +5,16 @@
  *
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { DetailPage } from '../../../utils/common';
-import { Text } from 'tea-component';
 import { formatDate } from '../../../utils/utils';
 import { ContractTxItem, SubscribeContractItem } from '../../../utils/storage';
 import { useChainStore } from '../../popup';
 import { TextInfo, TextInfoItem } from '../../../components/text-info';
 import { getBrowserTransactionLink } from '../../../config/chain';
-import { findEviByHash } from '../../../services/cmevi';
+import { EvidenceDetail, findEviByHash } from '../../../services/cmevi';
+import { Status } from 'tea-component';
 
 export function CmeviDetailPage() {
   const location = useLocation();
@@ -27,7 +27,7 @@ export function CmeviDetailPage() {
     browserLink?: string;
   };
   const { eviHash, eviId } = txInfo;
-  const [eviData, setEviData] = useState({});
+  const [eviData, setEviData] = useState<EvidenceDetail>(null);
 
   useEffect(() => {
     if (!accountId) return;
@@ -41,42 +41,57 @@ export function CmeviDetailPage() {
     });
   }, [eviHash]);
 
-  const detailInfo: TextInfoItem[] = [
-    {
-      label: '发起用户',
-      value: from,
-    },
-    {
-      label: '接收用户',
-      value: to,
-      className: 'split-line-bottom',
-    },
-    {
-      label: '交易id',
-      value: txId,
-      copyable: true,
-      href: browserLink && getBrowserTransactionLink({ browserLink, txId, chainId }),
-    },
-    {
-      label: '区块',
-      value: height,
-    },
-    {
-      label: '交易时间',
-      value: formatDate(new Date(timestamp * 1000), 'YYYY-MM-DD HH:mm:ss'),
-    },
-  ];
-  const txType = to === accountId ? '+' : '-';
+  const detailInfo: TextInfoItem[] = useMemo(() => {
+    if (eviData) {
+      return [
+        {
+          label: '存证ID(业务流水号)',
+          value: eviId,
+        },
+        {
+          label: '存证类型',
+          value: eviData.metadata.hashType,
+        },
+        {
+          label: '存证内容',
+          value: eviData.metadata.content,
+        },
+        {
+          label: '存证哈希',
+          value: eviHash,
+        },
+
+        {
+          label: '存证人',
+          value: eviData.metadata.username,
+          className: 'split-line-bottom',
+        },
+        {
+          label: '交易id',
+          value: eviData.txId,
+          copyable: true,
+          href: browserLink && getBrowserTransactionLink({ browserLink, txId: eviData.txId, chainId }),
+        },
+        {
+          label: '区块',
+          value: eviData.blockHeight,
+        },
+        {
+          label: '交易时间',
+          value: formatDate(new Date(eviData.timestamp * 1000), 'YYYY-MM-DD HH:mm:ss'),
+        },
+      ];
+    }
+  }, [eviData]);
+
   return (
     <DetailPage title="详情" backUrl={'/subscribe-contract/contract-detail'} backState={contractInfo}>
-      <div className="split-line-bottom text-center">
-        <Text className="txs-h1" theme={txType === '+' ? 'success' : 'danger'}>
-          {txType} {Number(amount || 0).toFixed(FTMinPrecision)} {FTPerName}
-        </Text>
-        <div className="txs-h3"> {txType === '+' ? '转入' : '转出'}</div>
-      </div>
       <div className="tx-detail tea-mt4n">
-        <TextInfo sourceData={detailInfo} />
+        {detailInfo ? (
+          <TextInfo sourceData={detailInfo} />
+        ) : (
+          <Status icon={'loading'} size={'l'} className="cancel-bold" title={'加载中...'} />
+        )}
       </div>
     </DetailPage>
   );

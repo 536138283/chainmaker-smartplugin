@@ -563,8 +563,9 @@ export async function addSubscibeTxs({ chainId, account, contractInfo, contractR
       // 存证合约执行Evidence时，保存参数中的Id和Hash
       if (methodName === 'Evidence') {
         Object.assign(txInfo, {
-          id: params.Id,
-          hash: params.Hash,
+          eviId: params.id,
+          eviHash: params.hash,
+          operator: accountId,
         });
       }
       break;

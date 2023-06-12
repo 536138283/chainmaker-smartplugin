@@ -51,7 +51,6 @@ export function CMDFAContractPage() {
   const { selectedChain, currentAccount } = useChainStore();
   const accountId = currentAccount?.address;
   const chainId = selectedChain?.chainId;
-  a;
   const browserLink = selectedChain?.browserLink;
 
   useEffect(() => {
