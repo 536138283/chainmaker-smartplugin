@@ -65,6 +65,7 @@ export default class Node {
             'X-Grpc-ssl-cert': nodeConfig.certFileName,
             'X-Grpc-ssl-cert-key': nodeConfig.certKeyFileName,
             'X-Grpc-ssl_target_name_override': nodeConfig.options.hostName,
+            'X-Grpc-ssl-target-name': nodeConfig.options.hostName,
           }
         : {}),
     };

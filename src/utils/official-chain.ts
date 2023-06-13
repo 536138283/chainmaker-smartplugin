@@ -51,7 +51,7 @@ export async function retryOfficialChain(values: AccountForm, chain: Chain) {
     return await chainStorageUtils.updateChain(okChain.chainId, {
       ...okChain,
       version: chainConfig.version,
-      enableGas: chainConfig.accountConfig.enableGas,
+      enableGas: chainConfig.accountConfig?.enableGas,
     });
   }
 }
