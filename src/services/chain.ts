@@ -19,5 +19,11 @@ export async function initChainSubscribe(chain) {
       contractIcon: createIconToken(),
     }),
   );
-  await Promise.all(subDefaultContractList);
+  if (subDefaultContractList) {
+    try {
+      await Promise.all(subDefaultContractList);
+    } catch (error) {
+      console.error('订阅链默认合约错误', error);
+    }
+  }
 }
