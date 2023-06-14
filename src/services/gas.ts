@@ -66,8 +66,8 @@ export const queryForecastGas = async (
           userSignCrtFile,
           userPublicKeyFile,
         });
-        const { installBaseGas, installGasPrice } = accountConfig;
-        if (installBaseGas) {
+        const { installBaseGas, installGasPrice } = accountConfig || {};
+        if (installBaseGas && installGasPrice) {
           // 预估 gas = install_base_gas + install_gas_price * [len(contractName) + len(contractVersion)，len(bytecode) + len(runtime-type) + len(TxId)] * 1.4
           const userContractFile = await chainStorageUtils.getUploadFile(contractParams.contractFile);
           console.log('userContractFile', userContractFile);

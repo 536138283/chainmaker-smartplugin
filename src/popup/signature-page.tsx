@@ -147,8 +147,9 @@ function SignaturePage() {
   }, [requestContract]);
 
   useEffect(() => {
+    if (!selectedChainId) return;
     const state = location.state as SendRequestParam;
-    const defaultAddress = state?.accountAddress || currentAccount.address;
+    const defaultAddress = state?.accountAddress || currentAccount?.address;
     chainStorageUtils.getChainAccounts(selectedChainId).then((accounts) => {
       setAccounts(accounts);
       let curAdrress = defaultAddress;
