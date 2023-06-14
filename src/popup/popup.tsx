@@ -108,7 +108,7 @@ export const useChainStore = create<{
       await chainStorageUtils.setSelectedChain(chain);
       selectedChain = chain;
     }
-    if (account?.address !== currentAccount.address) {
+    if (account?.address !== currentAccount?.address) {
       await chainStorageUtils.setCurrentAccount(account.address);
       currentAccount = account;
     }
