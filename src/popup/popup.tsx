@@ -68,6 +68,7 @@ const OPERATION_NAV_MAP = {
   openAccountSignature: '/accounts/signature',
   importChainConfig: '/chains/import',
   importAccountConfig: '/accounts/import',
+  importSubscribeContract: '/subscribe-contract/new',
 };
 
 export const navByMessage = (nav: NavigateFunction, temp: SendRequestParam) => {
@@ -91,7 +92,7 @@ export const useChainStore = create<{
   setChains: (chains: Chain[]) => void;
   setSelectedChain: (chains: Chain) => void;
   setCurrentAccount: (account: Account) => void;
-  updateSelectData: ({ chain, account }: { chain: Chain; account: Account }) => Promise<void>;
+  updateSelectData: ({ chain, account }: { chain?: Chain; account?: Account }) => Promise<void>;
   reset: () => void;
   setInitialized: (b: Boolean) => void;
   setCurrentTab: (tab?: Tab) => void;
@@ -240,7 +241,9 @@ function CustomRoutes() {
   }, []);
 
   useEffect(() => {
+    console.log('g selectedChain change getCurrentAccount');
     chainStorageUtils.getCurrentAccount().then((account) => {
+      console.debug('setCurrentAccount', account);
       setCurrentAccount(account);
     });
   }, [selectedChain]);

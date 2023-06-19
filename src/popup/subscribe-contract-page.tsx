@@ -5,17 +5,18 @@
  *
  */
 
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Button, Form, Input, message, Select } from 'tea-component';
 import { Controller, useForm } from 'react-hook-form';
-import { useNavigate } from 'react-router-dom';
-import { symbol } from '../utils/utils';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { getSymbol } from '../utils/utils';
 import { useChainStore } from './popup';
 import GlossaryGuide from '../utils/glossary-guide';
-import { contractStoreUtils, SubscribeContractItem } from '../utils/storage';
-import { DetailPage } from '../utils/common';
+import chainStorageUtils, { contractStoreUtils, SubscribeContractItem } from '../utils/storage';
+import { ConfirmModal, DetailPage } from '../utils/common';
 import { createIconToken } from '../components/contract-logo';
 import { CONTRACT_TYPE } from '../config/contract';
+import { SendRequestImportSubscribeContract } from '../event-page';
 
 const ContractTypeOptions = [
   { text: 'CMEVI（区块链存证）', value: CONTRACT_TYPE.CMEVI },
@@ -36,13 +37,100 @@ function SubScribeContractPage() {
       FTMinPrecision: 4,
     } as any,
   });
-
-  const { selectedChain, currentAccount } = useChainStore();
+  const location = useLocation();
+  const pageState = location.state as SendRequestImportSubscribeContract;
+  const { selectedChain, currentAccount, chains, updateSelectData } = useChainStore();
   const [loading] = useState(false);
   const [contractType, setContractType] = useState<ContractType>(CONTRACT_TYPE.CMDFA);
   const [FTPerName, setFTPerName] = useState('');
   const [contractName, setContractName] = useState('');
   const navigate = useNavigate();
+
+  const switchConfirmRef = useRef<typeof ConfirmModal>();
+  const addChainConfirmRef = useRef<typeof ConfirmModal>();
+  const addAccountConfirmRef = useRef<typeof ConfirmModal>();
+
+  // 导入订阅判断
+  useEffect(() => {
+    if (pageState?.operation === 'importSubscribeContract' && selectedChain && pageState.body) {
+      try {
+        const { chainId, contractName, contractType } = pageState.body;
+        if (chainId !== selectedChain.chainId) {
+          // 弹起切换提示
+          const targetChain = chains.find((chain) => chain.chainId === chainId);
+          if (targetChain) {
+            chainStorageUtils.getChainAccounts(targetChain.chainId).then((accounts) => {
+              // 如果目标链没有账户,提示用户添加，确认后切换至目标链，跳转添加账号
+              if (!accounts.length) {
+                // @ts-ignore
+                addAccountConfirmRef.current.show({
+                  confirm: async () => {
+                    await updateSelectData({ chain: targetChain });
+                    navigate(`/accounts/new`, {
+                      state: {
+                        chain: targetChain,
+                        initial: false,
+                      },
+                    });
+                  },
+                  close: () => {
+                    navigate('/');
+                  },
+                });
+              } else {
+                // 有账户,提示切换链
+                // @ts-ignore
+                switchConfirmRef.current.show({
+                  confirm: async () => {
+                    const targetAccount = accounts[0];
+                    await updateSelectData({ chain: targetChain, account: targetAccount });
+                    // 使用setSelectedChain会自动延迟一个state更新切换账户
+                  },
+                  close: () => {
+                    navigate('/');
+                  },
+                });
+              }
+            });
+          } else {
+            // @ts-ignore
+            addConfirmRef.current.show({
+              confirm: async () => {
+                navigate('/chains/new');
+              },
+              close: () => {
+                navigate('/');
+              },
+            });
+          }
+        } else if (!currentAccount) {
+          // 当前链没有账户
+          // @ts-ignore
+          addAccountConfirmRef.current.show({
+            confirm: async () => {
+              navigate(`/accounts/new`, {
+                state: {
+                  chain: selectedChain,
+                  initial: false,
+                },
+              });
+            },
+            close: () => {
+              navigate('/');
+            },
+          });
+        } else if (contractName && contractType in CONTRACT_TYPE) {
+          setContractName(contractName);
+          setContractType(contractType);
+          handleGetSymbol(contractName, contractType);
+        } else {
+          // 参数错误提示
+        }
+      } catch (error) {
+        console.error('importSubscribeContract error:', error);
+      }
+    }
+  }, [pageState, selectedChain]);
   const onSubmit = useCallback(async () => {
     // setLoading(true);
     const values: SubscribeContractItem = getValues();
@@ -65,17 +153,15 @@ function SubScribeContractPage() {
       });
   }, [selectedChain.chainId, FTPerName, contractType, contractName]);
 
-  const getSymbol = () => {
+  const handleGetSymbol = (contractName: string, contractType: ContractType) => {
     if (contractName && contractType === CONTRACT_TYPE.CMDFA) {
-      symbol({ contractName, account: currentAccount, chainId: selectedChain.chainId }).then(
-        (res: string | undefined) => {
-          if (res) {
-            setFTPerName(res);
-          } else {
-            message.error({ content: '查询不到该合约，请检查您输入的信息是否正确，合约状态是否正常。' });
-          }
-        },
-      );
+      getSymbol({ contractName, account: currentAccount, chainId: selectedChain.chainId }).then((res) => {
+        if (res) {
+          setFTPerName(res as string);
+        } else {
+          message.error({ content: '查询不到该合约，请检查您输入的信息是否正确，合约状态是否正常。' });
+        }
+      });
     }
   };
 
@@ -97,7 +183,12 @@ function SubScribeContractPage() {
           extra="请确保该合约已经部署到当前链上，否则将获取不到数据"
           label={<GlossaryGuide title={'合约名称'} />}
         >
-          <Input size={'full'} onBlur={getSymbol} onChange={setContractName} />
+          <Input
+            size={'full'}
+            value={contractName}
+            onBlur={() => handleGetSymbol(contractName, contractType)}
+            onChange={setContractName}
+          />
         </Form.Item>
 
         {contractType === CONTRACT_TYPE.CMDFA && (
@@ -141,6 +232,16 @@ function SubScribeContractPage() {
           确定订阅
         </Button>
       </footer>
+      <ConfirmModal title={'切换网络'} confirmBtnText={'确定切换'} ref={switchConfirmRef}>
+        {`Dapp请求切换到${pageState?.chainId}区块链网络，请确定是否要切换。`}
+      </ConfirmModal>
+      <ConfirmModal title={'添加链账户'} cancelBtnText="取消" confirmBtnText={'去添加'} ref={addAccountConfirmRef}>
+        {`当前网络尚无链账户，请先添加链账户，再进行订阅合约操作。`}
+      </ConfirmModal>
+      <ConfirmModal title={'添加链网络'} cancelBtnText="取消" confirmBtnText={'去添加'} ref={addChainConfirmRef}>
+        {`您所选择的区块链网络尚未导入到插件里，请先
+添加该区块链网络。`}
+      </ConfirmModal>
     </DetailPage>
   );
 }

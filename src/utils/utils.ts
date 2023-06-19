@@ -484,7 +484,7 @@ export async function balanceOf({ contractName, account, chainId }) {
   }
 }
 
-export async function symbol({ contractName, account, chainId }) {
+export async function getSymbol({ contractName, account, chainId }) {
   // 查询余额
   const queryContract = {
     contractName,

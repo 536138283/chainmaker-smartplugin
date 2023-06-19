@@ -1,6 +1,6 @@
 {
   "name": "chainmaker",
-  "version": "1.5.1",
+  "version": "1.5.2",
   "description": "长安链钱包插件，支持链版本2.0及以上",
   "bugs": {
     "url": "https://git.chainmaker.org.cn/chainmaker/issue/-/issues"

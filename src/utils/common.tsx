@@ -6,7 +6,7 @@
  */
 
 import React, { useCallback, useImperativeHandle, useMemo, useRef, useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { Button, Copy, Dropdown, Form, Input, List, message, Modal, Select, Status } from 'tea-component';
 import chainStorageUtils, { contractStoreUtils } from './storage';
 import { Controller, useForm } from 'react-hook-form';
@@ -98,6 +98,12 @@ export function ChainPage({ ...props }: Page) {
     },
     [chains],
   );
+
+  const location = useLocation();
+  const disableChangeChain = useMemo(
+    () => location.pathname.split('/')[1] === 'subscribe-contract',
+    [location.pathname],
+  );
   if (!props.isLoggedIn) {
     return <>{props.children}</>;
   }
@@ -112,6 +118,7 @@ export function ChainPage({ ...props }: Page) {
             <span className={'title'}>SmartPlugin</span>
           ) : (
             <Select
+              disabled={disableChangeChain}
               appearance="button"
               options={options}
               placeholder="请选择区块链网络"

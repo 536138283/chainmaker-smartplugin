@@ -89,6 +89,15 @@ export interface AccountSignParams {
 export type SendRequestAccountSignParams = ChainMakerRequest<AccountSignParams, string>;
 
 export type SendRequestImportAccountConfig = ChainMakerRequest<AccountParams, string>;
+
+export type SendRequestImportSubscribeContract = ChainMakerRequest<
+  {
+    chainId: string;
+    contractName: string;
+    contractType: ContractType;
+  },
+  string
+>;
 /**
  * 调用通用
  */
@@ -161,7 +170,7 @@ type MessageInfo = {
   // 接口自定义返回
   [key: string]: any;
 };
-const tabIdentifier = new TabIdentifier();
+new TabIdentifier();
 const openPopup = async (request: RuntimeMessageRequest) => {
   await chainStorageUtils.setTempOperation(request);
   return new Promise((resolve, reject) => {
@@ -256,9 +265,12 @@ chainMakerOperationHandler.register('openConnect,openAccountSignature', async (r
     message: '插件已唤起，请在插件上选择连接的账户',
   };
 });
-chainMakerOperationHandler.register('importChainConfig,importAccountConfig', async (request) => {
-  await openPopup(request);
-});
+chainMakerOperationHandler.register(
+  'importChainConfig,importAccountConfig,importSubscribeContract',
+  async (request) => {
+    await openPopup(request);
+  },
+);
 
 chainMakerOperationHandler.register('getConnectAccounts', async () => {
   const info: MessageInfo = await new Promise((resolve) => {
