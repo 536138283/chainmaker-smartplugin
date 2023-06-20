@@ -105,11 +105,11 @@ export const useChainStore = create<{
     })),
   async updateSelectData({ chain, account }) {
     let { currentAccount, selectedChain } = get();
-    if (chain?.chainId !== selectedChain.chainId) {
+    if (chain && chain?.chainId !== selectedChain.chainId) {
       await chainStorageUtils.setSelectedChain(chain);
       selectedChain = chain;
     }
-    if (account?.address !== currentAccount?.address) {
+    if (account && account?.address !== currentAccount?.address) {
       await chainStorageUtils.setCurrentAccount(account.address);
       currentAccount = account;
     }

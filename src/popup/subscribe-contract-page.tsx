@@ -233,7 +233,7 @@ function SubScribeContractPage() {
         </Button>
       </footer>
       <ConfirmModal title={'切换网络'} confirmBtnText={'确定切换'} ref={switchConfirmRef}>
-        {`Dapp请求切换到${pageState?.chainId}区块链网络，请确定是否要切换。`}
+        {`Dapp请求切换到${pageState?.body?.chainId}区块链网络，请确定是否要切换。`}
       </ConfirmModal>
       <ConfirmModal title={'添加链账户'} cancelBtnText="取消" confirmBtnText={'去添加'} ref={addAccountConfirmRef}>
         {`当前网络尚无链账户，请先添加链账户，再进行订阅合约操作。`}
