@@ -94,7 +94,7 @@ function SubScribeContractPage() {
             });
           } else {
             // @ts-ignore
-            addConfirmRef.current.show({
+            addChainConfirmRef.current.show({
               confirm: async () => {
                 navigate('/chains/new');
               },
