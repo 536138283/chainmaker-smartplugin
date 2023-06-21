@@ -54,7 +54,7 @@ function SubScribeContractPage() {
   useEffect(() => {
     if (pageState?.operation === 'importSubscribeContract' && selectedChain && pageState.body) {
       try {
-        const { chainId, contractName, contractType } = pageState.body;
+        const { chainId, contractName, contractType = CONTRACT_TYPE.OTHER } = pageState.body;
         if (chainId !== selectedChain.chainId) {
           // 弹起切换提示
           const targetChain = chains.find((chain) => chain.chainId === chainId);
