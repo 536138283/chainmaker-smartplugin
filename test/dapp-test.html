@@ -289,7 +289,7 @@
                   {
                     "chainId":"chain1",
                     "chainName":"dev-chain1",
-                    "nodeIp":"9.134.214.76:12301",
+                    "nodeIp":"127.0.0.1:12301",
                     "tlsEnable":true,
                     "accountMode":"permissionedWithCert",
                     "protocol":"GRPC",
@@ -305,6 +305,31 @@
             </div>
           </div>
         </div>
+        <div class="card text-center">
+          <div class="card-header">
+            导入订阅合约
+          </div>
+          <div class="card-body">
+            <div class="mb-3 row">
+              <label for="importSubscribeContractParams" class="col-sm-2 col-form-label">Params</label>
+              <div class="col-sm-10">
+                <textarea type="text" class="form-control" name="importSubscribeContractParams" id="importSubscribeContractParams"
+                  style="height:200px">
+                  {
+                    "chainId":"chainmaker_testnet_pk",
+                    "contractName":"svenErc20",
+                    "contractType":"CMDFA"
+                  }
+              </textarea>
+              </div>
+            </div>
+
+            <div class="mb-3 row">
+              <button type="button" class="btn btn-primary" onclick="importSubscribeContract()">导入链配置</button>
+            </div>
+          </div>
+        </div>
+        
       </div>
     </div>
   </div>
@@ -488,6 +513,20 @@
       }, res => {
         console.log('importAccountConfig complete', res);
       })
+    }
+
+    function importSubscribeContract(){
+      let params = null;
+      try {
+        params = JSON.parse(document.getElementById('importSubscribeContractParams').value)
+        window.chainMaker.sendRequest('importSubscribeContract', {
+          body: params
+        }, res => {
+          console.log('importContractConfig complete', res);
+        })
+      } catch (error) {
+        console.error(error);
+      }
     }
 
     // 工具方法

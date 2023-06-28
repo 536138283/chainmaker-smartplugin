@@ -10,9 +10,8 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { Chain, ChainForm, ChainProtocol, PluginSetting } from '../utils/interface';
 import { DetailPage, ReadonlyFormItem } from '../utils/common';
 import { Button, Form, Input, Select, Switch, message } from 'tea-component';
-import { accountModeOptions, pick, protocolOptions, uploadCerts } from '../utils/utils';
+import { pick, protocolOptions, uploadCerts } from '../utils/utils';
 import GlossaryGuide from '../utils/glossary-guide';
-import { isOfficialChain } from '../utils/official-chain';
 import chainStorageUtils from '../utils/storage';
 import { initChainSubscribe, pullRemoteChainConfig } from '../services/chain';
 import { useChainStore } from './popup';
@@ -29,10 +28,9 @@ function ChainUpdatePage() {
   const [pluginSetting, setPluginSetting] = useState<PluginSetting>();
   const {
     control,
-    formState: { isValidating, isSubmitted, isValid },
+    formState: { isValidating, isSubmitted },
     getValues,
     setValue,
-    trigger,
   } = useForm({
     mode: 'onBlur',
     defaultValues: {

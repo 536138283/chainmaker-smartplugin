@@ -7,16 +7,13 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Chain, ChainProtocol } from '../utils/interface';
+import { Chain } from '../utils/interface';
 import { DetailPage, ReadonlyFormItem } from '../utils/common';
 import { Button, Form } from 'tea-component';
-import { accountModeOptions, getChainConfig, protocolOptions } from '../utils/utils';
+import { accountModeOptions, protocolOptions } from '../utils/utils';
 import GlossaryGuide from '../utils/glossary-guide';
 import { isOfficialChain } from '../utils/official-chain';
 import chainStorageUtils from '../utils/storage';
-import { initChainSubscribe } from '../services/chain';
-import { useChainStore } from './popup';
-import { protocolExtraMap } from './chain-new-page';
 
 function ChainDetailPage() {
   const location = useLocation();
