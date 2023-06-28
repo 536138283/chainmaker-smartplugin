@@ -101,7 +101,7 @@ function AccountNew({ chain, defaultValues, onSuccess, onError, onCancel }: Acco
         values.userPublicKeyFile,
       ]);
       // 未链接的http链验证
-      if (chain.protocol === 'HTTP' && !chain.version) {
+      if ((chain.protocol === 'HTTP' || chain.protocol === 'HTTP_PROXY') && !chain.version) {
         try {
           console.debug('检测是否支持http', chain.nodeIp);
           await getChainVersion(`http${chain.tlsEnable ? 's' : ''}://${chain.nodeIp}`);

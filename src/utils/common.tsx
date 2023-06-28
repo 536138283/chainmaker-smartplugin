@@ -13,6 +13,8 @@ import { Controller, useForm } from 'react-hook-form';
 import md5 from 'md5';
 import { useChainStore } from '../popup/popup';
 import GlossaryGuide from './glossary-guide';
+import { Chain } from './interface';
+import { pullRemoteChainConfig } from '../services/chain';
 
 type Page = {
   children: React.ReactNode;
@@ -90,14 +92,24 @@ export function ChainPage({ ...props }: Page) {
 
   const handleChainChange = useCallback(
     (chainId: string) => {
-      const chain = chains.find((item) => item.chainId === chainId);
-      chainStorageUtils.setSelectedChain(chain).then(() => {
-        setSelectedChain(chain);
+      const chain = chains.find((item) => item.chainId === chainId) as Chain;
+      chainStorageUtils.setSelectedChain(chain).then(async () => {
+        const { updatedChain } = (await pullRemoteChainConfig()) || {};
+        setSelectedChain(updatedChain || chain);
       });
       // goSignature();
     },
     [chains],
   );
+
+  useEffect(() => {
+    (async function () {
+      const { updatedChain } = (await pullRemoteChainConfig()) || {};
+      if (updatedChain) {
+        setSelectedChain(updatedChain);
+      }
+    })();
+  }, []);
 
   const location = useLocation();
   const disableChangeChain = useMemo(

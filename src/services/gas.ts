@@ -70,7 +70,6 @@ export const queryForecastGas = async (
         if (installBaseGas && installGasPrice) {
           // 预估 gas = install_base_gas + install_gas_price * [len(contractName) + len(contractVersion)，len(bytecode) + len(runtime-type) + len(TxId)] * 1.4
           const userContractFile = await chainStorageUtils.getUploadFile(contractParams.contractFile);
-          console.log('userContractFile', userContractFile);
           const txIdLen = 64;
           const gasUsed =
             installBaseGas +
@@ -78,7 +77,7 @@ export const queryForecastGas = async (
               (contractParams.contractName.length +
                 contractParams.contractVersion.length +
                 contractParams.runtimeType.length +
-                userContractFile.size + // 格式不同，大小会发生改变
+                (userContractFile?.size || 0) + // 格式不同，大小会发生改变
                 txIdLen) *
               1.3;
           console.debug('gasUsed', gasUsed);

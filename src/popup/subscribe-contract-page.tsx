@@ -142,15 +142,17 @@ function SubScribeContractPage() {
         contractName,
         ...values,
       })
-      .then(() => {
-        message.success({ content: '订阅成功' });
-        setTimeout(() => {
-          navigate('/');
-        }, 1000);
+      .then((err) => {
+        if (err) {
+          message.error({ content: `订阅失败:${err.message || err}` });
+        } else {
+          message.success({ content: '订阅成功' });
+          setTimeout(() => {
+            navigate('/');
+          }, 1000);
+        }
       })
-      .catch((err) => {
-        message.error({ content: `订阅失败:${err.message || err}` });
-      });
+      .catch(() => {});
   }, [selectedChain.chainId, FTPerName, contractType, contractName]);
 
   const handleGetSymbol = (contractName: string, contractType: ContractType) => {

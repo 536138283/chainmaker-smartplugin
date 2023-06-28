@@ -38,6 +38,7 @@ import deepEqual from 'deep-equal';
 import ChainImportPage from './chain-import-page';
 import AccountImportPage from './account-import-page';
 import { checkUpdateExpiredOfficialChainData } from '../utils/official-chain';
+import ChainUpdatePage from './chain-update-page';
 
 /**
  * @description
@@ -241,7 +242,6 @@ function CustomRoutes() {
   }, []);
 
   useEffect(() => {
-    console.log('g selectedChain change getCurrentAccount');
     chainStorageUtils.getCurrentAccount().then((account) => {
       console.debug('setCurrentAccount', account);
       setCurrentAccount(account);
@@ -273,6 +273,7 @@ function CustomRoutes() {
                 {/* 导入 */}
                 <Route path={'import'} element={<ChainImportPage />} />
                 <Route path={':id'} element={<ChainDetailPage />} />
+                <Route path={'update'} element={<ChainUpdatePage />} />
               </Route>
               <Route path={'accounts'}>
                 <Route index element={<AccountsPage />} />

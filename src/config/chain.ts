@@ -5,7 +5,7 @@ export const chainFieldsLableMap = {
   protocol: '链通信协议',
   accountMode: '账户模式',
   tlsEnable: '是否开启TLS',
-  hostName: 'TLS Hostname',
+  hostName: 'TLS_Host_Name',
   browserLink: '区块链浏览器链接',
 };
 
@@ -31,9 +31,10 @@ export const ACCOUNT_MODE: Record<string, 'permissionedWithCert' | 'public'> = {
   // 暂不支持pwk permissionedWithKey
 };
 
-export const PROTOCOL_MODE: Record<string, 'HTTP' | 'GRPC'> = {
+export const PROTOCOL_MODE: Record<string, 'HTTP' | 'GRPC' | 'HTTP_PROXY'> = {
   http: 'HTTP',
   Grpc: 'GRPC',
+  httpProxy: 'HTTP_PROXY',
   // 暂不支持pwk permissionedWithKey
 };
 

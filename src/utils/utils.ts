@@ -796,13 +796,18 @@ export const accountModeOptions = [
 export const protocolOptions = [
   {
     value: 'GRPC',
-    text: 'gRPC',
+    text: 'gRPC连接',
+  },
+  {
+    value: 'HTTP_PROXY',
+    text: 'HTTP代理连接',
   },
   {
     value: 'HTTP',
-    text: 'HTTP',
+    text: 'HTTP直连',
   },
 ];
+export const isSupportHTTP = (chain: Chain) => chain.protocol === 'HTTP' || chain.protocol === 'HTTP_PROXY';
 export function uploadCerts(userTLSKeyFile: File, userTLSCrtFile: File) {
   // eslint-disable-next-line @typescript-eslint/no-misused-promises
   return new Promise<{ crtFileName: string; keyFileName: string }>(async (resolve, reject) => {
@@ -1056,4 +1061,13 @@ export const showHeadandTail = (str, limit) => {
   const head = str.substring(0, limit);
   const tail = str.substring(str.length - limit, str.length);
   return `${head}......${tail}`;
+};
+
+export const createPemFile = function (base64Str, filename, type = '') {
+  if (!base64Str) return null;
+  const parts = new Blob([base64Str], { type: 'application/x-pem-file' });
+  const file = new File([parts], filename, { type }) as File & string;
+  return file;
+  // 公钥证书： "application/x-x509-ca-cert"
+  // 私钥：""
 };
