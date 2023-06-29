@@ -33,13 +33,9 @@ export async function initChainSubscribe(chain: Chain) {
   }
 }
 
-export async function pullRemoteChainConfig(chain?: Chain, account?: Account) {
-  if (!chain) {
-    // eslint-disable-next-line no-param-reassign
-    chain = await chainStorageUtils.getSelectedChain();
-    // eslint-disable-next-line no-param-reassign
-    account = await chainStorageUtils.getCurrentAccount();
-  }
+export async function pullRemoteChainConfig(currentChain?: Chain, currentAccount?: Account) {
+  const chain = currentChain || (await chainStorageUtils.getSelectedChain());
+  const account = currentAccount || (await chainStorageUtils.getCurrentAccount());
   if (chain && account) {
     try {
       const chainConfig = { ...chain };
@@ -48,6 +44,7 @@ export async function pullRemoteChainConfig(chain?: Chain, account?: Account) {
         account.userSignCrtFile,
         account.userPublicKeyFile,
       ]);
+      console.log('chainConfig', chainConfig);
       const nextConfig = await getChainConfig(chainConfig, {
         userSignKeyFile,
         userSignCrtFile,
@@ -55,7 +52,12 @@ export async function pullRemoteChainConfig(chain?: Chain, account?: Account) {
         orgId: account.orgId,
       });
 
-      if (chainConfig.version === nextConfig.version && chainConfig.enableGas === nextConfig.accountConfig?.enableGas) {
+      if (
+        !currentChain &&
+        chainConfig.version === nextConfig.version &&
+        chainConfig.enableGas === nextConfig.accountConfig?.enableGas
+      ) {
+        // 没有指定链，且远端参数未更新时，返回空
         return;
       }
       await initChainSubscribe(chainConfig);

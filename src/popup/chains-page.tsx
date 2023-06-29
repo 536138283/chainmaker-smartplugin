@@ -15,10 +15,12 @@ import { deleteUpstreamCerts } from '../utils/utils';
 import { isOfficialChain } from '../utils/official-chain';
 import { useChainStore } from './popup';
 import { getNowSeconds, sendMessageToContentScript } from '../utils/tools';
+import { BEACON_EVENTS, beacon } from '../beacon';
 
 function ChainsPage() {
   const navigate = useNavigate();
   const gotoClick = useCallback(() => {
+    beacon.onUserAction(BEACON_EVENTS.BLOCKCHAIN_ADD_START);
     navigate('/chains/new');
   }, []);
 

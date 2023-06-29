@@ -15,6 +15,7 @@ import { useChainStore } from '../popup/popup';
 import GlossaryGuide from './glossary-guide';
 import { Chain } from './interface';
 import { pullRemoteChainConfig } from '../services/chain';
+import { BEACON_EVENTS, beacon } from '../beacon';
 
 type Page = {
   children: React.ReactNode;
@@ -78,10 +79,21 @@ export function ChainPage({ ...props }: Page) {
 
   const onMenuClick = useCallback((e, close) => {
     const { id } = e.target.dataset;
-    if (id === 'help') {
-      window.open(CHAIN_MAKER.helpMeURL, '_blank');
-    } else {
-      navigate(`/${id}`);
+    switch (id) {
+      case 'help':
+        window.open(CHAIN_MAKER.helpMeURL, '_blank');
+        break;
+      case 'chains':
+        beacon.onUserAction(BEACON_EVENTS.BLOCKCHAIN_MANAGE);
+        navigate(`/${id}`);
+        break;
+      case 'accounts':
+        beacon.onUserAction(BEACON_EVENTS.ACCOUNT_MANAGE);
+        navigate(`/${id}`);
+        break;
+      default:
+        navigate(`/${id}`);
+        break;
     }
     close();
   }, []);

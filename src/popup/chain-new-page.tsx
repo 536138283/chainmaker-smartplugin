@@ -30,6 +30,7 @@ import { useChainStore } from './popup';
 import GlossaryGuide from '../utils/glossary-guide';
 import { DEFAULT_HOSTNAME } from '../config/chain';
 import { initChainSubscribe } from '../services/chain';
+import { BEACON_EVENTS, beacon } from '../beacon';
 
 export async function createCrtName(values: AccountForm, mode: Chain['accountMode']) {
   if (mode === 'permissionedWithCert') {
@@ -116,6 +117,7 @@ function ChainNewPage() {
 
   const handleClick = useCallback(async () => {
     setLoading(true);
+    beacon.onUserAction(BEACON_EVENTS.BLOCKCHAIN_ADD_CONFIRM);
     const values = getValues() as ChainForm & AccountForm;
     const [userSignKeyFile, userSignCrtFile, userPublicKeyFile] = await chainStorageUtils.uploadFiles([
       values.userSignKeyFile,

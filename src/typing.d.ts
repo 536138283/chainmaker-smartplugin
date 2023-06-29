@@ -30,7 +30,6 @@ declare global {
       event_list: any;
       emit: (event: string, data?: any) => void;
     };
-    BeaconAction: any;
   }
 
   /**
@@ -57,4 +56,7 @@ declare global {
    * 是否是生产打包
    */
   const PROD: boolean;
+
+  // eslint-disable-next-line @typescript-eslint/naming-convention
+  const BeaconAction: any;
 }
