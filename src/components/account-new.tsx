@@ -95,11 +95,14 @@ function AccountNew({ chain, defaultValues, onSuccess, onError, onCancel }: Acco
     setLoading(true);
     const values = getValues() as ChainForm & AccountForm;
     try {
-      const [userSignKeyFile, userSignCrtFile, userPublicKeyFile] = await chainStorageUtils.uploadFiles([
-        values.userSignKeyFile,
-        values.userSignCrtFile,
-        values.userPublicKeyFile,
-      ]);
+      const [userSignKeyFile, userSignCrtFile, userPublicKeyFile, userTLSKeyFilePath, userTLSCrtFilePath] =
+        await chainStorageUtils.uploadFiles([
+          values.userSignKeyFile,
+          values.userSignCrtFile,
+          values.userPublicKeyFile,
+          values.userTLSKeyFile,
+          values.userTLSCrtFile,
+        ]);
       // 未链接的http链验证
       if ((chain.protocol === 'HTTP' || chain.protocol === 'HTTP_PROXY') && !chain.version) {
         try {
@@ -143,7 +146,7 @@ function AccountNew({ chain, defaultValues, onSuccess, onError, onCancel }: Acco
 
       // 未链接的链。链接并更新信息
       if (!chain.version) {
-        const res = await updateChainConfig(chain, values, lackTLS);
+        const res = await updateChainConfig({ ...chain, userTLSKeyFilePath, userTLSCrtFilePath }, values, lackTLS);
         if (res) {
           setSelectedChain(res.updatedChain);
           setChains(res.chains);

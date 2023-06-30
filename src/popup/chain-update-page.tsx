@@ -5,7 +5,7 @@
  *
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Chain, ChainForm, ChainProtocol, PluginSetting } from '../utils/interface';
 import { DetailPage, ReadonlyFormItem } from '../utils/common';
@@ -40,18 +40,34 @@ function ChainUpdatePage() {
       browserLink: chain.browserLink,
       chainName: chain.chainName,
       nodeIp: chain.nodeIp,
-      // userTLSKeyFile: chain.userTLSKeyFile,
-      // userTLSCrtFile: chain.userTLSCrtFile,
     } as any,
   });
   const tlsEnable: ChainForm['tlsEnable'] = useWatch({ name: 'tlsEnable', control });
   const protocol: ChainProtocol = useWatch({ name: 'protocol', control });
   const [loading, setLoading] = useState(false);
-
+  const refTlsCrt = useRef(null);
+  const refTlsKey = useRef(null);
+  const [defaultTLSKey, setDefaultTLSKey] = useState(null);
+  const [defaultTLSCrt, setDefaultTLSCrt] = useState(null);
   useEffect(() => {
+    // 获取代理配置
     chainStorageUtils.getSetting().then((res) => {
       setPluginSetting(res);
     });
+
+    (async function () {
+      // 设置默认tls
+      if (chain.userTLSCrtFilePath && chain.userTLSKeyFilePath) {
+        const [userTLSCrtFile, userTLSKeyFile] = await chainStorageUtils.getUploadFiles([
+          chain.userTLSCrtFilePath,
+          chain.userTLSKeyFilePath,
+        ]);
+        refTlsCrt.current?.setDefaultValue(userTLSCrtFile);
+        refTlsKey.current?.setDefaultValue(userTLSKeyFile);
+        setDefaultTLSCrt(userTLSCrtFile);
+        setDefaultTLSKey(userTLSKeyFile);
+      }
+    })();
   }, []);
   const handleSave = () => {
     setLoading(true);
@@ -74,16 +90,27 @@ function ChainUpdatePage() {
           ) {
             // 通信grpc， 开启tls，cert需要tls证书，私钥
             // 1. 上传新的
-            if (values.userTLSKeyFile && values.userTLSCrtFile) {
+            console.log(
+              'values.userTLSKeyFile',
+              values.userTLSKeyFile === defaultTLSKey,
+              values.userTLSCrtFile === defaultTLSCrt,
+            );
+            if (!values.userTLSKeyFile || !values.userTLSCrtFile) {
+              setLoading(false);
+              return message.error({ content: 'cert模式链使用gPRC通信开启tls后，需要提供TLS证书和TLS私钥' });
+            }
+            if (values.userTLSKeyFile !== defaultTLSKey || values.userTLSCrtFile !== defaultTLSCrt) {
               // 上传替换
               const { crtFileName, keyFileName } = await uploadCerts(values.userTLSKeyFile, values.userTLSCrtFile);
+              const [userTLSKeyFilePath, userTLSCrtFilePath] = await chainStorageUtils.uploadFiles([
+                values.userTLSKeyFile,
+                values.userTLSCrtFile,
+              ]);
+              nextChain.userTLSKeyFilePath = userTLSKeyFilePath;
+              nextChain.userTLSCrtFilePath = userTLSCrtFilePath;
               nextChain.userTLSCrtFile = crtFileName;
               nextChain.userTLSKeyFile = keyFileName;
               nextChain.proxyURL = pluginSetting?.proxyHostnameTls;
-            } else if (!nextChain.userTLSKeyFile || !nextChain.userTLSCrtFile) {
-              // 2. 不上传新的，也没有老的， 提示需要提供
-              setLoading(false);
-              return message.error({ content: 'cert模式链使用gPRC通信开启tls后，需要提供TLS证书和TLS私钥' });
             }
             // 3.不上传新的，有老的用老的
           }
@@ -219,6 +246,7 @@ function ChainUpdatePage() {
                   <UploadFile
                     {...field}
                     accept=".crt"
+                    ref={refTlsCrt}
                     onSuccess={(key: File | null) => {
                       setValue(field.name, key, {
                         shouldValidate: true,
@@ -242,6 +270,7 @@ function ChainUpdatePage() {
                 >
                   <UploadFile
                     {...field}
+                    ref={refTlsKey}
                     accept=".key"
                     onSuccess={(key: File | null) => {
                       setValue(field.name, key, {

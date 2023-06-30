@@ -119,11 +119,14 @@ function ChainNewPage() {
     setLoading(true);
     beacon.onUserAction(BEACON_EVENTS.BLOCKCHAIN_ADD_CONFIRM);
     const values = getValues() as ChainForm & AccountForm;
-    const [userSignKeyFile, userSignCrtFile, userPublicKeyFile] = await chainStorageUtils.uploadFiles([
-      values.userSignKeyFile,
-      values.userSignCrtFile,
-      values.userPublicKeyFile,
-    ]);
+    const [userSignKeyFile, userSignCrtFile, userPublicKeyFile, userTLSKeyFilePath, userTLSCrtFilePath] =
+      await chainStorageUtils.uploadFiles([
+        values.userSignKeyFile,
+        values.userSignCrtFile,
+        values.userPublicKeyFile,
+        values.userTLSKeyFile,
+        values.userTLSCrtFile,
+      ]);
 
     const chain: Chain = {
       ...pick(values, [
@@ -164,6 +167,9 @@ function ChainNewPage() {
         const { crtFileName, keyFileName } = await uploadCerts(values.userTLSKeyFile, values.userTLSCrtFile);
         chain.userTLSCrtFile = crtFileName;
         chain.userTLSKeyFile = keyFileName;
+        // 本地存储tls字段
+        chain.userTLSKeyFilePath = userTLSKeyFilePath;
+        chain.userTLSCrtFilePath = userTLSCrtFilePath;
         chain.proxyURL = pluginSetting.proxyHostnameTls;
       }
       const account: Account =

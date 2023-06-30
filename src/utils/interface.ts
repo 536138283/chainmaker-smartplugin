@@ -31,6 +31,13 @@ export interface Chain {
   userTLSCrtFile: string;
 
   /**
+   * @description TLS文件本地存储路径(由于修改回显需求，本地需要存储)
+   */
+  userTLSKeyFilePath?: string;
+
+  userTLSCrtFilePath?: string;
+
+  /**
    * @description 节点TLS证书,当前该证书不需要上传
    */
   nodeTLSCrtFile: string;
