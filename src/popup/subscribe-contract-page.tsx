@@ -54,7 +54,7 @@ function SubScribeContractPage() {
   useEffect(() => {
     if (pageState?.operation === 'importSubscribeContract' && selectedChain && pageState.body) {
       try {
-        const { chainId, contractName, contractType = CONTRACT_TYPE.OTHER } = pageState.body;
+        const { chainId, contractName, contractType } = pageState.body;
         if (chainId !== selectedChain.chainId) {
           // 弹起切换提示
           const targetChain = chains.find((chain) => chain.chainId === chainId);
@@ -119,10 +119,11 @@ function SubScribeContractPage() {
               navigate('/');
             },
           });
-        } else if (contractName && contractType in CONTRACT_TYPE) {
+        } else if (contractName) {
+          const finalType = contractType in CONTRACT_TYPE ? contractType : CONTRACT_TYPE.OTHER;
           setContractName(contractName);
-          setContractType(contractType);
-          handleGetSymbol(contractName, contractType);
+          setContractType(finalType);
+          handleGetSymbol(contractName, finalType);
         } else {
           // 参数错误提示
         }

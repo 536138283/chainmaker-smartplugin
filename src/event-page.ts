@@ -268,9 +268,24 @@ chainMakerOperationHandler.register('openConnect,openAccountSignature', async (r
 chainMakerOperationHandler.register(
   'importChainConfig,importAccountConfig,importSubscribeContract',
   async (request) => {
-    await openPopup(request);
+    if (request.operation === 'importSubscribeContract') await openPopup(request);
   },
 );
+
+chainMakerOperationHandler.register('importSubscribeContract', async (request) => {
+  if (!request.body?.contractName || !request.body.chainId) {
+    const msg = 'contractName、chainId不能为空';
+    return {
+      status: 'done',
+      message: msg,
+      info: {
+        code: 2,
+        res: msg,
+      },
+    };
+  }
+  await openPopup(request);
+});
 
 chainMakerOperationHandler.register('getConnectAccounts', async () => {
   const info: MessageInfo = await new Promise((resolve) => {
