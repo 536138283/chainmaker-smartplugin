@@ -60,6 +60,8 @@ export async function pullRemoteChainConfig(currentChain?: Chain, currentAccount
         // 没有指定链，且远端参数未更新时，返回空
         return;
       }
+      chainConfig.version = nextConfig.version;
+      chainConfig.enableGas = nextConfig.accountConfig?.enableGas;
       await initChainSubscribe(chainConfig);
       return await chainStorageUtils.updateChain(chain.chainId, chainConfig);
     } catch (error) {

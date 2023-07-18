@@ -60,7 +60,10 @@ export function CmeviDetailPage() {
           label: '存证哈希',
           value: eviHash,
         },
-
+        {
+          label: '哈希算法',
+          value: eviData.metadata.hashAlgorithm,
+        },
         {
           label: '存证人',
           value: eviData.metadata.username,
