@@ -799,15 +799,11 @@ export const protocolOptions = [
     text: 'gRPC连接',
   },
   {
-    value: 'HTTP_PROXY',
-    text: 'HTTP代理连接',
-  },
-  {
     value: 'HTTP',
     text: 'HTTP直连',
   },
 ];
-export const isSupportHTTP = (chain: Chain) => chain.protocol === 'HTTP' || chain.protocol === 'HTTP_PROXY';
+export const isSupportHTTP = (chain: Chain) => chain.protocol === 'HTTP';
 export function uploadCerts(userTLSKeyFile: File, userTLSCrtFile: File) {
   // eslint-disable-next-line @typescript-eslint/no-misused-promises
   return new Promise<{ crtFileName: string; keyFileName: string }>(async (resolve, reject) => {

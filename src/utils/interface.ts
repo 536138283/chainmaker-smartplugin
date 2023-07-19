@@ -9,7 +9,7 @@
  * 区块链网络
  */
 
-export type ChainProtocol = 'GRPC' | 'HTTP' | 'HTTP_PROXY';
+export type ChainProtocol = 'GRPC' | 'HTTP';
 export interface Chain {
   // 区块链网络名称
   chainName: string;

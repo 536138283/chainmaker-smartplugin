@@ -31,10 +31,9 @@ export const ACCOUNT_MODE: Record<string, 'permissionedWithCert' | 'public'> = {
   // 暂不支持pwk permissionedWithKey
 };
 
-export const PROTOCOL_MODE: Record<string, 'HTTP' | 'GRPC' | 'HTTP_PROXY'> = {
+export const PROTOCOL_MODE: Record<string, 'HTTP' | 'GRPC'> = {
   http: 'HTTP',
   Grpc: 'GRPC',
-  httpProxy: 'HTTP_PROXY',
   // 暂不支持pwk permissionedWithKey
 };
 

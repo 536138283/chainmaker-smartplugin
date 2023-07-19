@@ -69,11 +69,6 @@ export const protocolExtraMap = {
       </li>
     </ul>
   ),
-  HTTP_PROXY: (
-    <ul>
-      <li>请确保已通过本地代理服务，解决HTTP转gRPC请求</li>
-    </ul>
-  ),
 };
 
 function ChainNewPage() {
