@@ -12,6 +12,11 @@ export async function initChainSubscribe(chain: Chain) {
       contractIcon: createIconToken(),
       contractName: 'GAS',
     });
+  } else {
+    const hasGas = (await contractStoreUtils.getSubscribe(chain.chainId, 'GAS')).length;
+    if (hasGas) {
+      await contractStoreUtils.abortSubscribe(chain.chainId, 'GAS');
+    }
   }
   // 订阅链默认合约
   const subDefaultContractList = chain.default_contract?.map(({ contractName, contractType }) =>
@@ -28,7 +33,7 @@ export async function initChainSubscribe(chain: Chain) {
       if (err) throw err;
     } catch (error) {
       // 静默操作可以不提示
-      console.error('订阅链默认合约失败', error);
+      console.warn('订阅链默认合约失败', error);
     }
   }
 }

@@ -605,22 +605,21 @@ export async function getSyncLogResult({ chainId, account, log }: TXRequestBaseP
     const { contractResult } = result.transaction.result;
     const { code } = contractResult;
 
-    if (code === 0) {
-      // 添加gas订阅交易记录
-      if (contractResult.gasUsed) {
-        addSubscibeTxs({
-          chainId,
-          account,
-          contractInfo: {
-            contractName: CONTRACT_TYPE.GAS,
-            params,
-            method,
-          },
-          contractResult: result,
-        });
-      }
+    // 添加gas订阅交易记录
+    if (contractResult.gasUsed) {
+      addSubscibeTxs({
+        chainId,
+        account,
+        contractInfo: {
+          contractName: CONTRACT_TYPE.GAS,
+          params,
+          method,
+        },
+        contractResult: result,
+      });
+
       // 计入订阅
-      if (method && method !== 'create') {
+      if (code === 0 && method && method !== 'create') {
         addSubscibeTxs({
           chainId,
           account,
