@@ -265,12 +265,9 @@ chainMakerOperationHandler.register('openConnect,openAccountSignature', async (r
     message: '插件已唤起，请在插件上选择连接的账户',
   };
 });
-chainMakerOperationHandler.register(
-  'importChainConfig,importAccountConfig,importSubscribeContract',
-  async (request) => {
-    if (request.operation === 'importSubscribeContract') await openPopup(request);
-  },
-);
+chainMakerOperationHandler.register('importChainConfig,importAccountConfig', async (request) => {
+  await openPopup(request);
+});
 
 chainMakerOperationHandler.register('importSubscribeContract', async (request) => {
   if (!request.body?.contractName || !request.body.chainId) {
