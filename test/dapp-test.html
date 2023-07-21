@@ -40,7 +40,7 @@
       <div class="mb-3 row">
         <label for="accountAddress" class="col-sm-2 col-form-label">用户地址</label>
         <div class="col-sm-10">
-          <input type="text" class="form-control" id="accountAddress" value="83148941c02bb58703f5295b5487ae15f4cf97c4">
+          <input type="text" class="form-control" id="accountAddress" value="">
         </div>
       </div>
       </p>
@@ -99,6 +99,12 @@
               <label for="contractParams" class="col-sm-2 col-form-label">Params</label>
               <div class="col-sm-10">
                 <textarea type="text" class="form-control" name="contractParams" id="contractParams"></textarea>
+              </div>
+            </div>
+            <div class="mb-3 row">
+              <label for="contractMethod" class="col-sm-2 col-form-label">执行方法名</label>
+              <div class="col-sm-10">
+                <textarea type="text" class="form-control" name="contractMethod" id="contractMethod"></textarea>
               </div>
             </div>
             <div class="mb-3 ">
@@ -283,7 +289,7 @@
                   {
                     "chainId":"chain1",
                     "chainName":"dev-chain1",
-                    "nodeIp":"9.134.214.76:12301",
+                    "nodeIp":"127.0.0.1:12301",
                     "tlsEnable":true,
                     "accountMode":"permissionedWithCert",
                     "protocol":"GRPC",
@@ -299,6 +305,31 @@
             </div>
           </div>
         </div>
+        <div class="card text-center">
+          <div class="card-header">
+            导入订阅合约
+          </div>
+          <div class="card-body">
+            <div class="mb-3 row">
+              <label for="importSubscribeContractParams" class="col-sm-2 col-form-label">Params</label>
+              <div class="col-sm-10">
+                <textarea type="text" class="form-control" name="importSubscribeContractParams" id="importSubscribeContractParams"
+                  style="height:200px">
+                  {
+                    "chainId":"chainmaker_testnet_pk",
+                    "contractName":"svenErc20",
+                    "contractType":"CMDFA"
+                  }
+              </textarea>
+              </div>
+            </div>
+
+            <div class="mb-3 row">
+              <button type="button" class="btn btn-primary" onclick="importSubscribeContract()">导入链配置</button>
+            </div>
+          </div>
+        </div>
+        
       </div>
     </div>
   </div>
@@ -351,8 +382,11 @@
       })
     }
     function invokeUserContract(type) {
-      const contractName = document.getElementById('contractName').value;
+      const contractName = document.getElementById('contractName').value 
       const params = JSON.parse(document.getElementById('contractParams').value)
+      const contractMethod = document.getElementById('contractMethod').value;
+
+      const evidence = {id: 'acc'+new Date().getTime(), hash: 'sven'+new Date().getTime(),metadata: JSON.stringify({"hashType":"file","hashAlgorithm":"sha256","usename":"asd","timestamp":Date.now() / 1000 | 0,"proveTimestamp":"", "content":"阿萨德12svena2asd1233"})}
 
       if (!contractName) {
         return;
@@ -363,12 +397,11 @@
         body: {
           contractName,
           params: {
-            file_hash: '1234567890',
-            file_name: 'test.txt',
+            ...evidence,
             ...params,
             time: Date.now() / 1000 | 0,
           },
-          method: 'save'
+          method:contractMethod || 'Evidence'
         },
         ticket: Date.now().toString()
       })
@@ -480,6 +513,20 @@
       }, res => {
         console.log('importAccountConfig complete', res);
       })
+    }
+
+    function importSubscribeContract(){
+      let params = null;
+      try {
+        params = JSON.parse(document.getElementById('importSubscribeContractParams').value)
+        window.chainMaker.sendRequest('importSubscribeContract', {
+          body: params
+        }, res => {
+          console.log('importContractConfig complete', res);
+        })
+      } catch (error) {
+        console.error(error);
+      }
     }
 
     // 工具方法

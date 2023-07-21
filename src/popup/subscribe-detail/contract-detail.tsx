@@ -15,6 +15,7 @@ import { CMDFAContractPage } from './contracts/ft-contract';
 import { GASContractPage } from './contracts/gas-contract';
 import { CMNFAContractPage } from './contracts/nft-contract';
 import { OtherContractPage } from './contracts/other-contract';
+import { CMEVIContractPage } from './contracts/cmevi-contract';
 
 export function ContractDetailPage(props) {
   const location = useLocation();
@@ -30,6 +31,8 @@ export function ContractDetailPage(props) {
       return <CMIDContractPage {...props} />;
     case CONTRACT_TYPE.GAS:
       return <GASContractPage {...props} />;
+    case CONTRACT_TYPE.CMEVI:
+      return <CMEVIContractPage {...props} />;
     default:
       return <OtherContractPage {...props} />;
   }

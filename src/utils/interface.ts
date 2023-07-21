@@ -8,6 +8,8 @@
 /**
  * 区块链网络
  */
+
+export type ChainProtocol = 'GRPC' | 'HTTP';
 export interface Chain {
   // 区块链网络名称
   chainName: string;
@@ -27,6 +29,13 @@ export interface Chain {
   userTLSKeyFile: string;
 
   userTLSCrtFile: string;
+
+  /**
+   * @description TLS文件本地存储路径(由于修改回显需求，本地需要存储)
+   */
+  userTLSKeyFilePath?: string;
+
+  userTLSCrtFilePath?: string;
 
   /**
    * @description 节点TLS证书,当前该证书不需要上传
@@ -62,7 +71,7 @@ export interface Chain {
   /**
    * @description 选择协议
    */
-  protocol?: 'GRPC' | 'HTTP';
+  protocol?: ChainProtocol;
   /**
    * @description  证书的颁发组织
    */

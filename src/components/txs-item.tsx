@@ -3,7 +3,7 @@ import { Copy, StyledProps, Text } from 'tea-component';
 import { CONTRACT_TYPE } from '../config/contract';
 import { useChainStore } from '../popup/popup';
 import { ContractTxItem, SubscribeContractItem } from '../utils/storage';
-import { formatDate } from '../utils/utils';
+import { formatDate, showHeadandTail } from '../utils/utils';
 
 export interface TsxItemProps extends ContractTxItem, SubscribeContractItem, StyledProps {
   onClick?: () => void;
@@ -68,6 +68,22 @@ export function TxsItem(props: TsxItemProps) {
           {copyable && <Copy text={txId} onCopy={() => false} />}
         </div>
         <div>{formatDate(new Date(timestamp * 1000))}</div>
+      </div>
+    </div>
+  );
+}
+
+export function EviTxsItem(props: TsxItemProps) {
+  const { eviId, onClick, eviHash, timestamp, className } = props;
+
+  return (
+    <div className={`txs-item ${className}`} onClick={onClick}>
+      <div className={'flex-space-between'}>
+        <div className={'txs-h3'}>ID: {eviId}</div>
+        <div>{formatDate(new Date(timestamp * 1000))}</div>
+      </div>
+      <div className="flex-space-between tea-mt-2n">
+        <div>Hash: {showHeadandTail(eviHash, 12)}</div>
       </div>
     </div>
   );

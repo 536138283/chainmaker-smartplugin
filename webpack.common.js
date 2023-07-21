@@ -56,6 +56,9 @@ module.exports = (env = {}) => ({
     }, { from: "src/popup.html", to: "../" }, { from: "src/options.html", to: "../" }, {
       from: "src/options-container.html",
       to: "../"
+    },{
+      from: "src/beacon_web.min.js",
+      to: "../js"
     }],
   }), new webpack.DefinePlugin({
     CHAIN_MAKER: JSON.stringify(require('./package.json').chainMaker),

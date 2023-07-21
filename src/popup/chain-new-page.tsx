@@ -24,11 +24,13 @@ import {
   trimFileNameSuffix,
   getChainVersion,
   protocolOptions,
+  isSupportHTTP,
 } from '../utils/utils';
 import { useChainStore } from './popup';
 import GlossaryGuide from '../utils/glossary-guide';
 import { DEFAULT_HOSTNAME } from '../config/chain';
 import { initChainSubscribe } from '../services/chain';
+import { BEACON_EVENTS, beacon } from '../beacon';
 
 export async function createCrtName(values: AccountForm, mode: Chain['accountMode']) {
   if (mode === 'permissionedWithCert') {
@@ -36,7 +38,7 @@ export async function createCrtName(values: AccountForm, mode: Chain['accountMod
   }
   return null;
 }
-const protocolExtraMap = {
+export const protocolExtraMap = {
   GRPC: (
     <ul className="tips-list">
       <li>
@@ -110,12 +112,16 @@ function ChainNewPage() {
 
   const handleClick = useCallback(async () => {
     setLoading(true);
+    beacon.onUserAction(BEACON_EVENTS.BLOCKCHAIN_ADD_CONFIRM);
     const values = getValues() as ChainForm & AccountForm;
-    const [userSignKeyFile, userSignCrtFile, userPublicKeyFile] = await chainStorageUtils.uploadFiles([
-      values.userSignKeyFile,
-      values.userSignCrtFile,
-      values.userPublicKeyFile,
-    ]);
+    const [userSignKeyFile, userSignCrtFile, userPublicKeyFile, userTLSKeyFilePath, userTLSCrtFilePath] =
+      await chainStorageUtils.uploadFiles([
+        values.userSignKeyFile,
+        values.userSignCrtFile,
+        values.userPublicKeyFile,
+        values.userTLSKeyFile,
+        values.userTLSCrtFile,
+      ]);
 
     const chain: Chain = {
       ...pick(values, [
@@ -133,14 +139,32 @@ function ChainNewPage() {
       userTLSCrtFile: null,
       nodeTLSCrtFile: null,
       version: null,
-      httpSupport: values.protocol === 'HTTP',
+      httpSupport: isSupportHTTP(values),
     };
 
     try {
-      if (chain.tlsEnable && protocol !== 'HTTP') {
+      if (chain.httpSupport) {
+        try {
+          await getChainVersion(`http${chain.tlsEnable ? 's' : ''}://${chain.nodeIp}`);
+        } catch (e) {
+          console.error('getChainVersion error', e);
+          if (e.code === 0 && values.tlsEnable) {
+            // @ts-ignore
+            httpFailRef.current.show();
+          } else {
+            // @ts-ignore
+            chainFailRef.current.show();
+          }
+          setLoading(false);
+          return;
+        }
+      } else if (chain.tlsEnable) {
         const { crtFileName, keyFileName } = await uploadCerts(values.userTLSKeyFile, values.userTLSCrtFile);
         chain.userTLSCrtFile = crtFileName;
         chain.userTLSKeyFile = keyFileName;
+        // 本地存储tls字段
+        chain.userTLSKeyFilePath = userTLSKeyFilePath;
+        chain.userTLSCrtFilePath = userTLSCrtFilePath;
         chain.proxyURL = pluginSetting.proxyHostnameTls;
       }
       const account: Account =
@@ -161,23 +185,6 @@ function ChainNewPage() {
               orgId: values.orgId,
               address,
             };
-
-      if (values.protocol === 'HTTP') {
-        try {
-          await getChainVersion(`http${chain.tlsEnable ? 's' : ''}://${chain.nodeIp}`);
-        } catch (e) {
-          console.error('getChainVersion error', e);
-          if (e.code === 0 && values.tlsEnable) {
-            // @ts-ignore
-            httpFailRef.current.show();
-          } else {
-            // @ts-ignore
-            chainFailRef.current.show();
-          }
-          setLoading(false);
-          return;
-        }
-      }
 
       const chainConfig = await getChainConfig(chain, {
         userSignKeyFile: values.userSignKeyFile,
@@ -312,13 +319,13 @@ function ChainNewPage() {
             control={control}
             name="protocol"
             render={({ field }) => (
-              <Form.Item label="选择链通讯协议" extra={protocolExtraMap[protocol]}>
+              <Form.Item label={<GlossaryGuide title={'网络通讯方式'} />} extra={protocolExtraMap[protocol]}>
                 <Select
                   size={'full'}
                   matchButtonWidth
                   appearance="button"
                   options={protocolOptions}
-                  placeholder="选择链通讯协议"
+                  placeholder="网络通讯方式"
                   {...field}
                 />
               </Form.Item>
@@ -503,7 +510,7 @@ function ChainNewPage() {
                       isSubmitted,
                     })}
                     message={fieldState.error?.message}
-                    label={<GlossaryGuide title={'hostName'} />}
+                    label={<GlossaryGuide title={'TLS_Host_Name'} />}
                   >
                     <Input size={'full'} {...field} />
                   </Form.Item>

@@ -38,7 +38,8 @@ import deepEqual from 'deep-equal';
 import ChainImportPage from './chain-import-page';
 import AccountImportPage from './account-import-page';
 import { checkUpdateExpiredOfficialChainData } from '../utils/official-chain';
-
+import ChainUpdatePage from './chain-update-page';
+import '../beacon';
 /**
  * @description
  */
@@ -68,6 +69,7 @@ const OPERATION_NAV_MAP = {
   openAccountSignature: '/accounts/signature',
   importChainConfig: '/chains/import',
   importAccountConfig: '/accounts/import',
+  importSubscribeContract: '/subscribe-contract/new',
 };
 
 export const navByMessage = (nav: NavigateFunction, temp: SendRequestParam) => {
@@ -91,7 +93,7 @@ export const useChainStore = create<{
   setChains: (chains: Chain[]) => void;
   setSelectedChain: (chains: Chain) => void;
   setCurrentAccount: (account: Account) => void;
-  updateSelectData: ({ chain, account }: { chain: Chain; account: Account }) => Promise<void>;
+  updateSelectData: ({ chain, account }: { chain?: Chain; account?: Account }) => Promise<void>;
   reset: () => void;
   setInitialized: (b: Boolean) => void;
   setCurrentTab: (tab?: Tab) => void;
@@ -104,11 +106,11 @@ export const useChainStore = create<{
     })),
   async updateSelectData({ chain, account }) {
     let { currentAccount, selectedChain } = get();
-    if (chain?.chainId !== selectedChain.chainId) {
+    if (chain && chain?.chainId !== selectedChain.chainId) {
       await chainStorageUtils.setSelectedChain(chain);
       selectedChain = chain;
     }
-    if (account?.address !== currentAccount?.address) {
+    if (account && account?.address !== currentAccount?.address) {
       await chainStorageUtils.setCurrentAccount(account.address);
       currentAccount = account;
     }
@@ -241,6 +243,7 @@ function CustomRoutes() {
 
   useEffect(() => {
     chainStorageUtils.getCurrentAccount().then((account) => {
+      console.debug('setCurrentAccount', account);
       setCurrentAccount(account);
     });
   }, [selectedChain]);
@@ -270,6 +273,7 @@ function CustomRoutes() {
                 {/* 导入 */}
                 <Route path={'import'} element={<ChainImportPage />} />
                 <Route path={':id'} element={<ChainDetailPage />} />
+                <Route path={'update'} element={<ChainUpdatePage />} />
               </Route>
               <Route path={'accounts'}>
                 <Route index element={<AccountsPage />} />

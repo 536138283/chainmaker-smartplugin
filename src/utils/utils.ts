@@ -484,7 +484,7 @@ export async function balanceOf({ contractName, account, chainId }) {
   }
 }
 
-export async function symbol({ contractName, account, chainId }) {
+export async function getSymbol({ contractName, account, chainId }) {
   // 查询余额
   const queryContract = {
     contractName,
@@ -559,6 +559,16 @@ export async function addSubscibeTxs({ chainId, account, contractInfo, contractR
     //     to: String(params.to),
     //   })
     //   break;
+    case CONTRACT_TYPE.CMEVI:
+      // 存证合约执行Evidence时，保存参数中的Id和Hash
+      if (methodName === 'Evidence') {
+        Object.assign(txInfo, {
+          eviId: params.id,
+          eviHash: params.hash,
+          operator: accountId,
+        });
+      }
+      break;
     case 'OTHER':
       Object.assign(txInfo, {
         operator: accountId,
@@ -595,22 +605,21 @@ export async function getSyncLogResult({ chainId, account, log }: TXRequestBaseP
     const { contractResult } = result.transaction.result;
     const { code } = contractResult;
 
-    if (code === 0) {
-      // 添加gas订阅交易记录
-      if (contractResult.gasUsed) {
-        addSubscibeTxs({
-          chainId,
-          account,
-          contractInfo: {
-            contractName: CONTRACT_TYPE.GAS,
-            params,
-            method,
-          },
-          contractResult: result,
-        });
-      }
+    // 添加gas订阅交易记录
+    if (contractResult.gasUsed) {
+      addSubscibeTxs({
+        chainId,
+        account,
+        contractInfo: {
+          contractName: CONTRACT_TYPE.GAS,
+          params,
+          method,
+        },
+        contractResult: result,
+      });
+
       // 计入订阅
-      if (method && method !== 'create') {
+      if (code === 0 && method && method !== 'create') {
         addSubscibeTxs({
           chainId,
           account,
@@ -786,13 +795,14 @@ export const accountModeOptions = [
 export const protocolOptions = [
   {
     value: 'GRPC',
-    text: 'gRPC',
+    text: 'gRPC连接',
   },
   {
     value: 'HTTP',
-    text: 'HTTP',
+    text: 'HTTP直连',
   },
 ];
+export const isSupportHTTP = (chain: Chain) => chain.protocol === 'HTTP';
 export function uploadCerts(userTLSKeyFile: File, userTLSCrtFile: File) {
   // eslint-disable-next-line @typescript-eslint/no-misused-promises
   return new Promise<{ crtFileName: string; keyFileName: string }>(async (resolve, reject) => {
@@ -1040,3 +1050,19 @@ export const responseAccountInfo = (accounts, host?: string) =>
     }
     return account;
   });
+
+export const showHeadandTail = (str, limit) => {
+  if (str.length <= limit * 2) return str;
+  const head = str.substring(0, limit);
+  const tail = str.substring(str.length - limit, str.length);
+  return `${head}......${tail}`;
+};
+
+export const createPemFile = function (base64Str, filename, type = '') {
+  if (!base64Str) return null;
+  const parts = new Blob([base64Str], { type: 'application/x-pem-file' });
+  const file = new File([parts], filename, { type }) as File & string;
+  return file;
+  // 公钥证书： "application/x-x509-ca-cert"
+  // 私钥：""
+};

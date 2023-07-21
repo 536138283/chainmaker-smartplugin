@@ -6,13 +6,16 @@
  */
 
 import React, { useCallback, useImperativeHandle, useMemo, useRef, useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { Button, Copy, Dropdown, Form, Input, List, message, Modal, Select, Status } from 'tea-component';
 import chainStorageUtils, { contractStoreUtils } from './storage';
 import { Controller, useForm } from 'react-hook-form';
 import md5 from 'md5';
 import { useChainStore } from '../popup/popup';
 import GlossaryGuide from './glossary-guide';
+import { Chain } from './interface';
+import { pullRemoteChainConfig } from '../services/chain';
+import { BEACON_EVENTS, beacon } from '../beacon';
 
 type Page = {
   children: React.ReactNode;
@@ -76,10 +79,21 @@ export function ChainPage({ ...props }: Page) {
 
   const onMenuClick = useCallback((e, close) => {
     const { id } = e.target.dataset;
-    if (id === 'help') {
-      window.open(CHAIN_MAKER.helpMeURL, '_blank');
-    } else {
-      navigate(`/${id}`);
+    switch (id) {
+      case 'help':
+        window.open(CHAIN_MAKER.helpMeURL, '_blank');
+        break;
+      case 'chains':
+        beacon.onUserAction(BEACON_EVENTS.BLOCKCHAIN_MANAGE);
+        navigate(`/${id}`);
+        break;
+      case 'accounts':
+        beacon.onUserAction(BEACON_EVENTS.ACCOUNT_MANAGE);
+        navigate(`/${id}`);
+        break;
+      default:
+        navigate(`/${id}`);
+        break;
     }
     close();
   }, []);
@@ -90,13 +104,29 @@ export function ChainPage({ ...props }: Page) {
 
   const handleChainChange = useCallback(
     (chainId: string) => {
-      const chain = chains.find((item) => item.chainId === chainId);
-      chainStorageUtils.setSelectedChain(chain).then(() => {
-        setSelectedChain(chain);
+      const chain = chains.find((item) => item.chainId === chainId) as Chain;
+      chainStorageUtils.setSelectedChain(chain).then(async () => {
+        const { updatedChain } = (await pullRemoteChainConfig()) || {};
+        setSelectedChain(updatedChain || chain);
       });
       // goSignature();
     },
     [chains],
+  );
+
+  useEffect(() => {
+    (async function () {
+      const { updatedChain } = (await pullRemoteChainConfig()) || {};
+      if (updatedChain) {
+        setSelectedChain(updatedChain);
+      }
+    })();
+  }, []);
+
+  const location = useLocation();
+  const disableChangeChain = useMemo(
+    () => location.pathname.split('/')[1] === 'subscribe-contract',
+    [location.pathname],
   );
   if (!props.isLoggedIn) {
     return <>{props.children}</>;
@@ -112,6 +142,7 @@ export function ChainPage({ ...props }: Page) {
             <span className={'title'}>SmartPlugin</span>
           ) : (
             <Select
+              disabled={disableChangeChain}
               appearance="button"
               options={options}
               placeholder="请选择区块链网络"

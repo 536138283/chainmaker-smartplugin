@@ -89,6 +89,15 @@ export interface AccountSignParams {
 export type SendRequestAccountSignParams = ChainMakerRequest<AccountSignParams, string>;
 
 export type SendRequestImportAccountConfig = ChainMakerRequest<AccountParams, string>;
+
+export type SendRequestImportSubscribeContract = ChainMakerRequest<
+  {
+    chainId: string;
+    contractName: string;
+    contractType: ContractType;
+  },
+  string
+>;
 /**
  * 调用通用
  */
@@ -161,7 +170,7 @@ type MessageInfo = {
   // 接口自定义返回
   [key: string]: any;
 };
-const tabIdentifier = new TabIdentifier();
+new TabIdentifier();
 const openPopup = async (request: RuntimeMessageRequest) => {
   await chainStorageUtils.setTempOperation(request);
   return new Promise((resolve, reject) => {
@@ -257,6 +266,21 @@ chainMakerOperationHandler.register('openConnect,openAccountSignature', async (r
   };
 });
 chainMakerOperationHandler.register('importChainConfig,importAccountConfig', async (request) => {
+  await openPopup(request);
+});
+
+chainMakerOperationHandler.register('importSubscribeContract', async (request) => {
+  if (!request.body?.contractName || !request.body.chainId) {
+    const msg = 'contractName、chainId不能为空';
+    return {
+      status: 'done',
+      message: msg,
+      info: {
+        code: 2,
+        res: msg,
+      },
+    };
+  }
   await openPopup(request);
 });
 

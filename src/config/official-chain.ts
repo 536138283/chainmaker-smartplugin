@@ -24,6 +24,7 @@ export const OFFICIAL_TEST_CHAIN_CERT: Chain = {
   hostName: DEFAULT_HOSTNAME,
   nodeTLSCrtFile: null,
   tlsEnable: true,
+  protocol: PROTOCOL_MODE.Grpc,
   userTLSCrtFile: '_official_chain_tls.crt',
   userTLSKeyFile: '_official_chain_tls.key',
   /**

@@ -5,7 +5,7 @@ export const chainFieldsLableMap = {
   protocol: '链通信协议',
   accountMode: '账户模式',
   tlsEnable: '是否开启TLS',
-  hostName: 'TLS Hostname',
+  hostName: 'TLS_Host_Name',
   browserLink: '区块链浏览器链接',
 };
 

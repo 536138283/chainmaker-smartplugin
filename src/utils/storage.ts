@@ -214,11 +214,11 @@ export default class chainStorageUtils {
     return ids;
   }
 
-  static async getUploadFile(id: string): Promise<File | null> {
-    return await chainStore.getItem(`file_${id}`);
+  static async getUploadFile(id: string | undefined): Promise<File | undefined> {
+    return (await chainStore.getItem(`file_${id}`)) || undefined;
   }
 
-  static async getUploadFiles(ids: string[]): Promise<(File | null)[]> {
+  static async getUploadFiles(ids: Array<string | undefined>): Promise<(File | undefined)[]> {
     return await Promise.all(ids.map((item) => chainStorageUtils.getUploadFile(item)));
   }
 
@@ -492,6 +492,9 @@ export interface ContractTxItem {
   params?: string;
   operator?: string;
   contractType: ContractType;
+  // 存证合约需要
+  eviId?: string;
+  eviHash?: string;
 }
 
 export interface NFTMetaData {
@@ -563,11 +566,10 @@ export const contractStoreUtils = {
       }
     });
     if (repeat) {
-      throw new Error(`合约名称重复,contractName:${repeat}`);
+      return new Error(`合约名称重复,contractName:${repeat}`);
     }
     subscribeList.push(contractInfo);
-
-    return contractStore.setItem(`${chainId}_subscribe_list`, subscribeList);
+    contractStore.setItem(`${chainId}_subscribe_list`, subscribeList);
   },
   async abortSubscribe(chainId: string, contractName?: string) {
     // 取消合约订阅

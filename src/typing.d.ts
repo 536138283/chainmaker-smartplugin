@@ -8,7 +8,6 @@
 import { CreateUserContractRequest, InvokeUserContractRequest, RequestConnect, SendRequestParam } from './event-page';
 
 declare global {
-
   /**
    * 注入网页的插件SDK，使用window.chainMakerSdk进行调用
    * 注意：所有交易方法都不没有返回信息，需要使用window.addEventListener("message")进行消息监听
@@ -18,18 +17,18 @@ declare global {
       version: string;
       createUserContract: (req: CreateUserContractRequest) => void;
       invokeUserContract: (req: InvokeUserContractRequest) => void;
-      sendRequest: (operation: string, body?: any, callback?:(res:unknown)=>void) => void;
+      sendRequest: (operation: string, body?: any, callback?: (res: unknown) => void) => void;
       /**
        * 开启debug功能，比如解锁测试链不可删除功能
        * @param debug
        */
       debug: boolean;
-      onLoad?: ()=>void;
-      on?:(event:string,cb:(data:any)=>void)=>void;
-      once?:(event:string,cb:(data:any)=>void)=>void;
-      off?:(event:string,cb:(data:any)=>void)=>void;
-      event_list:any;
-      emit:(event:string,data?:any)=>void;
+      onLoad?: () => void;
+      on?: (event: string, cb: (data: any) => void) => void;
+      once?: (event: string, cb: (data: any) => void) => void;
+      off?: (event: string, cb: (data: any) => void) => void;
+      event_list: any;
+      emit: (event: string, data?: any) => void;
     };
   }
 
@@ -57,4 +56,7 @@ declare global {
    * 是否是生产打包
    */
   const PROD: boolean;
+
+  // eslint-disable-next-line @typescript-eslint/naming-convention
+  const BeaconAction: any;
 }

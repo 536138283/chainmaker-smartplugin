@@ -13,7 +13,8 @@
     "outDir": "dist/js",
     "rootDir": "src",
     "sourceMap": true,
-    "target": "es5"
+    "target": "es5",
+    "strict": false
   },
   "include": [
     "src/**/*"

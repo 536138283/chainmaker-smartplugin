@@ -12,7 +12,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import chainStorageUtils from '../utils/storage';
 import { Chain } from '../utils/interface';
 import { DetailPage } from '../utils/common';
-import { pick } from '../utils/utils';
+import { isSupportHTTP, pick } from '../utils/utils';
 import { useChainStore } from './popup';
 import { TextInfo, TextInfoItem } from '../components/text-info';
 import { chainFieldsLableMap } from '../config/chain';
@@ -59,7 +59,7 @@ function ChainImportPage() {
     navigate('/chains');
   }, []);
 
-  const values = pageState.body;
+  const values = pageState.body as Chain;
   const chainConfig: Chain = {
     ...pick(values, [
       'chainId',
@@ -76,7 +76,7 @@ function ChainImportPage() {
     userTLSCrtFile: null,
     nodeTLSCrtFile: null,
     version: null,
-    httpSupport: values.protocol === 'HTTP',
+    httpSupport: isSupportHTTP(values),
   };
   // TODO: 数据内容是否验证
   const handleClick = useCallback(async () => {
@@ -95,6 +95,14 @@ function ChainImportPage() {
         duration: 5000,
       });
     }
+    // 设置默认值
+    if (!chainConfig.protocol) {
+      chainConfig.protocol = 'GRPC';
+    }
+    if (!chainConfig.hostName) {
+      chainConfig.hostName = 'chainmaker.org';
+    }
+    chainConfig.httpSupport = isSupportHTTP(chainConfig);
 
     try {
       const [chains] = await Promise.all([chainStorageUtils.addChain(chainConfig)]);
