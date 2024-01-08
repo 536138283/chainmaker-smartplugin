@@ -288,12 +288,20 @@ export default class chainStorageUtils {
     return await chainStorageUtils.getData('last_signature_time');
   }
 
-  static async addChainAccount(chainId: string, account: Account) {
-    account.color = await getColor();
+  static async checkChainAccountExist(chainId: string, account: Account) {
     const accounts = await chainStorageUtils.getChainAccounts(chainId);
-    const newAccounts = [account, ...accounts];
-    await chainStorageUtils.setData(`chain_account_${chainId}`, newAccounts, false);
-    return newAccounts;
+    return accounts.find((ac) => ac.address === account.address);
+  }
+  static async addChainAccount(chainId: string, account: Account) {
+    const accounts = await this.getChainAccounts(chainId);
+    const exist = await this.checkChainAccountExist(chainId, account);
+    if (!exist) {
+      account.color = await getColor();
+      const newAccounts = [account, ...accounts];
+      await chainStorageUtils.setData(`chain_account_${chainId}`, newAccounts, false);
+      return newAccounts;
+    }
+    return accounts;
   }
 
   static async emptyChainAccount(chainId: string) {

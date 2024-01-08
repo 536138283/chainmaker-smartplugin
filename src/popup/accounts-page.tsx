@@ -7,7 +7,7 @@
 
 import { useNavigate } from 'react-router-dom';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Account } from '../utils/interface';
+import { Account, Wallet } from '../utils/interface';
 import chainStorageUtils from '../utils/storage';
 import { Button, List, Copy } from 'tea-component';
 import { ConfirmModal, DetailPage, ListContainer } from '../utils/common';
@@ -22,6 +22,7 @@ import GuideeWalletFooter from '../components/guide-wallet-footer';
 function AccountsPage() {
   const navigate = useNavigate();
   const [accounts, setAccounts] = useState<Account[]>([]);
+  const [wallets, setWallets] = useState<Wallet[]>([]);
   const { selectedChain, currentAccount, setCurrentAccount, currentTab } = useChainStore();
 
   const gotoClick = useCallback(() => {
@@ -42,6 +43,11 @@ function AccountsPage() {
     chainStorageUtils.getChainAccounts(selectedChain.chainId).then((res) => {
       setAccounts(res);
     });
+    if (selectedChain.accountMode === 'public') {
+      chainStorageUtils.getChainWallets(selectedChain.chainId).then((res) => {
+        setWallets(res);
+      });
+    }
   }, [selectedChain]);
 
   const handleDeleteChain = useCallback(
@@ -115,11 +121,36 @@ function AccountsPage() {
         )}
 
         {selectedChain?.accountMode === 'public' && (
-          <div className="wallect-list">
-            <HdWalletCard name="123" onClick={() => {}}></HdWalletCard>
-            <div className="split-line"></div>
-            <JbokWalletCard onClick={() => {}}></JbokWalletCard>
-          </div>
+          <>
+            {!!wallets.length && (
+              <>
+                {wallets.map((wallet) => (
+                  <HdWalletCard
+                    key={wallet.id}
+                    name={wallet.name}
+                    onClick={() => {
+                      navigate('/wallet/hd-wallet-detail', {
+                        state: {
+                          chain: selectedChain,
+                          wallet,
+                        },
+                      });
+                    }}
+                  ></HdWalletCard>
+                ))}
+                <div className="split-line"></div>
+              </>
+            )}
+            <JbokWalletCard
+              onClick={() => {
+                navigate('/wallet/jbok-wallet-detail', {
+                  state: {
+                    chain: selectedChain,
+                  },
+                });
+              }}
+            ></JbokWalletCard>
+          </>
         )}
       </DetailPage>
       {selectedChain?.accountMode === 'permissionedWithCert' && (
@@ -129,7 +160,24 @@ function AccountsPage() {
           </Button>
         </footer>
       )}
-      {selectedChain?.accountMode === 'public' && <GuideeWalletFooter onCreate={() => {}} onImport={() => {}} />}
+      {selectedChain?.accountMode === 'public' && wallets?.length === 0 && (
+        <GuideeWalletFooter
+          onCreate={() => {
+            navigate('/wallet/hd-wallet-create-by-mnemonic', {
+              state: {
+                chain: selectedChain,
+              },
+            });
+          }}
+          onImport={() => {
+            navigate('/wallet/hd-wallet-import-by-mnemonic', {
+              state: {
+                chain: selectedChain,
+              },
+            });
+          }}
+        />
+      )}
     </>
   );
 }

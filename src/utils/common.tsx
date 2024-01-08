@@ -308,15 +308,19 @@ export const SignatureConfirmModalContainer = ({}, ref) => {
 };
 export const SignatureConfirmModal = React.forwardRef(SignatureConfirmModalContainer);
 
-export function DetailPage({
-  ...props
-}: {
-  children: React.ReactNode;
-  title: string;
-  backUrl: string;
-  backState?: any;
-  className?: string;
-}) {
+export function DetailPageContainer(
+  {
+    ...props
+  }: {
+    children: React.ReactNode;
+    title: string;
+    backUrl: string;
+    backState?: any;
+    className?: string;
+  },
+  ref,
+) {
+  const scrollViewRef = useRef();
   const navigate = useNavigate();
 
   const handleBack = useCallback(() => {
@@ -325,8 +329,25 @@ export function DetailPage({
     }
   }, []);
 
+  useImperativeHandle(ref, () => ({
+    scrollToBottom: () => {
+      if (scrollViewRef.current) {
+        // @ts-ignore
+        const top = scrollViewRef.current.scrollHeight;
+        // @ts-ignore
+        scrollViewRef.current.scrollTo({ top, behavior: 'smooth' });
+      }
+    },
+    scrollToTop: () => {
+      if (scrollViewRef.current) {
+        // @ts-ignore
+        scrollViewRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    },
+  }));
+
   return (
-    <div className={`chain-content ${props.className ?? ''}`}>
+    <div className={`chain-content ${props.className ?? ''}`} ref={scrollViewRef}>
       <h3 className={'flex'}>
         <div className={'flex-item-1'}>{props.title}</div>
         <img src={'/img/icon-back.png'} className={'back-icon'} onClick={handleBack} />
@@ -335,6 +356,7 @@ export function DetailPage({
     </div>
   );
 }
+export const DetailPage = React.forwardRef(DetailPageContainer);
 
 /**
  * @description 产品使用说明，外链
@@ -425,9 +447,58 @@ export function CancelSubscribe({ chainId, contractName }: { chainId: string; co
  * @param props
  * @param ref
  */
-export const VerifyPasswordModalContainer = (props: { title?: string }, ref) => {
-  // TODO:确认安全码弹窗
-  const { title = '确认安全码' } = props;
+export const VerifyPasswordModalContainer = (props, ref) => {
+  const verifyPaaswordRef = useRef();
+  const { control, reset, getValues } = useForm({
+    mode: 'onBlur',
+  });
+
+  useImperativeHandle(ref, () => ({
+    show: (p: { close?: () => void; confirm?: () => void }) => {
+      // @ts-ignore
+      verifyPaaswordRef.current.show({
+        confirm: async () => {
+          const realPass = await chainStorageUtils.getLogin();
+          const inputPass = md5(getValues().password);
+          if (inputPass !== realPass) {
+            message.error({
+              content: '安全码错误',
+            });
+            throw 'password error';
+          }
+          return p.confirm();
+        },
+        close: () => {
+          reset({
+            password: null,
+          });
+        },
+      });
+    },
+  }));
+  return (
+    <ConfirmModal ref={verifyPaaswordRef} title={'确认安全码'} cancelBtnText="取消">
+      <Form layout={'vertical'} className={'mt-2n signature-confirm-form'}>
+        <Controller
+          control={control}
+          rules={{
+            required: '请输入',
+            validate: (password: string) => {
+              if (!password?.length) {
+                return '请输入安全码';
+              }
+            },
+          }}
+          name="password"
+          render={({ field, fieldState }) => (
+            <Form.Item label={<GlossaryGuide title={'安全码'} />} message={fieldState.error?.message}>
+              <Input type={'password'} size={'full'} {...field} />
+            </Form.Item>
+          )}
+        />
+      </Form>
+    </ConfirmModal>
+  );
   return <></>;
 };
 export const VerifyPasswordModal = React.forwardRef(VerifyPasswordModalContainer);
