@@ -16,6 +16,7 @@
     "package": "rm -f chainmaker-smartplugin.zip & zip dist/chainmaker-smartplugin.zip -r dist/*"
   },
   "dependencies": {
+    "chainmaker-wallet-jssdk": "^1.0.5",
     "chrome-tab-identifier": "0.0.1",
     "color": "^4.2.3",
     "deep-equal": "^2.1.0",

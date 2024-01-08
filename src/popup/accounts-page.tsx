@@ -15,6 +15,9 @@ import { useChainStore } from './popup';
 import { responseAccountInfo } from '../utils/utils';
 import { getNowSeconds, sendMessageToContentScript } from '../utils/tools';
 import { BEACON_EVENTS, beacon } from '../beacon';
+import { HdWalletCard } from '../components/hd-wallet-card';
+import { JbokWalletCard } from '../components/jboj-wallet-card';
+import GuideeWalletFooter from '../components/guide-wallet-footer';
 
 function AccountsPage() {
   const navigate = useNavigate();
@@ -42,13 +45,12 @@ function AccountsPage() {
   }, [selectedChain]);
 
   const handleDeleteChain = useCallback(
-    (index: number) => {
+    (account: Account) => {
       // @ts-ignore
       deleteConfirmRef.current.show({
         confirm: () =>
-          chainStorageUtils.deleteChainAccount(selectedChain.chainId, index).then((res) => {
-            const removedAccounts = accounts[index];
-            if (removedAccounts.address === currentAccount.address) {
+          chainStorageUtils.deleteChainAccount(selectedChain.chainId, account).then((res) => {
+            if (account.address === currentAccount.address) {
               chainStorageUtils.getCurrentAccount().then((res) => {
                 setCurrentAccount(res);
               });
@@ -61,7 +63,7 @@ function AccountsPage() {
                 status: 'done',
                 timestamp: getNowSeconds(),
                 info: {
-                  removedAccounts: responseAccountInfo([removedAccounts], currentTab?.host),
+                  removedAccounts: responseAccountInfo([account], currentTab?.host),
                   chain: { chainName, chainId },
                 },
               },
@@ -75,44 +77,59 @@ function AccountsPage() {
   return (
     <>
       <DetailPage title={'链账户管理'} backUrl={'/'} className="chain-account-manage">
-        <ListContainer items={accounts} notFound={'暂无账户'}>
-          <List className={'chains mt-2n'}>
-            {accounts.map((item, index) => (
-              <List.Item key={item.userSignCrtFile} className={'account-item'}>
-                <div className={'flex-grow'}>
-                  <div className={'flex-grow'}>
-                    <span
-                      className={`${
-                        selectedChain.accountMode === 'permissionedWithCert'
-                          ? 'avatar-certificate'
-                          : 'avatar-public-key'
-                      } tea-mr-3n`}
-                    >
-                      {selectedChain.accountMode === 'permissionedWithCert' ? 'C' : 'P'}
-                    </span>
-                    {item.name}
-                  </div>
-                  {item.address && (
-                    <div className={'tea-mt-1n'}>
-                      <span className={'tea-mr-1n'}>{item.address}</span>
-                      <Copy text={item.address} />
+        {selectedChain?.accountMode === 'permissionedWithCert' && (
+          <>
+            <ListContainer items={accounts} notFound={'暂无账户'}>
+              <List className={'chains mt-2n'}>
+                {accounts.map((item) => (
+                  <List.Item key={item.address} className={'account-item'}>
+                    <div className={'flex-grow'}>
+                      <div className={'flex-grow'}>
+                        <span
+                          className={`${
+                            selectedChain.accountMode === 'permissionedWithCert'
+                              ? 'avatar-certificate'
+                              : 'avatar-public-key'
+                          } tea-mr-3n`}
+                        >
+                          {selectedChain.accountMode === 'permissionedWithCert' ? 'C' : 'P'}
+                        </span>
+                        {item.name}
+                      </div>
+                      {item.address && (
+                        <div className={'tea-mt-1n'}>
+                          <span className={'tea-mr-1n'}>{item.address}</span>
+                          <Copy text={item.address} />
+                        </div>
+                      )}
                     </div>
-                  )}
-                </div>
-                <img src={'/img/icon-delete.png'} onClick={() => handleDeleteChain(index)} title={'删除'} />
-              </List.Item>
-            ))}
-          </List>
-        </ListContainer>
-        <ConfirmModal title={'删除确认'} ref={deleteConfirmRef}>
-          {'删除链账号后，将无法使用该账号进行交易签名，请确认是否删除该账号。'}
-        </ConfirmModal>
+                    <img src={'/img/icon-delete.png'} onClick={() => handleDeleteChain(item)} title={'删除'} />
+                  </List.Item>
+                ))}
+              </List>
+            </ListContainer>
+            <ConfirmModal title={'删除确认'} ref={deleteConfirmRef}>
+              {'删除链账号后，将无法使用该账号进行交易签名，请确认是否删除该账号。'}
+            </ConfirmModal>
+          </>
+        )}
+
+        {selectedChain?.accountMode === 'public' && (
+          <div className="wallect-list">
+            <HdWalletCard name="123" onClick={() => {}}></HdWalletCard>
+            <div className="split-line"></div>
+            <JbokWalletCard onClick={() => {}}></JbokWalletCard>
+          </div>
+        )}
       </DetailPage>
-      <footer>
-        <Button onClick={gotoClick} type={'primary'} className={'btn-lg'} disabled={selectedChain === null}>
-          添加链账户
-        </Button>
-      </footer>
+      {selectedChain?.accountMode === 'permissionedWithCert' && (
+        <footer>
+          <Button onClick={gotoClick} type={'primary'} className={'btn-lg'} disabled={selectedChain === null}>
+            添加链账户
+          </Button>
+        </footer>
+      )}
+      {selectedChain?.accountMode === 'public' && <GuideeWalletFooter onCreate={() => {}} onImport={() => {}} />}
     </>
   );
 }

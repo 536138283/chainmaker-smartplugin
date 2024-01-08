@@ -420,3 +420,14 @@ export function CancelSubscribe({ chainId, contractName }: { chainId: string; co
     </Button>
   );
 }
+/**
+ * 确认安全码
+ * @param props
+ * @param ref
+ */
+export const VerifyPasswordModalContainer = (props: { title?: string }, ref) => {
+  // TODO:确认安全码弹窗
+  const { title = '确认安全码' } = props;
+  return <></>;
+};
+export const VerifyPasswordModal = React.forwardRef(VerifyPasswordModalContainer);

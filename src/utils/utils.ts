@@ -81,14 +81,14 @@ export async function initChainSdk(
         httpSupport: chain.httpSupport,
         ...(chain.tlsEnable
           ? {
-              // TLS的需要代理服务处理证书问题，因此需要传文件名参
-              certFileName: chain.userTLSCrtFile,
-              certKeyFileName: chain.userTLSKeyFile,
-              nodeCrtFileName: chain.nodeTLSCrtFile,
-              options: {
-                hostName: chain.hostName || 'chainmaker.org',
-              },
-            }
+            // TLS的需要代理服务处理证书问题，因此需要传文件名参
+            certFileName: chain.userTLSCrtFile,
+            certKeyFileName: chain.userTLSKeyFile,
+            nodeCrtFileName: chain.nodeTLSCrtFile,
+            options: {
+              hostName: chain.hostName || 'chainmaker.org',
+            },
+          }
           : {}),
       },
     ],
@@ -923,7 +923,7 @@ export async function getChainVersion(hostName) {
     xhr.onabort = (err) => {
       console.error('onabort', err);
     };
-    xhr.onreadystatechange = () => {};
+    xhr.onreadystatechange = () => { };
     xhr.onload = function () {
       if (xhr.status === 200) {
         resolve(JSON.parse(xhr.responseText));
@@ -1066,3 +1066,57 @@ export const createPemFile = function (base64Str, filename, type = '') {
   // 公钥证书： "application/x-x509-ca-cert"
   // 私钥：""
 };
+
+// 下载文件
+export const downloadFile = (filename: string, data: string | ArrayBuffer, type = 'text/plain') => {
+  const blob = new window.Blob([data], { type });
+  // @ts-ignore
+  if (window.navigator.msSaveOrOpenBlob) {
+    // @ts-ignore
+    window.navigator.msSaveBlob(blob, filename);
+  } else {
+    const elem = document.createElement('a');
+    elem.target = '_blank';
+    elem.href = window.URL.createObjectURL(blob);
+    elem.download = filename;
+    document.body.appendChild(elem);
+    elem.click();
+    document.body.removeChild(elem);
+  }
+};
+// 复制到剪切板
+export function copyToClipboard(text: string, successMsg = '复制成功') {
+  const textArea = document.createElement('textarea');
+  textArea.value = text;
+
+  textArea.style.position = 'fixed';
+  textArea.style.top = '0';
+  textArea.style.left = '0';
+
+  document.body.appendChild(textArea);
+  textArea.focus();
+  textArea.select();
+
+  const successful = document.execCommand('copy');
+  if (successful) {
+    message.success({ content: successMsg });
+  } else {
+    message.error({ content: '复制失败' });
+  }
+
+  document.body.removeChild(textArea);
+}
+
+// 打乱数组
+export function shuffleArray(array: any[]) {
+  const arr = [...array];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+// 不满10补0
+export function zero(number: number) {
+  return number < 10 ? `0${number}` : number.toString();
+}

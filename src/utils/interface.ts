@@ -144,6 +144,16 @@ export type Account = {
    * 授权过的的hosts
    */
   authHosts?: string[];
+
+  /**
+   *公钥模式确定性钱包创建的账户，属于哪个助记词
+   */
+  walletId?: string;
+
+  /**
+   * 公钥模式确定性钱包创建的账户，对应助记词的哪个的索引值
+   */
+  walletIndex?: number;
 };
 
 export type ChainForm = Chain & {
@@ -236,4 +246,14 @@ export interface PluginSetting {
    * @description 锁屏周期，单位分钟
    */
   lockLife: number;
+}
+
+/**
+ * 钱包
+ */
+export interface Wallet {
+  id: string;
+  name: string;
+  mnemonic: string;
+  isCurrent?: boolean;
 }

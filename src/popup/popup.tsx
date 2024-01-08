@@ -20,7 +20,7 @@ import TxLogsPage from './tx-logs-page';
 import SettingPage from './setting-page';
 import LoginLockPage from './lock-page';
 import HomePage from './home/home-page';
-import { Account, Chain } from '../utils/interface';
+import { Account, Chain, Wallet } from '../utils/interface';
 import { ChainPage } from '../utils/common';
 import create from 'zustand';
 import AboutPage from './about-page';
@@ -39,6 +39,13 @@ import ChainImportPage from './chain-import-page';
 import AccountImportPage from './account-import-page';
 import { checkUpdateExpiredOfficialChainData } from '../utils/official-chain';
 import ChainUpdatePage from './chain-update-page';
+import HdWalletCreateByMnemonic from './wallet/hd-wallet-create-by-mnemonic';
+import HdWalletImportByMnemonic from './wallet/hd-wallet-import-by-mnemonic';
+import HdWalletDetail from './wallet/hd-wallet-detail';
+import HdWalletMnemonicDetail from './wallet/hd-wallet-mnemonic-detail';
+import JbokWalletAccountImportByMnemonic from './wallet/jbok-wallet-account-import-by-mnemonic';
+import JbokWalletDetail from './wallet/jbok-wallet-detail';
+import WalletAccountDetail from './wallet/wallet-account-detail';
 import '../beacon';
 /**
  * @description
@@ -51,6 +58,7 @@ const initState: {
   currentAccount: Account;
   initialized: boolean;
   currentTab: chrome.tabs.Tab;
+  currentWallet: Wallet;
 } = {
   chains: [],
   selectedChain: null,
@@ -60,6 +68,7 @@ const initState: {
    */
   initialized: true,
   currentTab: null,
+  currentWallet: null,
 };
 
 const OPERATION_NAV_MAP = {
@@ -90,6 +99,7 @@ export const useChainStore = create<{
   currentAccount?: Account;
   initialized: boolean;
   currentTab: Tab;
+  currentWallet: Wallet;
   setChains: (chains: Chain[]) => void;
   setSelectedChain: (chains: Chain) => void;
   setCurrentAccount: (account: Account) => void;
@@ -97,6 +107,7 @@ export const useChainStore = create<{
   reset: () => void;
   setInitialized: (b: Boolean) => void;
   setCurrentTab: (tab?: Tab) => void;
+  setCurrentWallet: (wallet: Wallet) => void;
 }>((set: any, get) => ({
   ...initState,
   setChains: (chains) =>
@@ -157,6 +168,11 @@ export const useChainStore = create<{
       ...state,
       currentTab: tab,
     })),
+  setCurrentWallet: (wallet: Wallet) =>
+    set((state) => ({
+      ...state,
+      currentWallet: wallet,
+    })),
 }));
 /**
  * @description 全局上下文
@@ -177,7 +193,8 @@ function CustomRoutes() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
-  const { setSelectedChain, setChains, setCurrentTab, setCurrentAccount, selectedChain } = useChainStore();
+  const { setSelectedChain, setChains, setCurrentTab, setCurrentAccount, selectedChain, setCurrentWallet } =
+    useChainStore();
   const [hasInit, setHasInit] = useState<boolean>(false);
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
   useEffect(() => {
@@ -227,8 +244,9 @@ function CustomRoutes() {
       chainStorageUtils.getChains(),
       chainStorageUtils.getSelectedChain(),
       chainStorageUtils.getCurrentAccount(),
+      chainStorageUtils.getCurrentWallet(),
     ])
-      .then(async ([chains, selectedChain, currentAccount]) => {
+      .then(async ([chains, selectedChain, currentAccount, currentWallet]) => {
         // 检测更新过期的测试链数据
         const { correctChains, correctSelectedChain } = await checkUpdateExpiredOfficialChainData({
           chains,
@@ -237,6 +255,7 @@ function CustomRoutes() {
         setSelectedChain(correctSelectedChain);
         setChains(correctChains);
         setCurrentAccount(currentAccount);
+        setCurrentWallet(currentWallet);
       })
       .then(checkFn);
   }, []);
@@ -245,6 +264,10 @@ function CustomRoutes() {
     chainStorageUtils.getCurrentAccount().then((account) => {
       console.debug('setCurrentAccount', account);
       setCurrentAccount(account);
+    });
+    chainStorageUtils.getCurrentWallet().then((wallet) => {
+      console.debug('setCurrentWallet', wallet);
+      setCurrentWallet(wallet);
     });
   }, [selectedChain]);
 
@@ -291,6 +314,19 @@ function CustomRoutes() {
                 <Route path={'new'} element={<SubscribeContractPage />} />
                 <Route path={'contract-detail'} element={<ContractDetailPage />} />
                 <Route path={'transaction-detail'} element={<TransactionDetailPage />} />
+              </Route>
+
+              <Route path={'wallet'}>
+                <Route path={'hd-wallet-create-by-mnemonic'} element={<HdWalletCreateByMnemonic />} />
+                <Route path={'hd-wallet-import-by-mnemonic'} element={<HdWalletImportByMnemonic />} />
+                <Route path={'hd-wallet-detail'} element={<HdWalletDetail />} />
+                <Route path={'hd-wallet-mnemonic-detail'} element={<HdWalletMnemonicDetail />} />
+                <Route
+                  path={'jbok-wallet-account-import-by-mnemonic'}
+                  element={<JbokWalletAccountImportByMnemonic />}
+                />
+                <Route path={'jbok-wallet-detail'} element={<JbokWalletDetail />} />
+                <Route path={'wallet-account-detail'} element={<WalletAccountDetail />} />
               </Route>
             </Routes>
           </ChainPage>

@@ -6,7 +6,7 @@
  */
 
 import { default as localforage } from 'localforage';
-import { Account, Chain, PluginSetting, TxLog } from './interface';
+import { Account, Chain, PluginSetting, TxLog, Wallet } from './interface';
 import { v4 as uuidv4 } from 'uuid';
 import { CreateUserContractRequest, InvokeUserContractRequest, SendRequestParam } from '../event-page';
 import md5 from 'md5';
@@ -25,7 +25,6 @@ const chainStore = localforage.createInstance({
   version: 1.0,
   driver: localforage.INDEXEDDB,
 });
-
 /**
  * setting用于非跟链有直接关系，不考虑存储周期的数据，比如窗体ID缓存
  */
@@ -208,6 +207,19 @@ export default class chainStorageUtils {
     await chainStore.setItem(`file_${id}`, item);
     return id;
   }
+  static async deleteFile(id: string) {
+    if (!id) {
+      return;
+    }
+    await chainStore.removeItem(`file_${id}`);
+  }
+  static async deleteFiles(ids: string[]) {
+    const idArr = ids.filter((id) => !!id);
+    if (!idArr.length) {
+      return;
+    }
+    await Promise.all(idArr.map((id) => this.deleteFile(id)));
+  }
 
   static async uploadFiles(items: File[]): Promise<string[]> {
     const ids = await Promise.all(items.map((item) => chainStorageUtils.uploadFile(item)));
@@ -287,20 +299,46 @@ export default class chainStorageUtils {
   static async emptyChainAccount(chainId: string) {
     await chainStorageUtils.removeData(`chain_account_${chainId}`);
   }
+  /**
+   * 删除指定链账户
+   * @param chainId
+   * @param account
+   * @returns
+   */
+  static async deleteChainAccount(chainId: string, account: Account) {
+    const accounts = await this.getChainAccounts(chainId);
+    const index = accounts.findIndex((ac) => ac.address === account.address);
+    await this.deleteFiles([account.userPublicKeyFile, account.userSignCrtFile, account.userSignKeyFile]);
 
-  static async deleteChainAccount(chainId: string, index: number) {
-    const accounts = (await chainStorageUtils.getData(`chain_account_${chainId}`)) as Account[];
-    accounts.splice(index, 1);
-    await chainStorageUtils.setData(`chain_account_${chainId}`, accounts, false);
+    if (index > -1) {
+      accounts.splice(index, 1);
+      await this.setChainAccount(chainId, accounts);
+    }
     return accounts;
   }
   /**
    * 获取链下所有账号
    * @param chainId
+   * @param type 'all' 'hd' 'jbok', all全部链账户 hd特定钱包walletId下的链账户 jbok未分类的链账户
    * @returns
    */
-  static async getChainAccounts(chainId: string) {
-    return ((await chainStorageUtils.getData(`chain_account_${chainId}`)) as Account[]) ?? [];
+  static async getChainAccounts(chainId: string, type: 'all' | 'hd' | 'jbok' = 'all', walletId?: string) {
+    const allAccounts = ((await chainStorageUtils.getData(`chain_account_${chainId}`)) as Account[]) ?? [];
+    if (type === 'all') {
+      // 全部
+      return allAccounts;
+    }
+    if (type === 'hd') {
+      // 分类的钱包（确定性钱包）
+      if (walletId) {
+        return allAccounts.filter((ac) => ac.walletId === walletId).sort((a, b) => a.walletIndex - b.walletIndex);
+      }
+      return allAccounts.filter((ac) => !!ac.walletId);
+    }
+    if (type === 'jbok') {
+      // 未分类的钱包（非确定性钱包）
+      return allAccounts.filter((ac) => !ac.walletId);
+    }
   }
 
   static async setChainAccount(chainId: string, accounts: Account[]) {
@@ -308,12 +346,12 @@ export default class chainStorageUtils {
     return accounts;
   }
 
-  static async getCurrentChainAccounts() {
+  static async getCurrentChainAccounts(type: 'all' | 'hd' | 'jbok' = 'all', walletId?: string) {
     const chain = (await chainStorageUtils.getData(`active_chain`)) as Chain;
     if (!chain?.chainId) {
       return [];
     }
-    return ((await chainStorageUtils.getData(`chain_account_${chain?.chainId}`)) as Account[]) ?? [];
+    return this.getChainAccounts(chain.chainId, type, walletId);
   }
 
   static async setCurrentChainAccount(accounts: Account[]) {
@@ -456,6 +494,74 @@ export default class chainStorageUtils {
     }
     const chains = await chainStorageUtils.getChains();
     return chains[0];
+  }
+  // 获取指定链下所有的钱包列表
+  static async getChainWallets(chainId: string) {
+    return ((await chainStorageUtils.getData(`chain_wallet_${chainId}`)) as Wallet[]) ?? [];
+  }
+  // 更新指定的链的钱包列表
+  static async setChainWallets(chainId: string, wallets: Wallet[]) {
+    await chainStorageUtils.setData(`chain_wallet_${chainId}`, wallets, false);
+    return wallets;
+  }
+  // 添加单个钱包到指定链的钱包列表中
+  static async addChainWallet(chainId: string, wallet: Wallet) {
+    const wallets = await chainStorageUtils.getChainWallets(chainId);
+    const newWallets = [wallet, ...wallets];
+    await chainStorageUtils.setData(`chain_wallet_${chainId}`, newWallets, false);
+    return newWallets;
+  }
+  // 获取指定链下，指定的钱包
+  static async getWalletByWalletId(chainId: string, id: string) {
+    const wallets = await this.getChainWallets(chainId);
+    return wallets.find((wallet) => wallet.id === id);
+  }
+  // 获取当前链下当前的钱包，默认为链的第一个
+  static async getCurrentWallet() {
+    const wallets = await this.getCurrentChainWallets();
+    const wallet = wallets.find((ac) => ac.isCurrent);
+    if (wallet) {
+      return wallet;
+    }
+    if (wallets[0]) {
+      wallets[0].isCurrent = true;
+      await this.setCurrentChainWallets(wallets);
+      return wallets[0];
+    }
+    return undefined;
+  }
+  // 获取当前链下钱包列表
+  static async getCurrentChainWallets() {
+    const chain = (await chainStorageUtils.getData(`active_chain`)) as Chain;
+    if (!chain?.chainId) {
+      return [];
+    }
+    return await this.getChainWallets(chain.chainId);
+  }
+  // 设置当前链的钱包列表
+  static async setCurrentChainWallets(wallets: Wallet[]) {
+    const chain = (await chainStorageUtils.getData(`active_chain`)) as Chain;
+    if (!chain?.chainId) {
+      return false;
+    }
+    this.setChainWallets(chain.chainId, wallets);
+  }
+
+  // 根据助记词id 设置当前激活的钱包
+  static async setCurrentWallet(id: string) {
+    let wallets = await this.getCurrentChainWallets();
+
+    wallets = wallets.map((wallet) => ({
+      ...wallet,
+      isCurrent: wallet.id === id,
+    }));
+    let currentWallet = wallets.find((wallet) => wallet.isCurrent);
+    if (!currentWallet) {
+      wallets[0].isCurrent = true;
+      currentWallet = wallets[0] ?? undefined;
+    }
+    await this.setCurrentChainWallets(wallets);
+    return currentWallet;
   }
 }
 
