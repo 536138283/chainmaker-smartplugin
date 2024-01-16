@@ -81,14 +81,14 @@ export async function initChainSdk(
         httpSupport: chain.httpSupport,
         ...(chain.tlsEnable
           ? {
-            // TLS的需要代理服务处理证书问题，因此需要传文件名参
-            certFileName: chain.userTLSCrtFile,
-            certKeyFileName: chain.userTLSKeyFile,
-            nodeCrtFileName: chain.nodeTLSCrtFile,
-            options: {
-              hostName: chain.hostName || 'chainmaker.org',
-            },
-          }
+              // TLS的需要代理服务处理证书问题，因此需要传文件名参
+              certFileName: chain.userTLSCrtFile,
+              certKeyFileName: chain.userTLSKeyFile,
+              nodeCrtFileName: chain.nodeTLSCrtFile,
+              options: {
+                hostName: chain.hostName || 'chainmaker.org',
+              },
+            }
           : {}),
       },
     ],
@@ -923,7 +923,7 @@ export async function getChainVersion(hostName) {
     xhr.onabort = (err) => {
       console.error('onabort', err);
     };
-    xhr.onreadystatechange = () => { };
+    xhr.onreadystatechange = () => {};
     xhr.onload = function () {
       if (xhr.status === 200) {
         resolve(JSON.parse(xhr.responseText));
@@ -995,7 +995,7 @@ export const accountSign = async ({
   hexStr: string;
   resCode?: 'base64' | 'hex';
   alg?: 'sm2';
-}) => {
+}): Promise<string> => {
   const userPrivateKeyFile = await chainStorageUtils.getUploadFile(account.userSignKeyFile);
   const privateKey = await file2Txt(userPrivateKeyFile);
   const signHex = priKeySign({ hexContent: hexStr, privateKey, alg });

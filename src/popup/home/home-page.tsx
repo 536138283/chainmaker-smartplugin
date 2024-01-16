@@ -38,9 +38,9 @@ export default function HomePage() {
   const selectAccount = useCallback(
     async (ac: Account) => {
       const orgaccount = currentAccount;
-      const account = await chainStorageUtils.setCurrentAccount(ac.address);
+      const account = await chainStorageUtils.setCurrentAccount(ac.address || '');
       setAccountSelectVisible(false);
-      if (orgaccount.authHosts?.includes(currentTab?.host) && !account.authHosts?.includes(currentTab?.host)) {
+      if (orgaccount?.authHosts?.includes(currentTab?.host || '') && !account.authHosts?.includes(currentTab?.host)) {
         setCurrentAccount(account);
         // @ts-ignore
         switchConfirmRef.current.show({
@@ -88,7 +88,7 @@ export default function HomePage() {
   }, [currentAccount]);
 
   useEffect(() => {
-    setConnected(currentTab?.host && currentAccount?.authHosts?.includes(currentTab?.host));
+    setConnected(Boolean(currentTab?.host && currentAccount?.authHosts?.includes(currentTab?.host)));
     // 获取gas selectedChain, currentAccount
     if (currentAccount && selectedChain.enableGas) {
       contractStoreUtils
@@ -101,7 +101,7 @@ export default function HomePage() {
           setGasBalance(+cacheBalance || 0);
           getBalanceGas({ chainId: selectedChain.chainId, account: currentAccount }).then((result) => {
             if (result !== +cacheBalance) {
-              setGasBalance(result);
+              setGasBalance(result || 0);
               contractStoreUtils.setContractBalance({
                 accountId: currentAccount.address,
                 chainId: selectedChain.chainId,
@@ -133,7 +133,7 @@ export default function HomePage() {
           {currentAccount ? (
             <AccountCard
               account={currentAccount}
-              enableGas={selectedChain.enableGas}
+              enableGas={!!selectedChain.enableGas}
               gasBalance={gasBalance}
               onOpenSelect={openSelect}
             />
