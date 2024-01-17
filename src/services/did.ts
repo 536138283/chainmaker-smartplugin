@@ -343,3 +343,5 @@ export const getAuthVc = async ({
     expirationData: '',
   };
 };
+
+// sign did

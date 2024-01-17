@@ -86,6 +86,30 @@ export interface AccountSignParams {
   alg?: 'sm2';
 }
 
+/**
+ * did授权
+ */
+export interface DidAuthorityParams {
+  /**
+   * 应用id
+   */
+  appId: string;
+  /**
+   * 待签随机数
+   */
+  number: number;
+  /**
+   * 指定需要授权的did
+   */
+  did?: string;
+}
+export interface VcAuthorityParams extends DidAuthorityParams {
+  /**
+   * 指定vc类型
+   */
+  templateId?: 100000;
+}
+
 export type SendRequestAccountSignParams = ChainMakerRequest<AccountSignParams, string>;
 
 export type SendRequestImportAccountConfig = ChainMakerRequest<AccountParams, string>;
@@ -315,6 +339,13 @@ chainMakerOperationHandler.register('getConnectAccounts', async () => {
     });
   });
   return { info, status: 'done' };
+});
+
+chainMakerOperationHandler.register('openDidAuthority, openVcAuthority', async (request) => {
+  await openPopup(request);
+  return {
+    message: '插件已唤起，请在插件上选择连接的账户',
+  };
 });
 
 // eslint-disable-next-line @typescript-eslint/no-misused-promises, @typescript-eslint/no-unused-vars
