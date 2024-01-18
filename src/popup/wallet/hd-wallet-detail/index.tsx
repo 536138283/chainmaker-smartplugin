@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useChainStore } from '../../popup';
 import chainStorageUtils from '../../../utils/storage';
 import { Account, Chain, Wallet } from '../../../utils/interface';
-import { DetailPage, VerifyPasswordModal } from '../../../utils/common';
+import { ConfirmModal, DetailPage, VerifyPasswordModal } from '../../../utils/common';
 import chainmakerWalletJSSDK from 'chainmaker-wallet-jssdk';
 import { createPemFile, zero } from '../../../utils/utils';
 import './index.less';
@@ -81,7 +81,32 @@ function HdWalletDetail() {
       const existAccount = await chainStorageUtils.checkChainAccountExist(chain.chainId, account);
       if (existAccount) {
         // 钱包内创建链账户，发现重复了
-        // TODO:产品逻辑缺失
+        setExistConfirmText(
+          `检测到您所要恢复的链账户“${existAccount.address}”已导入到未分类钱包内，是否将之移动到本钱包内。`,
+        );
+        // @ts-ignore
+        existConfirmRef.current.show({
+          confirm: async () => {
+            // handleAccountDetail(account);
+            await chainStorageUtils.deleteChainAccount(chain.chainId, existAccount);
+            account.name = existAccount.name;
+            await chainStorageUtils.addChainAccount(chain.chainId, account);
+            const newAccounts = await chainStorageUtils.getChainAccounts(chain.chainId, 'hd', wallet.id);
+            setAccounts(newAccounts);
+            if (!currentAccount) {
+              const current = await chainStorageUtils.setCurrentAccount(account.address);
+              setCurrentAccount(current);
+            }
+            if (hdWalletDetailRef.current) {
+              // @ts-ignore
+              hdWalletDetailRef.current?.scrollToBottom?.();
+            }
+            setLoading(false);
+          },
+          close: () => {
+            setLoading(false);
+          },
+        });
       } else {
         await chainStorageUtils.addChainAccount(chain.chainId, account);
         const newAccounts = await chainStorageUtils.getChainAccounts(chain.chainId, 'hd', wallet.id);
@@ -112,6 +137,9 @@ function HdWalletDetail() {
     }
   }, [chain]);
 
+  const existConfirmRef = useRef();
+  const [existConfirmText, setExistConfirmText] = useState('');
+
   return (
     <>
       <DetailPage title={'钱包详情'} backUrl={'/accounts'} className="hd-wallet-detail" ref={hdWalletDetailRef}>
@@ -121,9 +149,7 @@ function HdWalletDetail() {
             // @ts-ignore
             verifyPaaswordRef.current.show({
               confirm: () => {
-                console.log('123');
                 handleMnemonicDetail();
-                console.log('321');
               },
             });
           }}
@@ -168,6 +194,9 @@ function HdWalletDetail() {
         </Button>
       </footer>
       <VerifyPasswordModal ref={verifyPaaswordRef} />
+      <ConfirmModal title={'链账户已存在'} ref={existConfirmRef} cancelBtnText="取消" confirmBtnText="确认移动">
+        {existConfirmText}
+      </ConfirmModal>
     </>
   );
 }

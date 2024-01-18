@@ -7,7 +7,7 @@ import { file2Txt } from '../../../../web-sdk/glue';
 import { message } from 'tea-component';
 import { downloadFile } from '../../../utils/utils';
 import './index.less';
-// TODO:确定性非确定性共用-链账户详情页面
+// 确定性非确定性共用-链账户详情页面
 // 接收参数：account chain wallet?
 function WalletAccountDetail() {
   const location = useLocation();

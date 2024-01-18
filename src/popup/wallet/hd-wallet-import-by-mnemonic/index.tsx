@@ -9,7 +9,7 @@ import { createPemFile, zero } from '../../../utils/utils';
 import { v4 as uuidv4 } from 'uuid';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { DetailPage } from '../../../utils/common';
-import { Account, Chain } from '../../../utils/interface';
+import { Account, Chain, Wallet } from '../../../utils/interface';
 import formUtils from '../../../utils/form-utils';
 import './index.less';
 const { hdWallet, tools } = chainmakerWalletJSSDK;
@@ -72,7 +72,7 @@ function HdWalletImportByMnemonic() {
     }
     return flag;
   }, []);
-  const createWalletAndSaveDb = useCallback(
+  const createWallet = useCallback(
     async (walledId: string) => {
       const { walletName } = getValues();
       const wallet = {
@@ -80,14 +80,20 @@ function HdWalletImportByMnemonic() {
         name: walletName.trim(),
         mnemonic,
       };
-      await chainStorageUtils.addChainWallet(chain.chainId, wallet);
-      if (!currentWallet) {
-        const current = await chainStorageUtils.setCurrentWallet(walledId);
-        setCurrentWallet(current);
-      }
+
       return wallet;
     },
     [mnemonic],
+  );
+  const saveWallectDb = useCallback(
+    async (wallet: Wallet) => {
+      await chainStorageUtils.addChainWallet(chain.chainId, wallet);
+      if (!currentWallet) {
+        const current = await chainStorageUtils.setCurrentWallet(wallet.id);
+        setCurrentWallet(current);
+      }
+    },
+    [chain, currentWallet],
   );
 
   const createAccount = useCallback(
@@ -124,7 +130,7 @@ function HdWalletImportByMnemonic() {
         setCurrentAccount(current);
       }
     },
-    [currentAccount],
+    [currentAccount, chain],
   );
   // 确认导入
   const nextStep = useCallback(async () => {
@@ -145,12 +151,16 @@ function HdWalletImportByMnemonic() {
           setLoading(false);
         } else {
           const walletId = uuidv4();
-          const wallet = await createWalletAndSaveDb(walletId);
+          const wallet = await createWallet(walletId);
+          await saveWallectDb(wallet);
           const account = await createAccount(walletId, 0);
           const existAccount = await chainStorageUtils.checkChainAccountExist(chain.chainId, account);
           if (existAccount) {
             // 助记词导入钱包时，发现链账户重复了
-            // TODO:产品逻辑缺失
+            message.error({
+              content: '链账户已存在',
+            });
+            setLoading(false);
           } else {
             await saveAccountDb(account);
             setLoading(false);
@@ -167,7 +177,7 @@ function HdWalletImportByMnemonic() {
       console.debug(error);
       setLoading(false);
     }
-  }, [checkMnemonicValid, checkWalletNameValid, createWalletAndSaveDb, createAccount, saveAccountDb]);
+  }, [checkMnemonicValid, checkWalletNameValid, createWallet, saveWallectDb, createAccount, saveAccountDb]);
   // 按钮可点击
   const nextDisabled = useMemo(
     () => (!isValid && !checkWalletNameValid()) || checkMnemonicSomeEmpty(),
