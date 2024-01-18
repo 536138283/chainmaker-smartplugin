@@ -47,6 +47,10 @@ import JbokWalletAccountImportByMnemonic from './wallet/jbok-wallet-account-impo
 import JbokWalletDetail from './wallet/jbok-wallet-detail';
 import WalletAccountDetail from './wallet/wallet-account-detail';
 import '../beacon';
+import { VcDetailPage } from './did/vc-detail';
+import { DidDetailPage } from './did/did-detail';
+import DidAuthority from './did/authority-did';
+import VcAuthority from './did/authority-vc';
 /**
  * @description
  */
@@ -79,6 +83,8 @@ const OPERATION_NAV_MAP = {
   importChainConfig: '/chains/import',
   importAccountConfig: '/accounts/import',
   importSubscribeContract: '/subscribe-contract/new',
+  openDidAuthority: '/did/authority-did',
+  openVcAuthority: '/did/authority-vc',
 };
 
 export const navByMessage = (nav: NavigateFunction, temp: SendRequestParam) => {
@@ -327,6 +333,12 @@ function CustomRoutes() {
                 />
                 <Route path={'jbok-wallet-detail'} element={<JbokWalletDetail />} />
                 <Route path={'wallet-account-detail'} element={<WalletAccountDetail />} />
+              </Route>
+              <Route path={'did'}>
+                <Route path={'did-detail'} element={<DidDetailPage />} />
+                <Route path={'vc-detail'} element={<VcDetailPage />} />
+                <Route path={'authority-did'} element={<DidAuthority />} />
+                <Route path={'authority-vc'} element={<VcAuthority />} />
               </Route>
             </Routes>
           </ChainPage>
