@@ -91,13 +91,18 @@ export interface AccountSignParams {
  */
 export interface DidAuthorityParams {
   /**
+   * 链id
+   */
+  chainId: string;
+  /**
    * 应用id
    */
   appId: string;
   /**
    * 待签随机数
    */
-  number: number;
+
+  nonce: number;
   /**
    * 指定需要授权的did
    */
@@ -107,7 +112,18 @@ export interface VcAuthorityParams extends DidAuthorityParams {
   /**
    * 指定vc类型
    */
-  templateId?: 100000;
+  templateId?: '100000';
+}
+
+export interface VerifyAccounts {
+  /**
+   * 链id
+   */
+  chainId: string;
+  /**
+   * 待校验账户地址列表
+   */
+  addressList: string[];
 }
 
 export type SendRequestAccountSignParams = ChainMakerRequest<AccountSignParams, string>;
@@ -346,6 +362,34 @@ chainMakerOperationHandler.register('openDidAuthority, openVcAuthority', async (
   return {
     message: '插件已唤起，请在插件上选择连接的账户',
   };
+});
+
+chainMakerOperationHandler.register('verifyAccounts', async (request) => {
+  const info: MessageInfo = await new Promise((resolve) => {
+    // eslint-disable-next-line @typescript-eslint/no-misused-promises
+
+    (async () => {
+      try {
+        const { addressList, chainId } = request.body;
+        const chainAccounts = await chainStorageUtils.getChainAccounts(chainId);
+
+        const results = chainAccounts
+          .filter((item) => addressList.indexOf(item.address) !== -1)
+          .map((ac) => ac.address);
+        resolve({
+          code: 0,
+          addressList: results,
+        });
+      } catch (error) {
+        resolve({
+          code: 2,
+          addressList: [],
+          res: error.message,
+        });
+      }
+    })();
+  });
+  return { info, status: 'done' };
 });
 
 // eslint-disable-next-line @typescript-eslint/no-misused-promises, @typescript-eslint/no-unused-vars

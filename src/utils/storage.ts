@@ -299,6 +299,17 @@ export default class chainStorageUtils {
   static async emptyChainAccount(chainId: string) {
     await chainStorageUtils.removeData(`chain_account_${chainId}`);
   }
+
+  /**
+   * 删除指定链账户
+   * @param chainId
+   * @param account
+   * @returns
+   */
+  static async getChainAccountByAddress(chainId: string, address: string) {
+    const accounts = await this.getChainAccounts(chainId);
+    return accounts.find((ac) => ac.address === address);
+  }
   /**
    * 删除指定链账户
    * @param chainId
@@ -563,6 +574,95 @@ export default class chainStorageUtils {
     await this.setCurrentChainWallets(wallets);
     return currentWallet;
   }
+
+  static async getDidVCList({ did, chainId }: { chainId: string; did?: string }): Promise<VcItem[]> {
+    const list = ((await chainStorageUtils.getData(`did_vc_${chainId}_${did}`)) as VcItem[]) ?? [];
+    return list;
+  }
+  static async setDidVCList({ did, chainId, vcList }: { chainId: string; did: string; vcList: VcItem[] }) {
+    await chainStorageUtils.setData(`did_vc_${chainId}_${did}`, vcList, false);
+  }
+  static async clearAccountDidDocument({ chainId, accountAddress }: { chainId: string; accountAddress: string }) {
+    const didList = await chainStorageUtils.getDidDocumentList({ chainId });
+    const nextList = [...didList];
+    nextList.forEach((item, index) => {
+      const j = item.accounts.indexOf(accountAddress);
+      if (j !== -1) {
+        item.accounts.splice(j, 1);
+        if (!item.accounts.length) {
+          nextList.splice(index, 1);
+        }
+      }
+    });
+    await chainStorageUtils.setData(`chain_did_${chainId}`, nextList, false);
+  }
+  static async getDidDocument({
+    did,
+    chainId,
+    accountAddress,
+  }: {
+    chainId: string;
+    did?: string;
+    accountAddress?: string;
+  }): Promise<DidItem> {
+    if (!did && !accountAddress) return null;
+    const list = ((await chainStorageUtils.getData(`chain_did_${chainId}`)) as DidItem[]) ?? [];
+    // 根据did查找，或者 accountAddress在did的accounts中
+    return list.find((item) => (did ? item.did === did : item.accounts.indexOf(accountAddress) !== -1));
+  }
+  static async getDidDocumentList({ chainId }: { chainId: string }): Promise<DidItem[]> {
+    const list = ((await chainStorageUtils.getData(`chain_did_${chainId}`)) as DidItem[]) ?? [];
+    return list;
+  }
+  // 更新指定的链的钱包列表
+  static async saveDidDocument({ didItem, chainId }: { chainId: string; didItem?: DidItem }) {
+    const didList = await chainStorageUtils.getDidDocumentList({ chainId });
+    const nextList = [...didList];
+    const current = nextList.find((item, index) => {
+      if (item.did === didItem.did) {
+        nextList[index] = didItem;
+        return true;
+      }
+      return false;
+    });
+    if (!current) {
+      nextList.push(didItem);
+    }
+    await chainStorageUtils.setData(`chain_did_${chainId}`, nextList, false);
+  }
+}
+
+export interface DidItem {
+  id: string;
+  accounts: string[];
+  createTime: string;
+  updateTime: string;
+  // 是否停用
+  deactivated: boolean;
+}
+// 证书名称：json scheam中name
+// 证书类型：json scheam中vcType
+export interface VcItem {
+  id: string;
+  type: string[];
+  issUer: string;
+  status: string;
+  issuanceDate: string;
+  expirationDate: string;
+  credentialSubject: {
+    id: string;
+    certificateName: string;
+    name: string;
+    idNumber: string;
+    phoneNumber: string;
+    issuerName: string;
+  };
+  template: {
+    id: string;
+    name: string;
+    version: string;
+  };
+  proof: Record<string, any>;
 }
 
 export const settingStoreUtils = {

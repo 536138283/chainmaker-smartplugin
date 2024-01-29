@@ -6,9 +6,9 @@
  */
 import React, { useCallback, useEffect, useState, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { message } from 'tea-component';
+import { Button, message } from 'tea-component';
 import { ContractList } from './contract-list';
-import { ConfirmModal, ProductGuideLink } from '../../utils/common';
+import { ConfirmModal } from '../../utils/common';
 import { Account } from '../../utils/interface';
 import chainStorageUtils, { contractStoreUtils } from '../../utils/storage';
 import { useChainStore } from '../popup';
@@ -19,7 +19,22 @@ import { responseAccountInfo } from '../../utils/utils';
 import { getBalanceGas } from '../../services/gas';
 import { AccountCard } from './account-card';
 import { CONTRACT_TYPE } from '../../config/contract';
+import { DidInfo } from './did-info';
 
+enum HomeTabs {
+  CONTRACT,
+  DID_VC,
+}
+const HOME_TAB_OPTIONS = [
+  {
+    title: '合约列表',
+    value: HomeTabs.CONTRACT,
+  },
+  {
+    title: 'DID信息',
+    value: HomeTabs.DID_VC,
+  },
+];
 export default function HomePage() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -29,6 +44,7 @@ export default function HomePage() {
   const { selectedChain, currentAccount, setCurrentAccount, currentTab } = useChainStore();
   const switchConfirmRef = useRef<typeof ConfirmModal>();
   const [gasBalance, setGasBalance] = useState(0);
+  const [homeTabActive, setHomeTabActive] = useState(HomeTabs.CONTRACT);
   const openSelect = useCallback(() => {
     if (currentAccount) {
       setAccountSelectVisible(true);
@@ -174,19 +190,38 @@ export default function HomePage() {
       </div>
       <div className="contract-ls-b">
         <div className="contract-ls-t">
-          <div>合约列表</div>
-          <div className={`contract-ls-take ${currentAccount ?? 'no-account'}`} onClick={toNewContract}>
-            订阅
-          </div>
-        </div>
-        <div className="contract-ls-">
-          <ContractList gasBalance={gasBalance} />
+          {HOME_TAB_OPTIONS.map(({ title, value }) => (
+            <div
+              key={value}
+              onClick={() => {
+                setHomeTabActive(value);
+              }}
+              className={homeTabActive === value ? 'home-tap-active' : ''}
+            >
+              {title}
+            </div>
+          ))}
         </div>
       </div>
+      {homeTabActive === HomeTabs.CONTRACT ? (
+        <>
+          <div className="contract-ls-">
+            <ContractList gasBalance={gasBalance} />
+          </div>
+          <footer>
+            {/* <ProductGuideLink /> */}
+            <Button
+              type={'primary'}
+              className={`contract-ls-take ${currentAccount ?? 'no-account'}`}
+              onClick={toNewContract}
+            >
+              订阅
+            </Button>
+          </footer>
+        </>
+      ) : null}
+      {homeTabActive === HomeTabs.DID_VC ? <DidInfo /> : null}
 
-      <footer>
-        <ProductGuideLink />
-      </footer>
       <AccountSelect
         onSelect={(ac) => {
           selectAccount(ac);

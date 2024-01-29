@@ -5,40 +5,67 @@
  *
  */
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Button, Form, Input } from 'tea-component';
-import { useForm } from 'react-hook-form';
-import { SignatureConfirmModal } from '../../utils/common';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Button, Form, Select } from 'tea-component';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ChainMakerRequest, DidAuthorityParams } from '../../event-page';
-import { accountSign } from '../../utils/utils';
+import { ChainMakerRequest, VcAuthorityParams } from '../../event-page';
 import { useChainStore } from '../popup';
-import GlossaryGuide from '../../utils/glossary-guide';
-import chainStorageUtils from '../../utils/storage';
-import { Account } from '../../utils/interface';
+import chainStorageUtils, { DidItem, VcItem } from '../../utils/storage';
 import { getNowSeconds, sendMessageToContentScript } from '../../utils/tools';
-import { toHex, file2Txt } from '../../../web-sdk/glue';
+import { getAuthVc, verifyNonce } from '../../services/did';
 
-function VcAuthority() {
+function DidAuthority() {
   const location = useLocation();
-  const signRequest = location.state as ChainMakerRequest<DidAuthorityParams, 'openDidAuthority'>;
+  const authRequest = location.state as ChainMakerRequest<VcAuthorityParams, 'openDidAuthority'>;
   const navigate = useNavigate();
-  const {
-    formState: { isValid },
-  } = useForm({
-    mode: 'onBlur',
-  });
-  const { currentTab } = useChainStore();
-  const [chainId, setChainId] = useState<string>();
-  const [account, setAccount] = useState<Account>();
-  const [loading, setLoading] = useState(false);
 
-  const signatureConfirmRef = useRef();
+  const { chainId, appId, nonce, did, templateId } = authRequest.body || {};
+  const { currentTab } = useChainStore();
+
+  const [loading, setLoading] = useState(false);
+  const [didDocList, setDidDocList] = useState<DidItem[]>([]);
+  const [selectedDid, setSelectedDid] = useState('');
+  const [vcList, setVcList] = useState<VcItem[]>([]);
+  const [selectedVcId, setSelectedVcId] = useState('');
+
+  useEffect(() => {
+    if (!selectedDid) return;
+    (async () => {
+      const vcList = await chainStorageUtils.getDidVCList({ did: selectedDid, chainId });
+      setVcList(vcList);
+    })();
+  }, [selectedDid]);
+
+  useEffect(() => {
+    // chainStorageUtils.getChainAccounts(chainId);
+    if (!chainId || !nonce || !appId) {
+      const msg = `缺少参数,chainId:${chainId},nonce:${nonce},appId:${appId},`;
+      navigate('/', {
+        state: {
+          alert: msg,
+        },
+      });
+      sendMessage({
+        code: 2,
+        res: msg,
+      });
+      return;
+    }
+    (async () => {
+      const docList = await chainStorageUtils.getDidDocumentList({ chainId });
+      if (docList) {
+        setDidDocList(docList);
+      }
+      // 是否实时同步数据？
+      // const didList = getChainsDidList({ chainId });
+    })();
+  }, [chainId, did, appId, nonce]);
+
   const sendMessage = useCallback(
     (info) => {
       sendMessageToContentScript({
-        operation: signRequest.operation,
-        ticket: signRequest.ticket,
+        operation: authRequest.operation,
+        ticket: authRequest.ticket,
         data: {
           status: 'done',
           timestamp: getNowSeconds(),
@@ -46,51 +73,47 @@ function VcAuthority() {
         },
       });
     },
-    [signRequest],
+    [authRequest],
   );
-  const onSubmit = useCallback(async () => {
-    const doConfirm = async () => {
-      try {
-        setLoading(true);
-        if (typeof signRequest.body === 'object') {
-          const { appId, number, did, vcType } = signRequest.body;
-          //   const signContent = await accountSign({ account, hexStr: hexContent, resCode, alg });
-          //   const userPublicKeyFile = await chainStorageUtils.getUploadFile(account.userPublicKeyFile);
-          //   const pubKey = await file2Txt(userPublicKeyFile);
-          //   sendMessage({
-          //     code: 0,
-          //     signContent,
-          //     pubKey,
-          //   });
-        } else {
+  const onSubmit = useCallback(() => {
+    if (selectedDid && selectedVcId) {
+      const selectedVc = vcList.find((vc) => vc.id === selectedVcId);
+      (async () => {
+        try {
+          setLoading(true);
+          const currentDoc = didDocList.find((doc) => doc.id === selectedDid);
+          const currentAccount = await chainStorageUtils.getChainAccountByAddress(chainId, currentDoc.accounts[0]);
+          const result = await verifyNonce({
+            nonce,
+            appId,
+            account: currentAccount,
+          });
+          if (!result) {
+            throw new Error('随机数验证失败');
+          }
           // 兼容老版本
           sendMessage({
             code: 0,
-            res: await accountSign({ account, hexStr: toHex(signRequest.body) }),
+            res: getAuthVc({
+              vc: selectedVc,
+              verifier: '',
+              account: currentAccount,
+            }),
           });
-        }
 
-        chainStorageUtils.setLastTransTime();
-        navigate('/');
-      } catch (e) {
-        console.warn('openAccountSignature error:', e);
-        sendMessage({
-          code: 2,
-          res: `插件异常退出:${e.message}`,
-        });
-      } finally {
-        setLoading(false);
-      }
-    };
-    if (await chainStorageUtils.getLastTransTime()) {
-      doConfirm();
-    } else {
-      // @ts-ignore
-      signatureConfirmRef.current.show({
-        confirm: doConfirm,
-      });
+          navigate('/');
+        } catch (e) {
+          console.warn('openAccountSignature error:', e);
+          sendMessage({
+            code: 2,
+            res: `插件异常退出:${e.message}`,
+          });
+        } finally {
+          setLoading(false);
+        }
+      })();
     }
-  }, [signRequest, account]);
+  }, [authRequest, selectedDid, selectedVcId]);
 
   const backToHome = useCallback(() => {
     navigate('/');
@@ -102,73 +125,70 @@ function VcAuthority() {
       res: '插件取消验签',
     });
     backToHome();
-  }, [signRequest]);
-  useEffect(() => {
-    const signRequest = location.state as ChainMakerRequest<DidAuthorityParams, 'openDidAuthority'>;
-    const { chainId, accountAddress, body } = signRequest;
-    if (!chainId || !accountAddress) {
-      navigate('/', {
-        state: {
-          alert: '缺少链ID或者用户地址',
-        },
-      });
-      sendMessage({
-        code: 2,
-        res: '缺少链ID或者用户地址',
-      });
-      return;
-    }
-    if (!body) {
-      navigate('/', {
-        state: {
-          alert: '缺少验签随机字符串',
-        },
-      });
-      sendMessage({
-        code: 2,
-        res: '缺少待签名内容',
-      });
-      return;
-    }
-    chainStorageUtils.getChainAccounts(chainId).then((accounts) => {
-      const account = accounts.find((ac) => ac.address === accountAddress);
-      if (!account) {
-        sendMessage({
-          code: 2,
-          res: '您指定的区块链网络或者链账户未添加到插件里，请检查信息后重试。',
-        });
-        navigate('/', {
-          state: {
-            alert: '您指定的区块链网络或者链账户未添加到插件里，请检查信息后重试。',
-          },
-        });
-        return;
-      }
-      setChainId(chainId);
-      setAccount(account);
-    });
-  }, []);
+  }, [authRequest]);
+
+  const didOptions = useMemo(
+    () =>
+      didDocList.map((doc) => ({
+        text: (
+          <div>
+            <p>{doc.id}</p>
+            <p>{doc.accounts}</p>
+          </div>
+        ),
+        value: doc.id,
+      })),
+    [didDocList],
+  );
+  const vcOptions = useMemo(
+    () =>
+      vcList
+        .filter((vc) => (templateId ? templateId === vc.template.id : true))
+        .map((vc) => ({
+          text: (
+            <div>
+              <p>{vc.credentialSubject.certificateName}</p>
+            </div>
+          ),
+          value: vc.id,
+        })),
+    [vcList],
+  );
 
   return (
     <div className={'signature'}>
-      <div className="page-title">请求签名</div>
+      <div className="page-title">请求授权DID登录</div>
       <div className="current-web-info">
         <img src={currentTab?.favIconUrl} />
         <div className="current-web-addr">{currentTab?.host}</div>
       </div>
-      <Form layout={'vertical'}>
-        <Form.Item label={<GlossaryGuide title={'待签名信息'} />}>
-          <Input size={'full'} />
-        </Form.Item>
 
-        <Form.Item label={<GlossaryGuide title={'指定签名账户'} />}>
-          <Input readOnly size={'full'} value={chainId} />
-        </Form.Item>
-
-        <Form.Item>
-          <Input readOnly size={'full'} value={account?.name} />
-        </Form.Item>
-      </Form>
+      <div>
+        <Form>
+          <Form.Item>
+            <Select
+              size="m"
+              appearance="button"
+              listWidth={360}
+              listHeight={60}
+              value={selectedDid}
+              onChange={(value) => setSelectedDid(value)}
+              options={didOptions}
+            />
+          </Form.Item>
+          <Form.Item>
+            <Select
+              size="m"
+              appearance="button"
+              listWidth={360}
+              listHeight={60}
+              value={selectedVcId}
+              onChange={(value) => setSelectedVcId(value)}
+              options={vcOptions}
+            />
+          </Form.Item>
+        </Form>
+      </div>
       <div className={'flex-grow'} />
       <div className="page-options">
         <div className="connect-concel connect-bt" onClick={onCancel}>
@@ -177,16 +197,15 @@ function VcAuthority() {
         <Button
           type={'primary'}
           className="connect-sub connect-bt"
-          disabled={!isValid || !Boolean(signRequest)}
+          disabled={!selectedDid || !selectedVcId}
           onClick={onSubmit}
           loading={loading}
         >
-          确定登录
+          确定授权
         </Button>
       </div>
-      <SignatureConfirmModal ref={signatureConfirmRef} />
     </div>
   );
 }
 
-export default VcAuthority;
+export default DidAuthority;

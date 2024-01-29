@@ -9,7 +9,7 @@
 import { Result } from '../../web-sdk/grpc-web/common/result_pb';
 import { accountSign, getChainConfig, initChainSdkFromStorage } from '../utils/utils';
 import { Account, InvokeUserContract, UserContract } from '../utils/interface';
-import chainStorageUtils from '../utils/storage';
+import chainStorageUtils, { DidItem, VcItem } from '../utils/storage';
 import { file2Uint8Array, toHex, file2Txt } from '../../web-sdk/glue';
 import { httpsRequest } from './http';
 import { verify } from 'crypto';
@@ -20,17 +20,26 @@ interface DidHttpsResponse<T> {
   data: T;
 }
 
-interface VCItem {
-  '@context': string[];
+export interface DidDocument {
   id: string;
-  type: string[];
-  issUer: string;
-  issuanceDate: string;
-  expirationDate: string;
-  credentialSubject: Record<string, any>;
-  template: Record<string, any>;
-  proof: Record<string, any>;
+  created: string;
+  updated: string;
+  verificationMethod: {
+    id: string;
+    type: string;
+    controller: string;
+    publicKeyPem: string;
+    address: string;
+  }[];
+  service: [
+    {
+      id: string;
+      type: 'IssuerService';
+      serviceEndpoint: string;
+    },
+  ];
 }
+
 const DID_VCS_PAGE = '/did/vcs/page';
 const DID_CONTRACT_NAME = 'DID';
 const DID_VERIFY_NUMBER = 'https://xxx.xxx/com/xxx';
@@ -84,10 +93,9 @@ export const getDidDocument = async ({ account, chainId, did }: { account: Accou
     const json = typeof contractResults.result === 'string' ? atob(contractResults.result) : contractResults.result;
     const didDocument = JSON.parse(json as string);
     if (queryResult.code === 0) {
-      return didDocument;
+      return didDocument as DidDocument;
     }
     throw new Error(`getDidByAddress failed: ${json}`);
-    return did;
   } catch (error) {
     // 不弹窗提示，视图层兼容展示
     console.error(error);
@@ -223,7 +231,7 @@ export const getVcList = async ({
       account,
       pubKey,
     });
-    const vcListRes = await httpsRequest<DidHttpsResponse<{ list: VCItem[]; total: number }>>({
+    const vcListRes = await httpsRequest<DidHttpsResponse<{ list: VcItem[]; total: number }>>({
       url: serviceEndpoint + DID_VCS_PAGE,
       data: params,
     });
@@ -245,16 +253,16 @@ export const getIssuersVcList = async ({
   did: string;
   chainId: string;
   issuers: string[];
-}) => {
+}): Promise<VcItem[]> => {
   const len = issuers.length;
   let count = 0;
-  let result = [];
+  let result: VcItem[] = [];
 
   // 获取公共公钥
   const userPrivateKeyFile = await chainStorageUtils.getUploadFile(account.userPublicKeyFile);
   const pubKey = await file2Txt(userPrivateKeyFile);
 
-  await new Promise((res) => {
+  return await new Promise((res) => {
     issuers.forEach((issuer) => {
       (async () => {
         try {
@@ -286,26 +294,41 @@ export const getIssuersVcList = async ({
   });
 };
 
-export const getDidVcList = async ({ account, chainId }) => {
-  const did = await getDidByAddress({ account, chainId });
+// 获取did下所有vc
+export const getDidVcList = async ({ account, chainId, did }) => {
   const issuers = await getVcIssuers({ account, chainId, did });
   const vcList = await getIssuersVcList({ issuers, account, did, chainId });
   return vcList;
 };
 
-export const verifyRandomNumber = async ({
-  number,
-  appid,
-  account,
-}: {
-  number: number;
-  appid: string;
-  account: Account;
-}) => {
+// 获取链下所有账号did
+export const getChainsDidList = async ({ chainId }: { chainId: string }) => {
+  const accounts = await chainStorageUtils.getChainAccounts(chainId);
+  return await new Promise((res) => {
+    const len = accounts.length;
+    let count = 0;
+    const results = [];
+
+    accounts.forEach((account) => {
+      (async function () {
+        const did = await getDidByAddress({ account, chainId });
+        if (did && results.indexOf(did) === -1) {
+          results.push(did);
+        }
+        count += 1;
+        if (count >= len) {
+          res(results);
+        }
+      })();
+    });
+  });
+};
+
+export const verifyNonce = async ({ nonce, appId, account }: { nonce: number; appId: string; account: Account }) => {
   // 获取公共公钥
   const userPrivateKeyFile = await chainStorageUtils.getUploadFile(account.userPublicKeyFile);
   const pubKey = await file2Txt(userPrivateKeyFile);
-  const challenge = `${number}|${appid}`;
+  const challenge = `${nonce}|${appId}`;
   const params = {
     type: 'SM2Signature', // 证明类型
     created: '2022-01-01T00:00:00Z', // 创建时间
@@ -327,7 +350,7 @@ export const getAuthVc = async ({
   verifier,
   account,
 }: {
-  vc: VCItem;
+  vc: VcItem;
   // dapp提供的三方did
   verifier: string;
   account: Account;

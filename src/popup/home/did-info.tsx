@@ -4,15 +4,13 @@ import { useNavigate } from 'react-router-dom';
 
 import { useChainStore } from '../popup';
 
-import { ContractLogo } from '../../components/contract-logo';
-import { contractStoreUtils, SubscribeContractItem } from '../../utils/storage';
-import { Copy, Icon, List, Status } from 'tea-component';
+import chainStorageUtils, { DidItem, VcItem } from '../../utils/storage';
+import { Copy, List, Status } from 'tea-component';
 import '../../iconsvg/index';
-import { balanceOf } from '../../utils/utils';
 import { FixedSizeList } from 'react-window';
-import { CONTRACT_TYPE } from '../../config/contract';
+import { DidDocument, getDidByAddress, getDidDocument, getDidVcList } from '../../services/did';
 
-const Row = (vcList) =>
+const Row = (vcList: VcItem[]) =>
   // eslint-disable-next-line react/display-name
   memo(({ index, style }: { index: number; style: CSSProperties }) => {
     const vc = vcList[index];
@@ -31,7 +29,6 @@ const Row = (vcList) =>
             {/* <ContractLogo logoToken={contract.contractIcon} size={28} /> */}
             <div className="txs-h3 contract-item-name">
               {'    name'}
-
               {}
             </div>
           </div>
@@ -43,16 +40,54 @@ const Row = (vcList) =>
 
 export function DidInfo({ ...props }) {
   // const location = useLocation();
-  // const navigate = useNavigate();
+  const navigate = useNavigate();
 
-  const [vcList, setVcList] = useState([]);
+  const [vcList, setVcList] = useState<VcItem[]>([]);
   const [did, setDid] = useState('');
+  const [didDocument, setDidDocument] = useState<DidItem>();
   const [isLoading, setIsLoading] = useState(true);
   const { selectedChain, currentAccount } = useChainStore();
   const accountId = currentAccount?.address;
   const chainId = selectedChain?.chainId;
   useEffect(() => {
     if (!chainId || !accountId) return;
+    (async () => {
+      let doc = await chainStorageUtils.getDidDocument({ chainId, accountAddress: accountId });
+      let currentDocument: DidDocument;
+      let currentDid = doc?.id;
+      if (currentDid) {
+        // 检查did是否有效
+        currentDocument = await getDidDocument({ account: currentAccount, chainId, did: currentDid });
+        if (!currentDocument) {
+          return chainStorageUtils.clearAccountDidDocument({ chainId, accountAddress: accountId });
+        }
+        setDid(currentDid);
+        setIsLoading(false);
+        const storeVcList = await chainStorageUtils.getDidVCList({ chainId, did: doc.id });
+        setVcList(storeVcList);
+      } else {
+        currentDid = await getDidByAddress({ account: currentAccount, chainId });
+        currentDocument = await getDidDocument({ account: currentAccount, chainId, did: currentDid });
+        setDid(currentDid);
+        setIsLoading(false);
+        const { id, created, updated } = currentDocument;
+        doc = {
+          id,
+          createTime: created,
+          updateTime: updated,
+          deactivated: false,
+          accounts: currentDocument.verificationMethod.map((item) => item.address),
+        };
+        chainStorageUtils.saveDidDocument({
+          chainId,
+          didItem: doc,
+        });
+      }
+      const currentVcList = await getDidVcList({ account: currentAccount, did: currentDid, chainId });
+      setVcList(currentVcList);
+      setDidDocument(doc);
+      chainStorageUtils.setDidVCList({ chainId, did: currentDid, vcList: currentVcList });
+    })();
   }, [chainId, accountId]);
 
   return (
@@ -61,7 +96,16 @@ export function DidInfo({ ...props }) {
         <Status icon={'blank'} size={'l'} title={'暂无数据'} className="cancel-bold" />
       ) : (
         <>
-          <List.Item className={'flex-space-between contract-list-item'} onClick={() => {}}>
+          <List.Item
+            className={'flex-space-between contract-list-item'}
+            onClick={() => {
+              navigate(`/did/did-detail`, {
+                state: {
+                  didDocument,
+                },
+              });
+            }}
+          >
             <div className="flex">
               {/* <ContractLogo logoToken={contract.contractIcon} size={28} /> */}
               <div className="txs-h3 contract-item-name">{did}</div>
