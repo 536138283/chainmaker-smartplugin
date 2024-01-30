@@ -608,7 +608,7 @@ export default class chainStorageUtils {
     if (!did && !accountAddress) return null;
     const list = ((await chainStorageUtils.getData(`chain_did_${chainId}`)) as DidItem[]) ?? [];
     // 根据did查找，或者 accountAddress在did的accounts中
-    return list.find((item) => (did ? item.did === did : item.accounts.indexOf(accountAddress) !== -1));
+    return list.find((item) => (did ? item.id === did : item.accounts.indexOf(accountAddress) !== -1));
   }
   static async getDidDocumentList({ chainId }: { chainId: string }): Promise<DidItem[]> {
     const list = ((await chainStorageUtils.getData(`chain_did_${chainId}`)) as DidItem[]) ?? [];
@@ -619,7 +619,7 @@ export default class chainStorageUtils {
     const didList = await chainStorageUtils.getDidDocumentList({ chainId });
     const nextList = [...didList];
     const current = nextList.find((item, index) => {
-      if (item.did === didItem.did) {
+      if (item.id === didItem.id) {
         nextList[index] = didItem;
         return true;
       }

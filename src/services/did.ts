@@ -279,6 +279,7 @@ export const getIssuersVcList = async ({
             serviceEndpoint,
             issuer,
           });
+          if (result.length >= 100) return;
           if (vcList.length) {
             result = result.concat(vcList);
           }
@@ -286,7 +287,7 @@ export const getIssuersVcList = async ({
           console.debug('getIssuersVcList error', error);
         }
         count += 1;
-        if (count >= len) {
+        if (count >= len && result.length > 100) {
           res(result);
         }
       })();

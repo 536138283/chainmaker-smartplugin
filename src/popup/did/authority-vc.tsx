@@ -157,7 +157,9 @@ function DidAuthority() {
 
   return (
     <div className={'signature'}>
-      <div className="page-title">请求授权DID登录</div>
+      <div className="page-title">
+        申请使用您的“<strong>DID数字身份</strong>”和“<strong>数字证书</strong>”信息，请确定是否授权。
+      </div>
       <div className="current-web-info">
         <img src={currentTab?.favIconUrl} />
         <div className="current-web-addr">{currentTab?.host}</div>

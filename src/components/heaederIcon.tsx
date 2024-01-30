@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import SvgIcon from '../../components/svg-icon';
+import SvgIcon from './svg-icon';
 
 export default function HeaderIcon({
   width = 40,
