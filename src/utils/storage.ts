@@ -586,7 +586,7 @@ export default class chainStorageUtils {
     const didList = await chainStorageUtils.getDidDocumentList({ chainId });
     const nextList = [...didList];
     nextList.forEach((item, index) => {
-      const j = item.accounts.indexOf(accountAddress);
+      const j = item.accounts.findIndex((ele) => ele.address === accountAddress);
       if (j !== -1) {
         item.accounts.splice(j, 1);
         if (!item.accounts.length) {
@@ -608,7 +608,7 @@ export default class chainStorageUtils {
     if (!did && !accountAddress) return null;
     const list = ((await chainStorageUtils.getData(`chain_did_${chainId}`)) as DidItem[]) ?? [];
     // 根据did查找，或者 accountAddress在did的accounts中
-    return list.find((item) => (did ? item.id === did : item.accounts.indexOf(accountAddress) !== -1));
+    return list.find((item) => (did ? item.id === did : item.accounts.some((ele) => ele.address === accountAddress)));
   }
   static async getDidDocumentList({ chainId }: { chainId: string }): Promise<DidItem[]> {
     const list = ((await chainStorageUtils.getData(`chain_did_${chainId}`)) as DidItem[]) ?? [];
@@ -634,7 +634,10 @@ export default class chainStorageUtils {
 
 export interface DidItem {
   id: string;
-  accounts: string[];
+  accounts: {
+    address: string;
+    name: string;
+  }[];
   createTime: string;
   updateTime: string;
   // 是否停用

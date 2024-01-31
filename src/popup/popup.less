@@ -23,7 +23,7 @@
 }
 
 .tea-status{
-  padding:50px 0;
+  padding:40px 0 !important;
 }
 
 .tea-status__title {
@@ -253,6 +253,16 @@ a:hover {
   margin-top: 80px;
 }
 
+.ml-2n {
+  margin-left: 5*2px;
+}
+.ml-3n {
+  margin-left: 5*3px;
+}
+.mr-5n {
+  margin-right: 5*5px;
+}
+
 .pb-0 {
   padding-bottom: 0;
 }
@@ -274,11 +284,18 @@ a:hover {
 }
 .flex-space-between {
   display: flex;
+ 
   justify-content: space-between;
 }
 .flex-center {
   display: flex;
   justify-content: center;
+}
+
+.overflow-ellipsis {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
 }
 
 
@@ -875,12 +892,14 @@ footer {
     }
   }
   .home-user{
-    height:150px;
+    height:130px;
     overflow: hidden;
-    margin-top:20px;
+    margin-top:12px;
+    margin-bottom: 20px;
+    border: 1px solid #ddd;
     .home-header{
       display: block;
-      margin: 0 auto;
+      margin: 10px auto;
     }
     .home-account{
       font-size: @baseFontSize;
@@ -1044,4 +1063,13 @@ footer {
   width: 100%;
   opacity: 1;
   border: 1px solid #EEEEEE;
+}
+
+
+
+.did-detail {
+  .tea-form__text {
+    background-color:transparent;
+    padding:0;
+  }
 }

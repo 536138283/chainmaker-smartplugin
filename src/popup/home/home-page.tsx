@@ -4,7 +4,7 @@
  *  SPDX-License-Identifier: Apache-2.0
  *
  */
-import React, { useCallback, useEffect, useState, useRef } from 'react';
+import React, { useCallback, useEffect, useState, useRef, useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Button, message } from 'tea-component';
 import { ContractList } from './contract-list';
@@ -30,11 +30,12 @@ const HOME_TAB_OPTIONS = [
     title: '合约列表',
     value: HomeTabs.CONTRACT,
   },
-  {
-    title: 'DID信息',
-    value: HomeTabs.DID_VC,
-  },
 ];
+
+const HOME_DID_TAB = {
+  title: 'DID信息',
+  value: HomeTabs.DID_VC,
+};
 export default function HomePage() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -138,6 +139,14 @@ export default function HomePage() {
       });
     }
   }, []);
+
+  const homeTabOptions = useMemo(() => {
+    const result = [...HOME_TAB_OPTIONS];
+    if (selectedChain.chainId === 'chainmaker_pk') {
+      result.push(HOME_DID_TAB);
+    }
+    return result;
+  }, [selectedChain]);
   return (
     <>
       <div className="home-t">
@@ -190,13 +199,13 @@ export default function HomePage() {
       </div>
       <div className="contract-ls-b">
         <div className="contract-ls-t">
-          {HOME_TAB_OPTIONS.map(({ title, value }) => (
+          {homeTabOptions.map(({ title, value }) => (
             <div
               key={value}
               onClick={() => {
                 setHomeTabActive(value);
               }}
-              className={homeTabActive === value ? 'home-tap-active' : ''}
+              className={homeTabActive === value ? 'home-tap-active mr-5n' : 'mr-5n'}
             >
               {title}
             </div>
@@ -210,11 +219,7 @@ export default function HomePage() {
           </div>
           <footer>
             {/* <ProductGuideLink /> */}
-            <Button
-              type={'primary'}
-              className={`contract-ls-take ${currentAccount ?? 'no-account'}`}
-              onClick={toNewContract}
-            >
+            <Button type={'primary'} className={`btn-lg`} onClick={toNewContract}>
               订阅
             </Button>
           </footer>

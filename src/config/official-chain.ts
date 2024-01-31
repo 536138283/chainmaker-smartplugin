@@ -24,7 +24,6 @@ export const OFFICIAL_TEST_CHAIN_CERT: Chain = {
   hostName: DEFAULT_HOSTNAME,
   nodeTLSCrtFile: null,
   tlsEnable: true,
-  protocol: PROTOCOL_MODE.Grpc,
   userTLSCrtFile: '_official_chain_tls.crt',
   userTLSKeyFile: '_official_chain_tls.key',
   /**
@@ -86,7 +85,38 @@ export const OFFICIAL_TEST_CHAIN_PK: Chain = {
   default_contract: [
     {
       contractType: CONTRACT_TYPE.CMID,
-      contractName: 'official_identity',
+      contractName: 'identity',
+    },
+  ],
+};
+
+export const CHAINMAKER_PK_TEST: Chain = {
+  accountMode: ACCOUNT_MODE.PK,
+  chainId: 'chainmaker_pk',
+  chainName: '长安链开放联盟链测试网络',
+  hostName: DEFAULT_HOSTNAME,
+  nodeIp: '36.112.40.10:41089',
+  nodeTLSCrtFile: null,
+  tlsEnable: false,
+  userTLSCrtFile: '',
+  userTLSKeyFile: '',
+  /**
+   * 官方链版本信息会在添加用户时进行确定
+   */
+  protocol: PROTOCOL_MODE.http,
+  httpSupport: true,
+  version: null,
+  // proxyURL: CHAIN_MAKER.proxyServerURL2,
+  browserLink: 'http://172.16.12.170:17763/',
+  rpcs: [
+    {
+      url: '36.112.40.10:41089',
+    },
+  ],
+  default_contract: [
+    {
+      contractType: CONTRACT_TYPE.CMID,
+      contractName: 'identity',
     },
   ],
 };
@@ -94,6 +124,7 @@ export const OFFICIAL_TEST_CHAIN_PK: Chain = {
 export const OFFICIAL_CHAIN_MAP: Record<OfficialChainId, Chain> = {
   chainmaker_testnet_chain: OFFICIAL_TEST_CHAIN_CERT,
   chainmaker_testnet_pk: OFFICIAL_TEST_CHAIN_PK,
+  chainmaker_pk: CHAINMAKER_PK_TEST,
 };
 
-export const DEFAULT_CHAIN = OFFICIAL_TEST_CHAIN_PK;
+export const DEFAULT_CHAIN = CHAINMAKER_PK_TEST;

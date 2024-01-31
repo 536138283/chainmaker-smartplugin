@@ -70,22 +70,28 @@ export function DidInfo({ ...props }) {
         currentDocument = await getDidDocument({ account: currentAccount, chainId, did: currentDid });
         setDid(currentDid);
         setIsLoading(false);
+
+        const accounts = await chainStorageUtils.getChainAccounts(chainId);
         const { id, created, updated } = currentDocument;
         doc = {
           id,
           createTime: created,
           updateTime: updated,
           deactivated: false,
-          accounts: currentDocument.verificationMethod.map((item) => item.address),
+          accounts: currentDocument.verificationMethod.map((item) => ({
+            address: item.address,
+            name: accounts.find((ac) => ac.address === item.address)?.name && '',
+          })),
         };
         chainStorageUtils.saveDidDocument({
           chainId,
           didItem: doc,
         });
       }
+      setDidDocument(doc);
+      console.debug('getDidVcList,currentDid', currentDid);
       const currentVcList = await getDidVcList({ account: currentAccount, did: currentDid, chainId });
       setVcList(currentVcList);
-      setDidDocument(doc);
       chainStorageUtils.setDidVCList({ chainId, did: currentDid, vcList: currentVcList });
     })();
   }, [chainId, accountId]);
@@ -110,15 +116,15 @@ export function DidInfo({ ...props }) {
               {/* <ContractLogo logoToken={contract.contractIcon} size={28} /> */}
               <div className="txs-h3 contract-item-name">{did}</div>
             </div>
-            <div className="contract-item-right">
+            <div className="tea-mr-2n">
               <Copy text={did} onCopy={() => false} />
             </div>
           </List.Item>
           {!vcList.length ? (
-            <Status icon={'blank'} size={'l'} title={'暂无证书'} className="cancel-bold" />
+            <Status icon={'blank'} title={'暂无证书'} className="cancel-bold" />
           ) : (
             <FixedSizeList
-              height={245}
+              height={200}
               itemCount={vcList.length}
               itemSize={57}
               width={'100%'}

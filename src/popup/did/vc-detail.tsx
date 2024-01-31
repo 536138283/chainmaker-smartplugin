@@ -11,6 +11,8 @@ import { DetailPage } from '../../utils/common';
 import { VcItem } from '../../utils/storage';
 
 import { TextInfoItem, TextSectionInfo } from '../../components/text-info';
+import HeaderIcon from '../../components/heaederIcon';
+import { HeaderCard } from '../../components/header-card';
 
 export function VcDetailPage() {
   const location = useLocation();
@@ -86,17 +88,19 @@ export function VcDetailPage() {
   ];
   return (
     <DetailPage title="数字证书详情" backUrl={'/'}>
-      <div className="section-box flex">
-        <span className="identity-auth-icon"></span>
-        <span>身份认证数字证书</span>
-      </div>
-      <div>
-        <p className="text-info-title">证书信息</p>
-        <TextSectionInfo sourceData={certInfo} />
-      </div>
-      <div>
-        <p className="text-info-title">签发机构信息</p>
-        <TextSectionInfo sourceData={issuerInfo} />
+      <HeaderCard
+        icon={<HeaderIcon color={'blue'} width={40} height={40} />}
+        content={<h2 className="overflow-ellipsis">{credentialSubject.certificateName}</h2>}
+      />
+      <div className="vc-detail">
+        <div>
+          <p className="text-info-title">证书信息</p>
+          <TextSectionInfo title={'证书信息'} sourceData={certInfo} />
+        </div>
+        <div>
+          <p className="text-info-title">签发机构信息</p>
+          <TextSectionInfo title={'签发机构信息'} sourceData={issuerInfo} />
+        </div>
       </div>
     </DetailPage>
   );

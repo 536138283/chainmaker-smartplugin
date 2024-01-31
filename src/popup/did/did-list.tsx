@@ -1,7 +1,7 @@
 import React from 'react';
 import { DidItem } from '../../utils/storage';
 import HeaderIcon from '../../components/heaederIcon';
-
+import './did.less';
 export const DidListComponent = ({
   activeDid,
   didDocList,
@@ -11,7 +11,7 @@ export const DidListComponent = ({
   didDocList: DidItem[];
   setActiveDid: (did: string) => void;
 }) => (
-  <div className="account-ls">
+  <div className="did-auth-list">
     {didDocList?.map((item) => (
       <div key={item.id} className="flex-space-between">
         <div className="flex">
@@ -21,10 +21,9 @@ export const DidListComponent = ({
             // }}
             onClick={() => setActiveDid(item.id)}
             color={
-              'blue'
+              'blue&yellow'
               // item.color
             }
-            classN="account-ls-header"
             width={40}
             height={40}
           />
@@ -33,19 +32,17 @@ export const DidListComponent = ({
               cursor: 'pointer',
             }}
             onClick={() => setActiveDid(item.id)}
-            className="account-ls-info"
+            className="did-item-content ml-2n"
           >
-            <div className="account-ls-name">
-              {item.id}
-              {item.id === activeDid && <span className="account-ls-log">当前</span>}
+            <div className="flex">
+              <p className="did-item-name ">{item.accounts[0].name || '啊count111v啊count111v啊count111v'}</p>
+              {item.id === activeDid && <span className="item-selected-tag">当前</span>}
             </div>
-            <p>
-              <span className="account-ls-addr">{item.accounts}</span>
-              {/* <Copy text={ac.address} /> */}
-            </p>
+
+            <p className="did-item-id">{item.id}</p>
           </div>
         </div>
-        <div>{item.id === activeDid && <img className="list-selected-icon" src="/img/select40.png" />}</div>
+        {item.id === activeDid && <img className="item-selected-icon" src="/img/select40.png" />}
       </div>
     ))}
   </div>

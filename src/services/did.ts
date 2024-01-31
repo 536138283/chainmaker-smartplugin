@@ -41,7 +41,7 @@ export interface DidDocument {
 }
 
 const DID_VCS_PAGE = '/did/vcs/page';
-const DID_CONTRACT_NAME = 'DID';
+const DID_CONTRACT_NAME = 'DID1';
 const DID_VERIFY_NUMBER = 'https://xxx.xxx/com/xxx';
 /**
  * @description 通过账户地址获取did
@@ -297,6 +297,7 @@ export const getIssuersVcList = async ({
 
 // 获取did下所有vc
 export const getDidVcList = async ({ account, chainId, did }) => {
+  console.debug('getDidVcList', did, chainId);
   const issuers = await getVcIssuers({ account, chainId, did });
   const vcList = await getIssuersVcList({ issuers, account, did, chainId });
   return vcList;

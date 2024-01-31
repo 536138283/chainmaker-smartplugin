@@ -82,7 +82,10 @@ function DidAuthority() {
         try {
           setLoading(true);
           const currentDoc = didDocList.find((doc) => doc.id === selectedDid);
-          const currentAccount = await chainStorageUtils.getChainAccountByAddress(chainId, currentDoc.accounts[0]);
+          const currentAccount = await chainStorageUtils.getChainAccountByAddress(
+            chainId,
+            currentDoc.accounts[0].address,
+          );
           const result = await verifyNonce({
             nonce,
             appId,
@@ -192,7 +195,7 @@ function DidAuthority() {
         </Form>
       </div>
       <div className={'flex-grow'} />
-      <div className="page-options">
+      <footer className="flex-space-between">
         <div className="connect-concel connect-bt" onClick={onCancel}>
           取消
         </div>
@@ -205,7 +208,7 @@ function DidAuthority() {
         >
           确定授权
         </Button>
-      </div>
+      </footer>
     </div>
   );
 }

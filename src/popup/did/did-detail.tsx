@@ -11,6 +11,9 @@ import { DetailPage } from '../../utils/common';
 import { DidItem } from '../../utils/storage';
 
 import { TextInfoItem, TextSectionInfo } from '../../components/text-info';
+import { HeaderCard } from '../../components/header-card';
+import HeaderIcon from '../../components/heaederIcon';
+import { Copy, Form } from 'tea-component';
 
 export function DidDetailPage() {
   const location = useLocation();
@@ -44,14 +47,27 @@ export function DidDetailPage() {
     },
   ];
   return (
-    <DetailPage title="详情" backUrl={'/'}>
-      <div className="section-box flex">
-        <span className="identity-auth-icon"></span>
-        <span>身份认证数字证书</span>
-      </div>
-      <div>
-        <p className="text-info-title">证书信息</p>
-        <TextSectionInfo sourceData={detailInfo} />
+    <DetailPage title="DID详情" backUrl={'/'}>
+      <HeaderCard
+        icon={<HeaderIcon color={'blue&yellow'} width={40} height={40} />}
+        content={
+          <p>
+            {' '}
+            <span>{didDocument.id} </span> <Copy text={didDocument.id} onCopy={() => false} />
+          </p>
+        }
+      />
+      <div className="did-detail mt-2n">
+        <Form readonly>
+          {detailInfo.map((ele, index) => {
+            const { value, label } = ele;
+            return (
+              <Form.Item key={index} label={label}>
+                <Form.Text>{value}</Form.Text>
+              </Form.Item>
+            );
+          })}
+        </Form>
       </div>
     </DetailPage>
   );

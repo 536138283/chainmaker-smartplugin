@@ -34,7 +34,7 @@
       <div class="mb-3 row">
         <label for="chainId" class="col-sm-2 col-form-label">链ID</label>
         <div class="col-sm-10">
-          <input type="text" class="form-control" id="chainId" value="chainmaker_testnet_pk">
+          <input type="text" class="form-control" id="chainId" value="chainmaker_pk">
         </div>
       </div>
       <div class="mb-3 row">
@@ -69,6 +69,10 @@
       <li class="nav-item" role="presentation">
         <button class="nav-link" id="pills-disabled-tab" data-bs-toggle="pill" data-bs-target="#pills-disabled"
           type="button" role="tab" aria-controls="pills-disabled" aria-selected="false">导入配置</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="pills-disabled-tab" data-bs-toggle="pill" data-bs-target="#pills-did"
+          type="button" role="tab" aria-controls="pills-did" aria-selected="false">DID</button>
       </li>
     </ul>
 
@@ -331,6 +335,38 @@
         </div>
 
       </div>
+      <div class="tab-pane fade" id="pills-did" role="tabpanel" aria-labelledby="pills-did-tab" tabindex="0">
+
+        <div class="card text-center">
+          <div class="card-header">
+            did授权
+          </div>
+          <div class="card-body">
+            <div class="mb-3 row">
+              <label for="didAppId" class="col-sm-2 col-form-label">appId</label>
+              <div class="col-sm-10">
+                <input type="text" class="form-control" id="didAppId" value="123">
+              </div>
+            </div>
+            <div class="mb-3 row">
+              <label for="didId" class="col-sm-2 col-form-label">授权did</label>
+              <div class="col-sm-10">
+                <input type="text" class="form-control" id="didId" value="">
+              </div>
+            </div>
+            <div class="mb-3 row">
+              <label for="didVcTemplateId" class="col-sm-2 col-form-label">VC模板id</label>
+              <div class="col-sm-10">
+                <input type="text" class="form-control" id="didVcTemplateId" value="10000">
+              </div>
+            </div>
+            <div class="mb-3">
+              <button type="button" class="btn btn-primary" onclick="didAuthLogin()">did授权登录 </button>
+              <button type="button" class="btn btn-primary" onclick="didAuthVc()">did授权vc </button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -527,6 +563,38 @@
       } catch (error) {
         console.error(error);
       }
+    }
+
+
+    function didAuthLogin(){
+      const appId = document.getElementById('didAppId').value;
+      const did = document.getElementById('didId').value;
+      window.chainMaker.sendRequest('openDidAuthority',{
+        body: {
+          chainId:  chainId.value,
+          appId,
+          nonce: Math.random().toString().split(".")[1],
+          did,
+        },
+        ticket: Date.now().toString()
+      })
+    }
+
+    function didAuthVc(){
+      const appId = document.getElementById('didAppId').value;
+      const did = document.getElementById('didId').value;
+      const templateId = document.getElementById('didVcTemplateId').value;
+      window.chainMaker.sendRequest('openVcAuthority',{
+        body: {
+          chainId:  chainId.value,
+          appId,
+          did,
+          nonce: Math.random().toString().split(".")[1],
+          templateId
+        },
+        ticket: Date.now().toString()
+      })
+      
     }
 
     // 工具方法

@@ -22,7 +22,11 @@ function DidAuthority() {
   const authRequest = location.state as ChainMakerRequest<DidAuthorityParams, 'openDidAuthority'>;
   const navigate = useNavigate();
 
-  const { chainId, appId, nonce, did } = authRequest.body || {};
+  const { chainId, appId, nonce, did } = authRequest?.body || {
+    chainId: 'chainmaker_pk',
+    appId: '123',
+    nonce: 123123,
+  };
   const { currentTab } = useChainStore();
 
   const [loading, setLoading] = useState(false);
@@ -74,7 +78,10 @@ function DidAuthority() {
         try {
           setLoading(true);
           const currentDoc = didDocList.find((doc) => doc.id === activeDid);
-          const currentAccount = await chainStorageUtils.getChainAccountByAddress(chainId, currentDoc.accounts[0]);
+          const currentAccount = await chainStorageUtils.getChainAccountByAddress(
+            chainId,
+            currentDoc.accounts[0].address,
+          );
           const result = await verifyNonce({
             nonce,
             appId,
@@ -122,15 +129,16 @@ function DidAuthority() {
   }, [authRequest]);
 
   return (
-    <div className={'signature'}>
+    <div className={''}>
       <div className="page-title">请求授权DID登录</div>
       <div className="current-web-info">
         <img src={currentTab?.favIconUrl} />
         <div className="current-web-addr">{currentTab?.host}</div>
       </div>
+      <p>申请授权使用DID登录，授权后将使用所选定的账户登录该DAPP应用。</p>
       <DidListComponent didDocList={didDocList} activeDid={activeDid} setActiveDid={setActiveDid} />
       <div className={'flex-grow'} />
-      <div className="page-options">
+      <footer className="flex-space-between">
         <div className="connect-concel connect-bt" onClick={onCancel}>
           取消
         </div>
@@ -143,7 +151,7 @@ function DidAuthority() {
         >
           确定登录
         </Button>
-      </div>
+      </footer>
     </div>
   );
 }
