@@ -175,18 +175,25 @@ function AccountNew({ chain, defaultValues, onSuccess, onError, onCancel }: Acco
           return;
         }
       }
-
-      // 更新账户
-      await chainStorageUtils.addChainAccount(chain.chainId, account);
-
-      setLoading(false);
-      if (!currentAccount) {
-        chainStorageUtils.setCurrentAccount(account.address).then((res) => {
-          setCurrentAccount(res);
+      const existAccount = await chainStorageUtils.checkChainAccountExist(chain.chainId, account);
+      if (existAccount) {
+        message.error({
+          content: '链账户已存在',
         });
-      }
+        setLoading(false);
+      } else {
+        // 更新账户
+        await chainStorageUtils.addChainAccount(chain.chainId, account);
 
-      onSuccess?.();
+        setLoading(false);
+        if (!currentAccount) {
+          chainStorageUtils.setCurrentAccount(account.address).then((res) => {
+            setCurrentAccount(res);
+          });
+        }
+
+        onSuccess?.();
+      }
     } catch (e) {
       setLoading(false);
       message.error({
