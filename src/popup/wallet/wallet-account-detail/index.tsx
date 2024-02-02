@@ -98,10 +98,7 @@ function WalletAccountDetail() {
             }}
           >
             <div className="download-icon">
-              <img
-                src="https://zxchain-wallet-1258344699.cos.ap-nanjing.myqcloud.com/metabox-app-packages/1024x1024.png?imageMogr2/thumbnail/100x100"
-                alt=""
-              />
+              <img src="../../../img/icon-download.png" alt="" />
             </div>
             <div className="download-text">下载</div>
           </div>
@@ -119,10 +116,7 @@ function WalletAccountDetail() {
             }}
           >
             <div className="download-icon">
-              <img
-                src="https://zxchain-wallet-1258344699.cos.ap-nanjing.myqcloud.com/metabox-app-packages/1024x1024.png?imageMogr2/thumbnail/100x100"
-                alt=""
-              />
+              <img src="../../../img/icon-download.png" alt="" />
             </div>
             <div className="download-text">下载</div>
           </div>

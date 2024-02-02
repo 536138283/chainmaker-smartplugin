@@ -42,10 +42,7 @@ export function MnemonicContainer({
               copyToClipboard(str);
             }}
           >
-            <img
-              src="https://zxchain-wallet-1258344699.cos.ap-nanjing.myqcloud.com/metabox-app-packages/1024x1024.png?imageMogr2/thumbnail/100x100"
-              alt=""
-            />
+            <img src="../../../img/icon-copy.png" alt="" />
             <span>复制</span>
           </div>
         </div>

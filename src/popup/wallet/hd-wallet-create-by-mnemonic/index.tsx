@@ -252,10 +252,7 @@ function HdWalletCreateByMnemonic() {
                       handleDelete(index);
                     }}
                   >
-                    <img
-                      src="https://zxchain-wallet-1258344699.cos.ap-nanjing.myqcloud.com/metabox-app-packages/1024x1024.png?imageMogr2/thumbnail/100x100"
-                      alt=""
-                    />
+                    <img src="../../../img/icon-delete-blue.png" alt="" />
                   </div>
                 </div>
               ))}
@@ -267,10 +264,7 @@ function HdWalletCreateByMnemonic() {
           <div className="step step-4">
             <div className="success-container">
               <div className="success-icon">
-                <img
-                  src="https://zxchain-wallet-1258344699.cos.ap-nanjing.myqcloud.com/metabox-app-packages/1024x1024.png?imageMogr2/thumbnail/100x100"
-                  alt=""
-                />
+                <img src="../../../img/icon-success.png" alt="" />
               </div>
               <div className="success-text">恭喜您，钱包创建成功，为了您的资产安全，请妥善保管您的助记词。</div>
             </div>
