@@ -13,6 +13,7 @@ import { VcItem } from '../../utils/storage';
 import { TextInfoItem, TextSectionInfo } from '../../components/text-info';
 import HeaderIcon from '../../components/heaederIcon';
 import { HeaderCard } from '../../components/header-card';
+import SvgIcon from '../../components/svg-icon';
 
 export function VcDetailPage() {
   const location = useLocation();
@@ -89,7 +90,7 @@ export function VcDetailPage() {
   return (
     <DetailPage title="数字证书详情" backUrl={'/'}>
       <HeaderCard
-        icon={<HeaderIcon color={'blue'} width={40} height={40} />}
+        icon={<SvgIcon width={40} height={40} name="identityCert" />}
         content={<h2 className="overflow-ellipsis">{credentialSubject.certificateName}</h2>}
       />
       <div className="vc-detail">

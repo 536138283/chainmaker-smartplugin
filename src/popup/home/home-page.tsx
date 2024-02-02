@@ -205,7 +205,7 @@ export default function HomePage() {
               onClick={() => {
                 setHomeTabActive(value);
               }}
-              className={homeTabActive === value ? 'home-tap-active mr-5n' : 'mr-5n'}
+              className={homeTabActive === value ? 'home-tab-active mr-5n' : 'mr-5n'}
             >
               {title}
             </div>

@@ -241,7 +241,7 @@ function CustomRoutes() {
         if (tempOperationRes) {
           navByMessage(navigate, tempOperationRes);
         } else {
-          return navigate('/did/authority-did');
+          return navigate('/did/authority-vc');
         }
       });
     };

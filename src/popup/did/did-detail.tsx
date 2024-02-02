@@ -10,10 +10,11 @@ import { useLocation } from 'react-router-dom';
 import { DetailPage } from '../../utils/common';
 import { DidItem } from '../../utils/storage';
 
-import { TextInfoItem, TextSectionInfo } from '../../components/text-info';
+import { TextInfoItem } from '../../components/text-info';
 import { HeaderCard } from '../../components/header-card';
 import HeaderIcon from '../../components/heaederIcon';
 import { Copy, Form } from 'tea-component';
+import SvgIcon from '../../components/svg-icon';
 
 export function DidDetailPage() {
   const location = useLocation();
@@ -49,10 +50,9 @@ export function DidDetailPage() {
   return (
     <DetailPage title="DID详情" backUrl={'/'}>
       <HeaderCard
-        icon={<HeaderIcon color={'blue&yellow'} width={40} height={40} />}
+        icon={<SvgIcon width={40} height={40} name="did" />}
         content={
           <p>
-            {' '}
             <span>{didDocument.id} </span> <Copy text={didDocument.id} onCopy={() => false} />
           </p>
         }

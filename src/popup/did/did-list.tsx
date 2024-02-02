@@ -13,17 +13,14 @@ export const DidListComponent = ({
 }) => (
   <div className="did-auth-list">
     {didDocList?.map((item) => (
-      <div key={item.id} className="flex-space-between">
+      <div key={item.id} className="flex-space-between padding-2n">
         <div className="flex">
           <HeaderIcon
-            // style={{
-            //   cursor: props.accountClick ? 'pointer' : 'auto',
-            // }}
+            style={{
+              cursor: 'pointer',
+            }}
             onClick={() => setActiveDid(item.id)}
-            color={
-              'blue&yellow'
-              // item.color
-            }
+            color={item.accounts[0].color}
             width={40}
             height={40}
           />

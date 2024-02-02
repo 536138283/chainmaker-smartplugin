@@ -6,25 +6,63 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Button, Form, Select } from 'tea-component';
+import { Button, Form, Icon, Select } from 'tea-component';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ChainMakerRequest, VcAuthorityParams } from '../../event-page';
 import { useChainStore } from '../popup';
 import chainStorageUtils, { DidItem, VcItem } from '../../utils/storage';
 import { getNowSeconds, sendMessageToContentScript } from '../../utils/tools';
 import { getAuthVc, verifyNonce } from '../../services/did';
+import HeaderIcon from '../../components/heaederIcon';
+import './did.less';
+import SvgIcon from '../../components/svg-icon';
+const DidItem = ({ item, isSelector }: { item?: DidItem; isSelector?: boolean }) => (
+  <div className={`auth-select-box ${!isSelector ? 'border-none' : ''}`}>
+    {item ? (
+      <div className="flex">
+        <HeaderIcon color={item.accounts[0].color} width={40} height={40} />
+        <div className="did-item-content ml-2n">
+          <p className="did-item-name " style={{ maxWidth: '100%' }}>
+            {item.accounts[0].name || '啊count111v啊count111v啊count111v'}
+          </p>
+          <p className="did-item-id">{item.id}</p>
+        </div>
+      </div>
+    ) : (
+      <p className="text-center">请选择DID</p>
+    )}
+    {isSelector && <Icon type="arrowdown" />}
+  </div>
+);
+
+const VcItem = ({ item, isSelector }: { item?: VcItem; isSelector?: boolean }) => (
+  <div className={`auth-select-box ${!isSelector ? 'border-none' : ''}`}>
+    <div className="flex">
+      <SvgIcon width={40} height={40} name="identityCert" />
+      <div className="did-item-content vc-item-name ml-2n">
+        {item ? <p className="overflow-ellipsis">{item.credentialSubject.certificateName}</p> : <p>请选择（可选项）</p>}
+      </div>
+    </div>
+
+    {isSelector && <Icon type="arrowdown" />}
+  </div>
+);
 
 function DidAuthority() {
   const location = useLocation();
   const authRequest = location.state as ChainMakerRequest<VcAuthorityParams, 'openDidAuthority'>;
   const navigate = useNavigate();
 
-  const { chainId, appId, nonce, did, templateId } = authRequest.body || {};
+  const { chainId, appId, nonce, did, templateId } = authRequest?.body || {
+    chainId: 'chainmaker_pk',
+    appId: '123',
+    nonce: 123123,
+  };
   const { currentTab } = useChainStore();
 
   const [loading, setLoading] = useState(false);
   const [didDocList, setDidDocList] = useState<DidItem[]>([]);
-  const [selectedDid, setSelectedDid] = useState('');
+  const [selectedDid, setSelectedDid] = useState(did || '');
   const [vcList, setVcList] = useState<VcItem[]>([]);
   const [selectedVcId, setSelectedVcId] = useState('');
 
@@ -53,8 +91,11 @@ function DidAuthority() {
     }
     (async () => {
       const docList = await chainStorageUtils.getDidDocumentList({ chainId });
-      if (docList) {
+      if (docList.length) {
         setDidDocList(docList);
+        if (!selectedDid) {
+          setSelectedDid(docList[0].id);
+        }
       }
       // 是否实时同步数据？
       // const didList = getChainsDidList({ chainId });
@@ -133,12 +174,8 @@ function DidAuthority() {
   const didOptions = useMemo(
     () =>
       didDocList.map((doc) => ({
-        text: (
-          <div>
-            <p>{doc.id}</p>
-            <p>{doc.accounts}</p>
-          </div>
-        ),
+        text: <DidItem item={doc} />,
+        data: doc,
         value: doc.id,
       })),
     [didDocList],
@@ -148,51 +185,47 @@ function DidAuthority() {
       vcList
         .filter((vc) => (templateId ? templateId === vc.template.id : true))
         .map((vc) => ({
-          text: (
-            <div>
-              <p>{vc.credentialSubject.certificateName}</p>
-            </div>
-          ),
+          text: <VcItem item={vc} />,
+          data: vc,
           value: vc.id,
         })),
     [vcList],
   );
-
+  console.log('selectedDid', selectedDid);
   return (
-    <div className={'signature'}>
-      <div className="page-title">
-        申请使用您的“<strong>DID数字身份</strong>”和“<strong>数字证书</strong>”信息，请确定是否授权。
-      </div>
+    <div className="authority-vc-page">
+      <div className="page-title">请求授权DID登录</div>
+
       <div className="current-web-info">
         <img src={currentTab?.favIconUrl} />
         <div className="current-web-addr">{currentTab?.host}</div>
       </div>
-
+      <p>
+        申请使用您的“<strong>DID数字身份</strong>”和“<strong>数字证书</strong>”信息，请确定是否授权。
+      </p>
       <div>
-        <Form>
-          <Form.Item>
-            <Select
-              size="m"
-              appearance="button"
-              listWidth={360}
-              listHeight={60}
-              value={selectedDid}
-              onChange={(value) => setSelectedDid(value)}
-              options={didOptions}
-            />
-          </Form.Item>
-          <Form.Item>
-            <Select
-              size="m"
-              appearance="button"
-              listWidth={360}
-              listHeight={60}
-              value={selectedVcId}
-              onChange={(value) => setSelectedVcId(value)}
-              options={vcOptions}
-            />
-          </Form.Item>
-        </Form>
+        <Select
+          className="mt-3n"
+          boxClassName="vc-selector"
+          appearance="pure"
+          matchButtonWidth
+          size="full"
+          value={selectedDid}
+          onChange={(value) => setSelectedDid(value)}
+          options={didOptions}
+          button={(item) => <DidItem item={item?.data} isSelector />}
+        />
+        <Select
+          className="mt-3n"
+          boxClassName="vc-selector"
+          size="full"
+          appearance="pure"
+          matchButtonWidth
+          value={selectedVcId}
+          onChange={(value) => setSelectedVcId(value)}
+          options={vcOptions}
+          button={(item) => <VcItem item={item?.data} isSelector />}
+        />
       </div>
       <div className={'flex-grow'} />
       <footer className="flex-space-between">

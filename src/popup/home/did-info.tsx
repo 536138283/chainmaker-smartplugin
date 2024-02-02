@@ -9,6 +9,8 @@ import { Copy, List, Status } from 'tea-component';
 import '../../iconsvg/index';
 import { FixedSizeList } from 'react-window';
 import { DidDocument, getDidByAddress, getDidDocument, getDidVcList } from '../../services/did';
+import { HeaderCard } from '../../components/header-card';
+import SvgIcon from '../../components/svg-icon';
 
 const Row = (vcList: VcItem[]) =>
   // eslint-disable-next-line react/display-name
@@ -25,14 +27,11 @@ const Row = (vcList: VcItem[]) =>
             });
           }}
         >
-          <div className="flex">
-            {/* <ContractLogo logoToken={contract.contractIcon} size={28} /> */}
-            <div className="txs-h3 contract-item-name">
-              {'    name'}
-              {}
-            </div>
-          </div>
-          <div className="contract-item-right"></div>
+          <HeaderCard
+            borderNone
+            icon={<SvgIcon width={40} height={40} name="identityCert" />}
+            content={<h2 className="overflow-ellipsis">{vc.credentialSubject.certificateName}</h2>}
+          />
         </List.Item>
       </div>
     );
@@ -78,10 +77,15 @@ export function DidInfo({ ...props }) {
           createTime: created,
           updateTime: updated,
           deactivated: false,
-          accounts: currentDocument.verificationMethod.map((item) => ({
-            address: item.address,
-            name: accounts.find((ac) => ac.address === item.address)?.name && '',
-          })),
+          accounts: currentDocument.verificationMethod.map((item) => {
+            const account = accounts.find((ac) => ac.address === item.address);
+            const { color = '', name = '' } = account || {};
+            return {
+              address: item.address,
+              name,
+              color,
+            };
+          }),
         };
         chainStorageUtils.saveDidDocument({
           chainId,
@@ -102,31 +106,54 @@ export function DidInfo({ ...props }) {
         <Status icon={'blank'} size={'l'} title={'暂无数据'} className="cancel-bold" />
       ) : (
         <>
-          <List.Item
-            className={'flex-space-between contract-list-item'}
-            onClick={() => {
-              navigate(`/did/did-detail`, {
-                state: {
-                  didDocument,
-                },
-              });
-            }}
-          >
-            <div className="flex">
-              {/* <ContractLogo logoToken={contract.contractIcon} size={28} /> */}
+          <List.Item>
+            {/* <div className="flex">
+             
               <div className="txs-h3 contract-item-name">{did}</div>
-            </div>
-            <div className="tea-mr-2n">
+            </div> */}
+            {/* <div className="tea-mr-2n">
               <Copy text={did} onCopy={() => false} />
-            </div>
+            </div> */}
+            <HeaderCard
+              borderNone
+              icon={
+                <span
+                  onClick={() => {
+                    navigate(`/did/did-detail`, {
+                      state: {
+                        didDocument,
+                      },
+                    });
+                  }}
+                >
+                  <SvgIcon width={40} height={40} name="did" />
+                </span>
+              }
+              content={
+                <p>
+                  <span
+                    onClick={() => {
+                      navigate(`/did/did-detail`, {
+                        state: {
+                          didDocument,
+                        },
+                      });
+                    }}
+                  >
+                    {did}{' '}
+                  </span>{' '}
+                  <Copy text={did} onCopy={() => false} />
+                </p>
+              }
+            />
           </List.Item>
           {!vcList.length ? (
             <Status icon={'blank'} title={'暂无证书'} className="cancel-bold" />
           ) : (
             <FixedSizeList
-              height={200}
+              height={190}
               itemCount={vcList.length}
-              itemSize={57}
+              itemSize={68}
               width={'100%'}
               className={'txlogs-vtable'}
             >
