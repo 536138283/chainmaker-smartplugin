@@ -155,10 +155,7 @@ function HdWalletDetail() {
           }}
         >
           <div className="mnemonic-icon">
-            <img
-              src="https://zxchain-wallet-1258344699.cos.ap-nanjing.myqcloud.com/metabox-app-packages/1024x1024.png?imageMogr2/thumbnail/100x100"
-              alt=""
-            />
+            <img src="../../../img/icon-mnemonic.png" alt="" />
           </div>
           <div className="text">查看钱包助记词</div>
           <div className="arrow-icon">
