@@ -62,6 +62,7 @@ export function DidInfo({ ...props }) {
         }
         setDid(currentDid);
         setIsLoading(false);
+
         const storeVcList = await chainStorageUtils.getDidVCList({ chainId, did: doc.id });
         setVcList(storeVcList);
       } else {

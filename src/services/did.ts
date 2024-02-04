@@ -162,6 +162,7 @@ export const getVcIssuers = async ({ account, chainId, did }: { account: Account
     const contractResults = queryResult.contractResult;
     const json = typeof contractResults.result === 'string' ? atob(contractResults.result) : contractResults.result;
     const issuerDids = JSON.parse(json as string);
+    return ['did:cnbn:cnbn'];
     if (queryResult.code === 0) {
       return issuerDids;
     }
@@ -280,11 +281,12 @@ export const getIssuersVcList = async ({
             account,
             did: issuer,
           });
-          const { serviceEndpoint } = didDoc.service[0];
+          console.debug('getIssuersVcList didDoc', didDoc);
+          const { serviceEndpoint } = didDoc.service?.[0] || {};
           const vcList = await getVcList({
             account,
             did,
-            serviceEndpoint,
+            serviceEndpoint: serviceEndpoint || 'http://192.168.1.181:30005/api_manage/api/v1',
             verificationMethod,
             issuer,
           });

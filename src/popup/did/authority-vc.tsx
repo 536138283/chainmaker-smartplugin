@@ -16,37 +16,47 @@ import { getAuthVc, verifyNonce } from '../../services/did';
 import HeaderIcon from '../../components/heaederIcon';
 import './did.less';
 import SvgIcon from '../../components/svg-icon';
-const DidItem = ({ item, isSelector }: { item?: DidItem; isSelector?: boolean }) => (
-  <div className={`auth-select-box ${!isSelector ? 'border-none' : ''}`}>
-    {item ? (
+const DidItem = ({ item, isSelector }: { item?: { data: DidItem }; isSelector?: boolean }) => {
+  const { data } = item || {};
+  return (
+    <div className={`auth-select-box ${!isSelector ? 'border-none' : ''}`}>
+      {item ? (
+        <div className="flex">
+          <HeaderIcon color={data.accounts[0].color} width={40} height={40} />
+          <div className="did-item-content ml-2n">
+            <p className="did-item-name " style={{ maxWidth: '100%' }}>
+              {data.accounts[0].name || '啊count111v啊count111v啊count111v'}
+            </p>
+            <p className="did-item-id">{data.id}</p>
+          </div>
+        </div>
+      ) : (
+        <p className="text-center">请选择DID</p>
+      )}
+      {isSelector && <Icon type="arrowdown" />}
+    </div>
+  );
+};
+
+const VcItem = ({ item, isSelector }: { item?: { data: VcItem }; isSelector?: boolean }) => {
+  const { data } = item || {};
+  return (
+    <div className={`auth-select-box ${!isSelector ? 'border-none' : ''}`}>
       <div className="flex">
-        <HeaderIcon color={item.accounts[0].color} width={40} height={40} />
-        <div className="did-item-content ml-2n">
-          <p className="did-item-name " style={{ maxWidth: '100%' }}>
-            {item.accounts[0].name || '啊count111v啊count111v啊count111v'}
-          </p>
-          <p className="did-item-id">{item.id}</p>
+        <SvgIcon width={40} height={40} name="identityCert" />
+        <div className="did-item-content vc-item-name ml-2n">
+          {item ? (
+            <p className="overflow-ellipsis">{data.credentialSubject.certificateName}</p>
+          ) : (
+            <p>请选择（可选项）</p>
+          )}
         </div>
       </div>
-    ) : (
-      <p className="text-center">请选择DID</p>
-    )}
-    {isSelector && <Icon type="arrowdown" />}
-  </div>
-);
 
-const VcItem = ({ item, isSelector }: { item?: VcItem; isSelector?: boolean }) => (
-  <div className={`auth-select-box ${!isSelector ? 'border-none' : ''}`}>
-    <div className="flex">
-      <SvgIcon width={40} height={40} name="identityCert" />
-      <div className="did-item-content vc-item-name ml-2n">
-        {item ? <p className="overflow-ellipsis">{item.credentialSubject.certificateName}</p> : <p>请选择（可选项）</p>}
-      </div>
+      {isSelector && <Icon type="arrowdown" />}
     </div>
-
-    {isSelector && <Icon type="arrowdown" />}
-  </div>
-);
+  );
+};
 
 function DidAuthority() {
   const location = useLocation();
@@ -172,7 +182,7 @@ function DidAuthority() {
   const didOptions = useMemo(
     () =>
       didDocList.map((doc) => ({
-        text: <DidItem item={doc} />,
+        text: <DidItem item={{ data: doc }} />,
         data: doc,
         value: doc.id,
       })),
@@ -183,7 +193,7 @@ function DidAuthority() {
       vcList
         .filter((vc) => (templateId ? templateId === vc.template.id : true))
         .map((vc) => ({
-          text: <VcItem item={vc} />,
+          text: <VcItem item={{ data: vc }} />,
           data: vc,
           value: vc.id,
         })),
@@ -211,7 +221,7 @@ function DidAuthority() {
           value={selectedDid}
           onChange={(value) => setSelectedDid(value)}
           options={didOptions}
-          button={(item) => <DidItem item={item?.data} isSelector />}
+          button={(item) => <DidItem item={item} isSelector />}
         />
         <Select
           className="mt-3n"
@@ -222,7 +232,7 @@ function DidAuthority() {
           value={selectedVcId}
           onChange={(value) => setSelectedVcId(value)}
           options={vcOptions}
-          button={(item) => <VcItem item={item?.data} isSelector />}
+          button={(item) => <VcItem item={item} isSelector />}
         />
       </div>
       <div className={'flex-grow'} />
