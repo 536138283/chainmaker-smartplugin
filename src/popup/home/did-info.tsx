@@ -23,14 +23,14 @@ const Row = (vcList: VcItem[]) =>
           className={'flex-space-between contract-list-item'}
           onClick={() => {
             navigate(`/did/vc-detail`, {
-              state: { ...vc },
+              state: { vcData: vc },
             });
           }}
         >
           <HeaderCard
             borderNone
             icon={<SvgIcon width={40} height={40} name="identityCert" />}
-            content={<h2 className="overflow-ellipsis">{vc.credentialSubject.certificateName}</h2>}
+            content={<p className="overflow-ellipsis font-16 font-bold">{vc.credentialSubject.certificateName}</p>}
           />
         </List.Item>
       </div>
@@ -102,6 +102,7 @@ export function DidInfo({ ...props }) {
         chainId,
         verificationMethod: doc.accounts[0]?.id,
       });
+      console.debug('getDidVcList currentVcList', currentVcList);
       setVcList(currentVcList);
       chainStorageUtils.setDidVCList({ chainId, did: currentDid, vcList: currentVcList });
     })();

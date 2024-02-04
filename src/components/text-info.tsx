@@ -63,7 +63,7 @@ export function TextSectionInfo({
         </div>
       ) : null}
 
-      <div className={`text-info-list ${lableBold ? 'text-info-dense' : ''}`}>
+      {/* <div className={`text-info-list ${lableBold ? 'text-info-dense' : ''}`}>
         {sourceData.map((ele, index) => {
           const { value, label, copyable, className = '', style, href } = ele;
           return value || value === 0 ? (
@@ -84,9 +84,8 @@ export function TextSectionInfo({
             </div>
           ) : null;
         })}
-      </div>
+      </div> */}
 
-      {title ? <Form.Title>{title}</Form.Title> : null}
       <Form readonly>
         {sourceData.map((ele, index) => {
           const { value, label } = ele;

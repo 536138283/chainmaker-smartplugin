@@ -91,7 +91,7 @@ export function VcDetailPage() {
     <DetailPage title="数字证书详情" backUrl={'/'}>
       <HeaderCard
         icon={<SvgIcon width={40} height={40} name="identityCert" />}
-        content={<h2 className="overflow-ellipsis">{credentialSubject.certificateName}</h2>}
+        content={<p className="overflow-ellipsis font-16 font-bold">{credentialSubject.certificateName}</p>}
       />
       <div className="vc-detail">
         <div>
@@ -100,6 +100,7 @@ export function VcDetailPage() {
         </div>
         <div>
           <p className="text-info-title">签发机构信息</p>
+
           <TextSectionInfo title={'签发机构信息'} sourceData={issuerInfo} />
         </div>
       </div>

@@ -243,11 +243,11 @@ export const getVcList = async ({
       account,
       verificationMethod,
     });
-    const vcListRes = await httpsRequest<DidHttpsResponse<{ list: VcItem[]; total: number }>>({
+    const vcListRes = await httpsRequest<DidHttpsResponse<{ list: { vc: VcItem }[]; total: number }>>({
       url: serviceEndpoint + DID_VCS_PAGE,
       data: params,
     });
-    return vcListRes.data.list;
+    return vcListRes.data.list.map((item) => item.vc);
   } catch (error) {
     // 不弹窗提示，视图层兼容展示
     console.error(error);
@@ -290,6 +290,7 @@ export const getIssuersVcList = async ({
             verificationMethod,
             issuer,
           });
+          console.debug('vcList', vcList);
           if (result.length >= 100) return;
           if (vcList.length) {
             result = result.concat(vcList);
@@ -298,7 +299,8 @@ export const getIssuersVcList = async ({
           console.debug('getIssuersVcList error', error);
         }
         count += 1;
-        if (count >= len && result.length > 100) {
+        if (count >= len || result.length > 100) {
+          console.debug('vcList result', result);
           res(result);
         }
       })();
