@@ -99,10 +99,9 @@ export interface DidAuthorityParams {
    */
   appId: string;
   /**
-   * 待签随机数
+   * 签名随机数
    */
-
-  nonce: number;
+  nonce: string;
   /**
    * 指定需要授权的did
    */

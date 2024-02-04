@@ -569,6 +569,14 @@
     function didAuthLogin(){
       const appId = document.getElementById('didAppId').value;
       const did = document.getElementById('didId').value;
+      const apiHost = "http://192.168.1.181:30175/opennetSso"
+      //https://192.168.1.181:14253
+      fetch(apiHost+"/api/v1/did/generate/random", {
+        method:"POST"
+      }).then(res=>res.json()).then((data)=>{
+        console.log(data)
+      }).catch(e=>{})
+      
       window.chainMaker.sendRequest('openDidAuthority',{
         body: {
           chainId:  chainId.value,

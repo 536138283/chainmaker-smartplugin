@@ -1,7 +1,8 @@
 interface HttpsRequest {
   method?: 'POST';
   url: string;
-  data: Record<string, any>;
+  data?: Record<string, any>;
+  body?: string;
   contentTye?: string;
 }
 
@@ -9,6 +10,7 @@ export const httpsRequest = <T>({
   method = 'POST',
   url,
   data,
+  body,
   contentTye = 'application/json',
 }: HttpsRequest): Promise<T> =>
   new Promise((resolve, reject) => {
@@ -24,7 +26,7 @@ export const httpsRequest = <T>({
         console.error('onerror', err);
         reject(err);
       };
-      xhr.send(JSON.stringify(data));
+      xhr.send(data ? JSON.stringify(data) : body);
       xhr.onload = function () {
         if (xhr.status === 200) {
           resolve(JSON.parse(xhr.responseText));

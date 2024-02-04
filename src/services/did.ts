@@ -42,7 +42,7 @@ export interface DidDocument {
 
 const DID_VCS_PAGE = '/did/vcs/page';
 const DID_CONTRACT_NAME = 'DID1';
-const DID_VERIFY_NUMBER = 'https://xxx.xxx/com/xxx';
+const DID_VERIFY_NUMBER = 'https://192.168.1.181:14253/api_manage/api/v1/did/verify/random';
 /**
  * @description 通过账户地址获取did
  * @author svenmanli
@@ -175,33 +175,44 @@ export const getVcIssuers = async ({ account, chainId, did }: { account: Account
 };
 
 const createVCParems = ({
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   did,
   issuer,
   account,
-  pubKey,
+  verificationMethod,
 }: {
   account: Account;
   issuer: string;
   did: string;
-  pubKey: string;
+  verificationMethod: string;
 }) => {
+  const now = new Date();
+  const exDate = new Date();
+  exDate.setMinutes(exDate.getMinutes() + 10);
   const params = {
-    page: {
-      number: 1, // 页码
-      size: 100, // 每页条目数
-    }, // 分页
-    did, // 用户DID
-    issuer, // 签发者DID
-    status: 0, // VC状态 0正常，1吊销
-    timestamp: Math.round(Date.now() / 1000), // 时间戳秒
+    '@context': ['https://www.w3.org/2018/credentials/v1', 'https://www.w3.org/2018/credentials/examples/v1'],
+    type: 'VerifiablePresentation',
+    id: `${now.getTime()}`,
+    presentationUsage: '身份验证',
+    extend: {
+      page: {
+        page: 1,
+        size: 100,
+      },
+      issuer, // 签发者DID
+      // "templateId": "100000", // 非必传
+      status: 0, // VC状态 -1 0正常，1吊销
+    },
+    expirationDate: exDate.toISOString(),
+    timestamp: now.toISOString(), // 时间戳秒
   };
   const proof = {
-    type: 'SM2Signature', // 证明类型
-    created: '2022-01-01T00:00:00Z', // 证明时间
-    // "proofPurpose": "证明用途", //证明用途
-    // "challenge": "5f56a1cb-8d8e-4d8b-abe3-47a9d9db3f48", //签名原文
-    verificationMethod: pubKey, // 用户公钥
-    signatureValue: accountSign({ account, hexStr: toHex(JSON.stringify(params)) }), // 签名
+    type: 'SM2Signature2022', // 证明类型
+    created: now.toISOString(), // 证明时间,时间戳可以() RFC3339格式
+    // "proofPurpose": "证明用途", //证明用途，可选
+    proofPurpose: 'authentication',
+    verificationMethod, // 用户公钥
+    proofValue: accountSign({ account, hexStr: toHex(JSON.stringify(params)) }), // 签名
   }; // 证明结构
 
   // 获取签名
@@ -216,20 +227,20 @@ export const getVcList = async ({
   did,
   serviceEndpoint,
   issuer,
-  pubKey,
+  verificationMethod,
 }: {
   account: Account;
   did: string;
   serviceEndpoint: string;
   issuer: string;
-  pubKey: string;
+  verificationMethod: string;
 }) => {
   try {
     const params = createVCParems({
       did,
       issuer,
       account,
-      pubKey,
+      verificationMethod,
     });
     const vcListRes = await httpsRequest<DidHttpsResponse<{ list: VcItem[]; total: number }>>({
       url: serviceEndpoint + DID_VCS_PAGE,
@@ -248,19 +259,17 @@ export const getIssuersVcList = async ({
   account,
   did,
   chainId,
+  verificationMethod,
 }: {
   account: Account;
   did: string;
   chainId: string;
   issuers: string[];
+  verificationMethod: string;
 }): Promise<VcItem[]> => {
   const len = issuers.length;
   let count = 0;
   let result: VcItem[] = [];
-
-  // 获取公共公钥
-  const userPrivateKeyFile = await chainStorageUtils.getUploadFile(account.userPublicKeyFile);
-  const pubKey = await file2Txt(userPrivateKeyFile);
 
   return await new Promise((res) => {
     issuers.forEach((issuer) => {
@@ -269,14 +278,14 @@ export const getIssuersVcList = async ({
           const didDoc = await getDidDocument({
             chainId,
             account,
-            did,
+            did: issuer,
           });
           const { serviceEndpoint } = didDoc.service[0];
           const vcList = await getVcList({
             account,
-            pubKey,
             did,
             serviceEndpoint,
+            verificationMethod,
             issuer,
           });
           if (result.length >= 100) return;
@@ -296,10 +305,10 @@ export const getIssuersVcList = async ({
 };
 
 // 获取did下所有vc
-export const getDidVcList = async ({ account, chainId, did }) => {
+export const getDidVcList = async ({ account, chainId, did, verificationMethod }) => {
   console.debug('getDidVcList', did, chainId);
   const issuers = await getVcIssuers({ account, chainId, did });
-  const vcList = await getIssuersVcList({ issuers, account, did, chainId });
+  const vcList = await getIssuersVcList({ issuers, account, did, chainId, verificationMethod });
   return vcList;
 };
 
@@ -326,23 +335,24 @@ export const getChainsDidList = async ({ chainId }: { chainId: string }) => {
   });
 };
 
-export const verifyNonce = async ({ nonce, appId, account }: { nonce: number; appId: string; account: Account }) => {
+export const verifyNonce = async ({ nonce }: { nonce: string }) => {
   // 获取公共公钥
-  const userPrivateKeyFile = await chainStorageUtils.getUploadFile(account.userPublicKeyFile);
-  const pubKey = await file2Txt(userPrivateKeyFile);
-  const challenge = `${nonce}|${appId}`;
-  const params = {
-    type: 'SM2Signature', // 证明类型
-    created: '2022-01-01T00:00:00Z', // 创建时间
-    purpose: 'assertionMethod',
-    verificationMethod: pubKey, // 验证方法
-    challenge, // 随机数|appId
-    signatureValue: await accountSign({ account, hexStr: toHex(challenge) }), // 签名
-  };
+  // const userPrivateKeyFile = await chainStorageUtils.getUploadFile(account.userPublicKeyFile);
+  // const pubKey = await file2Txt(userPrivateKeyFile);
+  // const challenge = `${nonce}|${appId}`;
+
+  // const params = {
+  //   type: 'SM2Signature', // 证明类型
+  //   created: '2022-01-01T00:00:00Z', // 创建时间
+  //   purpose: 'assertionMethod',
+  //   verificationMethod: pubKey, // 验证方法
+  //   challenge, // 随机数|appId
+  //   signatureValue: await accountSign({ account, hexStr: toHex(challenge) }), // 签名
+  // };
 
   const res = await httpsRequest<DidHttpsResponse<null>>({
     url: DID_VERIFY_NUMBER,
-    data: params,
+    body: nonce,
   });
   return res.code === 200;
 };

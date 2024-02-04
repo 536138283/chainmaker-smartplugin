@@ -142,7 +142,7 @@ export default function HomePage() {
 
   const homeTabOptions = useMemo(() => {
     const result = [...HOME_TAB_OPTIONS];
-    if (selectedChain.chainId === 'chainmaker_pk') {
+    if (selectedChain?.chainId === 'chainmaker_pk') {
       result.push(HOME_DID_TAB);
     }
     return result;

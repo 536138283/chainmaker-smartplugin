@@ -25,7 +25,7 @@ function DidAuthority() {
   const { chainId, appId, nonce, did } = authRequest?.body || {
     chainId: 'chainmaker_pk',
     appId: '123',
-    nonce: 123123,
+    nonce: '123123',
   };
   const { currentTab } = useChainStore();
 
@@ -84,8 +84,6 @@ function DidAuthority() {
           );
           const result = await verifyNonce({
             nonce,
-            appId,
-            account: currentAccount,
           });
           if (!result) {
             throw new Error('随机数验证失败');

@@ -81,6 +81,7 @@ export function DidInfo({ ...props }) {
             const account = accounts.find((ac) => ac.address === item.address);
             const { color = '', name = '' } = account || {};
             return {
+              id: item.id,
               address: item.address,
               name,
               color,
@@ -94,7 +95,12 @@ export function DidInfo({ ...props }) {
       }
       setDidDocument(doc);
       console.debug('getDidVcList,currentDid', currentDid);
-      const currentVcList = await getDidVcList({ account: currentAccount, did: currentDid, chainId });
+      const currentVcList = await getDidVcList({
+        account: currentAccount,
+        did: currentDid,
+        chainId,
+        verificationMethod: doc.accounts[0]?.id,
+      });
       setVcList(currentVcList);
       chainStorageUtils.setDidVCList({ chainId, did: currentDid, vcList: currentVcList });
     })();

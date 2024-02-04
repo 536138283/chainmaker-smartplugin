@@ -646,6 +646,7 @@ export interface DidItem {
     address: string;
     name: string;
     color: string;
+    id: string;
   }[];
   createTime: string;
   updateTime: string;
