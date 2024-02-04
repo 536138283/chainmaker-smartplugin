@@ -16,8 +16,8 @@ import { getAuthVc, verifyNonce } from '../../services/did';
 import HeaderIcon from '../../components/heaederIcon';
 import './did.less';
 import SvgIcon from '../../components/svg-icon';
-const DidItem = ({ item, isSelector }: { item?: { data: DidItem }; isSelector?: boolean }) => {
-  const { data } = item || {};
+const DidItem = ({ item, isSelector }: { item?: any; isSelector?: boolean }) => {
+  const { data } = (item as { data: DidItem }) || {};
   return (
     <div className={`auth-select-box ${!isSelector ? 'border-none' : ''}`}>
       {item ? (
@@ -38,8 +38,8 @@ const DidItem = ({ item, isSelector }: { item?: { data: DidItem }; isSelector?: 
   );
 };
 
-const VcItem = ({ item, isSelector }: { item?: { data: VcItem }; isSelector?: boolean }) => {
-  const { data } = item || {};
+const VcItem = ({ item, isSelector }: { item?: any; isSelector?: boolean }) => {
+  const { data } = (item as { data: VcItem }) || {};
   return (
     <div className={`auth-select-box ${!isSelector ? 'border-none' : ''}`}>
       <div className="flex">
