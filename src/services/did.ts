@@ -40,7 +40,7 @@ export interface DidDocument {
   ];
 }
 
-const DID_VCS_PAGE = '/did/vcs/page';
+const DID_VCS_PAGE = '/did/vc/list';
 const DID_CONTRACT_NAME = 'DID1';
 const DID_VERIFY_NUMBER = 'https://192.168.1.181:14253/api_manage/api/v1/did/verify/random';
 /**
