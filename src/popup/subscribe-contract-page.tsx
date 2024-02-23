@@ -42,7 +42,10 @@ function SubScribeContractPage() {
   const { selectedChain, currentAccount, chains, updateSelectData } = useChainStore();
   const [loading] = useState(false);
   const [contractType, setContractType] = useState<ContractType>(CONTRACT_TYPE.CMDFA);
+  // eslint-disable-next-line @typescript-eslint/naming-convention
   const [FTPerName, setFTPerName] = useState('');
+  const [remark, setRemark] = useState('');
+
   const [contractName, setContractName] = useState('');
   const navigate = useNavigate();
 
@@ -141,6 +144,7 @@ function SubScribeContractPage() {
         FTPerName,
         contractIcon: createIconToken(),
         contractName,
+        remark,
         ...values,
       })
       .then((err) => {
@@ -154,7 +158,7 @@ function SubScribeContractPage() {
         }
       })
       .catch(() => {});
-  }, [selectedChain.chainId, FTPerName, contractType, contractName]);
+  }, [selectedChain.chainId, FTPerName, contractType, contractName, remark]);
 
   const handleGetSymbol = (contractName: string, contractType: ContractType) => {
     if (contractName && contractType === CONTRACT_TYPE.CMDFA) {
@@ -194,7 +198,7 @@ function SubScribeContractPage() {
           />
         </Form.Item>
 
-        {contractType === CONTRACT_TYPE.CMDFA && (
+        {contractType === CONTRACT_TYPE.CMDFA ? (
           <>
             <Form.Item label={<GlossaryGuide title={'FT简称'} />}>
               <Input size={'full'} value={FTPerName} onChange={setFTPerName} />
@@ -219,6 +223,10 @@ function SubScribeContractPage() {
               )}
             />
           </>
+        ) : (
+          <Form.Item label={<GlossaryGuide title={'合约备注名（选填）'} />}>
+            <Input size={'full'} value={remark} onChange={setRemark} />
+          </Form.Item>
         )}
       </Form>
 

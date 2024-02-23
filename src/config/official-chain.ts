@@ -18,6 +18,7 @@ import { CONTRACT_TYPE } from './contract';
 // node4.chainmaker.org.cn 152.136.210.129
 
 export const OFFICIAL_TEST_CHAIN_CERT: Chain = {
+  isOfficial: true,
   accountMode: ACCOUNT_MODE.CERT,
   chainId: 'chainmaker_testnet_chain',
   chainName: '长安链测试网络（Cert）',
@@ -51,6 +52,7 @@ export const OFFICIAL_TEST_CHAIN_CERT: Chain = {
 };
 
 export const OFFICIAL_TEST_CHAIN_PK: Chain = {
+  isOfficial: true,
   accountMode: ACCOUNT_MODE.PK,
   chainId: 'chainmaker_testnet_pk',
   chainName: '长安链测试网络（Public）',
@@ -86,11 +88,18 @@ export const OFFICIAL_TEST_CHAIN_PK: Chain = {
     {
       contractType: CONTRACT_TYPE.CMID,
       contractName: 'identity',
+      remark: '身份认证合约（官方）',
+    },
+    {
+      contractType: CONTRACT_TYPE.GAS,
+      contractName: 'GAS',
+      remark: 'GAS合约（官方）',
     },
   ],
 };
 
 export const CHAINMAKER_PK_TEST: Chain = {
+  isOfficial: true,
   accountMode: ACCOUNT_MODE.PK,
   chainId: 'chainmaker_pk',
   chainName: '长安链开放联盟链测试网络',
@@ -117,6 +126,12 @@ export const CHAINMAKER_PK_TEST: Chain = {
     {
       contractType: CONTRACT_TYPE.CMID,
       contractName: 'identity',
+      remark: '身份认证合约（官方）',
+    },
+    {
+      contractType: CONTRACT_TYPE.GAS,
+      contractName: 'GAS',
+      remark: 'GAS合约（官方）',
     },
   ],
 };

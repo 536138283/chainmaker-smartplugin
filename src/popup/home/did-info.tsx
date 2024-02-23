@@ -126,7 +126,7 @@ export function DidInfo({ ...props }) {
               <Copy text={did} onCopy={() => false} />
             </div> */}
             <HeaderCard
-              borderNone
+              className="home-did-item"
               icon={
                 <span
                   onClick={() => {

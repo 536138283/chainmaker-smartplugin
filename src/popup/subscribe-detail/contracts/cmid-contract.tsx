@@ -28,7 +28,7 @@ export function CMIDContractPage() {
   const disableCancel = selectedChain.default_contract?.some((contact) => contact.contractName === contractName);
   useEffect(() => {
     // 查询合约余额
-    if (!accountId) return;
+    if (!accountId) return setLoading(false);
     getiIdentityData({ account: currentAccount, chainId, contractName }).then((res: IdentityData) => {
       setIndentityData(res);
       setLoading(false);
@@ -55,7 +55,8 @@ export function CMIDContractPage() {
           icon={loading ? 'loading' : 'blank'}
           size={'l'}
           className="cancel-bold"
-          title={loading ? '加载中...' : '当前链账户尚未通过认证'}
+          // eslint-disable-next-line no-nested-ternary
+          title={loading ? '加载中...' : accountId ? '当前链账户尚未通过认证' : '暂无数据'}
         />
       )}
 
