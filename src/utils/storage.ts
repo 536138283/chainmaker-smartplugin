@@ -698,6 +698,7 @@ export interface SubscribeContractItem {
   FTPerName?: string;
   FTMinPrecision?: number;
   balance?: string;
+  remark?: string;
 }
 
 export interface ContractTxItem {
@@ -787,6 +788,7 @@ export const contractStoreUtils = {
     if (repeat) {
       return new Error(`合约名称重复,contractName:${repeat}`);
     }
+    console.debug('setSubscribe', contractInfo);
     subscribeList.push(contractInfo);
     contractStore.setItem(`${chainId}_subscribe_list`, subscribeList);
   },

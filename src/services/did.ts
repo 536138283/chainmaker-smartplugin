@@ -93,6 +93,7 @@ export const getDidDocument = async ({ account, chainId, did }: { account: Accou
     const json = typeof contractResults.result === 'string' ? atob(contractResults.result) : contractResults.result;
     const didDocument = JSON.parse(json as string);
     if (queryResult.code === 0) {
+      console.debug('didDocument', didDocument);
       return didDocument as DidDocument;
     }
     throw new Error(`getDidByAddress failed: ${json}`);
@@ -251,7 +252,7 @@ export const getVcList = async ({
   } catch (error) {
     // 不弹窗提示，视图层兼容展示
     console.error(error);
-    return null;
+    return [];
   }
 };
 

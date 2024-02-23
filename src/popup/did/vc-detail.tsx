@@ -14,6 +14,7 @@ import { TextInfoItem, TextSectionInfo } from '../../components/text-info';
 import HeaderIcon from '../../components/heaederIcon';
 import { HeaderCard } from '../../components/header-card';
 import SvgIcon from '../../components/svg-icon';
+import { formatDate } from '../../utils/utils';
 
 export function VcDetailPage() {
   const location = useLocation();
@@ -62,11 +63,11 @@ export function VcDetailPage() {
     },
     {
       label: '签发时间',
-      value: issuanceDate,
+      value: formatDate(new Date(issuanceDate), 'YYYY-MM-DD HH:mm:ss'),
     },
     {
       label: '过期时间',
-      value: expirationDate,
+      value: formatDate(new Date(expirationDate), 'YYYY-MM-DD HH:mm:ss'),
     },
     {
       label: '状态',

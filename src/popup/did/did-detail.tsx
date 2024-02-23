@@ -15,6 +15,7 @@ import { HeaderCard } from '../../components/header-card';
 import HeaderIcon from '../../components/heaederIcon';
 import { Copy, Form } from 'tea-component';
 import SvgIcon from '../../components/svg-icon';
+import { formatDate } from '../../utils/utils';
 
 export function DidDetailPage() {
   const location = useLocation();
@@ -36,11 +37,11 @@ export function DidDetailPage() {
   const detailInfo: TextInfoItem[] = [
     {
       label: '创建时间',
-      value: createTime,
+      value: formatDate(new Date(createTime), 'YYYY-MM-DD HH:mm:ss'),
     },
     {
       label: '更新时间',
-      value: updateTime, // timestamp && formatDate(new Date(timestamp * 1000), 'YYYY-MM-DD HH:mm:ss'),
+      value: formatDate(new Date(updateTime), 'YYYY-MM-DD HH:mm:ss'), // timestamp && formatDate(new Date(timestamp * 1000), 'YYYY-MM-DD HH:mm:ss'),
     },
     {
       label: '状态',

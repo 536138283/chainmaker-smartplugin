@@ -49,7 +49,7 @@ export function DidInfo({ ...props }) {
   const accountId = currentAccount?.address;
   const chainId = selectedChain?.chainId;
   useEffect(() => {
-    if (!chainId || !accountId) return;
+    if (!chainId || !accountId) return setIsLoading(false);
     (async () => {
       let doc = await chainStorageUtils.getDidDocument({ chainId, accountAddress: accountId });
       let currentDocument: DidDocument;
@@ -107,10 +107,13 @@ export function DidInfo({ ...props }) {
       chainStorageUtils.setDidVCList({ chainId, did: currentDid, vcList: currentVcList });
     })();
   }, [chainId, accountId]);
+  if (isLoading) {
+    return <Status icon={'loading'} size={'l'} title={'数据加载中'} className="cancel-bold" />;
+  }
 
   return (
     <List {...props}>
-      {!isLoading && !did ? (
+      {!did ? (
         <Status icon={'blank'} size={'l'} title={'暂无数据'} className="cancel-bold" />
       ) : (
         <>
@@ -123,7 +126,7 @@ export function DidInfo({ ...props }) {
               <Copy text={did} onCopy={() => false} />
             </div> */}
             <HeaderCard
-              borderNone
+              className="home-did-item"
               icon={
                 <span
                   onClick={() => {

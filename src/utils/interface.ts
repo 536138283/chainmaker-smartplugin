@@ -88,11 +88,15 @@ export interface Chain {
   /**
    * @description  默认订阅合约
    */
-  default_contract?: { contractName: string; contractType: ContractType }[];
+  default_contract?: { contractName: string; contractType: ContractType; remark?: string }[];
   /**
    * @description  多节点连rpc地址列表
    */
   rpcs?: { url: string }[];
+  /**
+   * @description  是否官方链
+   */
+  isOfficial?: boolean;
 }
 
 export type Account = {

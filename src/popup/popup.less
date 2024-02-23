@@ -298,6 +298,11 @@ a:hover {
   justify-content: center;
 }
 
+.flex-items-center {
+  display: flex;
+  align-items: center;
+}
+
 .overflow-ellipsis {
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -908,7 +913,6 @@ footer {
     overflow: hidden;
     margin-top:12px;
     margin-bottom: 20px;
-    border: 1px solid #ddd;
     .home-header{
       display: block;
       margin: 10px auto;
@@ -973,10 +977,11 @@ footer {
   border-bottom: 1px solid #eee;
   // margin:-1px 0;
   .contract-item-name {
-    width: 150px;
+    width: 170px;
     overflow: hidden;
     margin-left: 12px;
     text-overflow: ellipsis;
+    white-space: nowrap;
     line-height:28px;
   }
 }
@@ -1084,11 +1089,17 @@ footer {
     background-color:transparent;
     padding:0;
   }
+  .tea-form .tea-form__label label {
+    font-size: 16px;
+  }
 }
 
 .vc-detail {
   .tea-form__text {
     background-color:transparent;
     padding:0;
+  }
+  .tea-form .tea-form__label label {
+    font-size: 16px;
   }
 }

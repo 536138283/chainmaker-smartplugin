@@ -219,9 +219,12 @@ export default function HomePage() {
           </div>
           <footer>
             {/* <ProductGuideLink /> */}
-            <Button type={'primary'} className={`btn-lg`} onClick={toNewContract}>
-              订阅
-            </Button>
+            {currentAccount && (
+              <Button type={'link'} className={`flex-items-center`} onClick={toNewContract}>
+                <img width={20} height={20} src="../../../img/icon-add.png" alt="" />
+                <span className="ml-2n">订阅新合约</span>
+              </Button>
+            )}
           </footer>
         </>
       ) : null}

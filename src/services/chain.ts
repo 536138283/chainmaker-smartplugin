@@ -4,14 +4,33 @@ import { Account, Chain } from '../utils/interface';
 import chainStorageUtils, { contractStoreUtils } from '../utils/storage';
 import { getChainConfig } from '../utils/utils';
 
+export async function subscribeDefaultContract(chain: Chain) {
+  // 订阅链默认合约
+  if (!chain.default_contract?.length) return;
+  try {
+    for (const contract of chain.default_contract) {
+      await contractStoreUtils.setSubscribe(chain.chainId, {
+        ...contract,
+        contractIcon: createIconToken(),
+      });
+    }
+  } catch (error) {
+    // 静默操作可以不提示
+    console.warn('订阅链默认合约失败', error);
+  }
+}
+
 export async function initChainSubscribe(chain: Chain) {
   if (chain.enableGas) {
     // 开启gass则订阅gass合约
-    await contractStoreUtils.setSubscribe(chain.chainId, {
-      contractType: CONTRACT_TYPE.GAS,
-      contractIcon: createIconToken(),
-      contractName: 'GAS',
-    });
+    if (!chain.isOfficial) {
+      // !chain.default_contract.some((item) => item.contractType !== CONTRACT_TYPE.GAS
+      await contractStoreUtils.setSubscribe(chain.chainId, {
+        contractType: CONTRACT_TYPE.GAS,
+        contractIcon: createIconToken(),
+        contractName: 'GAS',
+      });
+    }
   } else {
     const hasGas = (await contractStoreUtils.getSubscribe(chain.chainId, 'GAS')).length;
     if (hasGas) {
@@ -19,23 +38,6 @@ export async function initChainSubscribe(chain: Chain) {
     }
   }
   // 订阅链默认合约
-  const subDefaultContractList = chain.default_contract?.map(({ contractName, contractType }) =>
-    contractStoreUtils.setSubscribe(chain.chainId, {
-      contractName,
-      contractType,
-      contractIcon: createIconToken(),
-    }),
-  );
-  if (subDefaultContractList) {
-    try {
-      const results = await Promise.all(subDefaultContractList);
-      const err = results.find((err) => !!err);
-      if (err) throw err;
-    } catch (error) {
-      // 静默操作可以不提示
-      console.warn('订阅链默认合约失败', error);
-    }
-  }
 }
 
 export async function pullRemoteChainConfig(currentChain?: Chain, currentAccount?: Account) {

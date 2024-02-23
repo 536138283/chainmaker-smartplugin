@@ -31,7 +31,9 @@ const Row = (contractList, gasBalance) =>
             <ContractLogo logoToken={contract.contractIcon} size={28} />
             <div className="txs-h3 contract-item-name">
               {' '}
-              {contract.contractType === CONTRACT_TYPE.CMDFA ? contract.FTPerName : contract.contractName}
+              {contract.contractType === CONTRACT_TYPE.CMDFA
+                ? contract.FTPerName
+                : contract.remark || contract.contractName}
             </div>
           </div>
           <div className="contract-item-right">
@@ -118,7 +120,7 @@ export function ContractList({ gasBalance, ...props }: { gasBalance: number }) {
           width={'100%'}
           className={'txlogs-vtable'}
         >
-          {Row(contractList, gasBalance)}
+          {Row(contractList, accountId ? gasBalance : '--')}
         </FixedSizeList>
       )}
     </List>
