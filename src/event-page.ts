@@ -298,7 +298,7 @@ chainMakerOperationHandler.register('createUserContract,invokeUserContract', asy
   };
 });
 
-chainMakerOperationHandler.register('openConnect,openAccountSignature', async (request) => {
+chainMakerOperationHandler.register('openConnect,openAccountSignature,openAccountExport', async (request) => {
   await openPopup(request);
   return {
     message: '插件已唤起，请在插件上选择连接的账户',

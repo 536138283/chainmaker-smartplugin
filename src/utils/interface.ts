@@ -155,6 +155,7 @@ export type Account = {
    */
   walletIndex?: number;
 };
+export type AccountOption = Account & { selected: boolean };
 
 export type ChainForm = Chain & {
   userTLSKeyFile: File;

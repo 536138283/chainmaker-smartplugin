@@ -51,6 +51,7 @@ import { VcDetailPage } from './did/vc-detail';
 import { DidDetailPage } from './did/did-detail';
 import DidAuthority from './did/authority-did';
 import VcAuthority from './did/authority-vc';
+import AccountExportToApp from './account-export-to-app';
 /**
  * @description
  */
@@ -79,6 +80,7 @@ const OPERATION_NAV_MAP = {
   createUserContract: '/signature',
   invokeUserContract: '/signature',
   openConnect: '/accounts/connect',
+  openAccountExport: '/accounts/export-to-app',
   openAccountSignature: '/accounts/signature',
   importChainConfig: '/chains/import',
   importAccountConfig: '/accounts/import',
@@ -310,6 +312,7 @@ function CustomRoutes() {
                 {/* 导入 */}
                 <Route path={'import'} element={<AccountImportPage />} />
                 <Route path={'connect'} element={<AccountConnect />} />
+                <Route path={'export-to-app'} element={<AccountExportToApp />} />
                 <Route path={'signature'} element={<AccountSignature />} />
                 <Route path={'connect-setting'} element={<AccountConnectSetting />} />
               </Route>
