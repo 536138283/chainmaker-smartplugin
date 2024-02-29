@@ -3,16 +3,17 @@ import { Controller, useForm } from 'react-hook-form';
 import { v4 as uuidv4 } from 'uuid';
 // @ts-ignore
 import chainmakerWalletJSSDK from 'chainmaker-wallet-jssdk';
-import { createPemFile, shuffleArray, zero } from '../../../utils/utils';
+import { createPemFile, isLackTLSChain, shuffleArray, updateChainConfig, zero } from '../../../utils/utils';
 import { DetailPage } from '../../../utils/common';
 import { Button, Form, Input, message } from 'tea-component';
 import chainStorageUtils from '../../../utils/storage';
 import { useChainStore } from '../../popup';
 import { useLocation } from 'react-router-dom';
-import { Chain } from '../../../utils/interface';
+import { Account, AccountForm, Chain, Wallet } from '../../../utils/interface';
 import './index.less';
 import formUtils from '../../../utils/form-utils';
 import { MnemonicContainer } from '../../../components/mnemonic-container';
+import { initChainSubscribe } from '../../../services/chain';
 const { hdWallet, tools } = chainmakerWalletJSSDK;
 
 // 确定性钱包-助记词创建新钱包
@@ -25,10 +26,12 @@ function HdWalletCreateByMnemonic() {
   const { chain } = location.state as {
     chain: Chain;
   };
+  const lackTLS = useMemo(() => isLackTLSChain(chain), [chain]);
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
 
-  const { currentAccount, currentWallet, setCurrentAccount, setCurrentWallet } = useChainStore();
+  const { setSelectedChain, setChains, currentAccount, currentWallet, setCurrentAccount, setCurrentWallet } =
+    useChainStore();
   const {
     control,
     formState: { isValidating, isSubmitted, isValid },
@@ -96,24 +99,29 @@ function HdWalletCreateByMnemonic() {
     return flag;
   }, [selectedMnemonic, mnemonicArr, mnemonic]);
 
-  const createWalletAndSaveDb = useCallback(
-    async (walledId: string) => {
+  const createWallet = useCallback(
+    async (walletId: string) => {
       const { walletName } = getValues();
       const wallet = {
-        id: walledId,
+        id: walletId,
         name: walletName,
         mnemonic,
       };
-      await chainStorageUtils.addChainWallet(chain.chainId, wallet);
-      if (!currentWallet) {
-        const current = await chainStorageUtils.setCurrentWallet(walledId);
-        setCurrentWallet(current);
-      }
+      return wallet;
     },
     [mnemonic],
   );
-
-  const createAccountAndSaveDb = useCallback(
+  const saveWallectDb = useCallback(
+    async (wallet: Wallet) => {
+      await chainStorageUtils.addChainWallet(chain.chainId, wallet);
+      if (!currentWallet) {
+        const current = await chainStorageUtils.setCurrentWallet(wallet.id);
+        setCurrentWallet(current);
+      }
+    },
+    [chain, currentWallet],
+  );
+  const createAccount = useCallback(
     async (walletId: string, walletIndex: number) => {
       const { walletName } = getValues();
       const { pri, pub } = hdWallet.deriveKeyPairByIndex(mnemonic, walletIndex);
@@ -133,14 +141,30 @@ function HdWalletCreateByMnemonic() {
         walletId,
         walletIndex,
       };
+      return {
+        account,
+        values: {
+          userSignKeyFile: priFile,
+          userPublicKeyFile: pubFile,
+          name: accountName,
+          crtName: null,
+        },
+      };
+    },
+    [mnemonic, currentAccount],
+  );
+  // 保存到本地
+  const saveAccountDb = useCallback(
+    async (account: Account) => {
       await chainStorageUtils.addChainAccount(chain.chainId, account);
       if (!currentAccount) {
         const current = await chainStorageUtils.setCurrentAccount(account.address);
         setCurrentAccount(current);
       }
     },
-    [mnemonic, currentAccount],
+    [currentAccount, chain],
   );
+
   const checkWalletNameValid = useCallback(() => {
     const { walletName } = getValues();
     let flag = true;
@@ -175,8 +199,27 @@ function HdWalletCreateByMnemonic() {
         const mnemonicValid = checkSelectedMnemonicValid();
         if (mnemonicValid) {
           const walletId = uuidv4();
-          await createWalletAndSaveDb(walletId);
-          await createAccountAndSaveDb(walletId, 0);
+          const wallet = await createWallet(walletId);
+          const { account, values } = await createAccount(walletId, 0);
+          // 未链接的链。链接并更新信息
+          if (!chain.version) {
+            const res = await updateChainConfig({ ...chain }, values as AccountForm, lackTLS);
+            if (res) {
+              setSelectedChain(res.updatedChain);
+              setChains(res.chains);
+              await chainStorageUtils.setSelectedChain(res.updatedChain);
+              await initChainSubscribe(res.updatedChain);
+            } else {
+              message.error({
+                content: '区块链网络连接失败',
+                duration: 5000,
+              });
+              setLoading(false);
+              return;
+            }
+          }
+          await saveWallectDb(wallet);
+          await saveAccountDb(account);
           setStep(step + 1);
         } else {
           message.error({
@@ -191,7 +234,15 @@ function HdWalletCreateByMnemonic() {
       console.debug(error);
       setLoading(false);
     }
-  }, [step, checkSelectedMnemonicValid, checkWalletNameValid, createWalletAndSaveDb, createAccountAndSaveDb]);
+  }, [
+    step,
+    checkSelectedMnemonicValid,
+    checkWalletNameValid,
+    createWallet,
+    saveWallectDb,
+    createAccount,
+    saveAccountDb,
+  ]);
   const nextDisabled = useMemo(() => {
     if (step === 1) {
       return !isValid && !checkWalletNameValid();

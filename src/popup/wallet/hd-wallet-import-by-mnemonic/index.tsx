@@ -5,13 +5,14 @@ import chainmakerWalletJSSDK from 'chainmaker-wallet-jssdk';
 import { Button, Form, Input, message } from 'tea-component';
 import chainStorageUtils from '../../../utils/storage';
 import { useChainStore } from '../../popup';
-import { createPemFile, zero } from '../../../utils/utils';
+import { createPemFile, isLackTLSChain, updateChainConfig, zero } from '../../../utils/utils';
 import { v4 as uuidv4 } from 'uuid';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { DetailPage } from '../../../utils/common';
-import { Account, Chain, Wallet } from '../../../utils/interface';
+import { Account, AccountForm, Chain, Wallet } from '../../../utils/interface';
 import formUtils from '../../../utils/form-utils';
 import './index.less';
+import { initChainSubscribe } from '../../../services/chain';
 const { hdWallet, tools } = chainmakerWalletJSSDK;
 // 确定性钱包-助记词导入恢复钱包
 // 1.导入助记词
@@ -22,8 +23,10 @@ function HdWalletImportByMnemonic() {
   const { chain } = location.state as {
     chain: Chain;
   };
+  const lackTLS = useMemo(() => isLackTLSChain(chain), [chain]);
   const [loading, setLoading] = useState(false);
-  const { currentAccount, currentWallet, setCurrentAccount, setCurrentWallet } = useChainStore();
+  const { setSelectedChain, setChains, currentAccount, currentWallet, setCurrentAccount, setCurrentWallet } =
+    useChainStore();
   const [mnemonicArr, setMnemonicArr] = useState<{ id: string; word: string }[]>(() => {
     const ary = [];
     for (let i = 0; i < 12; i++) {
@@ -116,7 +119,15 @@ function HdWalletImportByMnemonic() {
         walletId,
         walletIndex,
       };
-      return account;
+      return {
+        account,
+        values: {
+          userSignKeyFile: priFile,
+          userPublicKeyFile: pubFile,
+          name: accountName,
+          crtName: null,
+        },
+      };
     },
     [mnemonic, currentAccount],
   );
@@ -152,8 +163,26 @@ function HdWalletImportByMnemonic() {
         } else {
           const walletId = uuidv4();
           const wallet = await createWallet(walletId);
+          const { account, values } = await createAccount(walletId, 0);
+          // 未链接的链。链接并更新信息
+          if (!chain.version) {
+            const res = await updateChainConfig({ ...chain }, values as AccountForm, lackTLS);
+            if (res) {
+              setSelectedChain(res.updatedChain);
+              setChains(res.chains);
+              await chainStorageUtils.setSelectedChain(res.updatedChain);
+              await initChainSubscribe(res.updatedChain);
+            } else {
+              message.error({
+                content: '区块链网络连接失败',
+                duration: 5000,
+              });
+              setLoading(false);
+              return;
+            }
+          }
+
           await saveWallectDb(wallet);
-          const account = await createAccount(walletId, 0);
           const existAccount = await chainStorageUtils.checkChainAccountExist(chain.chainId, account);
           if (existAccount) {
             // 助记词导入钱包时，发现链账户重复了
