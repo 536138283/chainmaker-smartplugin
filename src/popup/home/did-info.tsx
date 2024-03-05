@@ -20,7 +20,7 @@ const Row = (vcList: VcItem[]) =>
     return (
       <div key={index} style={style}>
         <List.Item
-          className={'flex-space-between contract-list-item'}
+          className={'flex-space-between did-list-item'}
           onClick={() => {
             navigate(`/did/vc-detail`, {
               state: { vcData: vc },
@@ -162,9 +162,9 @@ export function DidInfo({ ...props }) {
             <Status icon={'blank'} title={'暂无证书'} className="cancel-bold" />
           ) : (
             <FixedSizeList
-              height={190}
+              height={220}
               itemCount={vcList.length}
-              itemSize={68}
+              itemSize={70}
               width={'100%'}
               className={'txlogs-vtable'}
             >

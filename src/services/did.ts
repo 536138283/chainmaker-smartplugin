@@ -10,7 +10,14 @@ import { Result } from '../../web-sdk/grpc-web/common/result_pb';
 import { accountSign, getChainConfig, initChainSdkFromStorage } from '../utils/utils';
 import { Account, InvokeUserContract, UserContract } from '../utils/interface';
 import chainStorageUtils, { DidItem, VcItem } from '../utils/storage';
-import { file2Uint8Array, toHex, file2Txt } from '../../web-sdk/glue';
+import {
+  file2Uint8Array,
+  stringToUint8Array,
+  toHex,
+  file2Txt,
+  uint8Array2hex,
+  base64Array2hex,
+} from '../../web-sdk/glue';
 import { httpsRequest } from './http';
 import { verify } from 'crypto';
 
@@ -41,7 +48,7 @@ export interface DidDocument {
 }
 
 const DID_VCS_PAGE = '/did/vc/list';
-const DID_CONTRACT_NAME = 'DID1';
+const DID_CONTRACT_NAME = 'DID6666';
 const DID_VERIFY_NUMBER = 'https://192.168.1.181:14253/api_manage/api/v1/did/verify/random';
 /**
  * @description 通过账户地址获取did
@@ -146,7 +153,7 @@ export const getDidDocument = async ({ account, chainId, did }: { account: Accou
 //       }
 //     ]
 //   }
-
+//
 export const getVcIssuers = async ({ account, chainId, did }: { account: Account; chainId: string; did: string }) => {
   const { chainClient } = await initChainSdkFromStorage(chainId, account);
   const queryMetaData = {
@@ -159,16 +166,17 @@ export const getVcIssuers = async ({ account, chainId, did }: { account: Account
     withSyncResult: true,
   };
   try {
-    const queryResult = (await chainClient.callUserContract.queryContract(queryMetaData)) as Result.AsObject;
-    const contractResults = queryResult.contractResult;
-    const json = typeof contractResults.result === 'string' ? atob(contractResults.result) : contractResults.result;
-    const issuerDids = JSON.parse(json as string);
     return ['did:cnbn:cnbn'];
-    if (queryResult.code === 0) {
-      return issuerDids;
-    }
-    throw new Error(`getDidByAddress failed: ${json}`);
-    return did;
+    // const queryResult = (await chainClient.callUserContract.queryContract(queryMetaData)) as Result.AsObject;
+    // const contractResults = queryResult.contractResult;
+    // const json = typeof contractResults.result === 'string' ? atob(contractResults.result) : contractResults.result;
+    // const issuerDids = JSON.parse(json as string);
+
+    // if (queryResult.code === 0) {
+    //   return issuerDids;
+    // }
+    // throw new Error(`getDidByAddress failed: ${json}`);
+    // return did;
   } catch (error) {
     // 不弹窗提示，视图层兼容展示
     console.error(error);
@@ -176,7 +184,19 @@ export const getVcIssuers = async ({ account, chainId, did }: { account: Account
   }
 };
 
-const createVCParems = ({
+function base64ToHex(base64) {
+  const raw = atob(base64);
+  let hex = '';
+
+  for (let i = 0; i < raw.length; i++) {
+    const code = raw.charCodeAt(i);
+    const hexChar = code.toString(16).padStart(2, '0');
+    hex += hexChar;
+  }
+
+  return hex;
+}
+const createVCParems = async ({
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   did,
   issuer,
@@ -190,12 +210,12 @@ const createVCParems = ({
 }) => {
   const now = new Date();
   const exDate = new Date();
-  exDate.setMinutes(exDate.getMinutes() + 10);
+  exDate.setMinutes(exDate.getMinutes() + 60 * 24);
   const params = {
     '@context': ['https://www.w3.org/2018/credentials/v1', 'https://www.w3.org/2018/credentials/examples/v1'],
-    type: 'VerifiablePresentation',
     id: `${now.getTime()}`,
-    presentationUsage: '身份验证',
+    type: 'VerifiablePresentation',
+    verifier: issuer,
     extend: {
       page: {
         page: 1,
@@ -205,16 +225,22 @@ const createVCParems = ({
       // "templateId": "100000", // 非必传
       status: 0, // VC状态 -1 0正常，1吊销
     },
-    expirationDate: exDate.toISOString(),
     timestamp: now.toISOString(), // 时间戳秒
+    presentationUsage: '身份验证',
+    expirationDate: exDate.toISOString(),
   };
+
+  const json = JSON.stringify(params);
+  const hexParams = uint8Array2hex(stringToUint8Array(json));
+  console.log(json, await accountSign({ account, hexStr: hexParams }));
+
   const proof = {
     type: 'SM2Signature2022', // 证明类型
     created: now.toISOString(), // 证明时间,时间戳可以() RFC3339格式
     // "proofPurpose": "证明用途", //证明用途，可选
     proofPurpose: 'authentication',
     verificationMethod, // 用户公钥
-    proofValue: accountSign({ account, hexStr: toHex(JSON.stringify(params)) }), // 签名
+    proofValue: await accountSign({ account, hexStr: hexParams }), // 签名
   }; // 证明结构
 
   // 获取签名
@@ -238,7 +264,7 @@ export const getVcList = async ({
   verificationMethod: string;
 }) => {
   try {
-    const params = createVCParems({
+    const params = await createVCParems({
       did,
       issuer,
       account,

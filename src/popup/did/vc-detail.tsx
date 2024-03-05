@@ -96,11 +96,11 @@ export function VcDetailPage() {
       />
       <div className="vc-detail">
         <div>
-          <p className="text-info-title">证书信息</p>
+          {/* <p className="text-info-title">证书信息</p> */}
           <TextSectionInfo title={'证书信息'} sourceData={certInfo} />
         </div>
         <div>
-          <p className="text-info-title">签发机构信息</p>
+          {/* <p className="text-info-title">签发机构信息</p> */}
 
           <TextSectionInfo title={'签发机构信息'} sourceData={issuerInfo} />
         </div>

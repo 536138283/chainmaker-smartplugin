@@ -55,7 +55,7 @@ export const OFFICIAL_TEST_CHAIN_PK: Chain = {
   isOfficial: true,
   accountMode: ACCOUNT_MODE.PK,
   chainId: 'chainmaker_testnet_pk',
-  chainName: '长安链测试网络（Public）',
+  chainName: '国家区块链网络测试链',
   hostName: DEFAULT_HOSTNAME,
   nodeIp: 'testnode.chainmakernet.com:17301',
   nodeTLSCrtFile: null,
@@ -69,7 +69,7 @@ export const OFFICIAL_TEST_CHAIN_PK: Chain = {
   httpSupport: true,
   version: null,
   proxyURL: CHAIN_MAKER.proxyServerURL2,
-  browserLink: DEFAULT_PK_CHAIN_BROWSER_LINK,
+  browserLink: 'https://scan-testnetpk.cnbn.org.cn/chainmaker_testnet_pk/',
   rpcs: [
     {
       url: 'testnode.chainmakernet.com:17301',
@@ -102,7 +102,7 @@ export const CHAINMAKER_PK_TEST: Chain = {
   isOfficial: true,
   accountMode: ACCOUNT_MODE.PK,
   chainId: 'chainmaker_pk',
-  chainName: '长安链开放联盟链测试网络',
+  chainName: '国家区块链网络主链',
   hostName: DEFAULT_HOSTNAME,
   nodeIp: '36.112.40.10:41089',
   nodeTLSCrtFile: null,
