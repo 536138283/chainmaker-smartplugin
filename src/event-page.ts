@@ -101,7 +101,11 @@ export interface DidAuthorityParams {
   /**
    * 签名随机数
    */
-  nonce: string;
+  vp: string;
+  /**
+   * vp验证者did（dapp did）
+   */
+  verifier: string;
   /**
    * 指定需要授权的did
    */

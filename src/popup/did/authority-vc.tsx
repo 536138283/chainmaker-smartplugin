@@ -63,10 +63,10 @@ function DidAuthority() {
   const authRequest = location.state as ChainMakerRequest<VcAuthorityParams, 'openDidAuthority'>;
   const navigate = useNavigate();
 
-  const { chainId, appId, nonce, did, templateId } = authRequest?.body || {
+  const { chainId, appId, vp, did, templateId } = authRequest?.body || {
     chainId: 'chainmaker_pk',
     appId: '123',
-    nonce: '123123',
+    vp: '123123',
   };
   const { currentTab } = useChainStore();
 
@@ -86,8 +86,8 @@ function DidAuthority() {
 
   useEffect(() => {
     // chainStorageUtils.getChainAccounts(chainId);
-    if (!chainId || !nonce || !appId) {
-      const msg = `缺少参数,chainId:${chainId},nonce:${nonce},appId:${appId},`;
+    if (!chainId || !vp || !appId) {
+      const msg = `缺少参数,chainId:${chainId},vp:${vp},appId:${appId},`;
       navigate('/', {
         state: {
           alert: msg,
@@ -110,7 +110,7 @@ function DidAuthority() {
       // 是否实时同步数据？
       // const didList = getChainsDidList({ chainId });
     })();
-  }, [chainId, did, appId, nonce]);
+  }, [chainId, did, appId, vp]);
 
   const sendMessage = useCallback(
     (info) => {
@@ -138,7 +138,7 @@ function DidAuthority() {
             currentDoc.accounts[0].address,
           );
           const result = await verifyNonce({
-            nonce,
+            vp,
           });
           if (!result) {
             throw new Error('随机数验证失败');

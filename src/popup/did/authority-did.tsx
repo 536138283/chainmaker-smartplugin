@@ -15,14 +15,14 @@ import chainStorageUtils, { DidItem } from '../../utils/storage';
 import { getNowSeconds, sendMessageToContentScript } from '../../utils/tools';
 import { toHex } from '../../../web-sdk/glue';
 import DidListComponent from './did-list';
-import { verifyNonce } from '../../services/did';
+import { createVPParems, verifyNonce } from '../../services/did';
 
 function DidAuthority() {
   const location = useLocation();
   const authRequest = location.state as ChainMakerRequest<DidAuthorityParams, 'openDidAuthority'>;
   const navigate = useNavigate();
 
-  const { chainId, appId, nonce, did } = authRequest?.body || {
+  const { chainId, appId, vp, did, verifier } = authRequest?.body || {
     chainId: 'chainmaker_pk',
     appId: '123',
     nonce: '123123',
@@ -35,8 +35,8 @@ function DidAuthority() {
 
   useEffect(() => {
     // chainStorageUtils.getChainAccounts(chainId);
-    if (!chainId || !nonce || !appId) {
-      const msg = `缺少参数,chainId:${chainId},nonce:${nonce},appId:${appId},`;
+    if (!chainId || !vp) {
+      const msg = `缺少参数,chainId:${chainId},vp:${vp}`;
       navigate('/', {
         state: {
           alert: msg,
@@ -56,7 +56,7 @@ function DidAuthority() {
       // 是否实时同步数据？
       // const didList = getChainsDidList({ chainId });
     })();
-  }, [chainId, did, appId, nonce]);
+  }, [chainId, did, verifier, vp]);
 
   const sendMessage = useCallback(
     (info) => {
@@ -83,7 +83,7 @@ function DidAuthority() {
             currentDoc.accounts[0].address,
           );
           const result = await verifyNonce({
-            nonce,
+            vp,
           });
           if (!result) {
             throw new Error('随机数验证失败');
@@ -93,9 +93,11 @@ function DidAuthority() {
             code: 0,
             res: {
               did,
-              sign: await accountSign({
+              vp: await createVPParems({
+                verifier,
+                did,
                 account: currentAccount,
-                hexStr: toHex(`${nonce}`),
+                verificationMethod: currentDoc.accounts[0].id,
               }),
             },
           });

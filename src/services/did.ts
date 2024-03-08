@@ -196,16 +196,20 @@ function base64ToHex(base64) {
 
   return hex;
 }
-const createVCParems = async ({
+export const createVPParems = async ({
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   did,
-  issuer,
+  verifier,
   account,
   verificationMethod,
+  extend,
+  vc,
 }: {
   account: Account;
-  issuer: string;
-  did: string;
+  verifier?: string;
+  did?: string;
+  vc?: any;
+  extend?: Record<string, any>;
   verificationMethod: string;
 }) => {
   const now = new Date();
@@ -215,20 +219,22 @@ const createVCParems = async ({
     '@context': ['https://www.w3.org/2018/credentials/v1', 'https://www.w3.org/2018/credentials/examples/v1'],
     id: `${now.getTime()}`,
     type: 'VerifiablePresentation',
-    verifier: issuer,
-    extend: {
-      page: {
-        page: 1,
-        size: 100,
-      },
-      issuer, // 签发者DID
-      // "templateId": "100000", // 非必传
-      status: 0, // VC状态 -1 0正常，1吊销
-    },
+    verifier,
+    verifiableCredential: vc,
+    extend,
     timestamp: now.toISOString(), // 时间戳秒
     presentationUsage: '身份验证',
     expirationDate: exDate.toISOString(),
   };
+  if (!vc) {
+    delete params.verifiableCredential;
+  }
+  if (!extend) {
+    delete params.extend;
+  }
+  if (!verifier) {
+    delete params.verifier;
+  }
 
   const json = JSON.stringify(params);
   const hexParams = uint8Array2hex(stringToUint8Array(json));
@@ -268,11 +274,20 @@ export const getVcList = async ({
   verificationMethod: string;
 }) => {
   try {
-    const params = await createVCParems({
+    const params = await createVPParems({
       did,
-      issuer,
+      verifier: issuer,
       account,
       verificationMethod,
+      extend: {
+        page: {
+          page: 1,
+          size: 100,
+        },
+        issuer, // 签发者DID
+        // "templateId": "100000", // 非必传
+        status: 0, // VC状态 -1 0正常，1吊销
+      },
     });
     const vcListRes = await httpsRequest<DidHttpsResponse<{ list: { vc: VcItem; status: 0 | 1 }[]; total: number }>>({
       url: serviceEndpoint + DID_VCS_PAGE,
@@ -373,7 +388,7 @@ export const getChainsDidList = async ({ chainId }: { chainId: string }) => {
   });
 };
 
-export const verifyNonce = async ({ nonce }: { nonce: string }) => {
+export const verifyNonce = async ({ vp }: { vp: string }) => {
   // 获取公共公钥
   // const userPrivateKeyFile = await chainStorageUtils.getUploadFile(account.userPublicKeyFile);
   // const pubKey = await file2Txt(userPrivateKeyFile);
@@ -390,7 +405,27 @@ export const verifyNonce = async ({ nonce }: { nonce: string }) => {
 
   const res = await httpsRequest<DidHttpsResponse<null>>({
     url: DID_VERIFY_NUMBER,
-    body: nonce,
+    body: vp, // vp,
+
+    // JSON.stringify({
+    //   '@context': ['https://www.w3.org/2018/credentials/v1', 'https://www.w3.org/2018/credentials/examples/v1'],
+    //   expirationDate: '2035-08-05T08:26:00+08:00',
+    //   extend: {
+    //     appId: 'xxxxxxxxxxxxxxxxxxxxx',
+    //   },
+    //   id: 'bb7edd2ee2dd47b785f6f96b6228d1bd',
+    //   presentationUsage: 'VerificationAuthorityLegitimacy',
+    //   proof: {
+    //     created: '2024-03-08T16:26:00+08:00',
+    //     proofPurpose: 'assertionMethod',
+    //     proofValue: 'MEYCIQCsfQVqjOABmln4Uez6YulFtDKCW2GUjtO3fgFg8lJotgIhAIDBUtMbnfcOZ0AQm/9u9uMlNryLoILgKFVVbK69/VpT',
+    //     type: 'SM2Signature',
+    //     verificationMethod: 'did:cnbn:cnbn#key-1',
+    //   },
+    //   timestamp: '2024-03-08T16:26:00+08:00',
+    //   type: 'VerifiablePresentation',
+    //   verifier: 'did:cnbn:cnbn',
+    // })
   });
   return res.code === 200;
 };
