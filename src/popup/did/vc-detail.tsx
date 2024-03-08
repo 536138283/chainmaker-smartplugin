@@ -22,7 +22,7 @@ export function VcDetailPage() {
     vcData: VcItem;
   };
 
-  const { credentialSubject, template, issuanceDate, expirationDate, status, issUer } = vcData;
+  const { credentialSubject, template, issuanceDate, expirationDate, status, issuer } = vcData;
 
   // useEffect(() => {
   //   if (!accountId) return;
@@ -55,11 +55,11 @@ export function VcDetailPage() {
     },
     {
       label: '证件号码',
-      value: credentialSubject.idNumber,
+      value: credentialSubject.identityCardNumber,
     },
     {
       label: '手机号',
-      value: credentialSubject.phoneNumber,
+      value: credentialSubject.phone,
     },
     {
       label: '签发时间',
@@ -85,7 +85,7 @@ export function VcDetailPage() {
     },
     {
       label: '机构DID',
-      value: issUer,
+      value: issuer,
     },
   ];
   return (

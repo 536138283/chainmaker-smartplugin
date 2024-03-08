@@ -250,6 +250,10 @@ const createVCParems = async ({
   };
 };
 
+const VcStatusMap = {
+  0: '正常',
+  1: '吊销',
+};
 export const getVcList = async ({
   account,
   did,
@@ -270,11 +274,14 @@ export const getVcList = async ({
       account,
       verificationMethod,
     });
-    const vcListRes = await httpsRequest<DidHttpsResponse<{ list: { vc: VcItem }[]; total: number }>>({
+    const vcListRes = await httpsRequest<DidHttpsResponse<{ list: { vc: VcItem; status: 0 | 1 }[]; total: number }>>({
       url: serviceEndpoint + DID_VCS_PAGE,
       data: params,
     });
-    return vcListRes.data.list.map((item) => item.vc);
+    return vcListRes.data.list.map((item) => ({
+      ...item.vc,
+      status: VcStatusMap[item.status],
+    }));
   } catch (error) {
     // 不弹窗提示，视图层兼容展示
     console.error(error);

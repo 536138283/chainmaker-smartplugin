@@ -658,7 +658,7 @@ export interface DidItem {
 export interface VcItem {
   id: string;
   type: string[];
-  issUer: string;
+  issuer: string;
   status: string;
   issuanceDate: string;
   expirationDate: string;
@@ -666,8 +666,8 @@ export interface VcItem {
     id: string;
     certificateName: string;
     name: string;
-    idNumber: string;
-    phoneNumber: string;
+    identityCardNumber: string;
+    phone: string;
     issuerName: string;
   };
   template: {
