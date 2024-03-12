@@ -48,7 +48,7 @@ export interface DidDocument {
 }
 
 const DID_VCS_PAGE = '/did/vc/list';
-const DID_CONTRACT_NAME = 'DID6666';
+const DID_CONTRACT_NAME = 'DID66';
 const DID_VERIFY_NUMBER = 'https://192.168.1.181:14253/api_manage/api/v1/did/verify/random';
 /**
  * @description 通过账户地址获取did
@@ -166,17 +166,17 @@ export const getVcIssuers = async ({ account, chainId, did }: { account: Account
     withSyncResult: true,
   };
   try {
-    return ['did:cnbn:cnbn'];
-    // const queryResult = (await chainClient.callUserContract.queryContract(queryMetaData)) as Result.AsObject;
-    // const contractResults = queryResult.contractResult;
-    // const json = typeof contractResults.result === 'string' ? atob(contractResults.result) : contractResults.result;
-    // const issuerDids = JSON.parse(json as string);
+    // return ['did:cnbn:cnbn'];
+    const queryResult = (await chainClient.callUserContract.queryContract(queryMetaData)) as Result.AsObject;
+    const contractResults = queryResult.contractResult;
+    const json = typeof contractResults.result === 'string' ? atob(contractResults.result) : contractResults.result;
+    const issuerDids = JSON.parse(json as string);
 
-    // if (queryResult.code === 0) {
-    //   return issuerDids;
-    // }
-    // throw new Error(`getDidByAddress failed: ${json}`);
-    // return did;
+    if (queryResult.code === 0) {
+      return issuerDids;
+    }
+    throw new Error(`getDidByAddress failed: ${json}`);
+    return did;
   } catch (error) {
     // 不弹窗提示，视图层兼容展示
     console.error(error);
