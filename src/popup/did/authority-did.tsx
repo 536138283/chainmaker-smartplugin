@@ -5,7 +5,7 @@
  *
  */
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button } from 'tea-component';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ChainMakerRequest, DidAuthorityParams } from '../../event-page';
@@ -17,12 +17,37 @@ import { toHex } from '../../../web-sdk/glue';
 import DidListComponent from './did-list';
 import { createVPParems, verifyNonce } from '../../services/did';
 
+const dfVP = JSON.stringify({
+  '@context': ['https://www.w3.org/2018/credentials/v1', 'https://www.w3.org/2018/credentials/examples/v1'],
+  expirationDate: '2024-03-12T14:32:30+08:00',
+  extend: {
+    appId: 'd69265b4-f773-48c9-801b-085aafc1fcb7',
+  },
+  id: 'b1d7618a5a76479d99194fec3d2f712d',
+  presentationUsage: 'VerificationAuthorityLegitimacy',
+  proof: {
+    created: '2024-03-12T14:22:30+08:00',
+    proofPurpose: 'assertionMethod',
+    proofValue: 'MEYCIQDoUYbQC7R0gNdWk9HuU+sMsRFltGuXPJMt9J46Jc3pAQIhAMMtNuquqZDcZ1FYOYYXaxybVTflXRoovH1d62Rn7YAm',
+    type: 'SM2Signature',
+    verificationMethod: 'did:cnbn:cnbn#key-1',
+  },
+  timestamp: '2024-03-12T14:22:30+08:00',
+  type: 'VerifiablePresentation',
+  verifier: 'did:cnbn:cnbn',
+});
 function DidAuthority() {
   const location = useLocation();
   const authRequest = location.state as ChainMakerRequest<DidAuthorityParams, 'openDidAuthority'>;
   const navigate = useNavigate();
 
-  const { chainId, appId, vp, did, verifier } = authRequest?.body || {
+  const {
+    chainId,
+    appId,
+    vp = dfVP,
+    did,
+    verifier,
+  } = authRequest?.body || {
     chainId: 'chainmaker_pk',
     appId: '123',
     nonce: '123123',
@@ -77,11 +102,14 @@ function DidAuthority() {
       (async () => {
         try {
           setLoading(true);
+          const accounts = await chainStorageUtils.getChainAccounts(chainId);
           const currentDoc = didDocList.find((doc) => doc.id === activeDid);
-          const currentAccount = await chainStorageUtils.getChainAccountByAddress(
-            chainId,
-            currentDoc.accounts[0].address,
+          // TODO: 获取所有账号，对比address
+
+          const currentAccount = accounts.find((account) =>
+            currentDoc.accounts.some(({ address }) => address === account.address),
           );
+
           const result = await verifyNonce({
             vp,
           });
@@ -92,10 +120,10 @@ function DidAuthority() {
           sendMessage({
             code: 0,
             res: {
-              did,
+              did: activeDid,
               vp: await createVPParems({
                 verifier,
-                did,
+                did: activeDid,
                 account: currentAccount,
                 verificationMethod: currentDoc.accounts[0].id,
               }),

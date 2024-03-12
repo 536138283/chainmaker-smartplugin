@@ -132,11 +132,14 @@ function DidAuthority() {
       (async () => {
         try {
           setLoading(true);
+          const accounts = await chainStorageUtils.getChainAccounts(chainId);
           const currentDoc = didDocList.find((doc) => doc.id === selectedDid);
-          const currentAccount = await chainStorageUtils.getChainAccountByAddress(
-            chainId,
-            currentDoc.accounts[0].address,
+          // TODO: 获取所有账号，对比address
+
+          const currentAccount = accounts.find((account) =>
+            currentDoc.accounts.some(({ address }) => address === account.address),
           );
+
           const result = await verifyNonce({
             vp,
           });
