@@ -27,7 +27,7 @@ function DidAuthority() {
     appId: '123',
     nonce: '123123',
   };
-  const { currentTab } = useChainStore();
+  const { currentTab, currentAccount, chains } = useChainStore();
 
   const [loading, setLoading] = useState(false);
   const [didDocList, setDidDocList] = useState<DidItem[]>([]);
@@ -37,6 +37,19 @@ function DidAuthority() {
     // chainStorageUtils.getChainAccounts(chainId);
     if (!chainId || !vp) {
       const msg = `缺少参数,chainId:${chainId},vp:${vp}`;
+      navigate('/', {
+        state: {
+          alert: msg,
+        },
+      });
+      sendMessage({
+        code: 2,
+        res: msg,
+      });
+      return;
+    }
+    if (!chains.some((chain) => chain.chainId === chainId)) {
+      const msg = `指定的区块链网络未添加到插件,chainId:${chainId}`;
       navigate('/', {
         state: {
           alert: msg,
@@ -80,7 +93,7 @@ function DidAuthority() {
           const accounts = await chainStorageUtils.getChainAccounts(chainId);
           const currentDoc = didDocList.find((doc) => doc.id === activeDid);
 
-          const currentAccount = accounts.find((account) =>
+          const selectedAccount = accounts.find((account) =>
             currentDoc.accounts.some(({ address }) => address === account.address),
           );
 
@@ -98,7 +111,7 @@ function DidAuthority() {
               vp: await createVPParems({
                 verifier,
                 did: activeDid,
-                account: currentAccount,
+                account: selectedAccount,
                 verificationMethod: currentDoc.accounts[0].id,
               }),
             },
@@ -125,7 +138,7 @@ function DidAuthority() {
   const onCancel = useCallback(() => {
     sendMessage({
       code: 1,
-      res: '插件取消验签',
+      res: '插件取消授权',
     });
     backToHome();
   }, [authRequest]);
@@ -137,8 +150,13 @@ function DidAuthority() {
         <img src={currentTab?.favIconUrl} />
         <div className="current-web-addr">{currentTab?.host}</div>
       </div>
-      <p>申请授权使用DID登录，授权后将使用所选定的账户登录该DAPP应用。</p>
-      <DidListComponent didDocList={didDocList} activeDid={activeDid} setActiveDid={setActiveDid} />
+      <p className="mt-3n">申请授权使用DID登录，授权后将使用所选定的账户登录该DAPP应用。</p>
+      <DidListComponent
+        didDocList={didDocList}
+        activeDid={activeDid}
+        setActiveDid={setActiveDid}
+        currentAccount={currentAccount}
+      />
       <div className={'flex-grow'} />
       <footer className="flex-space-between">
         <div className="connect-concel connect-bt" onClick={onCancel}>

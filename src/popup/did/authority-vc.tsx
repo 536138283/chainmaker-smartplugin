@@ -16,10 +16,10 @@ import { createVPParems, getAuthVc, verifyNonce } from '../../services/did';
 import HeaderIcon from '../../components/heaederIcon';
 import './did.less';
 import SvgIcon from '../../components/svg-icon';
-const DidItem = ({ item, isSelector }: { item?: any; isSelector?: boolean }) => {
+const DidItemView = ({ item, isSelector, isBox }: { item?: any; isSelector?: boolean; isBox?: boolean }) => {
   const { data } = (item as { data: DidItem }) || {};
   return (
-    <div className={`auth-select-box ${!isSelector ? 'border-none' : ''}`}>
+    <div className={`auth-select-box ${!isSelector && !isBox ? 'border-none' : ''}`}>
       {item ? (
         <div className="flex">
           <HeaderIcon color={data.accounts[0].color} width={40} height={40} />
@@ -68,7 +68,7 @@ function DidAuthority() {
     appId: '123',
     vp: '123123',
   };
-  const { currentTab } = useChainStore();
+  const { currentTab, chains } = useChainStore();
 
   const [loading, setLoading] = useState(false);
   const [didDocList, setDidDocList] = useState<DidItem[]>([]);
@@ -99,6 +99,19 @@ function DidAuthority() {
       });
       return;
     }
+    if (!chains.some((chain) => chain.chainId === chainId)) {
+      const msg = `指定的区块链网络未添加到插件,chainId:${chainId}`;
+      navigate('/', {
+        state: {
+          alert: msg,
+        },
+      });
+      sendMessage({
+        code: 2,
+        res: msg,
+      });
+      return;
+    }
     (async () => {
       const docList = await chainStorageUtils.getDidDocumentList({ chainId });
       if (docList.length) {
@@ -107,6 +120,20 @@ function DidAuthority() {
           setSelectedDid(docList[0].id);
         }
       }
+      // 指定did但是，插件没有，需要弹窗提示
+      if (did && !docList.some((ele) => ele.id === did)) {
+        const msg = `插件没有未记录指定的did信息,did:${did}`;
+        navigate('/', {
+          state: {
+            alert: msg,
+          },
+        });
+        sendMessage({
+          code: 2,
+          res: msg,
+        });
+      }
+
       // 是否实时同步数据？
       // const didList = getChainsDidList({ chainId });
     })();
@@ -144,6 +171,8 @@ function DidAuthority() {
           if (!result) {
             throw new Error('vp验证失败');
           }
+          const vcParams = { ...selectedVc };
+          delete vcParams.status;
           // 兼容老版本
           sendMessage({
             code: 0,
@@ -153,7 +182,7 @@ function DidAuthority() {
                 did: selectedDid,
                 account: currentAccount,
                 verificationMethod: currentDoc.accounts[0].id,
-                vc: [selectedVc],
+                vc: [vcParams],
               }),
             },
           });
@@ -179,7 +208,7 @@ function DidAuthority() {
   const onCancel = useCallback(() => {
     sendMessage({
       code: 1,
-      res: '插件取消验签',
+      res: '插件取消授权',
     });
     backToHome();
   }, [authRequest]);
@@ -187,7 +216,7 @@ function DidAuthority() {
   const didOptions = useMemo(
     () =>
       didDocList.map((doc) => ({
-        text: <DidItem item={{ data: doc }} />,
+        text: <DidItemView item={{ data: doc }} />,
         data: doc,
         value: doc.id,
       })),
@@ -213,21 +242,26 @@ function DidAuthority() {
         <img src={currentTab?.favIconUrl} />
         <div className="current-web-addr">{currentTab?.host}</div>
       </div>
-      <p>
+      <p className="mt-3n">
         申请使用您的“<strong>DID数字身份</strong>”和“<strong>数字证书</strong>”信息，请确定是否授权。
       </p>
-      <div>
-        <Select
-          className="mt-3n"
-          boxClassName="vc-selector"
-          appearance="pure"
-          matchButtonWidth
-          size="full"
-          value={selectedDid}
-          onChange={(value) => setSelectedDid(value)}
-          options={didOptions}
-          button={(item) => <DidItem item={item} isSelector />}
-        />
+      <div className="mt-3n">
+        {did ? (
+          <DidItemView item={didOptions.find((ele) => ele.value === did)} isBox />
+        ) : (
+          <Select
+            boxClassName="vc-selector"
+            appearance="pure"
+            matchButtonWidth
+            size="full"
+            value={selectedDid}
+            disabled={!!did}
+            // TODO: 指定，是使用text
+            onChange={(value) => setSelectedDid(value)}
+            options={didOptions}
+            button={(item) => <DidItemView item={item} isSelector />}
+          />
+        )}
         <Select
           className="mt-3n"
           boxClassName="vc-selector"
