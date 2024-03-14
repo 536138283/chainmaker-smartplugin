@@ -12,7 +12,7 @@ import { ChainMakerRequest, VcAuthorityParams } from '../../event-page';
 import { useChainStore } from '../popup';
 import chainStorageUtils, { DidItem, VcItem } from '../../utils/storage';
 import { getNowSeconds, sendMessageToContentScript } from '../../utils/tools';
-import { getAuthVc, verifyNonce } from '../../services/did';
+import { createVPParems, getAuthVc, verifyNonce } from '../../services/did';
 import HeaderIcon from '../../components/heaederIcon';
 import './did.less';
 import SvgIcon from '../../components/svg-icon';
@@ -63,7 +63,7 @@ function DidAuthority() {
   const authRequest = location.state as ChainMakerRequest<VcAuthorityParams, 'openDidAuthority'>;
   const navigate = useNavigate();
 
-  const { chainId, appId, vp, did, templateId } = authRequest?.body || {
+  const { chainId, appId, vp, did, templateId, verifier } = authRequest?.body || {
     chainId: 'chainmaker_pk',
     appId: '123',
     vp: '123123',
@@ -86,8 +86,8 @@ function DidAuthority() {
 
   useEffect(() => {
     // chainStorageUtils.getChainAccounts(chainId);
-    if (!chainId || !vp || !appId) {
-      const msg = `缺少参数,chainId:${chainId},vp:${vp},appId:${appId},`;
+    if (!chainId || !vp) {
+      const msg = `缺少参数,chainId:${chainId},vp:${vp},`;
       navigate('/', {
         state: {
           alert: msg,
@@ -134,8 +134,6 @@ function DidAuthority() {
           setLoading(true);
           const accounts = await chainStorageUtils.getChainAccounts(chainId);
           const currentDoc = didDocList.find((doc) => doc.id === selectedDid);
-          // TODO: 获取所有账号，对比address
-
           const currentAccount = accounts.find((account) =>
             currentDoc.accounts.some(({ address }) => address === account.address),
           );
@@ -144,16 +142,20 @@ function DidAuthority() {
             vp,
           });
           if (!result) {
-            throw new Error('随机数验证失败');
+            throw new Error('vp验证失败');
           }
           // 兼容老版本
           sendMessage({
             code: 0,
-            res: getAuthVc({
-              vc: selectedVc,
-              verifier: '',
-              account: currentAccount,
-            }),
+            res: {
+              vp: await createVPParems({
+                verifier,
+                did: selectedDid,
+                account: currentAccount,
+                verificationMethod: currentDoc.accounts[0].id,
+                vc: [selectedVc],
+              }),
+            },
           });
 
           navigate('/');

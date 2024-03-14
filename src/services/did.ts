@@ -166,17 +166,17 @@ export const getVcIssuers = async ({ account, chainId, did }: { account: Account
     withSyncResult: true,
   };
   try {
-    // return ['did:cnbn:cnbn'];
-    const queryResult = (await chainClient.callUserContract.queryContract(queryMetaData)) as Result.AsObject;
-    const contractResults = queryResult.contractResult;
-    const json = typeof contractResults.result === 'string' ? atob(contractResults.result) : contractResults.result;
-    const issuerDids = JSON.parse(json as string);
+    return ['did:cnbn:cnbn'];
+    // const queryResult = (await chainClient.callUserContract.queryContract(queryMetaData)) as Result.AsObject;
+    // const contractResults = queryResult.contractResult;
+    // const json = typeof contractResults.result === 'string' ? atob(contractResults.result) : contractResults.result;
+    // const issuerDids = JSON.parse(json as string);
 
-    if (queryResult.code === 0) {
-      return issuerDids;
-    }
-    throw new Error(`getDidByAddress failed: ${json}`);
-    return did;
+    // if (queryResult.code === 0) {
+    //   return issuerDids;
+    // }
+    // throw new Error(`getDidByAddress failed: ${json}`);
+    // return did;
   } catch (error) {
     // 不弹窗提示，视图层兼容展示
     console.error(error);
@@ -390,42 +390,10 @@ export const getChainsDidList = async ({ chainId }: { chainId: string }) => {
 
 export const verifyNonce = async ({ vp }: { vp: string }) => {
   // 获取公共公钥
-  // const userPrivateKeyFile = await chainStorageUtils.getUploadFile(account.userPublicKeyFile);
-  // const pubKey = await file2Txt(userPrivateKeyFile);
-  // const challenge = `${nonce}|${appId}`;
-
-  // const params = {
-  //   type: 'SM2Signature', // 证明类型
-  //   created: '2022-01-01T00:00:00Z', // 创建时间
-  //   purpose: 'assertionMethod',
-  //   verificationMethod: pubKey, // 验证方法
-  //   challenge, // 随机数|appId
-  //   signatureValue: await accountSign({ account, hexStr: toHex(challenge) }), // 签名
-  // };
 
   const res = await httpsRequest<DidHttpsResponse<null>>({
     url: DID_VERIFY_NUMBER,
-    body: vp, // vp,
-
-    // JSON.stringify({
-    //   '@context': ['https://www.w3.org/2018/credentials/v1', 'https://www.w3.org/2018/credentials/examples/v1'],
-    //   expirationDate: '2035-08-05T08:26:00+08:00',
-    //   extend: {
-    //     appId: 'xxxxxxxxxxxxxxxxxxxxx',
-    //   },
-    //   id: 'bb7edd2ee2dd47b785f6f96b6228d1bd',
-    //   presentationUsage: 'VerificationAuthorityLegitimacy',
-    //   proof: {
-    //     created: '2024-03-08T16:26:00+08:00',
-    //     proofPurpose: 'assertionMethod',
-    //     proofValue: 'MEYCIQCsfQVqjOABmln4Uez6YulFtDKCW2GUjtO3fgFg8lJotgIhAIDBUtMbnfcOZ0AQm/9u9uMlNryLoILgKFVVbK69/VpT',
-    //     type: 'SM2Signature',
-    //     verificationMethod: 'did:cnbn:cnbn#key-1',
-    //   },
-    //   timestamp: '2024-03-08T16:26:00+08:00',
-    //   type: 'VerifiablePresentation',
-    //   verifier: 'did:cnbn:cnbn',
-    // })
+    body: vp,
   });
   return res.code === 200;
 };
