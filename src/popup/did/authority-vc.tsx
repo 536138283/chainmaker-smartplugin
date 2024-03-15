@@ -222,17 +222,28 @@ function DidAuthority() {
       })),
     [didDocList],
   );
-  const vcOptions = useMemo(
-    () =>
-      vcList
-        .filter((vc) => (templateId ? templateId === vc.template.id : true))
-        .map((vc) => ({
-          text: <VcItem item={{ data: vc }} />,
-          data: vc,
-          value: vc.id,
-        })),
-    [vcList],
-  );
+  const vcOptions = useMemo(() => {
+    const options = vcList
+      .filter((vc) => (templateId ? templateId === vc.template.id : true))
+      .map((vc) => ({
+        text: <VcItem item={{ data: vc }} />,
+        data: vc,
+        value: vc.id,
+      }));
+    if (did && templateId && !options.length) {
+      const msg = `插件没有未记录指定的vc信息,did:${did},templateId:${templateId}`;
+      navigate('/', {
+        state: {
+          alert: msg,
+        },
+      });
+      sendMessage({
+        code: 2,
+        res: msg,
+      });
+    }
+    return options;
+  }, [vcList]);
   console.log('selectedDid', selectedDid);
   return (
     <div className="authority-vc-page">
