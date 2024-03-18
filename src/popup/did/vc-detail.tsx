@@ -5,16 +5,102 @@
  *
  */
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
 import { DetailPage } from '../../utils/common';
 import { VcItem } from '../../utils/storage';
 
 import { TextInfoItem, TextSectionInfo } from '../../components/text-info';
-import HeaderIcon from '../../components/heaederIcon';
+
 import { HeaderCard } from '../../components/header-card';
 import SvgIcon from '../../components/svg-icon';
 import { formatDate } from '../../utils/utils';
+
+const getCertInfo = (vcData) => {
+  const { credentialSubject, template, issuanceDate, expirationDate, status } = vcData;
+  switch (template.id) {
+    case '100001':
+      return [
+        {
+          label: '证书名称',
+          value: credentialSubject.certificateName,
+        },
+        {
+          label: '证书模版ID',
+          value: template.id,
+        },
+        {
+          label: '证书类型',
+          value: template.id,
+        },
+        {
+          label: '企业名称',
+          value: credentialSubject.enterpriseName,
+        },
+        {
+          label: '统一社会信用代码',
+          value: credentialSubject.enterpriseId,
+        },
+        {
+          label: '法人名称',
+          value: credentialSubject.name,
+        },
+        {
+          label: '签发时间',
+          value: formatDate(new Date(issuanceDate), 'YYYY-MM-DD HH:mm:ss'),
+        },
+        {
+          label: '过期时间',
+          value: formatDate(new Date(expirationDate), 'YYYY-MM-DD HH:mm:ss'),
+        },
+        {
+          label: '状态',
+          value: status,
+        },
+      ];
+    case '100000':
+      return [
+        {
+          label: '证书名称',
+          value: credentialSubject.certificateName,
+        },
+        {
+          label: '证书模版ID',
+          value: template.id,
+        },
+        {
+          label: '证书类型',
+          value: template.id,
+        },
+        {
+          label: '姓名',
+          value: credentialSubject.name,
+        },
+        {
+          label: '证件号码',
+          value: credentialSubject.identityCardNumber,
+        },
+        {
+          label: '手机号',
+          value: credentialSubject.phone,
+        },
+        {
+          label: '签发时间',
+          value: formatDate(new Date(issuanceDate), 'YYYY-MM-DD HH:mm:ss'),
+        },
+        {
+          label: '过期时间',
+          value: formatDate(new Date(expirationDate), 'YYYY-MM-DD HH:mm:ss'),
+        },
+        {
+          label: '状态',
+          value: status,
+        },
+      ];
+    default:
+      return [];
+  }
+};
 
 export function VcDetailPage() {
   const location = useLocation();
@@ -22,62 +108,10 @@ export function VcDetailPage() {
     vcData: VcItem;
   };
 
-  const { credentialSubject, template, issuanceDate, expirationDate, status, issuer } = vcData;
+  const { credentialSubject, issuer } = vcData;
 
-  // useEffect(() => {
-  //   if (!accountId) return;
-  //   queryNFTNewestTxs({
-  //     chainId: selectedChain.chainId,
-  //     account: currentAccount,
-  //     contractName: contractInfo.contractName,
-  //     tokenId,
-  //   }).then((txsInfo) => {
-  //     setNFTTxsInfo(txsInfo);
-  //   });
-  // }, [tokenId]);
+  const certInfo: TextInfoItem[] = useMemo(() => getCertInfo(vcData), [vcData]);
 
-  const certInfo: TextInfoItem[] = [
-    {
-      label: '证书名称',
-      value: credentialSubject.certificateName,
-    },
-    {
-      label: '证书模版ID',
-      value: template.id,
-    },
-    {
-      label: '证书类型',
-      value: template.id,
-    },
-    {
-      label: '姓名',
-      value: credentialSubject.name,
-    },
-    {
-      label: '证件号码',
-      value: credentialSubject.identityCardNumber,
-    },
-    {
-      label: '手机号',
-      value: credentialSubject.phone,
-    },
-    {
-      label: '签发时间',
-      value: formatDate(new Date(issuanceDate), 'YYYY-MM-DD HH:mm:ss'),
-    },
-    {
-      label: '过期时间',
-      value: formatDate(new Date(expirationDate), 'YYYY-MM-DD HH:mm:ss'),
-    },
-    {
-      label: '状态',
-      value: status,
-    },
-    // {
-    //   label: '交易时间',
-    //   value: timestamp && formatDate(new Date(timestamp * 1000), 'YYYY-MM-DD HH:mm:ss'),
-    // },
-  ];
   const issuerInfo: TextInfoItem[] = [
     {
       label: '机构名称',

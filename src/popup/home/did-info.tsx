@@ -67,10 +67,10 @@ export function DidInfo({ ...props }) {
         setVcList(storeVcList);
       } else {
         currentDid = await getDidByAddress({ account: currentAccount, chainId });
-        currentDocument = await getDidDocument({ account: currentAccount, chainId, did: currentDid });
         setDid(currentDid);
         setIsLoading(false);
-
+        if (!currentDid) return;
+        currentDocument = await getDidDocument({ account: currentAccount, chainId, did: currentDid });
         const accounts = await chainStorageUtils.getChainAccounts(chainId);
         const { id, created, updated } = currentDocument;
         doc = {
