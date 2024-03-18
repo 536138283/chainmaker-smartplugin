@@ -20,6 +20,7 @@ const getCertInfo = (vcData) => {
   const { credentialSubject, template, issuanceDate, expirationDate, status } = vcData;
   switch (template.id) {
     case '100001':
+      // 企业类型
       return [
         {
           label: '证书名称',
@@ -35,16 +36,17 @@ const getCertInfo = (vcData) => {
         },
         {
           label: '企业名称',
-          value: credentialSubject.enterpriseName,
+          value: credentialSubject.entname,
         },
         {
           label: '统一社会信用代码',
-          value: credentialSubject.enterpriseId,
+          value: credentialSubject.uniscid,
         },
         {
           label: '法人名称',
-          value: credentialSubject.name,
+          value: credentialSubject.legalName,
         },
+        // 注册地：dom
         {
           label: '签发时间',
           value: formatDate(new Date(issuanceDate), 'YYYY-MM-DD HH:mm:ss'),
@@ -59,6 +61,7 @@ const getCertInfo = (vcData) => {
         },
       ];
     case '100000':
+      // 个人
       return [
         {
           label: '证书名称',
