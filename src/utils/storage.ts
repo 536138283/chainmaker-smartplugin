@@ -593,15 +593,18 @@ export default class chainStorageUtils {
   static async clearAccountDidDocument({ chainId, accountAddress }: { chainId: string; accountAddress: string }) {
     const didList = await chainStorageUtils.getDidDocumentList({ chainId });
     const nextList = [...didList];
+    let notFound = true;
     nextList.forEach((item, index) => {
       const j = item.accounts.findIndex((ele) => ele.address === accountAddress);
       if (j !== -1) {
+        notFound = false;
         item.accounts.splice(j, 1);
         if (!item.accounts.length) {
           nextList.splice(index, 1);
         }
       }
     });
+    if (notFound) return;
     await chainStorageUtils.setData(`chain_did_${chainId}`, nextList, false);
   }
   static async getDidDocument({

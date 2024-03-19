@@ -166,21 +166,19 @@ export const getVcIssuers = async ({ account, chainId, did }: { account: Account
     withSyncResult: true,
   };
   try {
-    return ['did:cnbn:cnbn'];
-    // const queryResult = (await chainClient.callUserContract.queryContract(queryMetaData)) as Result.AsObject;
-    // const contractResults = queryResult.contractResult;
-    // const json = typeof contractResults.result === 'string' ? atob(contractResults.result) : contractResults.result;
-    // const issuerDids = JSON.parse(json as string);
+    const queryResult = (await chainClient.callUserContract.queryContract(queryMetaData)) as Result.AsObject;
+    const contractResults = queryResult.contractResult;
+    const json = typeof contractResults.result === 'string' ? atob(contractResults.result) : contractResults.result;
+    const issuerDids = JSON.parse(json as string);
 
-    // if (queryResult.code === 0) {
-    //   return issuerDids;
-    // }
-    // throw new Error(`getDidByAddress failed: ${json}`);
-    // return did;
+    if (queryResult.code === 0) {
+      return issuerDids;
+    }
+    throw new Error(`GetVcIssuers failed: ${json}`);
   } catch (error) {
     // 不弹窗提示，视图层兼容展示
     console.error(error);
-    return null;
+    return [];
   }
 };
 
@@ -318,6 +316,7 @@ export const getIssuersVcList = async ({
   verificationMethod: string;
 }): Promise<VcItem[]> => {
   const len = issuers.length;
+  if (!len) return [];
   let count = 0;
   let result: VcItem[] = [];
 
@@ -362,6 +361,7 @@ export const getDidVcList = async ({ account, chainId, did, verificationMethod }
   console.debug('getDidVcList', did, chainId);
   const issuers = await getVcIssuers({ account, chainId, did });
   const vcList = await getIssuersVcList({ issuers, account, did, chainId, verificationMethod });
+  chainStorageUtils.setDidVCList({ chainId, did, vcList });
   return vcList;
 };
 
@@ -386,6 +386,42 @@ export const getChainsDidList = async ({ chainId }: { chainId: string }) => {
       })();
     });
   });
+};
+export const getAccountDid = async ({ chainId, account }: { chainId: string; account: Account }) => {
+  // 远程数据更新
+  const chainCurrentDid = await getDidByAddress({ account, chainId });
+  if (!chainCurrentDid) {
+    // 如果链上did移除，本地有就清除
+    // chainStorageUtils.clearAccountDidDocument({ chainId, accountAddress: account.address });
+    return null;
+  }
+
+  const chainDocument = await getDidDocument({ account, chainId, did: chainCurrentDid });
+  const accounts = await chainStorageUtils.getChainAccounts(chainId);
+  const { id, created, updated } = chainDocument;
+  const doc = {
+    id,
+    createTime: created,
+    updateTime: updated,
+    deactivated: false,
+    accounts: chainDocument.verificationMethod.map((item) => {
+      const account = accounts.find((ac) => ac.address === item.address);
+      const { color = '', name = '' } = account || {};
+      return {
+        id: item.id,
+        address: item.address,
+        name,
+        color,
+      };
+    }),
+  };
+
+  chainStorageUtils.saveDidDocument({
+    chainId,
+    didItem: doc,
+  });
+
+  return doc;
 };
 
 export const verifyNonce = async ({ vp }: { vp: string }) => {

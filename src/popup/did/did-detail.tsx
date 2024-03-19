@@ -12,7 +12,6 @@ import { DidItem } from '../../utils/storage';
 
 import { TextInfoItem } from '../../components/text-info';
 import { HeaderCard } from '../../components/header-card';
-import HeaderIcon from '../../components/heaederIcon';
 import { Copy, Form } from 'tea-component';
 import SvgIcon from '../../components/svg-icon';
 import { formatDate } from '../../utils/utils';

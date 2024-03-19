@@ -8,7 +8,7 @@ import chainStorageUtils, { DidItem, VcItem } from '../../utils/storage';
 import { Copy, List, Status } from 'tea-component';
 import '../../iconsvg/index';
 import { FixedSizeList } from 'react-window';
-import { DidDocument, getDidByAddress, getDidDocument, getDidVcList } from '../../services/did';
+import { getAccountDid, getDidVcList } from '../../services/did';
 import { HeaderCard } from '../../components/header-card';
 import SvgIcon from '../../components/svg-icon';
 
@@ -43,7 +43,7 @@ export function DidInfo({ ...props }) {
 
   const [vcList, setVcList] = useState<VcItem[]>([]);
   const [did, setDid] = useState('');
-  const [didDocument, setDidDocument] = useState<DidItem>();
+  const [didDocument, setDidDocument] = useState<DidItem>(null);
   const [isLoading, setIsLoading] = useState(true);
   const { selectedChain, currentAccount } = useChainStore();
   const accountId = currentAccount?.address;
@@ -51,60 +51,36 @@ export function DidInfo({ ...props }) {
   useEffect(() => {
     if (!chainId || !accountId) return setIsLoading(false);
     (async () => {
-      let doc = await chainStorageUtils.getDidDocument({ chainId, accountAddress: accountId });
-      let currentDocument: DidDocument;
-      let currentDid = doc?.id;
+      const doc = await chainStorageUtils.getDidDocument({ chainId, accountAddress: accountId });
+      let storeVcList = [];
+      const currentDid = doc?.id;
+      // 本地数据更新
       if (currentDid) {
-        // 检查did是否有效
-        currentDocument = await getDidDocument({ account: currentAccount, chainId, did: currentDid });
-        if (!currentDocument) {
-          return chainStorageUtils.clearAccountDidDocument({ chainId, accountAddress: accountId });
-        }
+        storeVcList = await chainStorageUtils.getDidVCList({ chainId, did: doc.id });
         setDid(currentDid);
-        setIsLoading(false);
-
-        const storeVcList = await chainStorageUtils.getDidVCList({ chainId, did: doc.id });
+        setDidDocument(doc);
         setVcList(storeVcList);
-      } else {
-        currentDid = await getDidByAddress({ account: currentAccount, chainId });
-        setDid(currentDid);
         setIsLoading(false);
-        if (!currentDid) return;
-        currentDocument = await getDidDocument({ account: currentAccount, chainId, did: currentDid });
-        const accounts = await chainStorageUtils.getChainAccounts(chainId);
-        const { id, created, updated } = currentDocument;
-        doc = {
-          id,
-          createTime: created,
-          updateTime: updated,
-          deactivated: false,
-          accounts: currentDocument.verificationMethod.map((item) => {
-            const account = accounts.find((ac) => ac.address === item.address);
-            const { color = '', name = '' } = account || {};
-            return {
-              id: item.id,
-              address: item.address,
-              name,
-              color,
-            };
-          }),
-        };
-        chainStorageUtils.saveDidDocument({
-          chainId,
-          didItem: doc,
-        });
       }
-      setDidDocument(doc);
-      console.debug('getDidVcList,currentDid', currentDid);
-      const currentVcList = await getDidVcList({
+      // 链数据更新
+      const chainDidDoc = await getAccountDid({ account: currentAccount, chainId });
+      if (!chainDidDoc) {
+        setDid(null);
+        setDidDocument(null);
+        if (currentDid) {
+          // 如果链上did移除，本地有就清除
+          chainStorageUtils.clearAccountDidDocument({ chainId, accountAddress: accountId });
+        }
+      }
+      const updateVcList = await getDidVcList({
         account: currentAccount,
-        did: currentDid,
+        did: chainDidDoc.id,
         chainId,
         verificationMethod: doc.accounts[0]?.id,
       });
-      console.debug('getDidVcList currentVcList', currentVcList);
-      setVcList(currentVcList);
-      chainStorageUtils.setDidVCList({ chainId, did: currentDid, vcList: currentVcList });
+      setDid(chainDidDoc.id);
+      setDidDocument(chainDidDoc);
+      setVcList(updateVcList);
     })();
   }, [chainId, accountId]);
   if (isLoading) {
