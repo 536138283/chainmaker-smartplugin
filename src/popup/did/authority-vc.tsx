@@ -25,7 +25,7 @@ const DidItemView = ({ item, isSelector, isBox }: { item?: any; isSelector?: boo
           <HeaderIcon color={data.accounts[0].color} width={40} height={40} />
           <div className="did-item-content ml-2n">
             <p className="did-item-name " style={{ maxWidth: '100%' }}>
-              {data.accounts[0].name || '啊count111v啊count111v啊count111v'}
+              {data.accounts[0].name}
             </p>
             <p className="did-item-id">{data.id}</p>
           </div>
@@ -81,6 +81,7 @@ function DidAuthority() {
     (async () => {
       const vcList = await chainStorageUtils.getDidVCList({ did: selectedDid, chainId });
       setVcList(vcList);
+      setSelectedVcId('');
     })();
   }, [selectedDid]);
 

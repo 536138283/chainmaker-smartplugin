@@ -179,7 +179,11 @@ export default class chainStorageUtils {
     const chainsDeleted = chains.splice(index, 1);
     await chainStorageUtils.setData('chain_list', chains, false);
     chainsDeleted.forEach((item) => {
-      Promise.all([contractStoreUtils.abortSubscribe(item.chainId), chainStorageUtils.emptyChainAccount(item.chainId)]);
+      Promise.all([
+        contractStoreUtils.abortSubscribe(item.chainId),
+        chainStorageUtils.emptyChainAccount(item.chainId),
+        chainStorageUtils.removeData(`chain_did_${item.chainId}`),
+      ]);
     });
     return chains;
   }
@@ -305,6 +309,7 @@ export default class chainStorageUtils {
   }
 
   static async emptyChainAccount(chainId: string) {
+    // TODO: 账户文件怎么清除？
     await chainStorageUtils.removeData(`chain_account_${chainId}`);
   }
 
@@ -333,6 +338,8 @@ export default class chainStorageUtils {
       accounts.splice(index, 1);
       await this.setChainAccount(chainId, accounts);
     }
+    chainStorageUtils.clearAccountDidDocument({ chainId, accountAddress: account.address });
+
     return accounts;
   }
   /**
@@ -601,6 +608,8 @@ export default class chainStorageUtils {
         item.accounts.splice(j, 1);
         if (!item.accounts.length) {
           nextList.splice(index, 1);
+          // TODO 后期考虑空空账号的did，vp是否删除
+          // chainStorageUtils.setDidVCList({ did: item.id, chainId, vcList: [] });
         }
       }
     });
