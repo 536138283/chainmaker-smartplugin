@@ -206,7 +206,14 @@ function CustomRoutes() {
   const [hasInit, setHasInit] = useState<boolean>(false);
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
   useEffect(() => {
-    const hideChainSelectPage = ['/login', '/login-lock', '/signature', '/accounts/connect', '/accounts/signature'];
+    const hideChainSelectPage = [
+      '/login',
+      '/login-lock',
+      '/signature',
+      '/accounts/connect',
+      '/accounts/export-to-app',
+      '/accounts/signature',
+    ];
     setIsLoggedIn(hideChainSelectPage.indexOf(pathname) === -1);
   }, [pathname]);
   useEffect(() => {
