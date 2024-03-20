@@ -76,7 +76,7 @@ export function DidInfo({ ...props }) {
         account: currentAccount,
         did: chainDidDoc.id,
         chainId,
-        verificationMethod: doc.accounts[0]?.id,
+        verificationMethod: chainDidDoc.accounts[0]?.id,
       });
       setDid(chainDidDoc.id);
       setDidDocument(chainDidDoc);
