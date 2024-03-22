@@ -12,6 +12,7 @@ import { DetailPage } from '../../../utils/common';
 import { Account, Chain } from '../../../utils/interface';
 import formUtils from '../../../utils/form-utils';
 import './index.less';
+import { updateAccountDidAndVc } from '../../../services/did';
 const { hdWallet, tools } = chainmakerWalletJSSDK;
 // 非确定性钱包-助记词导入链账户
 // 1.导入助记词
@@ -138,6 +139,8 @@ function JbokWalletAccountImportByMnemonic() {
             setLoading(false);
           } else {
             await saveAccountDb(account);
+            // 获取did，vc信息
+            await updateAccountDidAndVc({ chainId: chain.chainId, account });
             setLoading(false);
             navigate(back.url, {
               state: back.state,

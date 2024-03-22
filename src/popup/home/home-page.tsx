@@ -20,6 +20,7 @@ import { getBalanceGas } from '../../services/gas';
 import { AccountCard } from './account-card';
 import { CONTRACT_TYPE } from '../../config/contract';
 import { DidInfo } from './did-info';
+import { isSupportDidChain } from '../../services/did';
 
 enum HomeTabs {
   CONTRACT,
@@ -140,9 +141,10 @@ export default function HomePage() {
     }
   }, []);
 
+  const supporDid = useMemo(() => isSupportDidChain(selectedChain?.chainId), [selectedChain]);
   const homeTabOptions = useMemo(() => {
     const result = [...HOME_TAB_OPTIONS];
-    if (selectedChain?.chainId === 'chainmaker_pk') {
+    if (supporDid) {
       result.push(HOME_DID_TAB);
     }
     return result;
@@ -228,7 +230,12 @@ export default function HomePage() {
           </footer>
         </>
       ) : null}
-      {homeTabActive === HomeTabs.DID_VC ? <DidInfo /> : null}
+      {supporDid && (
+        <div style={{ display: homeTabActive === HomeTabs.DID_VC ? 'block' : 'none' }}>
+          <DidInfo />
+        </div>
+      )}
+      {/* {homeTabActive === HomeTabs.DID_VC ? <DidInfo /> : null} */}
 
       <AccountSelect
         onSelect={(ac) => {

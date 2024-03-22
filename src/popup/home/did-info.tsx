@@ -67,10 +67,12 @@ export function DidInfo({ ...props }) {
       if (!chainDidDoc) {
         setDid(null);
         setDidDocument(null);
+        setVcList([]);
         if (currentDid) {
           // 如果链上did移除，本地有就清除
           chainStorageUtils.clearAccountDidDocument({ chainId, accountAddress: accountId });
         }
+        return;
       }
       const updateVcList = await getDidVcList({
         account: currentAccount,

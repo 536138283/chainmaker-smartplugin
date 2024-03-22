@@ -250,7 +250,7 @@ function CustomRoutes() {
         if (tempOperationRes) {
           navByMessage(navigate, tempOperationRes);
         } else {
-          return navigate('/login-lock');
+          return navigate('/');
         }
       });
     };

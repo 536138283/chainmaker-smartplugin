@@ -13,6 +13,7 @@ import { Account, AccountForm, Chain, Wallet } from '../../../utils/interface';
 import formUtils from '../../../utils/form-utils';
 import './index.less';
 import { initChainSubscribe } from '../../../services/chain';
+import { updateAccountDidAndVc } from '../../../services/did';
 const { hdWallet, tools } = chainmakerWalletJSSDK;
 // 确定性钱包-助记词导入恢复钱包
 // 1.导入助记词
@@ -192,6 +193,8 @@ function HdWalletImportByMnemonic() {
             setLoading(false);
           } else {
             await saveAccountDb(account);
+            // 获取did，vc信息
+            await updateAccountDidAndVc({ chainId: chain.chainId, account });
             setLoading(false);
             navigate(`/wallet/hd-wallet-detail`, {
               state: {

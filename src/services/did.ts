@@ -7,7 +7,7 @@
 // GetBalance(address []byte) (uint64, error)
 
 import { Result } from '../../web-sdk/grpc-web/common/result_pb';
-import { accountSign, getChainConfig, initChainSdkFromStorage } from '../utils/utils';
+import { accountSign, getChainConfig, initChainSdkFromStorage, isSupportHTTP } from '../utils/utils';
 import { Account, InvokeUserContract, UserContract } from '../utils/interface';
 import chainStorageUtils, { DidItem, VcItem } from '../utils/storage';
 import {
@@ -50,6 +50,8 @@ export interface DidDocument {
 const DID_VCS_PAGE = '/did/vc/list';
 const DID_CONTRACT_NAME = 'DID1234';
 const DID_VERIFY_NUMBER = 'https://192.168.1.181:14253/api_manage/api/v1/did/verify/random';
+
+export const isSupportDidChain = (chainId) => chainId === 'chainmaker_pk';
 /**
  * @description 通过账户地址获取did
  * @author svenmanli
@@ -422,6 +424,21 @@ export const getAccountDid = async ({ chainId, account }: { chainId: string; acc
   });
 
   return doc;
+};
+
+// 使用场景:通过上传私钥新建/导入账号， 通过助记词导入账号，通过助记词导入钱包创建账号
+export const updateAccountDidAndVc = async ({ chainId, account }: { chainId: string; account: Account }) => {
+  // 链数据更新
+  if (!isSupportDidChain(chainId)) return;
+  const chainDidDoc = await getAccountDid({ account, chainId });
+  if (chainDidDoc) {
+    await getDidVcList({
+      account,
+      did: chainDidDoc.id,
+      chainId,
+      verificationMethod: chainDidDoc.accounts[0]?.id,
+    });
+  }
 };
 
 export const verifyNonce = async ({ vp }: { vp: string }) => {

@@ -25,6 +25,7 @@ import { isOfficialChain } from '../utils/official-chain';
 import { initChainSubscribe } from '../services/chain';
 // @ts-ignore
 import chainmakerWalletJSSDK from 'chainmaker-wallet-jssdk';
+import { updateAccountDidAndVc } from '../services/did';
 const { tools } = chainmakerWalletJSSDK;
 
 interface AccountNewProps {
@@ -184,13 +185,14 @@ function AccountNew({ chain, defaultValues, onSuccess, onError, onCancel }: Acco
       } else {
         // 更新账户
         await chainStorageUtils.addChainAccount(chain.chainId, account);
-
         setLoading(false);
         if (!currentAccount) {
           chainStorageUtils.setCurrentAccount(account.address).then((res) => {
             setCurrentAccount(res);
           });
         }
+        // 获取did，vc信息
+        await updateAccountDidAndVc({ chainId: chain.chainId, account });
 
         onSuccess?.();
       }
