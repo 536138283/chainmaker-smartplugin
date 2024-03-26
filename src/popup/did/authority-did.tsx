@@ -92,9 +92,15 @@ function DidAuthority() {
           setLoading(true);
           const accounts = await chainStorageUtils.getChainAccounts(chainId);
           const currentDoc = didDocList.find((doc) => doc.id === activeDid);
-
+          let verificationMethod;
           const selectedAccount = accounts.find((account) =>
-            currentDoc.accounts.some(({ address }) => address === account.address),
+            currentDoc.accounts.some(({ address, id }) => {
+              if (address === account.address) {
+                verificationMethod = id;
+                return true;
+              }
+              return false;
+            }),
           );
 
           const result = await verifyNonce({
@@ -112,7 +118,7 @@ function DidAuthority() {
                 verifier,
                 did: activeDid,
                 account: selectedAccount,
-                verificationMethod: currentDoc.accounts[0].id,
+                verificationMethod,
               }),
             },
           });

@@ -436,7 +436,7 @@ export const updateAccountDidAndVc = async ({ chainId, account }: { chainId: str
       account,
       did: chainDidDoc.id,
       chainId,
-      verificationMethod: chainDidDoc.accounts[0]?.id,
+      verificationMethod: chainDidDoc.accounts.find((ele) => ele.address === account.address)?.id,
     });
   }
 };
