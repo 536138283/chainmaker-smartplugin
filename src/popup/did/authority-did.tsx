@@ -144,7 +144,7 @@ function DidAuthority() {
   }, [authRequest]);
 
   return (
-    <div className={''}>
+    <div className={'signature'}>
       <div className="page-title">请求授权DID登录</div>
       <div className="current-web-info">
         <img src={currentTab?.favIconUrl} />
@@ -158,7 +158,7 @@ function DidAuthority() {
         currentAccount={currentAccount}
       />
       <div className={'flex-grow'} />
-      <footer className="flex-space-between">
+      <footer className="page-options">
         <div className="connect-concel connect-bt" onClick={onCancel}>
           取消
         </div>

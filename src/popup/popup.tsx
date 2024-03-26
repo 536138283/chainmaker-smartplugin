@@ -213,6 +213,8 @@ function CustomRoutes() {
       '/accounts/connect',
       '/accounts/export-to-app',
       '/accounts/signature',
+      '/did/authority-did',
+      '/did/authority-vc',
     ];
     setIsLoggedIn(hideChainSelectPage.indexOf(pathname) === -1);
   }, [pathname]);

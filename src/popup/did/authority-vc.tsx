@@ -247,60 +247,62 @@ function DidAuthority() {
   }, [vcList]);
   console.log('selectedDid', selectedDid);
   return (
-    <div className="authority-vc-page">
-      <div className="page-title">请求授权DID登录</div>
+    <div className="signature">
+      <div className="authority-vc-page">
+        <div className="page-title">请求授权DID登录</div>
 
-      <div className="current-web-info">
-        <img src={currentTab?.favIconUrl} />
-        <div className="current-web-addr">{currentTab?.host}</div>
-      </div>
-      <p className="mt-3n">
-        申请使用您的“<strong>DID数字身份</strong>”和“<strong>数字证书</strong>”信息，请确定是否授权。
-      </p>
-      <div className="mt-3n">
-        {did ? (
-          <DidItemView item={didOptions.find((ele) => ele.value === did)} isBox />
-        ) : (
+        <div className="current-web-info">
+          <img src={currentTab?.favIconUrl} />
+          <div className="current-web-addr">{currentTab?.host}</div>
+        </div>
+        <p className="mt-3n">
+          申请使用您的“<strong>DID数字身份</strong>”和“<strong>数字证书</strong>”信息，请确定是否授权。
+        </p>
+        <div className="mt-3n">
+          {did ? (
+            <DidItemView item={didOptions.find((ele) => ele.value === did)} isBox />
+          ) : (
+            <Select
+              boxClassName="vc-selector"
+              appearance="pure"
+              matchButtonWidth
+              size="full"
+              value={selectedDid}
+              disabled={!!did}
+              // TODO: 指定，是使用text
+              onChange={(value) => setSelectedDid(value)}
+              options={didOptions}
+              button={(item) => <DidItemView item={item} isSelector />}
+            />
+          )}
           <Select
+            className="mt-3n"
             boxClassName="vc-selector"
+            size="full"
             appearance="pure"
             matchButtonWidth
-            size="full"
-            value={selectedDid}
-            disabled={!!did}
-            // TODO: 指定，是使用text
-            onChange={(value) => setSelectedDid(value)}
-            options={didOptions}
-            button={(item) => <DidItemView item={item} isSelector />}
+            value={selectedVcId}
+            onChange={(value) => setSelectedVcId(value)}
+            options={vcOptions}
+            button={(item) => <VcItem item={item} isSelector />}
           />
-        )}
-        <Select
-          className="mt-3n"
-          boxClassName="vc-selector"
-          size="full"
-          appearance="pure"
-          matchButtonWidth
-          value={selectedVcId}
-          onChange={(value) => setSelectedVcId(value)}
-          options={vcOptions}
-          button={(item) => <VcItem item={item} isSelector />}
-        />
-      </div>
-      <div className={'flex-grow'} />
-      <footer className="flex-space-between">
-        <div className="connect-concel connect-bt" onClick={onCancel}>
-          取消
         </div>
-        <Button
-          type={'primary'}
-          className="connect-sub connect-bt"
-          disabled={!selectedDid || !selectedVcId}
-          onClick={onSubmit}
-          loading={loading}
-        >
-          确定授权
-        </Button>
-      </footer>
+        <div className={'flex-grow'} />
+        <footer className="page-options">
+          <div className="connect-concel connect-bt" onClick={onCancel}>
+            取消
+          </div>
+          <Button
+            type={'primary'}
+            className="connect-sub connect-bt"
+            disabled={!selectedDid || !selectedVcId}
+            onClick={onSubmit}
+            loading={loading}
+          >
+            确定授权
+          </Button>
+        </footer>
+      </div>
     </div>
   );
 }
