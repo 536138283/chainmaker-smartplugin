@@ -49,7 +49,7 @@ export interface DidDocument {
 
 const DID_VCS_PAGE = '/did/vc/list';
 const DID_CONTRACT_NAME = 'DID1234';
-const DID_VERIFY_NUMBER = 'https://192.168.1.181:14253/api_manage/api/v1/did/verify/random';
+const DID_VERIFY_NUMBER = 'http://192.168.1.181:30005/api_manage/api/v1/did/verify/random';
 
 export const isSupportDidChain = (chainId) => chainId === 'chainmaker_pk';
 /**
