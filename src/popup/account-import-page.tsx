@@ -55,7 +55,7 @@ function AccountImportPage() {
       orgId,
       userSignKeyName = `${accountName}.sign.key`,
       userSignCrtName = `${accountName}.sign.crt`,
-      userPublicKeyName = `${accountName}.public.pem`,
+      userPublicKeyName = `${accountName}.pem`,
     } = accountParems;
     if (chain.accountMode === 'public') {
       if (!accountParems.userPublicKeyContent && accountParems.userSignKeyContent) {
