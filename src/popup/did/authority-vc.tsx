@@ -304,7 +304,7 @@ function DidAuthority() {
             onClick={onSubmit}
             loading={loading}
           >
-            确定授权
+            确认授权
           </Button>
         </footer>
       </div>
