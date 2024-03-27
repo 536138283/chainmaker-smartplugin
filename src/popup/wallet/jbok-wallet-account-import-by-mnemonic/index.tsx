@@ -5,14 +5,15 @@ import chainmakerWalletJSSDK from 'chainmaker-wallet-jssdk';
 import { Button, Form, Input, message } from 'tea-component';
 import chainStorageUtils from '../../../utils/storage';
 import { useChainStore } from '../../popup';
-import { createPemFile } from '../../../utils/utils';
+import { createPemFile, isLackTLSChain, updateChainConfig } from '../../../utils/utils';
 import { v4 as uuidv4 } from 'uuid';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { DetailPage } from '../../../utils/common';
-import { Account, Chain } from '../../../utils/interface';
+import { Account, AccountForm, Chain } from '../../../utils/interface';
 import formUtils from '../../../utils/form-utils';
 import './index.less';
 import { updateAccountDidAndVc } from '../../../services/did';
+import { initChainSubscribe } from '../../../services/chain';
 const { hdWallet, tools } = chainmakerWalletJSSDK;
 // 非确定性钱包-助记词导入链账户
 // 1.导入助记词
@@ -23,8 +24,9 @@ function JbokWalletAccountImportByMnemonic() {
   const { chain } = location.state as {
     chain: Chain;
   };
+  const lackTLS = useMemo(() => isLackTLSChain(chain), [chain]);
   const [loading, setLoading] = useState(false);
-  const { currentAccount, setCurrentAccount } = useChainStore();
+  const { setSelectedChain, setChains, currentAccount, setCurrentAccount } = useChainStore();
   const [mnemonicArr, setMnemonicArr] = useState<{ id: string; word: string }[]>(() => {
     const ary = [];
     for (let i = 0; i < 12; i++) {
@@ -98,7 +100,16 @@ function JbokWalletAccountImportByMnemonic() {
       crtName: null,
       address,
     };
-    return account;
+
+    return {
+      account,
+      values: {
+        userSignKeyFile: priFile,
+        userPublicKeyFile: pubFile,
+        name: accountName,
+        crtName: null,
+      },
+    };
   }, [mnemonic]);
   // 保存到本地
   const saveAccountDb = useCallback(
@@ -130,7 +141,7 @@ function JbokWalletAccountImportByMnemonic() {
           });
           setLoading(false);
         } else {
-          const account = await createAccount();
+          const { account, values } = await createAccount();
           const existAccount = await chainStorageUtils.checkChainAccountExist(chain.chainId, account);
           if (existAccount) {
             message.error({
@@ -138,6 +149,23 @@ function JbokWalletAccountImportByMnemonic() {
             });
             setLoading(false);
           } else {
+            // 未链接的链。链接并更新信息
+            if (!chain.version) {
+              const res = await updateChainConfig({ ...chain }, values as AccountForm, lackTLS);
+              if (res) {
+                setSelectedChain(res.updatedChain);
+                setChains(res.chains);
+                await chainStorageUtils.setSelectedChain(res.updatedChain);
+                await initChainSubscribe(res.updatedChain);
+              } else {
+                message.error({
+                  content: '区块链网络连接失败',
+                  duration: 5000,
+                });
+                setLoading(false);
+                return;
+              }
+            }
             await saveAccountDb(account);
             // 获取did，vc信息
             await updateAccountDidAndVc({ chainId: chain.chainId, account });
