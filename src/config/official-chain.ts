@@ -104,7 +104,7 @@ export const CHAINMAKER_PK_TEST: Chain = {
   chainId: 'chainmaker_pk',
   chainName: '国家区块链网络主链',
   hostName: DEFAULT_HOSTNAME,
-  nodeIp: '36.112.40.10:41089',
+  nodeIp: '36.110.223.23:12391',
   nodeTLSCrtFile: null,
   tlsEnable: false,
   userTLSCrtFile: '',
