@@ -255,7 +255,7 @@ function DidAuthority() {
   return (
     <div className="signature">
       <div className="authority-vc-page">
-        <div className="page-title">请求授权DID登录</div>
+        <div className="page-title">请求授权DID的VC</div>
 
         <div className="current-web-info">
           <img src={currentTab?.favIconUrl} />
@@ -275,7 +275,6 @@ function DidAuthority() {
               size="full"
               value={selectedDid}
               disabled={!!did}
-              // TODO: 指定，是使用text
               onChange={(value) => setSelectedDid(value)}
               options={didOptions}
               button={(item) => <DidItemView item={item} isSelector />}
@@ -296,7 +295,7 @@ function DidAuthority() {
         <div className={'flex-grow'} />
         <footer className="page-options">
           <div className="connect-concel connect-bt" onClick={onCancel}>
-            取消
+            拒绝
           </div>
           <Button
             type={'primary'}

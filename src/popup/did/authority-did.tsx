@@ -166,7 +166,7 @@ function DidAuthority() {
       <div className={'flex-grow'} />
       <footer className="page-options">
         <div className="connect-concel connect-bt" onClick={onCancel}>
-          取消
+          拒绝
         </div>
         <Button
           type={'primary'}
