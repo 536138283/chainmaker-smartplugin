@@ -12,11 +12,11 @@ export const DidListComponent = ({
   activeDid: string;
   didDocList: DidItem[];
   setActiveDid: (did: string) => void;
-  currentAccount: Account;
+  currentAccount?: Account;
 }) => (
   <div className="did-auth-list">
     {didDocList?.map((item) => {
-      const currentIndex = item.accounts.findIndex((account) => account.address === currentAccount.address);
+      const currentIndex = item.accounts.findIndex((account) => account.address === currentAccount?.address);
       const viewAccount = item.accounts[currentIndex !== -1 ? currentIndex : 0];
       return (
         <div key={item.id} className="flex-space-between padding-2n">
