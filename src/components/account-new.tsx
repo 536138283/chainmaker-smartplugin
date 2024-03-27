@@ -104,7 +104,7 @@ function AccountNew({ chain, defaultValues, onSuccess, onError, onCancel }: Acco
           // 私钥推导出公钥
           const priPem = await file2Txt(userSignKeyFile);
           const pubPem = tools.handler.priKey2PubKey(priPem);
-          const userPublicKeyName = `${name}.public.pem`;
+          const userPublicKeyName = `${name}.pem`;
           const userPublicKeyFile = createPemFile(pubPem, userPublicKeyName, 'application/x-x509-ca-cert');
           setValue('userPublicKeyFile', userPublicKeyFile);
         }
@@ -143,21 +143,21 @@ function AccountNew({ chain, defaultValues, onSuccess, onError, onCancel }: Acco
       const account: Account =
         chain.accountMode === 'public'
           ? {
-              userSignKeyFile,
-              userPublicKeyFile,
-              name: values.name || trimFileNameSuffix(values.userSignKeyFile.name),
-              crtName: await createCrtName(values, chain.accountMode),
-              address,
-            }
+            userSignKeyFile,
+            userPublicKeyFile,
+            name: values.name || trimFileNameSuffix(values.userSignKeyFile.name),
+            crtName: await createCrtName(values, chain.accountMode),
+            address,
+          }
           : {
-              userSignKeyFile,
-              userSignCrtFile,
-              crtName: await createCrtName(values, values.accountMode),
-              // 默认为证书文件名
-              name: values.name || trimFileNameSuffix(values.userSignCrtFile.name),
-              orgId: values.orgId,
-              address,
-            };
+            userSignKeyFile,
+            userSignCrtFile,
+            crtName: await createCrtName(values, values.accountMode),
+            // 默认为证书文件名
+            name: values.name || trimFileNameSuffix(values.userSignCrtFile.name),
+            orgId: values.orgId,
+            address,
+          };
 
       // 未链接的链。链接并更新信息
       if (!chain.version) {

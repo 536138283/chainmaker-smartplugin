@@ -86,8 +86,8 @@ function JbokWalletAccountImportByMnemonic() {
     const { accountName } = getValues();
     const { pri, pub } = hdWallet.deriveKeyPairByIndex(mnemonic, 0);
     const address = tools.handler.pubKey2Address(pub);
-    const userSignKeyName = `${accountName}.sign.key`;
-    const userPublicKeyName = `${accountName}.public.pem`;
+    const userSignKeyName = `${accountName}.key`;
+    const userPublicKeyName = `${accountName}.pem`;
     const priFile = createPemFile(pri, userSignKeyName);
     const pubFile = createPemFile(pub, userPublicKeyName, 'application/x-x509-ca-cert');
     const [userSignKeyFile, userPublicKeyFile] = await chainStorageUtils.uploadFiles([priFile, pubFile]);
