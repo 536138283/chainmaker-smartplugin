@@ -63,7 +63,7 @@ function DidAuthority() {
   const authRequest = location.state as ChainMakerRequest<VcAuthorityParams, 'openDidAuthority'>;
   const navigate = useNavigate();
 
-  const { chainId, appId, vp, did, templateId, verifier } = authRequest?.body || {
+  const { chainId, vp, did, templateId, verifier } = authRequest?.body || {
     chainId: 'chainmaker_pk',
     appId: '123',
     vp: '123123',
@@ -87,58 +87,53 @@ function DidAuthority() {
 
   useEffect(() => {
     // chainStorageUtils.getChainAccounts(chainId);
+    let errMsg: string;
     if (!chainId || !vp) {
-      const msg = `缺少参数,chainId:${chainId},vp:${vp},`;
-      navigate('/', {
-        state: {
-          alert: msg,
-        },
-      });
-      sendMessage({
-        code: 2,
-        res: msg,
-      });
-      return;
+      errMsg = `缺少参数,chainId:${chainId},vp:${vp},`;
+    } else if (!chains.some((chain) => chain.chainId === chainId)) {
+      errMsg = `指定的区块链网络未添加到插件,chainId:${chainId}`;
     }
-    if (!chains.some((chain) => chain.chainId === chainId)) {
-      const msg = `指定的区块链网络未添加到插件,chainId:${chainId}`;
+    if (errMsg) {
       navigate('/', {
         state: {
-          alert: msg,
+          alert: errMsg,
         },
       });
       sendMessage({
         code: 2,
-        res: msg,
+        res: errMsg,
       });
       return;
     }
     (async () => {
       const docList = await chainStorageUtils.getDidDocumentList({ chainId });
-      if (docList.length) {
+      if (docList?.length) {
         setDidDocList(docList);
         if (!selectedDid) {
           setSelectedDid(docList[0].id);
         }
+      } else {
+        errMsg = `指定的区块链网络未找到did信息,chainId:${chainId}`;
       }
       // 指定did但是，插件没有，需要弹窗提示
       if (did && !docList.some((ele) => ele.id === did)) {
-        const msg = `插件没有未记录指定的did信息,did:${did}`;
+        errMsg = `插件没有未记录指定的did信息,did:${did}`;
+      }
+      if (errMsg) {
         navigate('/', {
           state: {
-            alert: msg,
+            alert: errMsg,
           },
         });
         sendMessage({
           code: 2,
-          res: msg,
+          res: errMsg,
         });
       }
-
       // 是否实时同步数据？
       // const didList = getChainsDidList({ chainId });
     })();
-  }, [chainId, did, appId, vp]);
+  }, [chainId, did, vp]);
 
   const sendMessage = useCallback(
     (info) => {

@@ -64,10 +64,12 @@ export function DidInfo({ ...props }) {
       }
       // 链数据更新
       const chainDidDoc = await getAccountDid({ account: currentAccount, chainId });
+
       if (!chainDidDoc) {
         setDid(null);
         setDidDocument(null);
         setVcList([]);
+        setIsLoading(false);
         if (currentDid) {
           // 如果链上did移除，本地有就清除
           chainStorageUtils.clearAccountDidDocument({ chainId, accountAddress: accountId });
@@ -80,6 +82,7 @@ export function DidInfo({ ...props }) {
         chainId,
         verificationMethod: chainDidDoc.accounts.find((ele) => ele.address === currentAccount.address)?.id,
       });
+      setIsLoading(false);
       setDid(chainDidDoc.id);
       setDidDocument(chainDidDoc);
       setVcList(updateVcList);

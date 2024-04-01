@@ -22,7 +22,7 @@ function DidAuthority() {
   const authRequest = location.state as ChainMakerRequest<DidAuthorityParams, 'openDidAuthority'>;
   const navigate = useNavigate();
 
-  const { chainId, appId, vp, did, verifier } = authRequest?.body || {
+  const { chainId, vp, verifier } = authRequest?.body || {
     chainId: 'chainmaker_pk',
     appId: '123',
     nonce: '123123',
@@ -31,45 +31,48 @@ function DidAuthority() {
 
   const [loading, setLoading] = useState(false);
   const [didDocList, setDidDocList] = useState<DidItem[]>([]);
-  const [activeDid, setActiveDid] = useState(did);
+  const [activeDid, setActiveDid] = useState('');
 
   useEffect(() => {
     // chainStorageUtils.getChainAccounts(chainId);
+    let errMsg: string;
     if (!chainId || !vp) {
-      const msg = `缺少参数,chainId:${chainId},vp:${vp}`;
-      navigate('/', {
-        state: {
-          alert: msg,
-        },
-      });
-      sendMessage({
-        code: 2,
-        res: msg,
-      });
-      return;
+      errMsg = `缺少参数,chainId:${chainId},vp:${vp}`;
+    } else if (!chains.some((chain) => chain.chainId === chainId)) {
+      errMsg = `指定的区块链网络未添加到插件,chainId:${chainId}`;
     }
-    if (!chains.some((chain) => chain.chainId === chainId)) {
-      const msg = `指定的区块链网络未添加到插件,chainId:${chainId}`;
+    if (errMsg) {
       navigate('/', {
         state: {
-          alert: msg,
+          alert: errMsg,
         },
       });
       sendMessage({
         code: 2,
-        res: msg,
+        res: errMsg,
       });
       return;
     }
     (async () => {
       const docList = await chainStorageUtils.getDidDocumentList({ chainId });
-      if (docList) {
+      if (docList?.length) {
         setDidDocList(docList);
+      } else {
+        errMsg = `指定的区块链网络未找到did信息,chainId:${chainId}`;
+        navigate('/', {
+          state: {
+            alert: errMsg,
+          },
+        });
+        sendMessage({
+          code: 2,
+          res: errMsg,
+        });
       }
       // 是否实时同步数据？
       // const didList = getChainsDidList({ chainId });
     })();
-  }, [chainId, did, verifier, vp]);
+  }, [chainId, verifier, vp]);
 
   const sendMessage = useCallback(
     (info) => {

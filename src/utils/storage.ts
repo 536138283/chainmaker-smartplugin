@@ -598,7 +598,7 @@ export default class chainStorageUtils {
     await chainStorageUtils.setData(`did_vc_${chainId}_${did}`, vcList, false);
   }
   static async clearAccountDidDocument({ chainId, accountAddress }: { chainId: string; accountAddress: string }) {
-    const didList = await chainStorageUtils.getDidDocumentList({ chainId });
+    const didList = await chainStorageUtils.getDidDocumentList({ chainId, full: true });
     const nextList = [...didList];
     let notFound = true;
     nextList.forEach((item, index) => {
@@ -630,13 +630,19 @@ export default class chainStorageUtils {
     // 根据did查找，或者 accountAddress在did的accounts中
     return list.find((item) => (did ? item.id === did : item.accounts.some((ele) => ele.address === accountAddress)));
   }
-  static async getDidDocumentList({ chainId }: { chainId: string }): Promise<DidItem[]> {
+  static async getDidDocumentList({ chainId, full }: { chainId: string; full?: boolean }): Promise<DidItem[]> {
     const list = ((await chainStorageUtils.getData(`chain_did_${chainId}`)) as DidItem[]) ?? [];
-    return list;
+    if (full) return list;
+    // 过滤有效账户数据
+    const accounts = await this.getChainAccounts(chainId);
+    const usefulList = list.filter((doc) =>
+      doc.accounts.some(({ address }) => accounts.some((ac) => ac.address === address)),
+    );
+    return usefulList;
   }
   // 更新指定的链的钱包列表
   static async saveDidDocument({ didItem, chainId }: { chainId: string; didItem?: DidItem }) {
-    const didList = await chainStorageUtils.getDidDocumentList({ chainId });
+    const didList = await chainStorageUtils.getDidDocumentList({ chainId, full: true });
     const nextList = [...didList];
     const current = nextList.find((item, index) => {
       if (item.id === didItem.id) {

@@ -95,27 +95,25 @@ export interface DidAuthorityParams {
    */
   chainId: string;
   /**
-   * 应用id
-   */
-  appId: string;
-  /**
    * 签名随机数
    */
   vp: string;
   /**
    * vp验证者did（dapp did）
    */
-  verifier: string;
+  verifier?: string;
+}
+export interface VcAuthorityParams extends DidAuthorityParams {
   /**
    * 指定需要授权的did
    */
   did?: string;
-}
-export interface VcAuthorityParams extends DidAuthorityParams {
   /**
    * 指定vc类型
+   * '100000': 个人实名认证
+   * '100001': 企业实名认证
    */
-  templateId?: '100000';
+  templateId?: '100000' | '100001';
 }
 
 export interface VerifyAccounts {

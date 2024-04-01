@@ -139,6 +139,18 @@ export const useChainStore = create<{
       currentAccount,
     }));
   },
+  // 添加链账户，并同步到storage，如果没有当前账户就设置
+  async addChainAccount({ chain, account }: { chain: Chain; account: Account }) {
+    const { currentAccount } = get();
+    await chainStorageUtils.addChainAccount(chain.chainId, account);
+    if (!currentAccount) {
+      const current = await chainStorageUtils.setCurrentAccount(account.address);
+      set((state) => ({
+        ...state,
+        currentAccount: current,
+      }));
+    }
+  },
   setSelectedChain: (chain) =>
     set((state) => ({
       ...state,

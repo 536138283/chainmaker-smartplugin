@@ -72,16 +72,16 @@ export const OFFICIAL_TEST_CHAIN_PK: Chain = {
   browserLink: 'https://scan-testnetpk.cnbn.org.cn/chainmaker_testnet_pk/',
   rpcs: [
     {
-      url: 'testnode.chainmakernet.com:17301',
+      url: 'testnode.cnbn.org.cn:17301',
     },
     {
-      url: 'testnode.chainmakernet.com:17302',
+      url: 'testnode.cnbn.org.cn:17302',
     },
     {
-      url: 'testnode.chainmakernet.com:17303',
+      url: 'testnode.cnbn.org.cn:17303',
     },
     {
-      url: 'testnode.chainmakernet.com:17304',
+      url: 'testnode.cnbn.org.cn:17304',
     },
   ],
   default_contract: [
@@ -116,7 +116,7 @@ export const CHAINMAKER_PK_TEST: Chain = {
   httpSupport: true,
   version: null,
   // proxyURL: CHAIN_MAKER.proxyServerURL2,
-  browserLink: 'http://172.16.12.170:17763/',
+  browserLink: 'http://pre-explorer-main.cnbn.org.cn/chainmaker_pk/',
   rpcs: [
     {
       url: '36.110.223.23:12391',
