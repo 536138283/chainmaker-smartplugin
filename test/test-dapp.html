@@ -175,6 +175,9 @@
     <button class="mt" onclick="connectAccount()">
       打开授权
     </button>
+    <button class="mt" onclick="openAccountExport()">
+      打开导出账号
+    </button>
     <div>
       授权结果: <div id="connect-accounts"></div>
     </div>
@@ -456,6 +459,15 @@
       function connectAccount() {
         const chainId = document.getElementById('account-chainId').value;
         window.chainMaker.sendRequest('openConnect', {
+          chainId: chainId
+        }, res => {
+          document.getElementById("connect-accounts").innerHTML = JSON.stringify(res.info);
+        })
+      }
+
+      function openAccountExport() {
+        const chainId = document.getElementById('account-chainId').value;
+        window.chainMaker.sendRequest('openAccountExport', {
           chainId: chainId
         }, res => {
           document.getElementById("connect-accounts").innerHTML = JSON.stringify(res.info);

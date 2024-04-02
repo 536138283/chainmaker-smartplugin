@@ -34,7 +34,7 @@
       <div class="mb-3 row">
         <label for="chainId" class="col-sm-2 col-form-label">链ID</label>
         <div class="col-sm-10">
-          <input type="text" class="form-control" id="chainId" value="chainmaker_testnet_pk">
+          <input type="text" class="form-control" id="chainId" value="chainmaker_pk">
         </div>
       </div>
       <div class="mb-3 row">
@@ -69,6 +69,10 @@
       <li class="nav-item" role="presentation">
         <button class="nav-link" id="pills-disabled-tab" data-bs-toggle="pill" data-bs-target="#pills-disabled"
           type="button" role="tab" aria-controls="pills-disabled" aria-selected="false">导入配置</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="pills-disabled-tab" data-bs-toggle="pill" data-bs-target="#pills-did"
+          type="button" role="tab" aria-controls="pills-did" aria-selected="false">DID</button>
       </li>
     </ul>
 
@@ -254,19 +258,19 @@
             <div class="mb-3 row">
               <label for="importAcountuserSignKeyContent" class="col-sm-2 col-form-label">账户签名私钥</label>
               <div class="col-sm-10">
-                <input type="text" class="form-control" id="importAcountuserSignKeyContent" value="">
+                <textarea type="text" class="form-control" id="importAcountuserSignKeyContent" value=""></textarea>
               </div>
             </div>
             <div class="mb-3 row">
               <label for="importAcountuserPublicKeyContent" class="col-sm-2 col-form-label"> 账户公钥（pk模式需要）</label>
               <div class="col-sm-10">
-                <input type="text" class="form-control" id="importAcountuserPublicKeyContent" value="">
+                <textarea type="text" class="form-control" id="importAcountuserPublicKeyContent" value=""></textarea>
               </div>
             </div>
             <div class="mb-3 row">
               <label for="importAcountuserSignCrtContent" class="col-sm-2 col-form-label"> 账户签名证书（cert模式需要）</label>
               <div class="col-sm-10">
-                <input type="text" class="form-control" id="importAcountuserSignCrtContent" value="">
+                <textarea type="text" class="form-control" id="importAcountuserSignCrtContent" value=""></textarea>
               </div>
             </div>
 
@@ -313,8 +317,8 @@
             <div class="mb-3 row">
               <label for="importSubscribeContractParams" class="col-sm-2 col-form-label">Params</label>
               <div class="col-sm-10">
-                <textarea type="text" class="form-control" name="importSubscribeContractParams" id="importSubscribeContractParams"
-                  style="height:200px">
+                <textarea type="text" class="form-control" name="importSubscribeContractParams"
+                  id="importSubscribeContractParams" style="height:200px">
                   {
                     "chainId":"chainmaker_testnet_pk",
                     "contractName":"svenErc20",
@@ -329,7 +333,39 @@
             </div>
           </div>
         </div>
-        
+
+      </div>
+      <div class="tab-pane fade" id="pills-did" role="tabpanel" aria-labelledby="pills-did-tab" tabindex="0">
+
+        <div class="card text-center">
+          <div class="card-header">
+            did授权
+          </div>
+          <div class="card-body">
+            <div class="mb-3 row">
+              <label for="didAuthVp" class="col-sm-2 col-form-label" >授权vp</label>
+              <div class="col-sm-10">
+                <input type="text" class="form-control" id="didAuthVp" value="123">
+              </div>
+            </div>
+            <div class="mb-3 row">
+              <label for="didId" class="col-sm-2 col-form-label">授权did</label>
+              <div class="col-sm-10">
+                <input type="text" class="form-control" id="didId" value="">
+              </div>
+            </div>
+            <div class="mb-3 row">
+              <label for="didVcTemplateId" class="col-sm-2 col-form-label">VC模板id</label>
+              <div class="col-sm-10">
+                <input type="text" class="form-control" id="didVcTemplateId" value="10000">
+              </div>
+            </div>
+            <div class="mb-3">
+              <button type="button" class="btn btn-primary" onclick="didAuthLogin()">did授权登录 </button>
+              <button type="button" class="btn btn-primary" onclick="didAuthVc()">did授权vc </button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -382,11 +418,11 @@
       })
     }
     function invokeUserContract(type) {
-      const contractName = document.getElementById('contractName').value 
+      const contractName = document.getElementById('contractName').value
       const params = JSON.parse(document.getElementById('contractParams').value)
       const contractMethod = document.getElementById('contractMethod').value;
 
-      const evidence = {id: 'acc'+new Date().getTime(), hash: 'sven'+new Date().getTime(),metadata: JSON.stringify({"hashType":"file","hashAlgorithm":"sha256","usename":"asd","timestamp":Date.now() / 1000 | 0,"proveTimestamp":"", "content":"阿萨德12svena2asd1233"})}
+      const evidence = { id: 'acc' + new Date().getTime(), hash: 'sven' + new Date().getTime(), metadata: JSON.stringify({ "hashType": "file", "hashAlgorithm": "sha256", "usename": "asd", "timestamp": Date.now() / 1000 | 0, "proveTimestamp": "", "content": "阿萨德12svena2asd1233" }) }
 
       if (!contractName) {
         return;
@@ -401,7 +437,7 @@
             ...params,
             time: Date.now() / 1000 | 0,
           },
-          method:contractMethod || 'Evidence'
+          method: contractMethod || 'Evidence'
         },
         ticket: Date.now().toString()
       })
@@ -515,7 +551,7 @@
       })
     }
 
-    function importSubscribeContract(){
+    function importSubscribeContract() {
       let params = null;
       try {
         params = JSON.parse(document.getElementById('importSubscribeContractParams').value)
@@ -527,6 +563,43 @@
       } catch (error) {
         console.error(error);
       }
+    }
+
+
+    function didAuthLogin(){
+      const didAuthVp = document.getElementById('didAuthVp').value;
+      const did = document.getElementById('didId').value;
+      // const apiHost = "http://192.168.1.181:30175/opennetSso"
+      // //https://192.168.1.181:14253
+      // fetch(apiHost+"/api/v1/did/generate/random", {
+      //   method:"POST"
+      // }).then(res=>res.json()).then((data)=>{
+      //   console.log(data)
+      // }).catch(e=>{})
+      
+      window.chainMaker.sendRequest('openDidAuthority',{
+        body: {
+          chainId:  chainId.value,
+          vp:didAuthVp,
+        },
+        ticket: Date.now().toString()
+      })
+    }
+
+    function didAuthVc(){
+      const didAuthVp = document.getElementById('didAuthVp').value;
+      const did = document.getElementById('didId').value;
+      const templateId = document.getElementById('didVcTemplateId').value;
+      window.chainMaker.sendRequest('openVcAuthority',{
+        body: {
+          chainId:  chainId.value,
+          vp:didAuthVp,
+          did,
+          templateId
+        },
+        ticket: Date.now().toString()
+      })
+      
     }
 
     // 工具方法

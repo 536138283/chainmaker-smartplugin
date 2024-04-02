@@ -18,13 +18,13 @@ import { CONTRACT_TYPE } from './contract';
 // node4.chainmaker.org.cn 152.136.210.129
 
 export const OFFICIAL_TEST_CHAIN_CERT: Chain = {
+  isOfficial: true,
   accountMode: ACCOUNT_MODE.CERT,
   chainId: 'chainmaker_testnet_chain',
   chainName: '长安链测试网络（Cert）',
   hostName: DEFAULT_HOSTNAME,
   nodeTLSCrtFile: null,
   tlsEnable: true,
-  protocol: PROTOCOL_MODE.Grpc,
   userTLSCrtFile: '_official_chain_tls.crt',
   userTLSKeyFile: '_official_chain_tls.key',
   /**
@@ -52,9 +52,10 @@ export const OFFICIAL_TEST_CHAIN_CERT: Chain = {
 };
 
 export const OFFICIAL_TEST_CHAIN_PK: Chain = {
+  isOfficial: true,
   accountMode: ACCOUNT_MODE.PK,
   chainId: 'chainmaker_testnet_pk',
-  chainName: '长安链测试网络（Public）',
+  chainName: '国家区块链网络测试链',
   hostName: DEFAULT_HOSTNAME,
   nodeIp: 'testnode.chainmakernet.com:17301',
   nodeTLSCrtFile: null,
@@ -68,25 +69,31 @@ export const OFFICIAL_TEST_CHAIN_PK: Chain = {
   httpSupport: true,
   version: null,
   proxyURL: CHAIN_MAKER.proxyServerURL2,
-  browserLink: DEFAULT_PK_CHAIN_BROWSER_LINK,
+  browserLink: 'https://scan-testnetpk.cnbn.org.cn/chainmaker_testnet_pk/',
   rpcs: [
     {
-      url: 'testnode.chainmakernet.com:17301',
+      url: 'testnode.cnbn.org.cn:17301',
     },
     {
-      url: 'testnode.chainmakernet.com:17302',
+      url: 'testnode.cnbn.org.cn:17302',
     },
     {
-      url: 'testnode.chainmakernet.com:17303',
+      url: 'testnode.cnbn.org.cn:17303',
     },
     {
-      url: 'testnode.chainmakernet.com:17304',
+      url: 'testnode.cnbn.org.cn:17304',
     },
   ],
   default_contract: [
     {
       contractType: CONTRACT_TYPE.CMID,
-      contractName: 'official_identity',
+      contractName: 'identity',
+      remark: '身份认证合约（官方）',
+    },
+    {
+      contractType: CONTRACT_TYPE.GAS,
+      contractName: 'GAS',
+      remark: 'GAS合约（官方）',
     },
   ],
 };

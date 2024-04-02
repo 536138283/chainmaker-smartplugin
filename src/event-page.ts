@@ -86,6 +86,47 @@ export interface AccountSignParams {
   alg?: 'sm2';
 }
 
+/**
+ * did授权
+ */
+export interface DidAuthorityParams {
+  /**
+   * 链id
+   */
+  chainId: string;
+  /**
+   * 签名随机数
+   */
+  vp: string;
+  /**
+   * vp验证者did（dapp did）
+   */
+  verifier?: string;
+}
+export interface VcAuthorityParams extends DidAuthorityParams {
+  /**
+   * 指定需要授权的did
+   */
+  did?: string;
+  /**
+   * 指定vc类型
+   * '100000': 个人实名认证
+   * '100001': 企业实名认证
+   */
+  templateId?: '100000' | '100001';
+}
+
+export interface VerifyAccounts {
+  /**
+   * 链id
+   */
+  chainId: string;
+  /**
+   * 待校验账户地址列表
+   */
+  addressList: string[];
+}
+
 export type SendRequestAccountSignParams = ChainMakerRequest<AccountSignParams, string>;
 
 export type SendRequestImportAccountConfig = ChainMakerRequest<AccountParams, string>;
@@ -259,7 +300,7 @@ chainMakerOperationHandler.register('createUserContract,invokeUserContract', asy
   };
 });
 
-chainMakerOperationHandler.register('openConnect,openAccountSignature', async (request) => {
+chainMakerOperationHandler.register('openConnect,openAccountSignature,openAccountExport', async (request) => {
   await openPopup(request);
   return {
     message: '插件已唤起，请在插件上选择连接的账户',
@@ -313,6 +354,41 @@ chainMakerOperationHandler.register('getConnectAccounts', async () => {
         });
       }
     });
+  });
+  return { info, status: 'done' };
+});
+
+chainMakerOperationHandler.register('openDidAuthority, openVcAuthority', async (request) => {
+  await openPopup(request);
+  return {
+    message: '插件已唤起，请在插件上选择连接的账户',
+  };
+});
+
+chainMakerOperationHandler.register('verifyAccounts', async (request) => {
+  const info: MessageInfo = await new Promise((resolve) => {
+    // eslint-disable-next-line @typescript-eslint/no-misused-promises
+
+    (async () => {
+      try {
+        const { addressList, chainId } = request.body;
+        const chainAccounts = await chainStorageUtils.getChainAccounts(chainId);
+
+        const results = chainAccounts
+          .filter((item) => addressList.indexOf(item.address) !== -1)
+          .map((ac) => ac.address);
+        resolve({
+          code: 0,
+          addressList: results,
+        });
+      } catch (error) {
+        resolve({
+          code: 2,
+          addressList: [],
+          res: error.message,
+        });
+      }
+    })();
   });
   return { info, status: 'done' };
 });

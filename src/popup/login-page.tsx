@@ -15,6 +15,7 @@ import { useChainStore } from './popup';
 import formUtils from '../utils/form-utils';
 import { OFFICIAL_CHAIN_MAP, DEFAULT_CHAIN } from '../config/official-chain';
 import { Chain } from '../utils/interface';
+import { subscribeDefaultContract } from '../services/chain';
 const { Password } = Input;
 
 // function LoginPage({  }: {
@@ -35,6 +36,9 @@ function LoginPage() {
       setInitialized(false);
       const chains = Object.keys(OFFICIAL_CHAIN_MAP).map((chainId) => OFFICIAL_CHAIN_MAP[chainId]);
       await Promise.all([chainStorageUtils.setChains(chains), chainStorageUtils.setSelectedChain(DEFAULT_CHAIN)]);
+      for (const chain of chains) {
+        await subscribeDefaultContract(chain);
+      }
       setChains(chains as Chain[]);
       setSelectedChain(DEFAULT_CHAIN);
       setLoading(false);

@@ -14,15 +14,19 @@ import { UploadFile } from '../utils/upload-file';
 import { Account, AccountForm, Chain, ChainForm } from '../utils/interface';
 import chainStorageUtils from '../utils/storage';
 
-import { getChainVersion, isLackTLSChain, trimFileNameSuffix, updateChainConfig } from '../utils/utils';
+import { createPemFile, getChainVersion, isLackTLSChain, trimFileNameSuffix, updateChainConfig } from '../utils/utils';
 
 import { useAccounts } from '../utils/hooks';
 import GlossaryGuide from '../utils/glossary-guide';
 import { useChainStore } from '../popup/popup';
 import { createCrtName } from '../popup/chain-new-page';
-import { getAddressFromKeyPemFile } from '../../web-sdk/glue';
+import { getAddressFromKeyPemFile, file2Txt } from '../../web-sdk/glue';
 import { isOfficialChain } from '../utils/official-chain';
 import { initChainSubscribe } from '../services/chain';
+// @ts-ignore
+import chainmakerWalletJSSDK from 'chainmaker-wallet-jssdk';
+import { updateAccountDidAndVc } from '../services/did';
+const { tools } = chainmakerWalletJSSDK;
 
 interface AccountNewProps {
   chain: Chain;
@@ -71,7 +75,6 @@ function AccountNew({ chain, defaultValues, onSuccess, onError, onCancel }: Acco
   // 设置默认值
   useEffect(() => {
     // 修改选中链
-
     setSelectedChain(chain);
     if (defaultValues) {
       // 回显
@@ -93,8 +96,20 @@ function AccountNew({ chain, defaultValues, onSuccess, onError, onCancel }: Acco
 
   const handleClick = useCallback(async () => {
     setLoading(true);
-    const values = getValues() as ChainForm & AccountForm;
     try {
+      if (chain.accountMode === 'public') {
+        // 公钥模式，只有私钥，没有公钥，则自动推导出公钥文件
+        const { userPublicKeyFile, userSignKeyFile, name } = getValues();
+        if (!userPublicKeyFile && userSignKeyFile) {
+          // 私钥推导出公钥
+          const priPem = await file2Txt(userSignKeyFile);
+          const pubPem = tools.handler.priKey2PubKey(priPem);
+          const userPublicKeyName = `${name}.pem`;
+          const userPublicKeyFile = createPemFile(pubPem, userPublicKeyName, 'application/x-x509-ca-cert');
+          setValue('userPublicKeyFile', userPublicKeyFile);
+        }
+      }
+      const values = getValues() as ChainForm & AccountForm;
       const [userSignKeyFile, userSignCrtFile, userPublicKeyFile, userTLSKeyFilePath, userTLSCrtFilePath] =
         await chainStorageUtils.uploadFiles([
           values.userSignKeyFile,
@@ -128,21 +143,21 @@ function AccountNew({ chain, defaultValues, onSuccess, onError, onCancel }: Acco
       const account: Account =
         chain.accountMode === 'public'
           ? {
-              userSignKeyFile,
-              userPublicKeyFile,
-              name: values.name || trimFileNameSuffix(values.userSignKeyFile.name),
-              crtName: await createCrtName(values, chain.accountMode),
-              address,
-            }
+            userSignKeyFile,
+            userPublicKeyFile,
+            name: values.name || trimFileNameSuffix(values.userSignKeyFile.name),
+            crtName: await createCrtName(values, chain.accountMode),
+            address,
+          }
           : {
-              userSignKeyFile,
-              userSignCrtFile,
-              crtName: await createCrtName(values, values.accountMode),
-              // 默认为证书文件名
-              name: values.name || trimFileNameSuffix(values.userSignCrtFile.name),
-              orgId: values.orgId,
-              address,
-            };
+            userSignKeyFile,
+            userSignCrtFile,
+            crtName: await createCrtName(values, values.accountMode),
+            // 默认为证书文件名
+            name: values.name || trimFileNameSuffix(values.userSignCrtFile.name),
+            orgId: values.orgId,
+            address,
+          };
 
       // 未链接的链。链接并更新信息
       if (!chain.version) {
@@ -161,18 +176,26 @@ function AccountNew({ chain, defaultValues, onSuccess, onError, onCancel }: Acco
           return;
         }
       }
-
-      // 更新账户
-      await chainStorageUtils.addChainAccount(chain.chainId, account);
-
-      setLoading(false);
-      if (!currentAccount) {
-        chainStorageUtils.setCurrentAccount(account.address).then((res) => {
-          setCurrentAccount(res);
+      const existAccount = await chainStorageUtils.checkChainAccountExist(chain.chainId, account);
+      if (existAccount) {
+        message.error({
+          content: '链账户已存在',
         });
-      }
+        setLoading(false);
+      } else {
+        // 更新账户
+        await chainStorageUtils.addChainAccount(chain.chainId, account);
+        setLoading(false);
+        if (!currentAccount) {
+          chainStorageUtils.setCurrentAccount(account.address).then((res) => {
+            setCurrentAccount(res);
+          });
+        }
+        // 获取did，vc信息
+        await updateAccountDidAndVc({ chainId: chain.chainId, account });
 
-      onSuccess?.();
+        onSuccess?.();
+      }
     } catch (e) {
       setLoading(false);
       message.error({
@@ -284,31 +307,33 @@ function AccountNew({ chain, defaultValues, onSuccess, onError, onCancel }: Acco
           )}
         />
         {chain.accountMode === 'public' && (
-          <Controller
-            control={control}
-            name="userPublicKeyFile"
-            render={({ field, fieldState }) => (
-              <Form.Item
-                status={formUtils.getStatus({
-                  fieldState,
-                  isValidating,
-                  isSubmitted,
-                })}
-                label="用户公钥"
-              >
-                <UploadFile
-                  {...field}
-                  accept=".key,.pem"
-                  ref={refPublicKey}
-                  onSuccess={(key: File | null) => {
-                    setValue(field.name, key, {
-                      shouldValidate: true,
-                    });
-                  }}
-                />
-              </Form.Item>
-            )}
-          />
+          <div style={{ display: 'none' }}>
+            <Controller
+              control={control}
+              name="userPublicKeyFile"
+              render={({ field, fieldState }) => (
+                <Form.Item
+                  status={formUtils.getStatus({
+                    fieldState,
+                    isValidating,
+                    isSubmitted,
+                  })}
+                  label="用户公钥"
+                >
+                  <UploadFile
+                    {...field}
+                    accept=".key,.pem"
+                    ref={refPublicKey}
+                    onSuccess={(key: File | null) => {
+                      setValue(field.name, key, {
+                        shouldValidate: true,
+                      });
+                    }}
+                  />
+                </Form.Item>
+              )}
+            />
+          </div>
         )}
 
         {lackTLS ? (

@@ -1,27 +1,65 @@
 .account-gas-card {
-    border: 1px solid #eee;
-    border-radius: 4px;
-    padding:12px;
+  border: 1px solid #eee;
+  border-radius: 4px;
+  padding: 12px;
 
-    .gas-account {
-        display: flex;
-        justify-content: left;
-        .gas-account-code {
-            margin-left: 10px;
-            line-height: 36px;
-        }
+  .gas-account {
+    display: flex;
+    justify-content: left;
+    .gas-account-code {
+      margin-left: 10px;
+      line-height: 36px;
     }
-    .gas-balance {
-        padding-top: 22px; 
-        display: flex;
-        justify-content:center;
-        font-size: 28px;
-        line-height: 40px;;
-        color: #101010;
-        span {
-            padding-top: 5px;;
-            font-size: 16px;
-            margin-left: 5px;;
-        }
+  }
+
+  .gas-balance {
+    padding-top: 22px;
+    display: flex;
+    justify-content: center;
+    font-size: 28px;
+    line-height: 40px;
+    color: #101010;
+
+    span {
+      padding-top: 5px;
+      font-size: 16px;
+      margin-left: 5px;
     }
+  }
+}
+
+.contract-ls-t {
+  display: flex;
+  justify-content: left;
+  font-size: 16px;
+  color: #333;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 8px;
+}
+
+.home-tab-active {
+  font-weight: bold;
+}
+.home-did-item {
+  margin: -1px 0;
+}
+
+.contract-ls-take {
+  font-size: 16px;
+  color: #2c81e5;
+  cursor: pointer;
+
+  &.no-account {
+    color: #666666;
+    cursor: default;
+  }
+}
+
+.contract-ls-l {
+  margin: 10px -20px 0;
+  border-top: 1px solid #eeeeee;
+}
+
+.contract-ls- {
+  min-height: 244px;
 }

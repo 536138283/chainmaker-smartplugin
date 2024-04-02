@@ -63,7 +63,7 @@ export const isOfficialChain = (chain: Chain) => {
   return chain.chainId in OFFICIAL_CHAIN_MAP;
 };
 
-const checkUpdateVersion = '1.4.0';
+const checkUpdateVersion = '1.6.0';
 export const checkUpdateExpiredOfficialChainData = async ({
   chains,
   selectedChain,
@@ -107,7 +107,10 @@ export const checkUpdateExpiredOfficialChainData = async ({
       // 代理过期
       const hasExpiredProxy = officialChain.proxyURL === expiredProxyServerURL2;
 
-      hasExpiredOfficialChain = hasExpiredProxy || hasExpiredNode;
+      const hasExpired = hasExpiredProxy || hasExpiredNode;
+      if (hasExpired) {
+        hasExpiredOfficialChain = true;
+      }
 
       // 代理过去更新
       if (hasExpiredProxy) {
@@ -125,7 +128,7 @@ export const checkUpdateExpiredOfficialChainData = async ({
       }
 
       // 选中链纠正
-      if (hasExpiredOfficialChain && correctSelectedChain.chainId === officialChain.chainId) {
+      if (hasExpired && correctSelectedChain.chainId === officialChain.chainId) {
         correctSelectedChain = officialChain;
         selectedChainExpired = true;
       }

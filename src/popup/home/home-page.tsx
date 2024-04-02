@@ -4,11 +4,11 @@
  *  SPDX-License-Identifier: Apache-2.0
  *
  */
-import React, { useCallback, useEffect, useState, useRef } from 'react';
+import React, { useCallback, useEffect, useState, useRef, useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { message } from 'tea-component';
+import { Button, message } from 'tea-component';
 import { ContractList } from './contract-list';
-import { ConfirmModal, ProductGuideLink } from '../../utils/common';
+import { ConfirmModal } from '../../utils/common';
 import { Account } from '../../utils/interface';
 import chainStorageUtils, { contractStoreUtils } from '../../utils/storage';
 import { useChainStore } from '../popup';
@@ -19,7 +19,24 @@ import { responseAccountInfo } from '../../utils/utils';
 import { getBalanceGas } from '../../services/gas';
 import { AccountCard } from './account-card';
 import { CONTRACT_TYPE } from '../../config/contract';
+import { DidInfo } from './did-info';
+import { isSupportDidChain } from '../../services/did';
 
+enum HomeTabs {
+  CONTRACT,
+  DID_VC,
+}
+const HOME_TAB_OPTIONS = [
+  {
+    title: '合约列表',
+    value: HomeTabs.CONTRACT,
+  },
+];
+
+const HOME_DID_TAB = {
+  title: 'DID信息',
+  value: HomeTabs.DID_VC,
+};
 export default function HomePage() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -29,6 +46,7 @@ export default function HomePage() {
   const { selectedChain, currentAccount, setCurrentAccount, currentTab } = useChainStore();
   const switchConfirmRef = useRef<typeof ConfirmModal>();
   const [gasBalance, setGasBalance] = useState(0);
+  const [homeTabActive, setHomeTabActive] = useState(HomeTabs.CONTRACT);
   const openSelect = useCallback(() => {
     if (currentAccount) {
       setAccountSelectVisible(true);
@@ -38,9 +56,9 @@ export default function HomePage() {
   const selectAccount = useCallback(
     async (ac: Account) => {
       const orgaccount = currentAccount;
-      const account = await chainStorageUtils.setCurrentAccount(ac.address);
+      const account = await chainStorageUtils.setCurrentAccount(ac.address || '');
       setAccountSelectVisible(false);
-      if (orgaccount.authHosts?.includes(currentTab?.host) && !account.authHosts?.includes(currentTab?.host)) {
+      if (orgaccount?.authHosts?.includes(currentTab?.host || '') && !account.authHosts?.includes(currentTab?.host)) {
         setCurrentAccount(account);
         // @ts-ignore
         switchConfirmRef.current.show({
@@ -88,7 +106,7 @@ export default function HomePage() {
   }, [currentAccount]);
 
   useEffect(() => {
-    setConnected(currentTab?.host && currentAccount?.authHosts?.includes(currentTab?.host));
+    setConnected(Boolean(currentTab?.host && currentAccount?.authHosts?.includes(currentTab?.host)));
     // 获取gas selectedChain, currentAccount
     if (currentAccount && selectedChain.enableGas) {
       contractStoreUtils
@@ -101,7 +119,7 @@ export default function HomePage() {
           setGasBalance(+cacheBalance || 0);
           getBalanceGas({ chainId: selectedChain.chainId, account: currentAccount }).then((result) => {
             if (result !== +cacheBalance) {
-              setGasBalance(result);
+              setGasBalance(result || 0);
               contractStoreUtils.setContractBalance({
                 accountId: currentAccount.address,
                 chainId: selectedChain.chainId,
@@ -122,6 +140,15 @@ export default function HomePage() {
       });
     }
   }, []);
+
+  const supporDid = useMemo(() => isSupportDidChain(selectedChain?.chainId), [selectedChain]);
+  const homeTabOptions = useMemo(() => {
+    const result = [...HOME_TAB_OPTIONS];
+    if (supporDid) {
+      result.push(HOME_DID_TAB);
+    }
+    return result;
+  }, [selectedChain]);
   return (
     <>
       <div className="home-t">
@@ -133,7 +160,7 @@ export default function HomePage() {
           {currentAccount ? (
             <AccountCard
               account={currentAccount}
-              enableGas={selectedChain.enableGas}
+              enableGas={!!selectedChain.enableGas}
               gasBalance={gasBalance}
               onOpenSelect={openSelect}
             />
@@ -174,19 +201,42 @@ export default function HomePage() {
       </div>
       <div className="contract-ls-b">
         <div className="contract-ls-t">
-          <div>合约列表</div>
-          <div className={`contract-ls-take ${currentAccount ?? 'no-account'}`} onClick={toNewContract}>
-            订阅
-          </div>
-        </div>
-        <div className="contract-ls-">
-          <ContractList gasBalance={gasBalance} />
+          {homeTabOptions.map(({ title, value }) => (
+            <div
+              key={value}
+              onClick={() => {
+                setHomeTabActive(value);
+              }}
+              className={homeTabActive === value ? 'home-tab-active mr-5n' : 'mr-5n'}
+            >
+              {title}
+            </div>
+          ))}
         </div>
       </div>
+      {homeTabActive === HomeTabs.CONTRACT ? (
+        <>
+          <div className="contract-ls-">
+            <ContractList gasBalance={gasBalance} />
+          </div>
+          <footer>
+            {/* <ProductGuideLink /> */}
+            {currentAccount && (
+              <Button type={'link'} className={`flex-items-center`} onClick={toNewContract}>
+                <img width={20} height={20} src="../../../img/icon-add.png" alt="" />
+                <span className="ml-2n">订阅新合约</span>
+              </Button>
+            )}
+          </footer>
+        </>
+      ) : null}
+      {supporDid && (
+        <div style={{ display: homeTabActive === HomeTabs.DID_VC ? 'block' : 'none' }}>
+          <DidInfo />
+        </div>
+      )}
+      {/* {homeTabActive === HomeTabs.DID_VC ? <DidInfo /> : null} */}
 
-      <footer>
-        <ProductGuideLink />
-      </footer>
       <AccountSelect
         onSelect={(ac) => {
           selectAccount(ac);

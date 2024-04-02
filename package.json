@@ -1,6 +1,6 @@
 {
   "name": "chainmaker",
-  "version": "1.5.2",
+  "version": "1.6.0",
   "description": "长安链钱包插件，支持链版本2.0及以上",
   "bugs": {
     "url": "https://git.chainmaker.org.cn/chainmaker/issue/-/issues"
@@ -16,6 +16,7 @@
     "package": "rm -f chainmaker-smartplugin.zip & zip dist/chainmaker-smartplugin.zip -r dist/*"
   },
   "dependencies": {
+    "chainmaker-wallet-jssdk": "^2.0.0",
     "chrome-tab-identifier": "0.0.1",
     "color": "^4.2.3",
     "deep-equal": "^2.1.0",

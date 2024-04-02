@@ -23,7 +23,7 @@
 }
 
 .tea-status{
-  padding:50px 0;
+  padding:38px 0 !important;
 }
 
 .tea-status__title {
@@ -253,6 +253,16 @@ a:hover {
   margin-top: 80px;
 }
 
+.ml-2n {
+  margin-left: 5*2px;
+}
+.ml-3n {
+  margin-left: 5*3px;
+}
+.mr-5n {
+  margin-right: 5*5px;
+}
+
 .pb-0 {
   padding-bottom: 0;
 }
@@ -261,6 +271,12 @@ a:hover {
   padding-top: 40px;
 }
 
+.padding-2n {
+  padding: 10px;
+}
+
+.font-16 { font-size: 16px; }
+.font-bold { font-weight: bold}
 .flex {
   display: flex;
 }
@@ -274,6 +290,7 @@ a:hover {
 }
 .flex-space-between {
   display: flex;
+ 
   justify-content: space-between;
 }
 .flex-center {
@@ -281,6 +298,23 @@ a:hover {
   justify-content: center;
 }
 
+.flex-items-center {
+  display: flex;
+  align-items: center;
+}
+
+.overflow-ellipsis {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+
+.gray-border {
+  border: 1px solid #ddd;
+}
+.border-none {
+  border: none !important;
+}
 
 .btn-lg {
   width: 317px;
@@ -875,12 +909,13 @@ footer {
     }
   }
   .home-user{
-    height:150px;
+    height:140px;
     overflow: hidden;
-    margin-top:20px;
+    margin-top:12px;
+    margin-bottom: 10px;
     .home-header{
       display: block;
-      margin: 0 auto;
+      margin: 10px auto;
     }
     .home-account{
       font-size: @baseFontSize;
@@ -902,12 +937,13 @@ footer {
 }
 .contract-ls-t{
   display: flex;
-  justify-content: space-between;
+  justify-content: left;
   font-size: @labelFontSize;
   color:#333;
   border-bottom: 1px solid #eee;
   padding-bottom: 8px;
 }
+.home-tab-active { font-weight: bold; }
 .contract-ls-take{
   font-size: @baseFontSize;
   color:#2C81E5;
@@ -941,12 +977,17 @@ footer {
   border-bottom: 1px solid #eee;
   // margin:-1px 0;
   .contract-item-name {
-    width: 150px;
+    width: 170px;
     overflow: hidden;
     margin-left: 12px;
     text-overflow: ellipsis;
+    white-space: nowrap;
     line-height:28px;
   }
+}
+.did-list-item { 
+  padding:5px 0;
+  border-bottom: 1px solid #eee;
 }
 .contract-header {
   margin-top:10px;
@@ -1037,3 +1078,38 @@ footer {
 
 .border-box { border:1px solid #ddd; padding:15px;}
 .body-tips { line-height: 24px; padding: 10px 0; font-size: 14px;;}
+
+//新增
+.split-line{
+  width: 100%;
+  opacity: 1;
+  border: 1px solid #EEEEEE;
+}
+
+
+
+.did-detail {
+  .tea-form__text {
+    background-color:transparent;
+    padding:0;
+  }
+  .tea-form .tea-form__label label {
+    font-size: 16px;
+  }
+  .tea-form .tea-form__controls {
+    padding-bottom: 10px;
+  }
+}
+
+.vc-detail {
+  .tea-form__text {
+    background-color:transparent;
+    padding:0;
+  }
+  .tea-form .tea-form__label label {
+    font-size: 16px;
+  }
+  .tea-form .tea-form__controls {
+    padding-bottom: 10px;
+}
+}
