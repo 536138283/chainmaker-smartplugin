@@ -4,7 +4,7 @@
     "content_security_policy": {
         "extension_pages": "script-src 'self'; object-src 'self'; "
     },
-    "name": "ChainMaker SmartPlugin",
+    "name": "ChainMaker Plugin",
     "description": "Dapp for ChainMaker",
     "version": "1.2.2",
     "action": {
