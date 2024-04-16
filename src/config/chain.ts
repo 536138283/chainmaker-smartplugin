@@ -48,4 +48,13 @@ export const getBrowserTransactionLink = ({
   chainId: string;
   txId: string;
   browserLink: string;
-}) => `${browserLink + chainId}/` + `transaction/${txId}`;
+}) => {
+  const arr = browserLink.split('/');
+  const last = arr[arr.length - 1];
+  if (last) {
+    return last === chainId ? `${browserLink}/transaction/${txId}` : `${browserLink}/${chainId}/transaction/${txId}`;
+  }
+  return arr[arr.length - 2] === chainId
+    ? `${browserLink}transaction/${txId}`
+    : `${browserLink}${chainId}/transaction/${txId}`;
+};
