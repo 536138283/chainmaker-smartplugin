@@ -2,7 +2,7 @@
 
 [TOC]
 
-[![](./deploy/doc/chrome-store.png)](https://chrome.google.com/webstore/detail/chainmaker-smartplugin/ekjipgejfjfhjingjpgbmkcppnpfdggc?utm_source=chrome-ntp-icon)
+[![](./deploy/doc/chrome-store.png)](https://chromewebstore.google.com/detail/chainmaker-plugin/ojokddgnoechlndlbkodigoidojioedd)
 
 ## 项目介绍
 
