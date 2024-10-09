@@ -7,8 +7,8 @@
 
 import React, { CSSProperties, memo, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { DetailPage, CancelSubscribe } from '../../../utils/common';
-import { Status } from 'tea-component';
+import { DetailPage } from '../../../utils/common';
+import { Button, Status } from 'tea-component';
 
 import { FixedSizeList } from 'react-window';
 import { balanceOf } from '../../../utils/utils';
@@ -16,6 +16,7 @@ import { contractStoreUtils, SubscribeContractItem } from '../../../utils/storag
 import { useChainStore } from '../../popup';
 import { ContractLogo } from '../../../components/contract-logo';
 import { TxsItem } from '../../../components/txs-item';
+import { useCancelSubscribe } from '../../../utils/hooks';
 
 const Row = (list, contract, browserLink) =>
   // eslint-disable-next-line react/display-name
@@ -53,6 +54,8 @@ export function CMDFAContractPage() {
   const chainId = selectedChain?.chainId;
   const browserLink = selectedChain?.browserLink;
 
+  const cancelSubscribe = useCancelSubscribe();
+  const navigate = useNavigate();
   useEffect(() => {
     // 查询合约余额
     if (!accountId) return;
@@ -90,7 +93,7 @@ export function CMDFAContractPage() {
           <Status icon={'blank'} size={'l'} className="cancel-bold" title={'暂无转账记录'} />
         ) : (
           <FixedSizeList
-            height={430}
+            height={230}
             itemCount={txList.length}
             itemSize={77}
             width={'100%'}
@@ -100,7 +103,33 @@ export function CMDFAContractPage() {
           </FixedSizeList>
         )}
       </div>
-      <CancelSubscribe chainId={chainId} contractName={contractName}></CancelSubscribe>
+
+      <footer className="flex-space-between">
+        <div
+          className="connect-concel connect-bt"
+          onClick={() => {
+            cancelSubscribe(chainId, contractName);
+          }}
+        >
+          取消订阅
+        </div>
+        <Button
+          type={'primary'}
+          className="connect-sub connect-bt"
+          onClick={() => {
+            navigate(`/transaction/transfer`, {
+              state: {
+                ...contractInfo,
+                balance: sum,
+                prevPath: '/subscribe-contract/contract-detail',
+                prevState: location.state,
+              },
+            });
+          }}
+        >
+          转账
+        </Button>
+      </footer>
     </DetailPage>
   );
 }

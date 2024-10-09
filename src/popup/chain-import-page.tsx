@@ -138,7 +138,7 @@ function ChainImportPage() {
         <div className="current-web-addr">{currentTab?.host}</div>
       </div>
       <p className="body-tips">该网页请求将如下长安链添加到SmartPlugin里，请确定是否添加？</p>
-      <TextInfo lableBold={true} sourceData={chainConfigList} className="border-box" />
+      <TextInfo labelBold={true} sourceData={chainConfigList} className="border-box" />
 
       <footer className={'btn-group'}>
         <Button type={'weak'} onClick={handleCancel}>

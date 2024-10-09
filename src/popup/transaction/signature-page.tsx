@@ -8,16 +8,16 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button, Form, Input, Select, Icon } from 'tea-component';
 import { Controller, useForm, useWatch } from 'react-hook-form';
-import { SignatureConfirmModal } from '../utils/common';
+import { SignatureConfirmModal } from '@utils/common';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { SendRequestParam } from '../event-page';
-import { createContract, invokeContract, preCheckForSignature } from '../utils/utils';
-import { useChainStore } from './popup';
-import GlossaryGuide from '../utils/glossary-guide';
-import chainStorageUtils from '../utils/storage';
-import { getBalanceGas, queryForecastGas } from '../services/gas';
-import { Account } from '../utils/interface';
-import formUtils from '../utils/form-utils';
+import { SendRequestParam } from '@src/event-page';
+import { createContract, invokeContract, preCheckForSignature } from '@utils/utils';
+import { useChainStore } from '@popup/popup';
+import GlossaryGuide from '@utils/glossary-guide';
+import chainStorageUtils from '@utils/storage';
+import { getBalanceGas, queryForecastGas } from '@services/gas';
+import { Account } from '@utils/interface';
+import formUtils from '@utils/form-utils';
 
 const QUERY_STATUS = {
   NULL: 'null',
@@ -28,7 +28,6 @@ const QUERY_STATUS = {
 
 function SignaturePage() {
   const location = useLocation();
-  const requestParams = location.state as SendRequestParam;
   const [contractRequest, setContractRequest] = useState<SendRequestParam>();
   const navigate = useNavigate();
   const {
@@ -49,7 +48,7 @@ function SignaturePage() {
   // const accounts = useAccounts(selectedChain?.chainId);
   const [loading, setLoading] = useState(false);
   const [queryGasStatus, setQueryGasStatus] = useState(QUERY_STATUS.NULL);
-  const [forecasGas, setForecasGas] = useState(null); // 兼容系统合约不返回gasuse
+  const [forecastGas, setForecastGas] = useState(null); // 兼容系统合约不返回gasuse
   const [gasBalance, setGasBalance] = useState(0);
 
   const curChain = useMemo(() => chains.find((chain) => chain.chainId === selectedChainId), [selectedChainId]);
@@ -75,7 +74,7 @@ function SignaturePage() {
       if (curAccount?.userPublicKeyFile && curChain?.enableGas) {
         setQueryGasStatus(QUERY_STATUS.LOADING);
         setGasBalance(0);
-        setForecasGas(null);
+        setForecastGas(null);
         try {
           // 查余额
           const balance = await getBalanceGas({ chainId: curChain.chainId, account: curAccount });
@@ -91,7 +90,7 @@ function SignaturePage() {
             contractRequest.body,
             contractRequest.operation === 'createUserContract' ? 'init' : 'invoke',
           );
-          setForecasGas(gasUsed);
+          setForecastGas(gasUsed);
           if (gasUsed > balance) {
             // 余额不足，无法交易
             // message.warning({ content: '账号gas余额不足，无法进行交易' });
@@ -152,11 +151,11 @@ function SignaturePage() {
     const defaultAddress = state?.accountAddress || currentAccount?.address;
     chainStorageUtils.getChainAccounts(selectedChainId).then((accounts) => {
       setAccounts(accounts);
-      let curAdrress = defaultAddress;
+      let curAddress = defaultAddress;
       if (!accounts.some((ac) => ac.address === defaultAddress)) {
-        curAdrress = accounts[0]?.address;
+        curAddress = accounts[0]?.address;
       }
-      setValue('accountId', curAdrress, { shouldValidate: true });
+      setValue('accountId', curAddress, { shouldValidate: true });
     });
   }, [selectedChainId]);
 
@@ -180,7 +179,8 @@ function SignaturePage() {
   }, []);
 
   // 启动gas的链， 预估消耗gas不小于余额， gas上限不小于预估消耗gas
-  const disableGas = curChain?.enableGas && (forecasGas === null || forecasGas > gasBalance || +gasLimit < forecasGas);
+  const disableGas =
+    curChain?.enableGas && (forecastGas === null || forecastGas > gasBalance || +gasLimit < forecastGas);
 
   return (
     <div className="transaction-wrapper">
@@ -239,7 +239,7 @@ function SignaturePage() {
               control={control}
               rules={{
                 required: '请输入',
-                min: forecasGas,
+                min: forecastGas,
                 max: gasBalance,
               }}
               name="gasLimit"
@@ -270,7 +270,7 @@ function SignaturePage() {
                             <Icon size="s" type="loading" />
                           </i>
                         ) : (
-                          forecasGas || 0
+                          forecastGas || 0
                         )}
                       </p>
                     </div>

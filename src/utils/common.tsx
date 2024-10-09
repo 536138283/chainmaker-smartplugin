@@ -23,6 +23,16 @@ type Page = {
   className?: string;
 };
 
+const disableChangeChainList = [
+  '/transaction/transfer',
+  '/transaction/history',
+  '/transaction/history-detail',
+  '/subscribe-contract/new',
+  '/subscribe-contract/contract-detail',
+  '/subscribe-contract/transaction-detail',
+  '/accounts/import-by-mnemonic',
+];
+
 /**
  * @description 显示链选择器
  */
@@ -124,10 +134,7 @@ export function ChainPage({ ...props }: Page) {
   }, []);
 
   const location = useLocation();
-  const disableChangeChain = useMemo(
-    () => location.pathname.split('/')[1] === 'subscribe-contract',
-    [location.pathname],
-  );
+  const disableChangeChain = useMemo(() => disableChangeChainList.includes(location.pathname), [location.pathname]);
   if (!props.isLoggedIn) {
     return <>{props.children}</>;
   }
@@ -290,7 +297,7 @@ export const SignatureConfirmModalContainer = ({}, ref) => {
           rules={{
             required: '请输入',
             validate: (password: string) => {
-              if (!password || !password.length) {
+              if (!password?.length) {
                 return '请输入密码';
               }
             },

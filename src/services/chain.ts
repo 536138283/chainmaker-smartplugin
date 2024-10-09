@@ -21,21 +21,18 @@ export async function subscribeDefaultContract(chain: Chain) {
 }
 
 export async function initChainSubscribe(chain: Chain) {
+  const hasGas = (await contractStoreUtils.getSubscribe(chain.chainId, 'GAS')).length;
   if (chain.enableGas) {
     // 开启gass则订阅gass合约
-    if (!chain.isOfficial) {
-      // !chain.default_contract.some((item) => item.contractType !== CONTRACT_TYPE.GAS
+    if (!hasGas) {
       await contractStoreUtils.setSubscribe(chain.chainId, {
         contractType: CONTRACT_TYPE.GAS,
         contractIcon: createIconToken(),
         contractName: 'GAS',
       });
     }
-  } else {
-    const hasGas = (await contractStoreUtils.getSubscribe(chain.chainId, 'GAS')).length;
-    if (hasGas) {
-      await contractStoreUtils.abortSubscribe(chain.chainId, 'GAS');
-    }
+  } else if (hasGas) {
+    await contractStoreUtils.abortSubscribe(chain.chainId, 'GAS');
   }
   // 订阅链默认合约
 }

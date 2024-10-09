@@ -5,6 +5,8 @@ import HeaderIcon from '../account/heaederIcon';
 
 import './home.less';
 import { showHeadandTail } from '../../utils/utils';
+// import SvgIcon from '../../components/svg-icon';
+// import { useNavigate } from 'react-router-dom';
 interface AccountCardProps {
   enableGas: boolean;
   account: Account;
@@ -26,6 +28,7 @@ const NormalCard = ({ account, onOpenSelect }: AccountCardProps) => (
 );
 
 const GasCard = ({ account, gasBalance, onOpenSelect }: AccountCardProps) => (
+  // const navigate = useNavigate();
   <div className="account-gas-card">
     <div className="gas-account">
       <HeaderIcon color={account?.color} width={36} height={36} onClick={onOpenSelect} />
@@ -38,5 +41,9 @@ const GasCard = ({ account, gasBalance, onOpenSelect }: AccountCardProps) => (
       <p className="">{gasBalance || 0} </p>
       <span className="gas">GAS</span>
     </div>
+    {/* <p className="tx-history" onClick={() => navigate('/transaction/history')}>
+        <SvgIcon name="check" width={12} height={12} />
+        <span>交易历史</span>
+      </p> */}
   </div>
 );

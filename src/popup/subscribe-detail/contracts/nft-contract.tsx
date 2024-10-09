@@ -43,7 +43,7 @@ const Row = ({
       </div>
       <div className={'flex meta-layout tea-mt-2n'}>
         <Text theme="strong">
-          <b>{item.name}</b>
+          <b>{item.name || item.seriesName}</b>
         </Text>
       </div>
     </div>

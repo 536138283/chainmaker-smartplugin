@@ -15,6 +15,7 @@ import { TextInfoItem, TextSectionInfo } from '../../components/text-info';
 import { HeaderCard } from '../../components/header-card';
 import SvgIcon from '../../components/svg-icon';
 import { formatDate } from '../../utils/utils';
+import { HomeTabs } from '../home/home-page';
 
 const getCertInfo = (vcData) => {
   const { credentialSubject, template, issuanceDate, expirationDate, status } = vcData;
@@ -126,7 +127,7 @@ export function VcDetailPage() {
     },
   ];
   return (
-    <DetailPage title="数字证书详情" backUrl={'/'}>
+    <DetailPage title="数字证书详情" backUrl={'/'} backState={{ activeTab: HomeTabs.DID_VC }}>
       <HeaderCard
         icon={<SvgIcon width={40} height={40} name="identityCert" />}
         content={<p className="overflow-ellipsis font-16 font-bold">{credentialSubject.certificateName}</p>}

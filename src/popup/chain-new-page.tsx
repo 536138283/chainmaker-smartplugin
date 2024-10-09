@@ -346,7 +346,7 @@ function ChainNewPage() {
                   <Radio name="http">http</Radio>
                   <Radio name="https">https</Radio>
               </RadioGroup>
-             
+
             </Form.Item>
           )}
         /> */}
@@ -486,7 +486,6 @@ function ChainNewPage() {
               )}
             />
           )}
-          {accountMode === 'permissionedWithCert' && (
             <Controller
               control={control}
               name="tlsEnable"
@@ -496,8 +495,7 @@ function ChainNewPage() {
                 </Form.Item>
               )}
             />
-          )}
-          {accountMode === 'permissionedWithCert' && tlsEnable && protocol === 'GRPC' && (
+          {tlsEnable && protocol === 'GRPC' && (
             <>
               <Controller
                 control={control}

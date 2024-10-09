@@ -1,11 +1,5 @@
 import { Chain } from '../utils/interface';
-import {
-  ACCOUNT_MODE,
-  DEFAULT_BROWSER_LINK,
-  DEFAULT_HOSTNAME,
-  DEFAULT_PK_CHAIN_BROWSER_LINK,
-  PROTOCOL_MODE,
-} from './chain';
+import { ACCOUNT_MODE, DEFAULT_BROWSER_LINK, DEFAULT_HOSTNAME, PROTOCOL_MODE } from './chain';
 import { CONTRACT_TYPE } from './contract';
 
 /**
@@ -98,9 +92,57 @@ export const OFFICIAL_TEST_CHAIN_PK: Chain = {
   ],
 };
 
+export const CHAINMAKER_PK_TEST: Chain = {
+  isOfficial: true,
+  accountMode: ACCOUNT_MODE.PK,
+  chainId: 'chainmaker_pk',
+  chainName: '国家区块链网络主链',
+  hostName: DEFAULT_HOSTNAME,
+  nodeIp: '36.110.223.23:12391',
+  nodeTLSCrtFile: null,
+  tlsEnable: false,
+  userTLSCrtFile: '',
+  userTLSKeyFile: '',
+  /**
+   * 官方链版本信息会在添加用户时进行确定
+   */
+  protocol: PROTOCOL_MODE.http,
+  httpSupport: true,
+  version: null,
+  // proxyURL: CHAIN_MAKER.proxyServerURL2,
+  browserLink: 'http://pre-explorer-main.cnbn.org.cn/chainmaker_pk/',
+  rpcs: [
+    {
+      url: '36.110.223.23:12391',
+    },
+    {
+      url: '36.110.223.23:12392',
+    },
+    {
+      url: '36.110.223.23:12393',
+    },
+    {
+      url: '36.110.223.23:12394',
+    },
+  ],
+  default_contract: [
+    {
+      contractType: CONTRACT_TYPE.CMID,
+      contractName: 'identity',
+      remark: '身份认证合约（官方）',
+    },
+    {
+      contractType: CONTRACT_TYPE.GAS,
+      contractName: 'GAS',
+      remark: 'GAS合约（官方）',
+    },
+  ],
+};
+
 export const OFFICIAL_CHAIN_MAP: Record<OfficialChainId, Chain> = {
   chainmaker_testnet_chain: OFFICIAL_TEST_CHAIN_CERT,
   chainmaker_testnet_pk: OFFICIAL_TEST_CHAIN_PK,
+  // chainmaker_pk: CHAINMAKER_PK_TEST,
 };
 
-export const DEFAULT_CHAIN = OFFICIAL_TEST_CHAIN_PK;
+export const DEFAULT_CHAIN = OFFICIAL_TEST_CHAIN_PK; // CHAINMAKER_PK_TEST;

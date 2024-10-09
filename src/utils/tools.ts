@@ -1,5 +1,5 @@
-import { ExtensionResponse } from "../event-page";
-import chainStorageUtils from "./storage";
+import { ExtensionResponse } from '../event-page';
+import chainStorageUtils from './storage';
 
 /**
  * 发布消息到网页的contentScript
@@ -7,17 +7,19 @@ import chainStorageUtils from "./storage";
  */
 
 // TODO: 会触发window.addEventListener('message',... )
- export function sendMessageToContentScript(message: ExtensionResponse) {
-    chainStorageUtils.getActiveTabId().then(tabId => {
-        if(!tabId){
-            return;
-        }
-        chrome.tabs.sendMessage(tabId, {
-            ...message,
-            from: 'chainmaker-plugin'
-        });
+export function sendMessageToContentScript(message: ExtensionResponse) {
+  chainStorageUtils.getActiveTabId().then((tabId) => {
+    if (!tabId) {
+      return;
+    }
+    chrome.tabs.sendMessage(tabId, {
+      ...message,
+      from: 'chainmaker-plugin',
     });
-  }
-
+  });
+}
 
 export const getNowSeconds = () => Math.ceil(Date.now() / 1000);
+
+const accountAddressReg = /^([a-fA-F\d]{40})$/;
+export const isAccountAddress = (str) => accountAddressReg.test(str);

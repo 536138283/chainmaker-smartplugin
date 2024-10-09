@@ -15,12 +15,12 @@ import ChainDetailPage from './chain-detail-page';
 import chainStorageUtils from '../utils/storage';
 import AccountsPage from './accounts-page';
 import AccountNewPage from './account-new-page';
-import SignaturePage from './signature-page';
+import SignaturePage from './transaction/signature-page';
 import TxLogsPage from './tx-logs-page';
 import SettingPage from './setting-page';
 import LoginLockPage from './lock-page';
 import HomePage from './home/home-page';
-import { Account, Chain, Wallet } from '../utils/interface';
+import { Account, AccountForm, Chain, Wallet } from '../utils/interface';
 import { ChainPage } from '../utils/common';
 import create from 'zustand';
 import AboutPage from './about-page';
@@ -32,7 +32,7 @@ import AccountSignature from './account-signature';
 import AccountConnectSetting from './account-connect-setting';
 import '../iconsvg/index';
 import { SendRequestParam } from '../event-page';
-import { responseAccountInfo } from '../utils/utils';
+import { isLackTLSChain, responseAccountInfo, updateChainConfig } from '../utils/utils';
 import { getNowSeconds, sendMessageToContentScript } from '../utils/tools';
 import deepEqual from 'deep-equal';
 import ChainImportPage from './chain-import-page';
@@ -52,6 +52,14 @@ import { DidDetailPage } from './did/did-detail';
 import DidAuthority from './did/authority-did';
 import VcAuthority from './did/authority-vc';
 import AccountExportToApp from './account-export-to-app';
+import TransferPage from './transaction/transfer-page';
+import TransferHistoryPage from './transaction/history-page';
+import { TransactionHistoryDetailPage } from './transaction/history-detail';
+
+import AccountImportByMnemonicPage from './account-import-by-mnemonic-page';
+import { initChainSubscribe } from '../services/chain';
+import { message } from 'tea-component';
+import { updateAccountDidAndVc } from '../services/did';
 /**
  * @description
  */
@@ -87,7 +95,19 @@ const OPERATION_NAV_MAP = {
   importSubscribeContract: '/subscribe-contract/new',
   openDidAuthority: '/did/authority-did',
   openVcAuthority: '/did/authority-vc',
+  openAccountImportByMnemonic: '/accounts/import-by-mnemonic',
 };
+
+const hideChainSelectPage = [
+  '/login',
+  '/login-lock',
+  '/signature',
+  '/accounts/connect',
+  '/accounts/export-to-app',
+  '/accounts/signature',
+  '/did/authority-did',
+  '/did/authority-vc',
+];
 
 export const navByMessage = (nav: NavigateFunction, temp: SendRequestParam) => {
   const navPath = OPERATION_NAV_MAP[temp.operation] || '/';
@@ -108,6 +128,14 @@ export const useChainStore = create<{
   initialized: boolean;
   currentTab: Tab;
   currentWallet: Wallet;
+  checkChainIsConnect: ({ chainId, account }: { chainId: string; account: AccountForm }) => Promise<boolean>;
+  /**
+   * 添加链账户，并同步到storage，
+   * 如果没有当前账户就设置,
+   * 会判断当前链是否已连接过，未连接将用此账号连接被将链账户存储到链配置里
+   * 传入的公私钥字段为文件类型数据，无需上传到db
+   * */
+  addChainAccount: ({ chain, account }: { chain: Chain; account: Account }) => Promise<void>;
   setChains: (chains: Chain[]) => void;
   setSelectedChain: (chains: Chain) => void;
   setCurrentAccount: (account: Account) => void;
@@ -139,17 +167,58 @@ export const useChainStore = create<{
       currentAccount,
     }));
   },
-  // 添加链账户，并同步到storage，如果没有当前账户就设置
-  async addChainAccount({ chain, account }: { chain: Chain; account: Account }) {
-    const { currentAccount } = get();
-    await chainStorageUtils.addChainAccount(chain.chainId, account);
+  // 检查链是否可连接
+  checkChainIsConnect: async ({ chainId, account }) => {
+    const { chains } = get();
+    const chain = chains.filter((ele) => ele.chainId === chainId)[0];
+    const lackTLS = isLackTLSChain(chain);
+    // 未链接的链。链接并更新信息
+    if (!chain.version) {
+      const res = await updateChainConfig({ ...chain }, account, lackTLS);
+      if (res) {
+        // setSelectedChain(res.updatedChain);
+        set((state) => ({
+          ...state,
+          selectedChain: res.updatedChain,
+          chains: res.chains,
+        }));
+        await chainStorageUtils.setSelectedChain(res.updatedChain);
+        await initChainSubscribe(res.updatedChain);
+        return true;
+      }
+      message.error({
+        content: '区块链网络连接失败',
+        duration: 5000,
+      });
+      return false;
+    }
+    return true;
+  },
+  addChainAccount: async ({ chain, account }: { chain: Chain; account: Account }) => {
+    const { currentAccount, checkChainIsConnect } = get();
+
+    if (!(await checkChainIsConnect({ chainId: chain.chainId, account: account as AccountForm }))) {
+      return;
+    }
+    const accountWithDbFile: any = { ...account };
+    if (typeof account.userSignKeyFile !== 'string') {
+      const [userSignKeyFile] = await chainStorageUtils.uploadFiles([account.userSignKeyFile]);
+      accountWithDbFile.userSignKeyFile = userSignKeyFile;
+    }
+    if (typeof account.userPublicKeyFile !== 'string') {
+      const [userPublicKeyFile] = await chainStorageUtils.uploadFiles([account.userPublicKeyFile]);
+      accountWithDbFile.userPublicKeyFile = userPublicKeyFile;
+    }
+    await chainStorageUtils.addChainAccount(chain.chainId, accountWithDbFile);
     if (!currentAccount) {
-      const current = await chainStorageUtils.setCurrentAccount(account.address);
+      const current = await chainStorageUtils.setCurrentAccount(accountWithDbFile.address);
       set((state) => ({
         ...state,
         currentAccount: current,
       }));
     }
+    // 获取did，vc信息
+    await updateAccountDidAndVc({ chainId: chain.chainId, account: accountWithDbFile });
   },
   setSelectedChain: (chain) =>
     set((state) => ({
@@ -218,16 +287,6 @@ function CustomRoutes() {
   const [hasInit, setHasInit] = useState<boolean>(false);
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
   useEffect(() => {
-    const hideChainSelectPage = [
-      '/login',
-      '/login-lock',
-      '/signature',
-      '/accounts/connect',
-      '/accounts/export-to-app',
-      '/accounts/signature',
-      '/did/authority-did',
-      '/did/authority-vc',
-    ];
     setIsLoggedIn(hideChainSelectPage.indexOf(pathname) === -1);
   }, [pathname]);
   useEffect(() => {
@@ -332,10 +391,12 @@ function CustomRoutes() {
                 <Route path={'new'} element={<AccountNewPage />} />
                 {/* 导入 */}
                 <Route path={'import'} element={<AccountImportPage />} />
+                <Route path={'import-by-mnemonic'} element={<AccountImportByMnemonicPage />} />
                 <Route path={'connect'} element={<AccountConnect />} />
-                <Route path={'export-to-app'} element={<AccountExportToApp />} />
                 <Route path={'signature'} element={<AccountSignature />} />
                 <Route path={'connect-setting'} element={<AccountConnectSetting />} />
+                {/* 导出 */}
+                <Route path={'export-to-app'} element={<AccountExportToApp />} />
               </Route>
               <Route path={'setting'} element={<SettingPage onReset={() => setIsLoggedIn(false)} />} />
               <Route path={'about-us'} element={<AboutPage />} />
@@ -363,6 +424,11 @@ function CustomRoutes() {
                 <Route path={'vc-detail'} element={<VcDetailPage />} />
                 <Route path={'authority-did'} element={<DidAuthority />} />
                 <Route path={'authority-vc'} element={<VcAuthority />} />
+              </Route>
+              <Route path={'transaction'}>
+                <Route path={'transfer'} element={<TransferPage />} />
+                <Route path={'history'} element={<TransferHistoryPage />} />
+                <Route path={'history-detail'} element={<TransactionHistoryDetailPage />} />
               </Route>
             </Routes>
           </ChainPage>

@@ -6,16 +6,19 @@ export default function SvgIcon({
   width = 36,
   height = 36,
   fill = 'black',
+  style = {},
 }: {
   name: string;
   width?: number;
   height?: number;
   classN?: string;
   fill?: string;
+  style?: React.CSSProperties;
 }) {
   return (
     <svg
       style={{
+        ...style,
         width,
         height,
       }}

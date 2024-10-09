@@ -63,7 +63,7 @@ function DidAuthority() {
   const authRequest = location.state as ChainMakerRequest<VcAuthorityParams, 'openDidAuthority'>;
   const navigate = useNavigate();
 
-  const { chainId, vp, did, templateId, verifier } = authRequest?.body || {
+  const { chainId, vp, did, templateId, verifier, accountAddress } = authRequest?.body || {
     chainId: 'chainmaker_pk',
     appId: '123',
     vp: '123123',
@@ -106,19 +106,26 @@ function DidAuthority() {
       return;
     }
     (async () => {
-      const docList = await chainStorageUtils.getDidDocumentList({ chainId });
-      if (docList?.length) {
-        setDidDocList(docList);
-        if (!selectedDid) {
-          setSelectedDid(docList[0].id);
+      if (accountAddress || did) {
+        const doc = await chainStorageUtils.getDidDocument({ chainId, accountAddress, did });
+        if (doc) {
+          // accountDid = doc.id;
+          setDidDocList([doc]);
+        } else {
+          errMsg = `插件未记录指定的did信息,accountAddress:${accountAddress},did:${did}`;
         }
       } else {
-        errMsg = `指定的区块链网络未找到did信息,chainId:${chainId}`;
+        const docList = await chainStorageUtils.getDidDocumentList({ chainId });
+        if (docList?.length) {
+          setDidDocList(docList);
+          if (!selectedDid) {
+            setSelectedDid(docList[0].id);
+          }
+        } else {
+          errMsg = `指定的区块链网络未找到did信息,chainId:${chainId}`;
+        }
       }
-      // 指定did但是，插件没有，需要弹窗提示
-      if (did && !docList.some((ele) => ele.id === did)) {
-        errMsg = `插件没有未记录指定的did信息,did:${did}`;
-      }
+
       if (errMsg) {
         navigate('/', {
           state: {
@@ -133,7 +140,7 @@ function DidAuthority() {
       // 是否实时同步数据？
       // const didList = getChainsDidList({ chainId });
     })();
-  }, [chainId, did, vp]);
+  }, [chainId, did, vp, accountAddress]);
 
   const sendMessage = useCallback(
     (info) => {
@@ -233,7 +240,7 @@ function DidAuthority() {
         value: vc.id,
       }));
     if (did && templateId && !options.length) {
-      const msg = `插件没有未记录指定的vc信息,did:${did},templateId:${templateId}`;
+      const msg = `插件没有其指定的VC模版ID`;
       navigate('/', {
         state: {
           alert: msg,
@@ -260,7 +267,7 @@ function DidAuthority() {
           申请使用您的“<strong>DID数字身份</strong>”和“<strong>数字证书</strong>”信息，请确定是否授权。
         </p>
         <div className="mt-3n">
-          {did ? (
+          {did || accountAddress ? (
             <DidItemView item={didOptions.find((ele) => ele.value === did)} isBox />
           ) : (
             <Select

@@ -109,6 +109,10 @@ export interface VcAuthorityParams extends DidAuthorityParams {
    */
   did?: string;
   /**
+   * 用户地址
+   */
+  accountAddress?: string;
+  /**
    * 指定vc类型
    * '100000': 个人实名认证
    * '100001': 企业实名认证
@@ -306,9 +310,12 @@ chainMakerOperationHandler.register('openConnect,openAccountSignature,openAccoun
     message: '插件已唤起，请在插件上选择连接的账户',
   };
 });
-chainMakerOperationHandler.register('importChainConfig,importAccountConfig', async (request) => {
-  await openPopup(request);
-});
+chainMakerOperationHandler.register(
+  'importChainConfig,importAccountConfig,openAccountImportByMnemonic',
+  async (request) => {
+    await openPopup(request);
+  },
+);
 
 chainMakerOperationHandler.register('importSubscribeContract', async (request) => {
   if (!request.body?.contractName || !request.body.chainId) {

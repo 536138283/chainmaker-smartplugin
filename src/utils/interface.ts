@@ -159,6 +159,9 @@ export type Account = {
    */
   walletIndex?: number;
 };
+
+export type AccountRequireOnlyAddress = Partial<Account>;
+
 export type AccountOption = Account & { selected: boolean };
 
 export type ChainForm = Chain & {

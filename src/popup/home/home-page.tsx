@@ -21,8 +21,9 @@ import { AccountCard } from './account-card';
 import { CONTRACT_TYPE } from '../../config/contract';
 import { DidInfo } from './did-info';
 import { isSupportDidChain } from '../../services/did';
+import SvgIcon from '../../components/svg-icon';
 
-enum HomeTabs {
+export enum HomeTabs {
   CONTRACT,
   DID_VC,
 }
@@ -37,16 +38,22 @@ const HOME_DID_TAB = {
   title: 'DID信息',
   value: HomeTabs.DID_VC,
 };
+
 export default function HomePage() {
   const navigate = useNavigate();
   const location = useLocation();
   //   const [contracts, setContracts] = useState([]);
+  const { activeTab = HomeTabs.CONTRACT } =
+    (location.state as {
+      activeTab: HomeTabs;
+    }) || {};
+
   const [connected, setConnected] = useState(false);
   const [accountSelectVisible, setAccountSelectVisible] = useState(false);
   const { selectedChain, currentAccount, setCurrentAccount, currentTab } = useChainStore();
   const switchConfirmRef = useRef<typeof ConfirmModal>();
   const [gasBalance, setGasBalance] = useState(0);
-  const [homeTabActive, setHomeTabActive] = useState(HomeTabs.CONTRACT);
+  const [homeTabActive, setHomeTabActive] = useState(activeTab);
   const openSelect = useCallback(() => {
     if (currentAccount) {
       setAccountSelectVisible(true);
@@ -149,6 +156,7 @@ export default function HomePage() {
     }
     return result;
   }, [selectedChain]);
+
   return (
     <>
       <div className="home-t">
@@ -219,13 +227,20 @@ export default function HomePage() {
           <div className="contract-ls-">
             <ContractList gasBalance={gasBalance} />
           </div>
-          <footer>
+          <footer className="flex-center">
             {/* <ProductGuideLink /> */}
             {currentAccount && (
-              <Button type={'link'} className={`flex-items-center`} onClick={toNewContract}>
-                <img width={20} height={20} src="../../../img/icon-add.png" alt="" />
-                <span className="ml-2n">订阅新合约</span>
-              </Button>
+              <>
+                <Button type={'link'} className={`flex-items-center`} onClick={toNewContract}>
+                  <img width={16} height={16} src="../../../img/icon-add.png" alt="" />
+                  <span className="ml-2n">订阅新合约</span>
+                </Button>
+                <span style={{ height: '24px' }} className="cross-line"></span>
+                <Button type={'link'} className={`flex-items-center`} onClick={() => navigate('/transaction/history')}>
+                  <SvgIcon name="check" width={14} height={14} fill={'rgb(0, 82, 217)'} />
+                  <span className="ml-2n">交易历史</span>
+                </Button>
+              </>
             )}
           </footer>
         </>

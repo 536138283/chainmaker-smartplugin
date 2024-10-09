@@ -57,6 +57,9 @@
 .hd-wallet-import-by-mnemonic .mnemonics-container .mnemonic-list .mnemonic-item .tea-icon {
   display: none;
 }
+.hd-wallet-import-by-mnemonic .mnemonics-container .mnemonic-list .mnemonic-item .ruyi-icon {
+  display: none;
+}
 .hd-wallet-import-by-mnemonic .mnemonics-container .mnemonic-list .mnemonic-item .index {
   width: 30px;
   height: 14px;

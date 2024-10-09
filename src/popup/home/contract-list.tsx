@@ -65,7 +65,7 @@ export function ContractList({ gasBalance, ...props }: { gasBalance: number }) {
   // const location = useLocation();
   // const navigate = useNavigate();
 
-  const [contractList, setContractList] = useState([]);
+  const [contractList, setContractList] = useState<SubscribeContractItem[]>([]);
   const { selectedChain, currentAccount } = useChainStore();
   const accountId = currentAccount?.address;
   const chainId = selectedChain?.chainId;

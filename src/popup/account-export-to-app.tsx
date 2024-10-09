@@ -99,30 +99,27 @@ export default function AccountExportToApp() {
     }
     getAccounts();
   }, [pageState, chains, currentTab]);
-  const updateAccount = useCallback(
-    (ac: AccountOption) => {
-      if (!pageState.body?.isSingle) {
-        ac.selected = !ac.selected;
-        setAccounts(accounts.slice());
-      } else {
-        setAccounts(
-          accounts.map((acc) => {
-            acc.selected = acc.address === ac.address;
-            return acc;
-          }),
-        );
-      }
-    },
-    [accounts],
-  );
-  const backToHome = useCallback(() => {
+  const updateAccount = (ac: AccountOption) => {
+    if (!pageState.body?.isSingle) {
+      ac.selected = !ac.selected;
+      setAccounts(accounts.slice());
+    } else {
+      setAccounts(
+        accounts.map((acc) => {
+          acc.selected = acc.address === ac.address;
+          return acc;
+        }),
+      );
+    }
+  };
+  const backToHome = () => {
     sendMessage({
       code: 1,
       res: '插件取消授权',
     });
     navigate('/');
-  }, []);
-  const subAuth = useCallback(() => {
+  };
+  const subAuth = () => {
     const ac = accounts.filter((item) => item.selected);
     if (!ac.length) {
       return;
@@ -153,7 +150,7 @@ export default function AccountExportToApp() {
       });
       navigate('/');
     })();
-  }, [accounts, pageState]);
+  };
   return (
     <div className="connect-web-page">
       <div className="page-title">请求授权导出链账户</div>

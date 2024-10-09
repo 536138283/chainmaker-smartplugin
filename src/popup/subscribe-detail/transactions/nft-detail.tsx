@@ -6,7 +6,7 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { DetailPage } from '../../../utils/common';
 import { formatDate, queryNFTNewestTxs } from '../../../utils/utils';
 import { ContractNFTItem, SubscribeContractItem } from '../../../utils/storage';
@@ -14,9 +14,12 @@ import { useChainStore } from '../../popup';
 import { NFTImage } from '../../../components/nft-image';
 import { TextInfo, TextInfoItem } from '../../../components/text-info';
 import { getBrowserTransactionLink } from '../../../config/chain';
+import { Button } from 'tea-component';
+import { CONTRACT_TYPE } from '../../../config/contract';
 
 export function NftDetailPage() {
   const location = useLocation();
+  const navigate = useNavigate();
   const { metadata, contractInfo, browserLink } = location.state as {
     contractInfo: SubscribeContractItem;
     metadata: ContractNFTItem;
@@ -26,7 +29,7 @@ export function NftDetailPage() {
   const { selectedChain, currentAccount } = useChainStore();
   const accountId = currentAccount?.address;
 
-  const { auther, orgName, name, description, image, seriesHash, tokenId } = metadata;
+  const { author, orgName, name, description, image, seriesHash, tokenId } = metadata;
   const { From: from, To: to, TxId: txId, BlockHeight: height, Timestamp: timestamp } = NFTTxsInfo as any;
 
   useEffect(() => {
@@ -48,7 +51,7 @@ export function NftDetailPage() {
     },
     {
       label: '作者名',
-      value: auther,
+      value: author,
     },
     {
       label: '发行组织',
@@ -94,6 +97,26 @@ export function NftDetailPage() {
       <div>
         <NFTImage url={image} />
         <TextInfo sourceData={detailInfo} />
+        <footer className={'mt-6n'}>
+          <Button
+            type={'primary'}
+            className={'btn-lg'}
+            onClick={() => {
+              navigate(`/transaction/transfer`, {
+                state: {
+                  contractName: contractInfo.contractName,
+                  contractType: CONTRACT_TYPE.CMNFA,
+                  tokenId,
+                  metadata,
+                  prevPath: '/subscribe-contract/transaction-detail',
+                  prevState: location.state,
+                },
+              });
+            }}
+          >
+            转让
+          </Button>
+        </footer>
       </div>
     </DetailPage>
   );

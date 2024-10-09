@@ -6,7 +6,7 @@
  */
 
 import { default as localforage } from 'localforage';
-import { Account, Chain, PluginSetting, TxLog, Wallet } from './interface';
+import { Account, AccountRequireOnlyAddress, Chain, PluginSetting, TxLog, Wallet } from './interface';
 import { v4 as uuidv4 } from 'uuid';
 import { CreateUserContractRequest, InvokeUserContractRequest, SendRequestParam } from '../event-page';
 import md5 from 'md5';
@@ -292,7 +292,7 @@ export default class chainStorageUtils {
     return await chainStorageUtils.getData('last_signature_time');
   }
 
-  static async checkChainAccountExist(chainId: string, account: Account) {
+  static async checkChainAccountExist(chainId: string, account: AccountRequireOnlyAddress) {
     const accounts = await chainStorageUtils.getChainAccounts(chainId);
     return accounts.find((ac) => ac.address === account.address);
   }
@@ -693,7 +693,7 @@ export interface VcItem {
     name: string;
     version: string;
   };
-  proof: Record<string, any>;
+  proof: Record<string, any>[];
 }
 
 export const settingStoreUtils = {
@@ -729,17 +729,24 @@ export interface ContractTxItem {
   height?: number;
   params?: string;
   operator?: string;
+  contractName: string;
   contractType: ContractType;
   // 存证合约需要
   eviId?: string;
   eviHash?: string;
+  //
+  gasUsed?: number;
+  nftImage?: string;
+  nftName?: string;
+  // 成功状态
+  success?: boolean;
 }
 
 export interface NFTMetaData {
   /**
    * @description 作者名称
    */
-  auther?: string;
+  author?: string;
   /**
    * @description 发行机构
    */
@@ -765,6 +772,10 @@ export interface NFTMetaData {
    * @description 发行品hash
    */
   seriesHash?: string;
+  /**
+   * @description 发行品hash
+   */
+  [key: string]: string;
 }
 
 export interface ContractNFTItem extends NFTMetaData {
@@ -775,7 +786,7 @@ export interface ContractNFTItem extends NFTMetaData {
 // 取消订阅时 keys
 const txMaxLength = 1000;
 export const contractStoreUtils = {
-  async getSubscribe(chainId?: string, contractName?: string) {
+  async getSubscribe(chainId: string, contractName?: string, contractTypes?: ContractType[]) {
     const subscribeList: SubscribeContractItem[] = (await contractStore.getItem(`${chainId}_subscribe_list`)) || [];
     if (contractName) {
       return subscribeList.filter((ele) => {
@@ -789,6 +800,10 @@ export const contractStoreUtils = {
         }
         return false;
       });
+    }
+    // 支持通过合约类型过滤
+    if (contractTypes) {
+      return subscribeList.filter((ele) => contractTypes.indexOf(ele.contractType) !== -1);
     }
 
     return subscribeList;
@@ -851,18 +866,46 @@ export const contractStoreUtils = {
     accountId,
     pageSize = 10,
     pageIndex,
+    withContractInfo,
+    filters = {
+      status: 'success',
+    },
   }: {
     chainId: string;
     contractName: string;
     accountId?: string;
     pageSize?: number;
     pageIndex?: number;
+    withContractInfo?: boolean;
+    filters?: {
+      status?: 'success' | 'fail' | 'all';
+      startTime?: number;
+      endTime?: number;
+    };
   }) {
     let result: T[] = (await contractStore.getItem(`${chainId}_${contractName}_txs`)) || [];
+    let contractInfo = null;
+    if (withContractInfo) {
+      const list = await this.getSubscribe(chainId, contractName);
+      contractInfo = list[0];
+    }
+    console.log(contractInfo);
+
     if (accountId) {
-      result = result.filter(
-        ({ operator, from, to }) => operator === accountId || from === accountId || to === accountId,
-      );
+      result = result
+        .filter(({ operator, from, to, success, timestamp }) => {
+          const matchMine = operator === accountId || from === accountId || to === accountId;
+          // eslint-disable-next-line no-nested-ternary
+          const matchSuccess = filters.status === 'success' ? success !== false : true;
+          const matchFail = filters.status === 'fail' ? !success : true;
+          const matchStartT = filters.startTime ? filters.startTime <= timestamp : true;
+          const matchEndT = filters.endTime ? filters.endTime >= timestamp : true;
+          return matchMine && matchSuccess && matchFail && matchStartT && matchEndT;
+        })
+        .map((ele) => ({
+          ...ele,
+          contractInfo,
+        }));
       // 类型转换，兼容历史类型 FT,NFT
       result.forEach((ele) => {
         if (CONTRACT_TYPE_REPLACE_MAP[ele.contractType]) {

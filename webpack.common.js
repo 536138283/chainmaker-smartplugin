@@ -30,7 +30,18 @@ module.exports = (env = {}) => ({
       }, {
         loader: "less-loader" // Compiles Less to CSS
       }]
-    }, {
+    }, 
+    {
+      include: /node_modules/, test: /\.css$/, use: [{
+        loader: "style-loader", // Creates style nodes from JS strings
+        options: {
+          insertAt: 'bottom'
+        },
+      }, {
+        loader: "css-loader" // Translates CSS into CommonJS
+      }]
+    }, 
+    {
       include: path.resolve(__dirname, './src/iconsvg'),
       test: /\.svg$/,
       use: [{
@@ -51,7 +62,8 @@ module.exports = (env = {}) => ({
   }, resolve: {
     extensions: [".ts", ".tsx", ".js"]
   }, plugins: [new CopyPlugin({
-    patterns: [{ from: "node_modules/tea-component/dist/tea.css", to: "../css" }, {
+    patterns: [{ from: "node_modules/tea-component/dist/tea-themeable.css", to: "../css/tea.css" }, 
+      { from: "node_modules/tea-component/dist/themes/default-light.css", to: "../css/tea-theme.css" },{
       from: "src/img", to: "../img"
     }, { from: "src/popup.html", to: "../" }, { from: "src/options.html", to: "../" }, {
       from: "src/options-container.html",
@@ -64,6 +76,18 @@ module.exports = (env = {}) => ({
     CHAIN_MAKER: JSON.stringify(require('./package.json').chainMaker),
     PROD: env.prod
   })],
+  resolve: {
+    alias: {
+      '@src': path.resolve(__dirname, 'src'),
+      '@web-sdk': path.resolve(__dirname, 'src/web-sdk'),
+      '@components': path.resolve(__dirname, 'src/components'),
+      '@utils': path.resolve(__dirname, 'src/utils'),
+      '@config': path.resolve(__dirname, 'src/config'),
+      '@services': path.resolve(__dirname, 'src/services'),
+      '@popup': path.resolve(__dirname, 'src/popup'),
+    },
+    extensions: ['.tsx', '.ts', '.js']
+  },
 });
 
 

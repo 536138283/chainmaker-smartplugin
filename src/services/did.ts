@@ -48,7 +48,7 @@ export interface DidDocument {
 }
 
 const DID_VCS_PAGE = '/did/vc/list';
-const DID_CONTRACT_NAME = 'DID1234';
+const DID_CONTRACT_NAME = 'DIDhy';
 const DID_VERIFY_NUMBER = 'http://pre-api.cnbn.org.cn/api_manage/api/v1/did/verify/random';
 
 export const isSupportDidChain = (chainId) => chainId === 'chainmaker_pk';
@@ -113,49 +113,6 @@ export const getDidDocument = async ({ account, chainId, did }: { account: Accou
   }
 };
 
-// {
-//     "@context": "https://www.w3.org/ns/did/v1",
-//     "id": "did:cmid:123456789abcdefghi",
-//     "created": "2022-01-01T00:00:00Z",
-//     "updated": "2022-01-10T10:00:00Z",
-//     "verificationMethod": [
-//       {
-//         "id": "did:cmid:123456789abcdefghi#keys-1",
-//         "type": "SM2VerificationKey2022",
-//         "controller": "did:cmid:123456789abcdefghi",
-//         "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoEcz1UBgi0DQgAEYbBKJ5xqkUaxYOoJlKkZIb2rhoVw\nZbjmyF9BRmOiBdp5Jde3QswKjicjMccB299I2n5UgQKdU8nPAY69Qiv5/w==\n-----END PUBLIC KEY-----",
-//         "address": "0x2B5AD5c4795c026514f8317c7a215E218DcCD6cF"
-//       },
-//       {
-//         "id": "did:cmid:123456789abcdefghi#keys-2",
-//         "type": "SM2VerificationKey2022",
-//         "controller": "did:cmid:123456789abcdefghi",
-//         "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoEcz1UBgi0DQgAEYbBKJ5xqkUaxYOoJlKkZIb2rhoVw\nZbjmyF9BRmOiBdp5Jde3QswKjicjMccB299I2n5UgQKdU8nPAY69Qiv5/w==\n-----END PUBLIC KEY-----",
-//         "address": "0x3B5AD5c4795c026514f8317c7a215E218DcCD6cF"
-//       }
-//     ],
-//     "authentication": [
-//       "did:cmid:123456789abcdefghi#keys-1",
-//       "did:cmid:123456789abcdefghi#keys-2"
-//     ],
-//     "controller": ["did:cmid:123456789abcdefghi", "did:cmid:admin"],
-//     "proof": [{
-//       "type": "SM2Signature",
-//       "created": "2022-01-01T00:00:00Z",
-//       "proofPurpose": "assertionMethod",
-//       "verificationMethod": "did:cmid:123456789abcdefghi#keys-1",
-//       "proofValue": "eyJhbGciOiJFUzI1NksiLCJraWQiOiJkaWQ6ZXhhbXBsZToxMjM0NTY3ODlhYmNkZWZnaGlfa2V5LTEiLCJ0eXAiOiJKV1MifQ..Q9JYDNOU0oyJkXW5NcC1hR3U4SHN6U1RiY3pvYkUzam5vY3VtY2tjZERxY3dLd1Z0a1d0Z2pUa0dWY3A0bFZJZw"
-//       },
-//       {
-//         "type": "SM2Signature",
-//         "created": "2022-01-01T00:00:00Z",
-//         "proofPurpose": "assertionMethod",
-//         "verificationMethod": "did:cmid:123456789abcdefghi#keys-2",
-//         "proofValue": "eyJhbGciOiJFUzI1NksiLCJraWQiOiJkaWQ6ZXhhbXBsZToxMjM0NTY3ODlhYmNkZWZnaGlfa2V5LTEiLCJ0eXAiOiJKV1MifQ..Q9JYDNOU0oyJkXW5NcC1hR3U4SHN6U1RiY3pvYkUzam5vY3VtY2tjZERxY3dLd1Z0a1d0Z2pUa0dWY3A0bFZJZw"
-//       }
-//     ]
-//   }
-//
 export const getVcIssuers = async ({ account, chainId, did }: { account: Account; chainId: string; did: string }) => {
   const { chainClient } = await initChainSdkFromStorage(chainId, account);
   const queryMetaData = {
@@ -240,14 +197,16 @@ export const createVPParems = async ({
   const hexParams = uint8Array2hex(stringToUint8Array(json));
   console.log(json, await accountSign({ account, hexStr: hexParams }));
 
-  const proof = {
-    type: 'SM2Signature2022', // 证明类型
-    created: now.toISOString(), // 证明时间,时间戳可以() RFC3339格式
-    // "proofPurpose": "证明用途", //证明用途，可选
-    proofPurpose: 'authentication',
-    verificationMethod, // 用户公钥
-    proofValue: await accountSign({ account, hexStr: hexParams }), // 签名
-  }; // 证明结构
+  const proof = [
+    {
+      type: 'SM2Signature2022', // 证明类型
+      created: now.toISOString(), // 证明时间,时间戳可以() RFC3339格式
+      // "proofPurpose": "证明用途", //证明用途，可选
+      proofPurpose: 'authentication',
+      verificationMethod, // 用户公钥
+      proofValue: await accountSign({ account, hexStr: hexParams }), // 签名
+    },
+  ]; // 证明结构
 
   // 获取签名
   return {

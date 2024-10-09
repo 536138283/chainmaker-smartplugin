@@ -9,9 +9,9 @@
   ��дtea������ʽ
  */
 
-@tipFontSize: 14px;
-@baseFontSize: 16px;
-@labelFontSize: 18px;
+@tipFontSize: 12px;
+@baseFontSize: 14px;
+@labelFontSize: 16px;
 @titleFontSize: 24px;
 @height: 600px;
 @width: 357px;
@@ -96,6 +96,9 @@
   .tea-icon+span{
     flex:1;
   }
+  .ruyi-icon+span{
+    flex:1;
+  }
 }
 
 .tea-dialog {
@@ -177,11 +180,17 @@
 
   .tea-dropdown-btn .tea-dropdown__value {
     line-height: 44px;
+    font-size: @baseFontSize;
   }
 
   .tea-dropdown__header > .tea-icon {
     top: 13px;
   }
+  .tea-dropdown__header > .ruyi-icon {
+    top: 13px;
+  }
+
+
 }
 
 .tea-bubble__inner {
@@ -197,6 +206,16 @@
   height: 12px;
   background-size: 100% 100%;
 }
+.ss-icon .ruyi-icon { 
+  width: 12px;
+  height: 12px;
+  background-size: 100% 100%;
+}
+
+.react-datepicker-popper {
+  margin-left: -50px;
+}
+
 /**
  * �Զ�����ʽ
  */
@@ -252,7 +271,9 @@ a:hover {
 .mt-xn {
   margin-top: 80px;
 }
-
+.ml-1n {
+  margin-left: 5px;
+}
 .ml-2n {
   margin-left: 5*2px;
 }
@@ -274,7 +295,11 @@ a:hover {
 .padding-2n {
   padding: 10px;
 }
-
+.padding-v5 { 
+  padding: 5px 0;
+}
+.position-relative { position: relative;}
+.font-min { font-size: 12px; }
 .font-16 { font-size: 16px; }
 .font-bold { font-weight: bold}
 .flex {
@@ -290,8 +315,11 @@ a:hover {
 }
 .flex-space-between {
   display: flex;
- 
   justify-content: space-between;
+}
+.flex-space-around {
+  display: flex;
+  justify-content: space-around;
 }
 .flex-center {
   display: flex;
@@ -301,6 +329,12 @@ a:hover {
 .flex-items-center {
   display: flex;
   align-items: center;
+}
+
+.cross-line {
+  margin: 0 10px;
+  width: 0;
+  border-left: 1px solid rgb(204, 204, 204);
 }
 
 .overflow-ellipsis {
@@ -333,7 +367,7 @@ a:hover {
   text-align: center;
 }
 .split-line-bottom { border-bottom: 1px solid #eee}
-
+.cursor-pointer { cursor: pointer }
 header {
   display: flex;
   height: 35px;
@@ -451,9 +485,14 @@ footer {
   }
 
   .tea-form .tea-form__controls > .tea-icon-valid {
-    display: none;
+    display: none !important;
   }
+  .tea-form .tea-form__controls > .ruyi-icon-valid {
+    display: none !important;
+  }
+  
 }
+.ruyi-icon-file-copy { width: 18px; height: 18px;}
 
 
 .transaction-wrapper {
@@ -663,6 +702,8 @@ footer {
       font-size: @labelFontSize;
     }
   }
+  
+ 
 
   border-bottom: 1px solid #DDDDDD;
 
@@ -710,6 +751,11 @@ footer {
 
   .tea-dropdown__header > .tea-icon {
     top: 11px;
+    right:8px;
+  }
+  .tea-dropdown__header > .ruyi-icon {
+    top: 11px;
+    right:8px;
   }
 }
 
@@ -798,8 +844,10 @@ footer {
 .chain-content {
   height: auto;
   overflow-y: auto;
-  padding: 20px 0 20px;
+  padding-top: 20px;
   flex-grow: 1;
+  display: flex;
+  flex-direction: column;
 
 
   &::-webkit-scrollbar {
@@ -822,6 +870,7 @@ footer {
   .inner-content {
     padding-top: 10px;
     padding-bottom: 0px;
+    flex: 1;
 
     h3 {
       font-size: 20px;
@@ -977,7 +1026,7 @@ footer {
   border-bottom: 1px solid #eee;
   // margin:-1px 0;
   .contract-item-name {
-    width: 170px;
+    width: 166px;
     overflow: hidden;
     margin-left: 12px;
     text-overflow: ellipsis;
@@ -1031,8 +1080,12 @@ footer {
   line-height:20px;
 }
 .txs-item {
-  padding:12px 0;
+  cursor: pointer;
+  padding:11px 4px;
   border-bottom: 1px solid #EEEEEE;
+  &:hover {
+    background-color: #e9f5fb;
+  }
 }
 .txs-h2 {
   font-size: 18px;
@@ -1045,12 +1098,21 @@ footer {
   font-weight: 400;
   line-height: 25px
 }
+.fail-tag {
+  margin-left: 10px;
+  margin-top: 5px;
+  height: 16px;
+  font-size: 12px;
+  border-color: var(--tea-color-text-error-default) !important;
+  color: var(--tea-color-text-error-default) !important;
+  transform: scale(.9);
+}
 
 
 .tea-mt-1n{
   font-size:16px;
 }
-.tea-icon-copy{
+.tea-icon-copy, .ruyi-icon-copy{
   background-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAUCAYAAACNiR0NAAAAAXNSR0IArs4c6QAAAQNJREFUOE/t1D9OAlEQBvDv20dlRcufYkuJJHIEPYFygz0CnmBnTyAewRvsDeQGUmzUkkKgRAs79o15JpKQ7KxgCIXx1ZPfZN6b7xEHPjywBxM8lWXcQPkIslnbVJEX0hl+15hgX5YXynJMdSMLVOiA1Nsi7WwcE4xl1TzBR/wk3akFhqagfzDBniyuHfW8/l75VqTtu1DzI9jP5qrgPaEze0wk1CgppDXZCYRGl6HYHDN7nUCd/IPVaxMe5e/c4RqYOfiURGIu9j4jB7BBn5TK6bO088os7wNau7qV5S8QHJE08+u9HxPRzU7gWTbPCVzVZ1nf1+oGL9KqjOfxPtjf/uSf33rdFVccjJMAAAAASUVORK5CYII=);
   background-size: cover;
 }
@@ -1112,4 +1174,26 @@ footer {
   .tea-form .tea-form__controls {
     padding-bottom: 10px;
 }
+}
+
+
+.transaction-history-header {
+  border-top: 1px solid #ddd;
+  border-bottom: 1px solid #ddd;
+  padding: 5px 0;
+  
+}
+
+.transfer-input {
+  padding-right: 100px;
+}
+
+.transfer-input__addon {
+  position: absolute;
+  top: 0;
+  padding: 7px;
+  right: 0;
+  width: 100px;
+  line-height: 30px;
+  font-size: 16px;
 }

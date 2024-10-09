@@ -143,7 +143,60 @@
             </div>
           </div>
         </div>
+        <div class="card text-center">
+          <div class="card-header">
+            打开网站授权账户
+          </div>
+          <div class="card-body">
+            <div class="mb-3 row">
+              <button type="button" class="btn btn-primary" onclick="connectAccount()">打开网站授权账户</button>
+            </div>
+          </div>
+        </div>
+        <div class="card text-center">
+          <div class="card-header">
+            导出链账户
+          </div>
+          <div class="card-body">
+            <div class="mb-3 row">
+              <label for="openAccountExport" class="col-sm-2 col-form-label">Params</label>
+              <div class="col-sm-10">
+                <textarea type="text" class="form-control" name="openAccountExport" id="openAccountExport"
+                  style="height:200px">
+                  {
+                    "isSingle": true
+                  }
+              </textarea>
+              </div>
+            </div>
 
+            <div class="mb-3 row">
+              <button type="button" class="btn btn-primary" onclick="openAccountExport()">导出链账户</button>
+            </div>
+          </div>
+        </div>
+        <div class="card text-center">
+          <div class="card-header">
+            通过助记词导入链账户
+          </div>
+          <div class="card-body">
+            <div class="mb-3 row">
+              <label for="openAccountImportByMnemonic" class="col-sm-2 col-form-label">Params</label>
+              <div class="col-sm-10">
+                <textarea type="text" class="form-control" name="openAccountImportByMnemonic" id="openAccountImportByMnemonic"
+                  style="height:200px">
+                  {
+                    "mnemonic": "toddler diamond luxury metal mind enter response obvious sad hurt room blur"
+                  }
+              </textarea>
+              </div>
+            </div>
+
+            <div class="mb-3 row">
+              <button type="button" class="btn btn-primary" onclick="openAccountImportByMnemonic()">通过助记词导入链账户</button>
+            </div>
+          </div>
+        </div>
       </div>
       <div class="tab-pane fade" id="pills-profile" role="tabpanel" aria-labelledby="pills-profile-tab" tabindex="0">
         <div class="card text-center">
@@ -201,20 +254,20 @@
               </div>
             </div>
             <div class="mb-3 row">
-              <label for="tokenURI" class="col-sm-2 col-form-label">tokenURI</label>
+              <label for="nftContractName" class="col-sm-2 col-form-label">合约名</label>
               <div class="col-sm-10">
-                <input type="text" class="form-control" id="tokenURI" value="">
+                <input type="text" class="form-control" id="nftContractName" value="">
               </div>
             </div>
 
             <div class="mb-3 row">
               <label for="metadata" class="col-sm-2 col-form-label">metadata</label>
               <div class="col-sm-10">
-                <textarea type="text" disabled class="form-control" id="metadata" value="" style="height:200px">
+                <textarea type="text"  class="form-control" id="metadata" value="" style="height:200px">
                 {
-                  "auther":"hillman",
+                  "author":"hillman",
                   "orgName":"北京美好景象图片有限公司",
-                  "seriesName":"皮影",
+                  "name":"皮影",
                   "description":"皮影戏皮影戏皮影戏",
                   "image":"https://file.wespace.cn/savepath/gl_data_file/2020-12-18/b1/af0d51f03823d6fc33b09a0468e9229a5e1605dd26063263abd0a6ec382d89af.jpg",
                   "seriesHash":"WSPtWMYHC5M"
@@ -309,6 +362,8 @@
             </div>
           </div>
         </div>
+
+
         <div class="card text-center">
           <div class="card-header">
             导入订阅合约
@@ -392,6 +447,29 @@
       })
 
     }
+    function connectAccount(){
+      window.chainMaker.sendRequest('openConnect', {
+        chainId: chainId.value
+      }, res => {
+        console.log(res.info);
+      })
+    }
+    function openAccountExport(){
+      window.chainMaker.sendRequest('openAccountExport', {
+          chainId: chainId.value,
+          body: JSON.parse(document.getElementById('openAccountExport').value)
+        }, res => {
+          console.log(res.info);
+        })
+    }
+    function openAccountImportByMnemonic(){
+      window.chainMaker.sendRequest('openAccountImportByMnemonic', {
+          chainId: chainId.value,
+          body: JSON.parse(document.getElementById('openAccountImportByMnemonic').value)
+        }, res => {
+          console.log(res.info);
+        })
+    }
 
     // 创建合约
     async function createUserContract() {
@@ -403,9 +481,9 @@
       }
       const body = {
         contractName,
-        contractVersion: 'v1.0.0',
+        contractVersion: '1.0',
         contractFile: await file2BinaryString(contractFile),
-        runtimeType: 'DOCKER_GO',//'WASMER', //
+        runtimeType: 'DOCKER_GO',//'WASMER', //DOCKER_GO
         params: params ? JSON.parse(params) : {},
         // limit:{ gasLimit: 1000 }
       };
@@ -422,7 +500,7 @@
       const params = JSON.parse(document.getElementById('contractParams').value)
       const contractMethod = document.getElementById('contractMethod').value;
 
-      const evidence = { id: 'acc' + new Date().getTime(), hash: 'sven' + new Date().getTime(), metadata: JSON.stringify({ "hashType": "file", "hashAlgorithm": "sha256", "usename": "asd", "timestamp": Date.now() / 1000 | 0, "proveTimestamp": "", "content": "阿萨德12svena2asd1233" }) }
+     // const evidence = { id: 'acc' + new Date().getTime(), hash: 'sven' + new Date().getTime(), metadata: JSON.stringify({ "hashType": "file", "hashAlgorithm": "sha256", "usename": "asd", "timestamp": Date.now() / 1000 | 0, "proveTimestamp": "", "content": "阿萨德12svena2asd1233" }) }
 
       if (!contractName) {
         return;
@@ -433,7 +511,7 @@
         body: {
           contractName,
           params: {
-            ...evidence,
+          //  ...evidence,
             ...params,
             time: Date.now() / 1000 | 0,
           },
@@ -447,7 +525,7 @@
     //nft
     function createOrSetCategory() {
       const nftContractName = document.getElementById('nftContractName').value;
-      const nftCategoryName = document.getElementById('nftCategoryName').value;
+     const nftCategoryName = document.getElementById('nftCategoryName').value;
       const nftCategoryURI = document.getElementById('nftCategoryURI').value;
 
       if (!contractName) {
@@ -474,7 +552,7 @@
     function nftMint() {
       const nftContractName = document.getElementById('nftContractName').value;
       const nftTo = document.getElementById('nftTo').value;
-      const tokenURI = document.getElementById('tokenURI').value;
+      // const tokenId = document.getElementById('tokenId').value;
       const metadata = document.getElementById('metadata').value;
       const nftCategoryName = document.getElementById('nftCategoryName').value;
       if (!contractName) {
@@ -488,7 +566,6 @@
             to: nftTo,
             metadata,
             categoryName: nftCategoryName,
-            tokenURI,
             tokenId: Date.now() / 1000,
             time: Date.now() / 1000 | 0,
           },
@@ -598,7 +675,7 @@
           templateId
         },
         ticket: Date.now().toString()
-      })
+      }) 
       
     }
 

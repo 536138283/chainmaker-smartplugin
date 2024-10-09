@@ -14,7 +14,18 @@
     "rootDir": "src",
     "sourceMap": true,
     "target": "es5",
-    "strict": false
+    "strict": false,
+    "baseUrl": "./",
+    "paths": {
+      "@src/*": ["src/*"],
+      "@web-sdk/*": ["web-sdk/*"],
+      "@components/*": ["src/components/*"],
+      "@utils/*": ["src/utils/*"],
+      "@config/*": ["src/config/*"],
+      "@services/*": ["src/services/*"],
+      "@popup/*": ["src/popup/*"],
+
+    }
   },
   "include": [
     "src/**/*"
