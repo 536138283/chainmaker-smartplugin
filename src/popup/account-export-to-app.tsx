@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { SendRequestParam } from '../event-page';
+import { MessageInfoCode, SendRequestParam } from '../event-page';
 import { ConfirmModal } from '../utils/common';
 import { AccountOption } from '../utils/interface';
 import chainStorageUtils from '../utils/storage';
@@ -58,7 +58,7 @@ export default function AccountExportToApp() {
       },
     });
     sendMessage({
-      code: 1,
+      code: MessageInfoCode.cancel,
       res: '缺少链账号',
     });
   }, [selectedChain]);
@@ -71,7 +71,7 @@ export default function AccountExportToApp() {
       const chain = chains.find((item) => item.chainId === pageState.chainId);
       if (!chain) {
         sendMessage({
-          code: 2,
+          code: MessageInfoCode.error,
           res: '您指定的区块链网络未添加到插件里，请检查信息后重试。',
         });
         navigate('/', {
@@ -89,7 +89,7 @@ export default function AccountExportToApp() {
         },
         close: () => {
           sendMessage({
-            code: 1,
+            code: MessageInfoCode.cancel,
             res: '插件拒绝了切换链',
           });
           navigate('/');
@@ -114,7 +114,7 @@ export default function AccountExportToApp() {
   };
   const backToHome = () => {
     sendMessage({
-      code: 1,
+      code: MessageInfoCode.cancel,
       res: '插件取消授权',
     });
     navigate('/');
@@ -144,7 +144,7 @@ export default function AccountExportToApp() {
         signAccounts.push(singAccount);
       }
       sendMessage({
-        code: 0,
+        code: MessageInfoCode.success,
         accounts: signAccounts,
         chain: { chainName, chainId },
       });

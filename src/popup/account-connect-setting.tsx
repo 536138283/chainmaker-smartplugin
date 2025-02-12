@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { SendRequestParam } from '../event-page';
+import { MessageInfoCode, SendRequestParam } from '../event-page';
 import { DetailPage } from '../utils/common';
 import { Account } from '../utils/interface';
 import chainStorageUtils from '../utils/storage';
@@ -56,6 +56,7 @@ export default function AccountConnect() {
             status: 'done',
             timestamp: getNowSeconds(),
             info: {
+              code: MessageInfoCode.success,
               disconnectedAccounts: responseAccountInfo(removed, currentTab?.host),
               accounts: responseAccountInfo(accounts, currentTab?.host),
               chain: { chainName, chainId },

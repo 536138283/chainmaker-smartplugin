@@ -22,6 +22,7 @@ import { CONTRACT_TYPE } from '../../config/contract';
 import { DidInfo } from './did-info';
 import { isSupportDidChain } from '../../services/did';
 import SvgIcon from '../../components/svg-icon';
+import { MessageInfoCode } from '@src/event-page';
 
 export enum HomeTabs {
   CONTRACT,
@@ -86,6 +87,7 @@ export default function HomePage() {
                   status: 'done',
                   timestamp: getNowSeconds(),
                   info: {
+                    code: MessageInfoCode.success,
                     connectedAccounts: responseAccountInfo([res], currentTab?.host),
                     accounts: responseAccountInfo(accounts, currentTab?.host),
                     chain: { chainName, chainId },

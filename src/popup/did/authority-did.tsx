@@ -8,7 +8,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button } from 'tea-component';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ChainMakerRequest, DidAuthorityParams } from '../../event-page';
+import { ChainMakerRequest, DidAuthorityParams, MessageInfoCode } from '../../event-page';
 import { accountSign } from '../../utils/utils';
 import { useChainStore } from '../popup';
 import chainStorageUtils, { DidItem } from '../../utils/storage';
@@ -48,7 +48,7 @@ function DidAuthority() {
         },
       });
       sendMessage({
-        code: 2,
+        code: MessageInfoCode.error,
         res: errMsg,
       });
       return;
@@ -65,7 +65,7 @@ function DidAuthority() {
           },
         });
         sendMessage({
-          code: 2,
+          code: MessageInfoCode.error,
           res: errMsg,
         });
       }
@@ -114,7 +114,7 @@ function DidAuthority() {
           }
           // 兼容老版本
           sendMessage({
-            code: 0,
+            code: MessageInfoCode.success,
             res: {
               did: activeDid,
               vp: await createVPParems({
@@ -130,7 +130,7 @@ function DidAuthority() {
         } catch (e) {
           console.warn('openAccountSignature error:', e);
           sendMessage({
-            code: 2,
+            code: MessageInfoCode.error,
             res: `插件异常退出:${e.message}`,
           });
         } finally {
@@ -146,7 +146,7 @@ function DidAuthority() {
 
   const onCancel = useCallback(() => {
     sendMessage({
-      code: 1,
+      code: MessageInfoCode.cancel,
       res: '插件取消授权',
     });
     backToHome();

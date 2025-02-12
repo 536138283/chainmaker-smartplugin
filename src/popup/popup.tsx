@@ -31,7 +31,7 @@ import AccountConnect from './account-connect';
 import AccountSignature from './account-signature';
 import AccountConnectSetting from './account-connect-setting';
 import '../iconsvg/index';
-import { SendRequestParam } from '../event-page';
+import { MessageInfoCode, SendRequestParam } from '../event-page';
 import { isLackTLSChain, responseAccountInfo, updateChainConfig } from '../utils/utils';
 import { getNowSeconds, sendMessageToContentScript } from '../utils/tools';
 import deepEqual from 'deep-equal';
@@ -60,6 +60,7 @@ import AccountImportByMnemonicPage from './account-import-by-mnemonic-page';
 import { initChainSubscribe } from '../services/chain';
 import { message } from 'tea-component';
 import { updateAccountDidAndVc } from '../services/did';
+import CallSdkPage from './call-sdk/call-sdk-page';
 /**
  * @description
  */
@@ -96,6 +97,7 @@ const OPERATION_NAV_MAP = {
   openDidAuthority: '/did/authority-did',
   openVcAuthority: '/did/authority-vc',
   openAccountImportByMnemonic: '/accounts/import-by-mnemonic',
+  callSDK: '/call-sdk',
 };
 
 const hideChainSelectPage = [
@@ -235,6 +237,7 @@ export const useChainStore = create<{
             status: 'done',
             timestamp: getNowSeconds(),
             info: {
+              code: MessageInfoCode.success,
               accounts: responseAccountInfo([account], state.currentTab?.host),
               chain: { chainName, chainId },
             },
@@ -430,6 +433,8 @@ function CustomRoutes() {
                 <Route path={'history'} element={<TransferHistoryPage />} />
                 <Route path={'history-detail'} element={<TransactionHistoryDetailPage />} />
               </Route>
+
+              <Route path={'call-sdk'} element={<CallSdkPage />} />
             </Routes>
           </ChainPage>
         )}
