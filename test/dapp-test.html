@@ -74,6 +74,10 @@
         <button class="nav-link" id="pills-disabled-tab" data-bs-toggle="pill" data-bs-target="#pills-did"
           type="button" role="tab" aria-controls="pills-did" aria-selected="false">DID</button>
       </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="pills-disabled-tab" data-bs-toggle="pill" data-bs-target="#pills-sdk"
+          type="button" role="tab" aria-controls="pills-sdk" aria-selected="false">SDK</button>
+      </li>
     </ul>
 
   </div>
@@ -422,6 +426,47 @@
           </div>
         </div>
       </div>
+      <div class="tab-pane fade" id="pills-sdk" role="tabpanel" aria-labelledby="pills-sdk-tab" tabindex="0">
+
+        <div class="card text-center">
+          <div class="card-header">
+           SDK调用
+          </div>
+          <div class="card-body">
+            <div class="mb-3 row">
+              <label for="sdkModule" class="col-sm-2 col-form-label" >模块名称</label>
+              <div class="col-sm-10">
+                <input type="text" class="form-control" id="sdkModule" value="">
+              </div>
+            </div>
+            <div class="mb-3 row">
+              <label for="sdkMethod" class="col-sm-2 col-form-label">方法名</label>
+              <div class="col-sm-10">
+                <input type="text" class="form-control" id="sdkMethod" value="">
+              </div>
+            </div>
+            <div class="mb-3 row">
+              <label for="sdkParamList" class="col-sm-2 col-form-label">参数列表</label>
+              <div class="col-sm-10">
+                <input type="text" class="form-control" id="sdkParamList" value="">
+              </div>
+            </div>
+            <div class="mb-3">
+              <button type="button" class="btn btn-primary" onclick="callSDK()">确认调用 </button>
+            </div>
+
+            
+          </div>
+        </div>
+
+        <div class="card text-center">
+          <div class="card-header">
+            <button type="button" class="btn btn-primary" onclick="queryContractBalanceOf()">查询合约账号token余额 </button>
+            <button type="button" class="btn btn-primary" onclick="getChainConfig()">获取链配置 </button>
+            <button type="button" class="btn btn-primary" onclick="getTxByTxId()">查询交易信息 </button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -679,6 +724,57 @@
       
     }
 
+    //sdk
+    function callSDK(){
+      const sdkModule = document.getElementById('sdkModule').value;
+      const sdkMethod = document.getElementById('sdkMethod').value;
+      const sdkParamList = document.getElementById('sdkParamList').value;
+    
+      try {
+        window.chainMaker.sendRequest('callSDK',{
+          body: {
+            module:sdkModule || "callSystemContract",
+            method:sdkMethod || "gasAccountGas",
+            paramList:JSON.parse(sdkParamList||'["e97e032d9fbc9f282cdb779fb365afea70bcb1d4"]')
+          },
+          chainId:  chainId.value,
+          accountAddress: accountAddress.value,
+          ticket: Date.now().toString()
+        },(res)=>{
+          console.log(res)
+        }) 
+      } catch (error) {
+        console.log(error)
+      }
+    }
+   
+    function getChainConfig(){
+      const webSDK = window.chainMaker.getWebSDK('chainmaker_pk',"e97e032d9fbc9f282cdb779fb365afea70bcb1d4")
+      webSDK.chainConfig.getChainConfig().then(res=>{
+        console.log(res)
+      }).catch(e=>console.error(e))
+    }
+   
+    function getTxByTxId(){
+      const webSDK = window.chainMaker.getWebSDK()
+      webSDK.callSystemContract.getTxByTxId("6869112261cc4046940c347ed6475aa6a296301fbe5247f09fadb5b8a9eddba0").then(res=>{
+        console.log(res)
+      }).catch(e=>console.error(e))
+      
+    }
+
+    function queryContractBalanceOf(){
+      const webSDK = window.chainMaker.getWebSDK()
+      webSDK.callUserContract.queryContract({ 
+        contractName: "dfa1",
+        method: "BalanceOf",
+        params: { account:"2c28a939ac225dd0dd29fddac395dd74797c5205" } 
+      }).then(res=>{
+        console.log(res)
+      }).catch(e=>console.error(e))
+    }
+
+
     // 工具方法
     function file2BinaryString(file) {
       return new Promise(function (resolve) {
@@ -686,7 +782,6 @@
         const readFile = function () {
           resolve(reader.result);
         };
-
         reader.addEventListener('load', readFile);
         reader.readAsBinaryString(file);
       });
