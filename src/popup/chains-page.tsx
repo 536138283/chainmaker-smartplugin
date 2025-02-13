@@ -16,6 +16,7 @@ import { isOfficialChain } from '../utils/official-chain';
 import { useChainStore } from './popup';
 import { getNowSeconds, sendMessageToContentScript } from '../utils/tools';
 import { BEACON_EVENTS, beacon } from '../beacon';
+import { MessageInfoCode } from '@src/event-page';
 
 function ChainsPage() {
   const navigate = useNavigate();
@@ -61,6 +62,7 @@ function ChainsPage() {
                 status: 'done',
                 timestamp: getNowSeconds(),
                 info: {
+                  code: MessageInfoCode.success,
                   removedChain: { chainName, chainId },
                 },
               },

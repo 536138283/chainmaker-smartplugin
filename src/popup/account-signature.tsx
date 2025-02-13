@@ -10,7 +10,7 @@ import { Button, Form, Input } from 'tea-component';
 import { useForm } from 'react-hook-form';
 import { SignatureConfirmModal } from '../utils/common';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { SendRequestAccountSignParams } from '../event-page';
+import { MessageInfoCode, SendRequestAccountSignParams } from '../event-page';
 import { accountSign } from '../utils/utils';
 import { useChainStore } from './popup';
 import GlossaryGuide from '../utils/glossary-guide';
@@ -58,14 +58,15 @@ function AccountSignature() {
           const userPublicKeyFile = await chainStorageUtils.getUploadFile(account.userPublicKeyFile);
           const pubKey = await file2Txt(userPublicKeyFile);
           sendMessage({
-            code: 0,
+            code: MessageInfoCode.success,
             signContent,
             pubKey,
           });
         } else {
           // 兼容老版本
           sendMessage({
-            code: 0,
+            code: MessageInfoCode.success,
+            // TODO: 中文签名，hex编码是否还有问题
             res: await accountSign({ account, hexStr: toHex(signRequest.body) }),
           });
         }
@@ -75,7 +76,7 @@ function AccountSignature() {
       } catch (e) {
         console.warn('openAccountSignature error:', e);
         sendMessage({
-          code: 2,
+          code: MessageInfoCode.error,
           res: `插件异常退出:${e.message}`,
         });
       } finally {
@@ -98,7 +99,7 @@ function AccountSignature() {
 
   const onCancel = useCallback(() => {
     sendMessage({
-      code: 1,
+      code: MessageInfoCode.cancel,
       res: '插件取消验签',
     });
     backToHome();
@@ -113,7 +114,7 @@ function AccountSignature() {
         },
       });
       sendMessage({
-        code: 2,
+        code: MessageInfoCode.error,
         res: '缺少链ID或者用户地址',
       });
       return;
@@ -125,7 +126,7 @@ function AccountSignature() {
         },
       });
       sendMessage({
-        code: 2,
+        code: MessageInfoCode.error,
         res: '缺少待签名内容',
       });
       return;
@@ -134,7 +135,7 @@ function AccountSignature() {
       const account = accounts.find((ac) => ac.address === accountAddress);
       if (!account) {
         sendMessage({
-          code: 2,
+          code: MessageInfoCode.error,
           res: '您指定的区块链网络或者链账户未添加到插件里，请检查信息后重试。',
         });
         navigate('/', {

@@ -5,19 +5,33 @@
  *
  */
 
-import { CreateUserContractRequest, InvokeUserContractRequest, RequestConnect, SendRequestParam } from './event-page';
+import { CreateUserContractRequest, InvokeUserContractRequest } from './event-page';
+import { WebSDK } from './web-sdk';
 
+interface SDKRequestParams {
+  module: string;
+  method: string;
+  paramList: any[];
+  callback?: () => void;
+}
+
+interface SDKResponse {
+  module: string;
+  method: string;
+}
 declare global {
   /**
    * 注入网页的插件SDK，使用window.chainMakerSdk进行调用
    * 注意：所有交易方法都不没有返回信息，需要使用window.addEventListener("message")进行消息监听
    */
+
   interface Window {
     chainMaker: {
       version: string;
       createUserContract: (req: CreateUserContractRequest) => void;
       invokeUserContract: (req: InvokeUserContractRequest) => void;
       sendRequest: (operation: string, body?: any, callback?: (res: unknown) => void) => void;
+      getWebSDK: (chainId?: string, accountAddress?: string) => WebSDK;
       /**
        * 开启debug功能，比如解锁测试链不可删除功能
        * @param debug

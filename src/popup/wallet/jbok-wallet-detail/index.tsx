@@ -9,6 +9,7 @@ import { useChainStore } from '../../popup';
 import { WalletAccountList } from '../../../components/wallet-account-list';
 import { Button } from 'tea-component';
 import { ActionSheet } from '../../../components/action-sheet';
+import { MessageInfoCode } from '@src/event-page';
 // 非确定性钱包-钱包详情
 // 接收参数：chain
 function JbokWalletDetail() {
@@ -54,6 +55,7 @@ function JbokWalletDetail() {
                 status: 'done',
                 timestamp: getNowSeconds(),
                 info: {
+                  code: MessageInfoCode.success,
                   removedAccounts: responseAccountInfo([account], currentTab?.host),
                   chain: { chainName, chainId },
                 },

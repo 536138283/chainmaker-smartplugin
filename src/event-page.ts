@@ -143,6 +143,15 @@ export type SendRequestImportSubscribeContract = ChainMakerRequest<
   },
   string
 >;
+
+export type SendRequestSDK = ChainMakerRequest<
+  {
+    module: string;
+    method: string;
+    paramList: any[];
+  },
+  string
+>;
 /**
  * 调用通用
  */
@@ -193,7 +202,7 @@ export interface ExtensionResponse {
     /**
      *  其他 消息数据
      */
-    info?: any;
+    info?: MessageInfo;
   };
 }
 
@@ -207,9 +216,17 @@ interface MessageResults {
   status?: ResponseStatus;
 }
 
-type MessageInfo = {
+export enum MessageInfoCode {
+  success = 0,
+  cancel = 1,
+  error = 2,
+  timeout = 3,
+}
+export type MessageInfo = {
   // 成功，取消，错误，超时
-  code: 0 | 1 | 2 | 3;
+  code: MessageInfoCode;
+  result?: any;
+  message?: string;
   // 错误信息
   res?: string;
   // 接口自定义返回
@@ -398,6 +415,13 @@ chainMakerOperationHandler.register('verifyAccounts', async (request) => {
     })();
   });
   return { info, status: 'done' };
+});
+
+chainMakerOperationHandler.register('callSDK', async (request) => {
+  await openPopup(request);
+  return {
+    message: '插件已唤起，请在插件上选择网络/账户发起上链请求',
+  };
 });
 
 // eslint-disable-next-line @typescript-eslint/no-misused-promises, @typescript-eslint/no-unused-vars

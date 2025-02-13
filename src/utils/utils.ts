@@ -10,7 +10,7 @@ import { Account, AccountForm, Chain, InvokeUserContract, TxLog, UserContract } 
 import chainStorageUtils, { ContractNFTItem, contractStoreUtils, ContractTxItem } from './storage';
 import * as Sdk from '../../web-sdk';
 import { file2Txt, file2Uint8Array, isRSA, isEC } from '../../web-sdk/glue';
-import { ChainMakerTicket } from '../event-page';
+import { ChainMakerTicket, MessageInfoCode } from '../event-page';
 import { message } from 'tea-component';
 import { TransactionInfo } from '../../web-sdk/grpc-web/common/transaction_pb';
 
@@ -222,7 +222,7 @@ export async function createContract(
           timestamp: Date.now() / 1000,
           detail: '上链等待超时',
           info: {
-            code: 3,
+            code: MessageInfoCode.timeout,
             txId: result.txId,
           },
         },
@@ -276,7 +276,7 @@ export async function createContract(
         detail: contractResult.message,
         chainNodeResult: result.contractResult.transaction.result,
         info: {
-          code: 0,
+          code: code === 0 ? MessageInfoCode.success : MessageInfoCode.error,
           txId: result.contractResult.transaction.payload.txId,
         },
       },
@@ -291,7 +291,7 @@ export async function createContract(
       operation: 'createUserContract',
       data: {
         info: {
-          code: 2,
+          code: MessageInfoCode.error,
           res: JSON.stringify(e),
         },
         status: 'done',
@@ -699,7 +699,7 @@ export async function invokeContract(
           timestamp: Date.now() / 1000,
           detail: '上链等待超时',
           info: {
-            code: 3,
+            code: MessageInfoCode.timeout,
             txId: result.txId,
           },
         },
@@ -748,7 +748,7 @@ export async function invokeContract(
         detail: contractResult.message,
         chainNodeResult: result.contractResult.transaction.result,
         info: {
-          code: 0,
+          code: code === 0 ? MessageInfoCode.success : MessageInfoCode.error,
           txId: result.contractResult.transaction.payload.txId,
         },
       },
@@ -788,7 +788,7 @@ export async function invokeContract(
       data: {
         status: 'done',
         info: {
-          code: 2,
+          code: MessageInfoCode.error,
           res: JSON.stringify(e),
         },
       },

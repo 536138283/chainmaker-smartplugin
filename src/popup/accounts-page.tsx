@@ -18,6 +18,7 @@ import { BEACON_EVENTS, beacon } from '../beacon';
 import { HdWalletCard } from '../components/hd-wallet-card';
 import { JbokWalletCard } from '../components/jboj-wallet-card';
 import GuideeWalletFooter from '../components/guide-wallet-footer';
+import { MessageInfoCode } from '@src/event-page';
 
 function AccountsPage() {
   const navigate = useNavigate();
@@ -69,6 +70,7 @@ function AccountsPage() {
                 status: 'done',
                 timestamp: getNowSeconds(),
                 info: {
+                  code: MessageInfoCode.success,
                   removedAccounts: responseAccountInfo([account], currentTab?.host),
                   chain: { chainName, chainId },
                 },

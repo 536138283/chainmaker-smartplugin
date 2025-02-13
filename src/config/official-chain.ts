@@ -142,7 +142,7 @@ export const CHAINMAKER_PK_TEST: Chain = {
 export const OFFICIAL_CHAIN_MAP: Record<OfficialChainId, Chain> = {
   chainmaker_testnet_chain: OFFICIAL_TEST_CHAIN_CERT,
   chainmaker_testnet_pk: OFFICIAL_TEST_CHAIN_PK,
-  // chainmaker_pk: CHAINMAKER_PK_TEST,
+  chainmaker_pk: CHAINMAKER_PK_TEST,
 };
 
-export const DEFAULT_CHAIN = OFFICIAL_TEST_CHAIN_PK; // CHAINMAKER_PK_TEST;
+export const DEFAULT_CHAIN = CHAINMAKER_PK_TEST; // OFFICIAL_TEST_CHAIN_PK; // CHAINMAKER_PK_TEST;

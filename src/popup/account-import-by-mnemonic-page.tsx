@@ -9,7 +9,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Button, Form, Input, message } from 'tea-component';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useChainStore } from './popup';
-import { SendRequestParam } from '../event-page';
+import { MessageInfoCode, SendRequestParam } from '../event-page';
 import chainmakerWalletJSSDK from 'chainmaker-wallet-jssdk';
 import { MnemonicContainer } from '../components/mnemonic-container';
 import { getNowSeconds, sendMessageToContentScript } from '../utils/tools';
@@ -72,7 +72,7 @@ function AccountImportByMnemonicPage() {
   }, [chain]);
   const backToHome = () => {
     sendMessage({
-      code: 1,
+      code: MessageInfoCode.cancel,
       res: '插件取消助记词导入链账户',
     });
     navigate('/');

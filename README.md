@@ -16,14 +16,16 @@
 ## 开发
 
 ```shell
+# 切换node版本
+nvm use
 # 安装包
-$ npm install
+npm install
 
 # 开发构建
-$ npm run watch
+npm run watch
 
 # 打包
-$ npm run build
+npm run build
 
 ```
 
