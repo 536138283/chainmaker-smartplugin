@@ -217,10 +217,10 @@ interface MessageResults {
 }
 
 export enum MessageInfoCode {
-  success,
-  cancel,
-  error,
-  timeout,
+  success = 0,
+  cancel = 1,
+  error = 2,
+  timeout = 3,
 }
 export type MessageInfo = {
   // 成功，取消，错误，超时

@@ -31,9 +31,7 @@ export const callSDK = async ({
 }) => {
   const { chainClient } = await initChainSdkFromStorage(chainId, account);
   try {
-    const res = chainClient[module][method](...paramList);
-    // 'AsyncFunction'
-    const result = String(res) === '[object Promise]' ? await res : res;
+    const result = await chainClient[module][method](...paramList);
     sendMessageToContentScript({
       operation: 'callSDK',
       data: {
