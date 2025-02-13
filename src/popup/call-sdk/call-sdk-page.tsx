@@ -21,7 +21,7 @@ import { callSDK } from '@src/services/call-sdk';
 function CallSdkPage() {
   const location = useLocation();
   const SDKRequest = location.state as SendRequestSDK;
-
+  const { module, method, paramList } = SDKRequest.body;
   const navigate = useNavigate();
   const {
     control,
@@ -57,7 +57,6 @@ function CallSdkPage() {
 
   const requestSdk = useCallback(async () => {
     try {
-      const { module, method, paramList } = SDKRequest.body;
       const success = await callSDK({
         account: curAccount,
         chainId: curChain.chainId,
@@ -77,7 +76,7 @@ function CallSdkPage() {
     } finally {
       setLoading(false);
     }
-  }, [curAccount, curChain]);
+  }, [curAccount, curChain, SDKRequest]);
 
   const onSubmit = useCallback(async () => {
     if (await chainStorageUtils.getLastTransTime()) {
@@ -129,8 +128,11 @@ function CallSdkPage() {
           <div className="current-web-addr">{currentTab?.host}</div>
         </div>
         <Form layout={'vertical'}>
-          <Form.Item label={<GlossaryGuide title={'请求参数'} />}>
-            <Input size={'full'} readOnly multiline value={JSON.stringify(SDKRequest?.body)} />
+          <Form.Item label={<GlossaryGuide title="请求参数" />}>
+            <div>
+              <div className="font-min pb-10">{`请求调用${module}模块的${method}方法`}</div>
+              <Input size={'full'} readOnly multiline value={JSON.stringify(paramList)} />
+            </div>
           </Form.Item>
           <Controller
             control={control}
