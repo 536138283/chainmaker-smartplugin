@@ -10,7 +10,7 @@ import { Button, Form, Input, Select, Icon } from 'tea-component';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { SignatureConfirmModal } from '@utils/common';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { SendRequestParam } from '@src/event-page';
+import { CallUserContractType, MessageInfoCode, SendRequestParam } from '@src/event-page';
 import { createContract, invokeContract, preCheckForSignature } from '@utils/utils';
 import { useChainStore } from '@popup/popup';
 import GlossaryGuide from '@utils/glossary-guide';
@@ -18,6 +18,8 @@ import chainStorageUtils from '@utils/storage';
 import { getBalanceGas, queryForecastGas } from '@services/gas';
 import { Account } from '@utils/interface';
 import formUtils from '@utils/form-utils';
+import { sendMessageToContentScript } from '@src/utils/tools';
+import { CallUserContract } from '@src/services/user-contract';
 
 const QUERY_STATUS = {
   NULL: 'null',
@@ -66,6 +68,10 @@ function SignaturePage() {
   );
 
   const signatureConfirmRef = useRef();
+  const contractRequestTitle = useMemo(
+    () => (contractRequest?.operation === CallUserContractType.upgradeUserContract ? '升级' : ''),
+    [contractRequest],
+  );
 
   // 当区块链与账户已选择，且支持gas时，进行query
   useEffect(() => {
@@ -88,7 +94,7 @@ function SignaturePage() {
             curChain.chainId,
             curAccount,
             contractRequest.body,
-            contractRequest.operation === 'createUserContract' ? 'init' : 'invoke',
+            contractRequest.operation as CallUserContractType,
           );
           setForecastGas(gasUsed);
           if (gasUsed > balance) {
@@ -118,11 +124,25 @@ function SignaturePage() {
         Object.assign(contractRequest.body, { limit: { gasLimit: Number(gasLimit) } });
       }
       // _GAS_LIMIT: userContract.limit?.gasLimit || 20000000,
-      if (contractRequest.operation === 'createUserContract') {
-        await createContract(curChain.chainId, curAccount, contractRequest.body, contractRequest.ticket);
+      if (contractRequest.operation === CallUserContractType.upgradeUserContract) {
+        // CallUserContract 升级合约走新方法
+        const contractObj = new CallUserContract({
+          chainId: curChain.chainId,
+          account: curAccount,
+          userContract: contractRequest.body,
+          ticket: contractRequest.ticket,
+          operation: contractRequest.operation,
+        });
+        await contractObj.init();
+        await contractObj.sendRequest();
       } else {
-        await invokeContract(curChain.chainId, curAccount, contractRequest.body, contractRequest.ticket);
+        if (contractRequest.operation === 'createUserContract') {
+          await createContract(curChain.chainId, curAccount, contractRequest.body, contractRequest.ticket);
+        } else {
+          await invokeContract(curChain.chainId, curAccount, contractRequest.body, contractRequest.ticket);
+        }
       }
+
       // 更新选中链，账户
       await updateSelectData({ chain: curChain, account: curAccount });
       // 检查加入订阅
@@ -160,8 +180,21 @@ function SignaturePage() {
   }, [selectedChainId]);
 
   const backToHome = useCallback(() => {
+    sendMessageToContentScript({
+      operation: contractRequest.operation,
+      data: {
+        status: 'done',
+        timestamp: Date.now() / 1000,
+        info: {
+          code: MessageInfoCode.cancel,
+          message: '上链操作取消',
+        },
+      },
+      ticket: contractRequest.ticket,
+    });
+
     navigate('/');
-  }, []);
+  }, [contractRequest]);
 
   useEffect(() => {
     const state = location.state as SendRequestParam;
@@ -191,7 +224,7 @@ function SignaturePage() {
           <div className="current-web-addr">{currentTab?.host}</div>
         </div>
         <Form layout={'vertical'}>
-          <Form.Item label={<GlossaryGuide title={'待上链信息'} />}>
+          <Form.Item label={<GlossaryGuide title={`待上链${contractRequestTitle}信息`} />}>
             <Input size={'full'} readOnly multiline value={JSON.stringify(contractRequest?.body)} />
           </Form.Item>
           <Controller

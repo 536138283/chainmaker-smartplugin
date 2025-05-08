@@ -137,7 +137,7 @@ function ChainImportPage() {
         <img src={currentTab?.favIconUrl} />
         <div className="current-web-addr">{currentTab?.host}</div>
       </div>
-      <p className="body-tips">该网页请求将如下长安链添加到SmartPlugin里，请确定是否添加？</p>
+      <p className="body-tips">该网页请求将如下长安链添加到Plugin里，请确定是否添加？</p>
       <TextInfo labelBold={true} sourceData={chainConfigList} className="border-box" />
 
       <footer className={'btn-group'}>

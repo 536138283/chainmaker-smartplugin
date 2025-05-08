@@ -16,6 +16,7 @@ import GlossaryGuide from './glossary-guide';
 import { Chain } from './interface';
 import { pullRemoteChainConfig } from '../services/chain';
 import { BEACON_EVENTS, beacon } from '../beacon';
+import { ErrorCircleFilledIcon } from '@tencent/tea-icons-react';
 
 type Page = {
   children: React.ReactNode;
@@ -37,9 +38,9 @@ const disableChangeChainList = [
  * @description 显示链选择器
  */
 export function ChainPage({ ...props }: Page) {
-  const chains = useChainStore((state) => state.chains);
+  const { chains, hasUpdate } = useChainStore();
 
-  const { setSelectedChain, selectedChain, setCurrentAccount } = useChainStore();
+  const { setSelectedChain, selectedChain } = useChainStore();
 
   const options = useMemo(
     () =>
@@ -51,7 +52,7 @@ export function ChainPage({ ...props }: Page) {
   );
   const navigate = useNavigate();
 
-  const menus = useMemo<{ id: string; title: string; icon: string }[]>(
+  const menus = useMemo<{ id: string; title: React.ReactNode; icon: string }[]>(
     () => [
       {
         id: 'chains',
@@ -80,15 +81,19 @@ export function ChainPage({ ...props }: Page) {
       },
       {
         id: 'about-us',
-        title: '关于我们',
+        title: (
+          <>
+            <span>关于我们</span>
+            {hasUpdate && <ErrorCircleFilledIcon style={{ marginTop: '-10px' }} size={12} color="red" />}
+          </>
+        ),
         icon: 'icon-menu-about.png',
       },
     ],
-    [],
+    [hasUpdate],
   );
 
-  const onMenuClick = useCallback((e, close) => {
-    const { id } = e.target.dataset;
+  const onMenuClick = useCallback((id, close) => {
     switch (id) {
       case 'help':
         window.open(CHAIN_MAKER.helpMeURL, '_blank');
@@ -146,7 +151,7 @@ export function ChainPage({ ...props }: Page) {
         </div>
         <div>
           {options.length === 0 ? (
-            <span className={'title'}>SmartPlugin</span>
+            <span className={'title'}>Plugin</span>
           ) : (
             <Select
               disabled={disableChangeChain}
@@ -162,14 +167,19 @@ export function ChainPage({ ...props }: Page) {
         </div>
         <div>
           <Dropdown
-            button={<img src={'/img/icon-menu.png'} className={'menu-icon'} />}
+            button={
+              <Button type="text">
+                <img src={'/img/icon-menu.png'} className={'menu-icon'} />
+                {hasUpdate && <ErrorCircleFilledIcon size={16} color="red" />}
+              </Button>
+            }
             appearance="pure"
             clickClose={false}
           >
             {(close) => (
               <List type="option" className={'menu-list'}>
                 {menus.map((m) => (
-                  <List.Item data-id={m.id} onClick={(e) => onMenuClick(e, close)} key={m.title}>
+                  <List.Item onClick={() => onMenuClick(m.id, close)} key={m.id}>
                     <img src={`/img/${m.icon}`} className={'tea-mr-2n'} />
                     {m.title}
                   </List.Item>
@@ -220,7 +230,7 @@ function ConfirmModalComponent(
       const confirmPromise = conf.confirm();
       // @ts-ignore
       confirmPromise
-        ?.then((res) => {
+        ?.then(() => {
           setVisible(false);
         })
         .finally(() => {

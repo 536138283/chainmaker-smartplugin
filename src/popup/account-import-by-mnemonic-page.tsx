@@ -136,7 +136,7 @@ function AccountImportByMnemonicPage() {
             <img src={currentTab?.favIconUrl} />
             <div className="current-web-addr">{currentTab?.host}</div>
           </div>
-          <div className="connect-warning">该网页请求将链账户添加到Smartplugin里，请确定是否添加？</div>
+          <div className="connect-warning">该网页请求将链账户添加到 Plugin里，请确定是否添加？</div>
           <div className="mnemonic-area">
             <MnemonicContainer orginArr={mnemonicArr} />
           </div>

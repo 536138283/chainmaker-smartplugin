@@ -21,6 +21,7 @@ import { ChainConfig } from '../../web-sdk/grpc-web/config/chain_config_pb.d';
 import { getNowSeconds, sendMessageToContentScript } from './tools';
 import { isOfficialChain, retryOfficialChain } from './official-chain';
 import { CONTRACT_TYPE } from '../config/contract';
+import { disableSubscribeTxMethodList } from '@src/services/user-contract';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { sm2SignWithPriKey, SM2_CURVE_NAME } = require('../../web-sdk/utils/sm3Sm2.js');
@@ -634,7 +635,7 @@ export async function getSyncLogResult({ chainId, account, log }: TXRequestBaseP
       });
 
       // 失败也计入、 计入订阅 成功code === 0
-      if (method && method !== 'create') {
+      if (disableSubscribeTxMethodList.includes(method)) {
         await addSubscribeTxs({
           chainId,
           account,
@@ -765,7 +766,6 @@ export async function invokeContract(
         contractResult: result.contractResult,
       });
     }
-    console.log('invoke', result);
     // if (code === 0) {
     // 失败也计入、 计入订阅 成功code === 0
     await addSubscribeTxs({

@@ -69,14 +69,14 @@ function LoginLockPage() {
   return (
     <div className={'login lock'}>
       <img className={'login-img'} src={'./img/logo.png'} alt={''} />
-      <div className={'tip'}>欢迎使用ChainMaker SmartPlugin</div>
+      <div className={'tip'}>欢迎使用ChainMaker Plugin</div>
       <Form layout={'vertical'} className={'pt-8n'}>
         <Controller
           control={control}
           rules={{
             required: '请输入',
             validate: (password: string) => {
-              if (!password || !password.length) {
+              if (!password?.length) {
                 return '请输入密码';
               }
             },

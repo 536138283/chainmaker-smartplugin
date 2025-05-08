@@ -1,3 +1,4 @@
+import axios from 'axios';
 import { ExtensionResponse } from '../event-page';
 import chainStorageUtils from './storage';
 
@@ -23,3 +24,24 @@ export const getNowSeconds = () => Math.ceil(Date.now() / 1000);
 
 const accountAddressReg = /^([a-fA-F\d]{40})$/;
 export const isAccountAddress = (str) => accountAddressReg.test(str);
+
+export async function checkVersion() {
+  return await axios
+    .get('https://git.chainmaker.org.cn/chainmaker/chainmaker-smartplugin/-/raw/master/package.json')
+    .then((res) => {
+      // @ts-ignore
+      const curV = chrome.runtime.getManifest().version.split('.');
+      const serverV = res.data.version.split('.');
+      // 只对比3位版本号
+      for (let i = 0; i < 2; i++) {
+        console.log(serverV[i], curV[i]);
+        if (serverV[i] > curV[i]) {
+          return true;
+        }
+        if (serverV[i] < curV[i]) {
+          return false;
+        }
+      }
+      return false;
+    });
+}

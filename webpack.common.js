@@ -79,7 +79,7 @@ module.exports = (env = {}) => ({
   resolve: {
     alias: {
       '@src': path.resolve(__dirname, 'src'),
-      '@web-sdk': path.resolve(__dirname, 'src/web-sdk'),
+      '@web-sdk': path.resolve(__dirname, 'web-sdk'),
       '@components': path.resolve(__dirname, 'src/components'),
       '@utils': path.resolve(__dirname, 'src/utils'),
       '@config': path.resolve(__dirname, 'src/config'),

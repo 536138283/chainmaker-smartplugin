@@ -21,6 +21,7 @@ import { getAccountAddressByBNS } from '../../services/bns';
 import { getFATransferContractContent } from '../../services/cmdfa';
 import { getNFATransferContractContent } from '../../services/cmnfa';
 import { isAccountAddress } from '@src/utils/tools';
+import { CallUserContractType } from '@src/event-page';
 
 const QUERY_STATUS = {
   NULL: 'null',
@@ -174,7 +175,7 @@ function TransferPage() {
                 selectedChain.chainId,
                 currentAccount,
                 contractContent,
-                'invoke',
+                CallUserContractType.invokeUserContract,
               );
               setForecastGas(gasUsed);
               if (gasUsed > gasBalance) {

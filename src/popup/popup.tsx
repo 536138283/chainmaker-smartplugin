@@ -33,7 +33,7 @@ import AccountConnectSetting from './account-connect-setting';
 import '../iconsvg/index';
 import { MessageInfoCode, SendRequestParam } from '../event-page';
 import { isLackTLSChain, responseAccountInfo, updateChainConfig } from '../utils/utils';
-import { getNowSeconds, sendMessageToContentScript } from '../utils/tools';
+import { checkVersion, getNowSeconds, sendMessageToContentScript } from '../utils/tools';
 import deepEqual from 'deep-equal';
 import ChainImportPage from './chain-import-page';
 import AccountImportPage from './account-import-page';
@@ -73,9 +73,11 @@ const initState: {
   initialized: boolean;
   currentTab: chrome.tabs.Tab;
   currentWallet: Wallet;
+  hasUpdate: false;
 } = {
   chains: [],
   selectedChain: null,
+  hasUpdate: false,
   currentAccount: null,
   /**
    *@description 初始化完成标记位，用户从登录页进入添加网络页面，完成首次网络添加后，标记位恢复为true
@@ -88,6 +90,7 @@ const initState: {
 const OPERATION_NAV_MAP = {
   createUserContract: '/signature',
   invokeUserContract: '/signature',
+  upgradeUserContract: '/signature',
   openConnect: '/accounts/connect',
   openAccountExport: '/accounts/export-to-app',
   openAccountSignature: '/accounts/signature',
@@ -130,6 +133,7 @@ export const useChainStore = create<{
   initialized: boolean;
   currentTab: Tab;
   currentWallet: Wallet;
+  hasUpdate: boolean;
   checkChainIsConnect: ({ chainId, account }: { chainId: string; account: AccountForm }) => Promise<boolean>;
   /**
    * 添加链账户，并同步到storage，
@@ -146,6 +150,7 @@ export const useChainStore = create<{
   setInitialized: (b: Boolean) => void;
   setCurrentTab: (tab?: Tab) => void;
   setCurrentWallet: (wallet: Wallet) => void;
+  checkUpdate: () => Promise<void>;
 }>((set: any, get) => ({
   ...initState,
   setChains: (chains) =>
@@ -153,6 +158,7 @@ export const useChainStore = create<{
       ...state,
       chains,
     })),
+
   async updateSelectData({ chain, account }) {
     let { currentAccount, selectedChain } = get();
     if (chain && chain?.chainId !== selectedChain.chainId) {
@@ -167,6 +173,13 @@ export const useChainStore = create<{
       ...state,
       selectedChain,
       currentAccount,
+    }));
+  },
+  async checkUpdate() {
+    const hasUpdate = await checkVersion();
+    set((state) => ({
+      ...state,
+      hasUpdate,
     }));
   },
   // 检查链是否可连接
@@ -285,8 +298,15 @@ function CustomRoutes() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
-  const { setSelectedChain, setChains, setCurrentTab, setCurrentAccount, selectedChain, setCurrentWallet } =
-    useChainStore();
+  const {
+    setSelectedChain,
+    setChains,
+    setCurrentTab,
+    setCurrentAccount,
+    selectedChain,
+    setCurrentWallet,
+    checkUpdate,
+  } = useChainStore();
   const [hasInit, setHasInit] = useState<boolean>(false);
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
   useEffect(() => {
@@ -330,6 +350,7 @@ function CustomRoutes() {
         }
       });
     };
+    checkUpdate();
 
     Promise.all([
       chainStorageUtils.getChains(),

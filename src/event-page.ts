@@ -47,6 +47,12 @@ export type InvokeUserContractRequest = ChainMakerRequest<InvokeUserContract, 'i
  */
 export type SendRequestImportChainConfig = ChainMakerRequest<Chain, string>;
 
+export enum CallUserContractType {
+  createUserContract = 'createUserContract',
+  invokeUserContract = 'invokeUserContract',
+  upgradeUserContract = 'upgradeUserContract',
+}
+
 /**
  * 导入账户
  */
@@ -314,7 +320,7 @@ chainMakerOperationHandler.register('debug', async (request) => {
     message: value ? 'debug模式开启，请小心操作' : 'debug模式已关闭',
   };
 });
-chainMakerOperationHandler.register('createUserContract,invokeUserContract', async (request) => {
+chainMakerOperationHandler.register('createUserContract,invokeUserContract,upgradeUserContract', async (request) => {
   await openPopup(request);
   return {
     message: '插件已唤起，请在插件上选择网络/账户发起上链请求',

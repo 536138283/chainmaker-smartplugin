@@ -12,6 +12,7 @@ import { Account, InvokeUserContract, UserContract } from '../utils/interface';
 import chainStorageUtils from '../utils/storage';
 import { getChainConfig, initChainSdkFromStorage } from '../utils/utils';
 import { file2Uint8Array } from '../../web-sdk/glue';
+import { CallUserContractType } from '@src/event-page';
 
 export const getBalanceGas = async ({ account, chainId }: { account: Account; chainId: string }) => {
   const { chainClient } = await initChainSdkFromStorage(chainId, account);
@@ -37,10 +38,11 @@ export const queryForecastGas = async (
   chainId: string,
   account: Account,
   userContract: UserContract | InvokeUserContract,
-  type: 'init' | 'invoke',
+  type: CallUserContractType,
 ) => {
   try {
-    if (type === 'init') {
+    // 存在合约文件
+    if (type === CallUserContractType.createUserContract || type === CallUserContractType.upgradeUserContract) {
       const contractParams = userContract as UserContract;
 
       // INVALID = 0,
@@ -84,7 +86,7 @@ export const queryForecastGas = async (
           return { gasUsed: Math.ceil(gasUsed) };
         }
       }
-      // 兼容版本
+      // 兼容版本（升级也可按照安装预估gas消耗）
       return await initContract(chainId, account, contractParams);
     }
     return await invokeContract(chainId, account, userContract as InvokeUserContract);

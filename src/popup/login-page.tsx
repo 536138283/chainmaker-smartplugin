@@ -57,7 +57,7 @@ function LoginPage() {
   return (
     <div className={'login'}>
       <img className={'login-img'} src={'./img/logo.png'} alt={''} />
-      <div className={'tip'}>欢迎使用ChainMaker SmartPlugin</div>
+      <div className={'tip'}>欢迎使用ChainMaker Plugin</div>
       <Form layout={'vertical'} className={'mt-8n'}>
         <Controller
           control={control}

@@ -104,6 +104,13 @@
               </div>
             </div>
             <div class="mb-3 row">
+              <label for="contractVersion" class="col-sm-2 col-form-label">合约版本</label>
+              <div class="col-sm-10">
+                <input type="text" class="form-control" name="contractVersion" id="contractVersion">
+              </div>
+            </div>
+            
+            <div class="mb-3 row">
               <label for="contractParams" class="col-sm-2 col-form-label">Params</label>
               <div class="col-sm-10">
                 <textarea type="text" class="form-control" name="contractParams" id="contractParams"></textarea>
@@ -118,6 +125,7 @@
             <div class="mb-3 ">
               <button type="button" class="btn btn-primary" onclick="createUserContract()">创建合约</button>
               <button type="button" class="btn btn-primary" onclick="invokeUserContract()">执行合约</button>
+              <button type="button" class="btn btn-primary" onclick="upgradeUserContract()">升级合约</button>
             </div>
           </div>
         </div>
@@ -466,6 +474,61 @@
             <button type="button" class="btn btn-primary" onclick="getTxByTxId()">查询交易信息 </button>
           </div>
         </div>
+
+
+        <div class="card text-center">
+          <div class="card-header">
+            调用用户合约getTxByTxId方法，查询交易信息
+          </div>
+          <div class="card-body">
+            <div class="mb-3 row">
+              <label for="callSDKTxId" class="col-sm-2 col-form-label">交易id</label>
+              <div class="col-sm-10">
+                <input type="text" class="form-control" name="callSDKTxId" id="callSDKTxId" />
+              </div>
+            </div>
+            <div class="mb-3 row">
+              <button type="button" class="btn btn-primary" onclick="getTxByTxId()">确认查询</button>
+            </div>
+          </div>
+        </div>
+        
+        <div class="card text-center">
+          <div class="card-header">
+            调用系统合约getChainConfig方法，查询链配置
+          </div>
+          <div class="card-body">
+            <div class="mb-3 row">
+              <button type="button" class="btn btn-primary" onclick="getChainConfig()">确认查询</button>
+            </div>
+          </div>
+        </div>
+        
+        <div class="card text-center">
+          <div class="card-header">
+            调用CMDFA合约BalanceOf方法，查询账号token余额
+          </div>
+          <div class="card-body">
+            
+            <div class="mb-3 row">
+              <label for="balanceOfContractName" class="col-sm-2 col-form-label">合约名称</label>
+              <div class="col-sm-10">
+                <input type="text" class="form-control" name="balanceOfContractName" id="balanceOfContractName" />
+              </div>
+            </div>
+            <div class="mb-3 row">
+              <label for="balanceOfAccount" class="col-sm-2 col-form-label">账户地址</label>
+              <div class="col-sm-10">
+                <input type="text" class="form-control" name="balanceOfAccount" id="balanceOfAccount" />
+              </div>
+            </div>
+            <div class="mb-3 row">
+              <button type="button" class="btn btn-primary" onclick="queryContractBalanceOf()">确认查询</button>
+            </div>
+          </div>
+        </div>
+
+
       </div>
     </div>
   </div>
@@ -520,37 +583,41 @@
     async function createUserContract() {
       let contractFile = document.getElementsByName('contractFile')[0].files[0];
       const contractName = document.getElementById('contractName').value;
+      const contractVersion = document.getElementById('contractVersion').value;
       const params = document.getElementById('contractParams').value;
       if (!contractFile || !contractName) {
-        return;
+        return alert("缺少合约名或合约文件")
       }
       const body = {
         contractName,
-        contractVersion: '1.0',
+        contractVersion: contractVersion||'1.0',
         contractFile: await file2BinaryString(contractFile),
         runtimeType: 'DOCKER_GO',//'WASMER', //DOCKER_GO
         params: params ? JSON.parse(params) : {},
         // limit:{ gasLimit: 1000 }
       };
-      window.chainMaker.createUserContract({
-        body,
-        accountAddress: accountAddress.value,
-        chainId: chainId.value,
-        contractName,
-        ticket: Date.now().toString()
-      })
+
+      window.chainMaker.sendRequest('createUserContract', {
+          body,
+          accountAddress: accountAddress.value,
+          chainId: chainId.value,
+          contractName,
+        }, res => {
+          console.log('createUserContract complete', res);
+          res.info.message && alert(res.info.message)
+        })
+     
     }
     function invokeUserContract(type) {
       const contractName = document.getElementById('contractName').value
-      const params = JSON.parse(document.getElementById('contractParams').value)
+      const params = JSON.parse(document.getElementById('contractParams').value || '{}')
       const contractMethod = document.getElementById('contractMethod').value;
 
-     // const evidence = { id: 'acc' + new Date().getTime(), hash: 'sven' + new Date().getTime(), metadata: JSON.stringify({ "hashType": "file", "hashAlgorithm": "sha256", "usename": "asd", "timestamp": Date.now() / 1000 | 0, "proveTimestamp": "", "content": "阿萨德12svena2asd1233" }) }
 
-      if (!contractName) {
-        return;
+      if (!contractName || !contractMethod) {
+        return alert("缺少合约名或方法")
       }
-      window.chainMaker.invokeUserContract({
+      window.chainMaker.sendRequest("invokeUserContract",{
         accountAddress: accountAddress.value,
         chainId: chainId.value,
         body: {
@@ -560,10 +627,44 @@
             ...params,
             time: Date.now() / 1000 | 0,
           },
-          method: contractMethod || 'Evidence'
+          method: contractMethod 
         },
         ticket: Date.now().toString()
+      },(res)=>{
+        console.log('invokeUserContract complete', res);
+        res.info.message && alert(res.info.message)
       })
+    }
+
+    async function  upgradeUserContract(){
+      try {
+        let contractFile = document.getElementsByName('contractFile')[0].files[0];
+        const contractName = document.getElementById('contractName').value;
+        const contractVersion = document.getElementById('contractVersion').value;
+        const params = document.getElementById('contractParams').value;
+        if (!contractFile || !contractName || !contractVersion) {
+          alert("合约文件、名称、版本号不能为空")
+          return;
+        }
+        const body = {
+          contractName,
+          contractVersion,
+          contractFile: await file2BinaryString(contractFile),
+          runtimeType: 'DOCKER_GO',//'WASMER', //DOCKER_GO
+          params: params ? JSON.parse(params) : {},
+        };
+        window.chainMaker.sendRequest('upgradeUserContract', {
+          body,
+          accountAddress: accountAddress.value,
+          chainId: chainId.value,
+          contractName,
+        }, res => {
+          console.log('upgradeUserContract complete', res);
+          res.info.message && alert(res.info.message)
+        })
+      } catch (error) {
+        console.error(error);
+      }
     }
 
 
@@ -742,6 +843,7 @@
           ticket: Date.now().toString()
         },(res)=>{
           console.log(res)
+          alert("执行结果:"+ window.atob(res.contractResult.result))
         }) 
       } catch (error) {
         console.log(error)
@@ -749,28 +851,43 @@
     }
    
     function getChainConfig(){
-      const webSDK = window.chainMaker.getWebSDK('chainmaker_pk',"e97e032d9fbc9f282cdb779fb365afea70bcb1d4")
+      const paramList = [document.getElementById("chainId").value,document.getElementById("accountAddress").value]
+     
+      const webSDK = window.chainMaker.getWebSDK(...paramList.filter(Boolean))
       webSDK.chainConfig.getChainConfig().then(res=>{
         console.log(res)
+        alert("查询结果:"+ JSON.stringify(res))
       }).catch(e=>console.error(e))
     }
    
     function getTxByTxId(){
-      const webSDK = window.chainMaker.getWebSDK()
-      webSDK.callSystemContract.getTxByTxId("6869112261cc4046940c347ed6475aa6a296301fbe5247f09fadb5b8a9eddba0").then(res=>{
+      //6869112261cc4046940c347ed6475aa6a296301fbe5247f09fadb5b8a9eddba0
+      const paramList = [document.getElementById("chainId").value,document.getElementById("accountAddress").value]
+      const webSDK = window.chainMaker.getWebSDK(...paramList.filter(Boolean))
+      const txId = document.getElementById("callSDKTxId").value
+      if(!txId) alert("请输入交易id")
+      webSDK.callSystemContract.getTxByTxId(txId).then(res=>{
         console.log(res)
+        alert("查询结果:"+ JSON.stringify(res))
       }).catch(e=>console.error(e))
       
     }
 
     function queryContractBalanceOf(){
-      const webSDK = window.chainMaker.getWebSDK()
+      
+      const paramList = [document.getElementById("chainId").value,document.getElementById("accountAddress").value]
+      const webSDK = window.chainMaker.getWebSDK(...paramList.filter(Boolean))
+      const balanceOfContractName = document.getElementById("balanceOfContractName").value
+      const balanceOfAccount = document.getElementById("balanceOfAccount").value
+      if(!balanceOfAccount || !balanceOfContractName) alert("请输入需要查询余额的合约名和账户地址")
+
       webSDK.callUserContract.queryContract({ 
-        contractName: "dfa1",
+        contractName: balanceOfContractName,
         method: "BalanceOf",
-        params: { account:"2c28a939ac225dd0dd29fddac395dd74797c5205" } 
+        params: { account:balanceOfAccount } 
       }).then(res=>{
         console.log(res)
+        alert("查询结果:"+ window.atob(res.contractResult.result))
       }).catch(e=>console.error(e))
     }
 

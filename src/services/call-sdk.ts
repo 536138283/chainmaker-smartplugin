@@ -1,16 +1,6 @@
-/**
- * @Description: 查询gas余额
- * @param address: 查询账户的致信链地址
- * @return uint64: gas余额
- * @return error: 错误信息
- */
-// GetBalance(address []byte) (uint64, error)
-
-import { sendMessageToContentScript } from '@src/utils/tools';
-
-import { Account } from '../utils/interface';
-
-import { initChainSdkFromStorage } from '../utils/utils';
+import { sendMessageToContentScript } from '@utils/tools';
+import { Account } from '@utils/interface';
+import { initChainSdkFromStorage } from '@utils/utils';
 import { MessageInfoCode } from '@src/event-page';
 import { message } from 'tea-component';
 

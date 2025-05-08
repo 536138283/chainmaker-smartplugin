@@ -10,13 +10,14 @@ import { Button, Form, Input, Select } from 'tea-component';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { SignatureConfirmModal } from '@utils/common';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { SendRequestSDK } from '@src/event-page';
+import { MessageInfoCode, SendRequestSDK } from '@src/event-page';
 
 import { useChainStore } from '@popup/popup';
 import GlossaryGuide from '@utils/glossary-guide';
 import chainStorageUtils from '@utils/storage';
 import { Account } from '@utils/interface';
 import { callSDK } from '@src/services/call-sdk';
+import { sendMessageToContentScript } from '@src/utils/tools';
 
 function CallSdkPage() {
   const location = useLocation();
@@ -103,6 +104,18 @@ function CallSdkPage() {
   }, [selectedChainId]);
 
   const backToHome = useCallback(() => {
+    sendMessageToContentScript({
+      operation: SDKRequest.operation,
+      data: {
+        status: 'done',
+        timestamp: Date.now() / 1000,
+        info: {
+          code: MessageInfoCode.cancel,
+          message: '请求调用sdk取消',
+        },
+      },
+      ticket: SDKRequest.ticket,
+    });
     navigate('/');
   }, []);
 

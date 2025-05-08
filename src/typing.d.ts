@@ -20,6 +20,9 @@ interface SDKResponse {
   method: string;
 }
 declare global {
+  interface chrome {
+    app: any;
+  }
   /**
    * 注入网页的插件SDK，使用window.chainMakerSdk进行调用
    * 注意：所有交易方法都不没有返回信息，需要使用window.addEventListener("message")进行消息监听
