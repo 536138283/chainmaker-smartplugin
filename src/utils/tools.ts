@@ -34,11 +34,12 @@ export async function checkVersion() {
       const serverV = res.data.version.split('.');
       // 只对比3位版本号
       for (let i = 0; i < 2; i++) {
-        console.log(serverV[i], curV[i]);
-        if (serverV[i] > curV[i]) {
+        const s = Number(serverV[i]);
+        const c = Number(curV[i]);
+        if (s > c) {
           return true;
         }
-        if (serverV[i] < curV[i]) {
+        if (s < c) {
           return false;
         }
       }
