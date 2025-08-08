@@ -97,7 +97,7 @@ export class CallUserContract {
       if (typeof this.result.contractResult === 'string') {
         return this.handleTimeout();
       }
-      this.handleCallCompleted();
+      await this.handleCallCompleted();
     } catch (e) {
       console.error(e);
       message.error({

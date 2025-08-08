@@ -101,6 +101,7 @@ const OPERATION_NAV_MAP = {
   openVcAuthority: '/did/authority-vc',
   openAccountImportByMnemonic: '/accounts/import-by-mnemonic',
   callSDK: '/call-sdk',
+  contractTransfer: '/transaction/transfer',
 };
 
 const hideChainSelectPage = [
@@ -112,6 +113,7 @@ const hideChainSelectPage = [
   '/accounts/signature',
   '/did/authority-did',
   '/did/authority-vc',
+  '/transaction/transfer',
 ];
 
 export const navByMessage = (nav: NavigateFunction, temp: SendRequestParam) => {

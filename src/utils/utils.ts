@@ -106,6 +106,7 @@ export async function initChainSdk(
  * @description 初始化SDK Client
  */
 export async function initChainSdkFromStorage(chainId: string, account: Account, options = {}) {
+  if (!chainId || !account) return;
   const chain = await chainStorageUtils.getChain(chainId);
   const [userSignKeyFile, userSignCrtFile, userPublicKeyFile] = await chainStorageUtils.getUploadFiles([
     account.userSignKeyFile,
@@ -328,11 +329,7 @@ export async function queryNFTNewestTxs({ chainId, account, contractName, tokenI
   }
 }
 
-// chainId: Chain['chainId'],
-// account: Account,
-// userContract: InvokeUserContract,
-export async function queryNFTList({ chainId, account, contractName }) {
-  // 查询tokens
+export async function queryAccountNFTTokens({ chainId, account, contractName }) {
   const accountId = account.address;
   const queryTokens = {
     contractName, // erc721test
@@ -351,6 +348,21 @@ export async function queryNFTList({ chainId, account, contractName }) {
     const accountTokensResult = atob(String(txResults.result));
 
     const { tokens } = JSON.parse(accountTokensResult);
+    return tokens;
+  } catch (err) {
+    // 没有合约或者tokens 兼容处理
+    return [];
+  }
+}
+
+// chainId: Chain['chainId'],
+// account: Account,
+// userContract: InvokeUserContract,
+export async function queryNFTList({ chainId, account, contractName }) {
+  // 查询tokens
+  try {
+    const accountId = account.address;
+    const tokens = await queryAccountNFTTokens({ chainId, account, contractName });
     // eslint-disable-next-line @typescript-eslint/naming-convention
     const NFTList = [];
     // 获取tokens metaData
@@ -381,10 +393,6 @@ export async function queryNFTList({ chainId, account, contractName }) {
     return NFTList;
   } catch (e) {
     return [];
-    console.error(e);
-    // message.error({
-    //   content: '查询nft列表失败:' + e.toString(),
-    // });
   }
 }
 

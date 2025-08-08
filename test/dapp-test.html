@@ -78,6 +78,10 @@
         <button class="nav-link" id="pills-disabled-tab" data-bs-toggle="pill" data-bs-target="#pills-sdk"
           type="button" role="tab" aria-controls="pills-sdk" aria-selected="false">SDK</button>
       </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="pills-disabled-tab" data-bs-toggle="pill" data-bs-target="#pills-transfer"
+          type="button" role="tab" aria-controls="pills-transfer" aria-selected="false">转账</button>
+      </li>
     </ul>
 
   </div>
@@ -530,6 +534,54 @@
 
 
       </div>
+      <div class="tab-pane fade" id="pills-transfer" role="tabpanel" aria-labelledby="pills-transfer-tab" tabindex="0">
+
+        <div class="card text-center">
+          <div class="card-header">
+           CMDFA/CMNFA转账
+          </div>
+          <div class="card-body">
+            <div class="mb-3 row">
+              <label for="transferFrom" class="col-sm-2 col-form-label" >from</label>
+              <div class="col-sm-10">
+                <input type="text" class="form-control" id="transferFrom" value="">
+              </div>
+            </div>
+            <div class="mb-3 row">
+              <label for="transferTo" class="col-sm-2 col-form-label">to</label>
+              <div class="col-sm-10">
+                <input type="text" class="form-control" id="transferTo" value="">
+              </div>
+            </div>
+            <div class="mb-3 row">
+              <label for="transferName" class="col-sm-2 col-form-label">合约名称</label>
+              <div class="col-sm-10">
+                <input type="text" class="form-control" id="transferName" value="">
+              </div>
+            </div>
+            <div class="mb-3 row">
+              <label for="transferAmount" class="col-sm-2 col-form-label">转账金额（数字货币）</label>
+              <div class="col-sm-10">
+                <input type="text" class="form-control" id="transferAmount" value="">
+              </div>
+            </div>
+            <div class="mb-3 row">
+              <label for="transferTokenId" class="col-sm-2 col-form-label">tokenId（数字资产）</label>
+              <div class="col-sm-10">
+                <input placeholder="1749546901.96" type="text" class="form-control" id="transferTokenId" value="">
+              </div>
+            </div>
+            <div class="mb-3">
+              <button type="button" class="btn btn-primary" onclick="contractTransfer('CMNFA')">数字资产转账 </button>
+              <button type="button" class="btn btn-primary" onclick="contractTransfer('CMDFA')">数字货币转账 </button>
+            </div>
+            
+          </div>
+        </div>
+
+      </div>
+
+      
     </div>
   </div>
 
@@ -889,6 +941,34 @@
         console.log(res)
         alert("查询结果:"+ window.atob(res.contractResult.result))
       }).catch(e=>console.error(e))
+    }
+
+
+    function contractTransfer(contractType){
+      const from = document.getElementById('transferFrom').value;
+      const to = document.getElementById('transferTo').value;
+      const contractName = document.getElementById('transferName').value;
+      const amount = document.getElementById('transferAmount').value;
+      const tokenId = document.getElementById('transferTokenId').value;
+     
+      try {
+        window.chainMaker.sendRequest('contractTransfer',{
+          body: {
+            chainId: document.getElementById("chainId").value,
+            from,
+            to,
+            contractName,
+            contractType,
+            amount,
+            tokenId
+          },
+        },(res)=>{
+          console.log(res)
+          alert("执行结果:"+ window.atob(res.contractResult.result))
+        }) 
+      } catch (error) {
+        console.log(error)
+      }
     }
 
 

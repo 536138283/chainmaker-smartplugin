@@ -107,27 +107,23 @@ function AccountSignature() {
   useEffect(() => {
     const signRequest = location.state as SendRequestAccountSignParams;
     const { chainId, accountAddress, body } = signRequest;
+    let errMsg = '';
     if (!chainId || !accountAddress) {
-      navigate('/', {
-        state: {
-          alert: '缺少链ID或者用户地址',
-        },
-      });
-      sendMessage({
-        code: MessageInfoCode.error,
-        res: '缺少链ID或者用户地址',
-      });
+      errMsg = '缺少链ID或者用户地址';
       return;
     }
     if (!body) {
+      errMsg = '缺少链ID或者用户地址';
+    }
+    if (errMsg) {
       navigate('/', {
         state: {
-          alert: '缺少验签随机字符串',
+          alert: errMsg,
         },
       });
       sendMessage({
         code: MessageInfoCode.error,
-        res: '缺少待签名内容',
+        res: errMsg,
       });
       return;
     }

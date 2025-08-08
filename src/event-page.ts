@@ -6,7 +6,7 @@
  */
 
 // Listen to messages sent from other parts of the extension.
-import chainStorageUtils, { settingStoreUtils } from './utils/storage';
+import chainStorageUtils, { NFTMetaData, settingStoreUtils } from './utils/storage';
 import { Chain, InvokeUserContract, UserContract } from './utils/interface';
 import { TabIdentifier } from 'chrome-tab-identifier';
 import * as common_result_pb from '../web-sdk/grpc-web/common/result_pb';
@@ -146,6 +146,21 @@ export type SendRequestImportSubscribeContract = ChainMakerRequest<
     chainId: string;
     contractName: string;
     contractType: ContractType;
+  },
+  string
+>;
+
+export type ContractTransfer = ChainMakerRequest<
+  {
+    contractName: string;
+    chainId: string;
+    contractType: 'CMDFA' | 'CMNFA'; // "CMDFA" | "CMNFA"
+    from: string;
+    to: string;
+    // CMDFA :erc20
+    amount?: string;
+    // CMNFA : nft
+    tokenId?: string;
   },
   string
 >;
@@ -339,6 +354,22 @@ chainMakerOperationHandler.register(
     await openPopup(request);
   },
 );
+
+chainMakerOperationHandler.register('contractTransfer', async (request) => {
+  const { chainId, contractName, contractType, from, to } = request.body || {};
+  if (!chainId || !contractName || !contractType || !from || !to) {
+    const msg = '必填参数不能为空';
+    return {
+      status: 'done',
+      message: msg,
+      info: {
+        code: 2,
+        res: msg,
+      },
+    };
+  }
+  await openPopup(request);
+});
 
 chainMakerOperationHandler.register('importSubscribeContract', async (request) => {
   if (!request.body?.contractName || !request.body.chainId) {
