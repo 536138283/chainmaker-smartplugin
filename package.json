@@ -16,7 +16,7 @@
     "package": "rm -f chainmaker-smartplugin.zip & zip dist/chainmaker-smartplugin.zip -r dist/*"
   },
   "dependencies": {
-    "@tencent/tea-icons-react": "^1.0.50",
+    "tea-icons-react": "^1.0.50",
     "axios": "^1.8.4",
     "chainmaker-wallet-jssdk": "^2.0.0",
     "chrome-tab-identifier": "0.0.1",

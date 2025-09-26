@@ -16,7 +16,7 @@ import GlossaryGuide from './glossary-guide';
 import { Chain } from './interface';
 import { pullRemoteChainConfig } from '../services/chain';
 import { BEACON_EVENTS, beacon } from '../beacon';
-import { ErrorCircleFilledIcon } from '@tencent/tea-icons-react';
+import { ErrorCircleFilledIcon } from 'tea-icons-react';
 
 type Page = {
   children: React.ReactNode;
