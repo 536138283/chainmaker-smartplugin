@@ -38,7 +38,6 @@ function ChainDetailPage() {
       state: chain,
     });
   }, [chain]);
-  console.log('chaindetail', chain);
 
   const protocolText = protocolOptions.find((ele) => ele.value === (chain.protocol || 'GRPC'))?.text || '';
   const accountModeText = accountModeOptions.find((item) => item.value === chain.accountMode)?.text || '';
@@ -49,8 +48,8 @@ function ChainDetailPage() {
         <ReadonlyFormItem label={<GlossaryGuide title={'区块链网络名称'} />} text={chain.chainName} />
         <ReadonlyFormItem label={<GlossaryGuide title={'区块链ID'} />} text={chain.chainId} />
         <ReadonlyFormItem label={'区块链版本'} text={chain.version} />
-        <ReadonlyFormItem label={'网络通讯方式'} text={protocolText} copyable={false} />
-        {!isOfficial && <ReadonlyFormItem label={<GlossaryGuide title={'节点RPC服务地址'} />} text={chain.nodeIp} />}
+        <ReadonlyFormItem label={<GlossaryGuide title={'网络通讯方式'} />} text={protocolText} copyable={false} />
+        {!isOfficial && <ReadonlyFormItem label={<GlossaryGuide title={'节点地址'} />} text={chain.nodeIp} />}
         <ReadonlyFormItem label={'账户模式'} text={accountModeText} copyable={false} />
         <ReadonlyFormItem label={'是否开启TLS'} text={chain.tlsEnable ? '开启' : '关闭'} copyable={false} />
         <ReadonlyFormItem label={'TLS_Host_Name'} text={chain.hostName} />

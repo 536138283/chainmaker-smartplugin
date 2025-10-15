@@ -1,7 +1,7 @@
-export const chainFieldsLableMap = {
+export const chainFieldsLabelMap = {
   chainName: '区块链网络名称',
   chainId: '区块链ID',
-  nodeIp: '节点RPC服务地址',
+  nodeIp: '节点地址',
   protocol: '链通信协议',
   accountMode: '账户模式',
   tlsEnable: '是否开启TLS',
@@ -37,6 +37,8 @@ export const PROTOCOL_MODE: Record<string, 'HTTP' | 'GRPC'> = {
   // 暂不支持pwk permissionedWithKey
 };
 
+export const DOC_LINK_236 =
+  'https://docs.chainmaker.org.cn/v2.3.6/html/dev/%E9%95%BF%E5%AE%89%E9%93%BEWeb3%E6%8F%92%E4%BB%B6.html';
 export const DEFAULT_HOSTNAME = 'chainmaker.org';
 export const DEFAULT_BROWSER_LINK = 'https://explorer-testnet.chainmaker.org.cn/';
 export const DEFAULT_PK_CHAIN_BROWSER_LINK = 'http://scan-testnetpk.chainmakernet.com/';

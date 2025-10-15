@@ -13,9 +13,10 @@ const GLOSSARY_INFO: { [index: string]: React.ReactNode } = {
   '区块链网络名称':
       '该名称是区块链id在插件内的备注名，请任意取方便记忆的名字即可。',
   '区块链ID': '区块链ID用于标识链的唯一身份，不可重复。',
-  '节点RPC服务地址': <div>
-    <p>如果选择HTTP代理连接，此处请填写封装HTTP代理服务后的节点RPC服务地址。例：https://chainmaker.org.com/v1/rpc/public</p>
-    <p>如果选择的是gRPC连接、HTTP直连，此处请填写节点的RPC服务IP和Port地址。例：182.22.12.201:12301</p>
+  '节点地址': <div>
+    <p>此处请填写节点的HTTP服务IP和Port。例：182.22.12.201:12301</p>
+    <p>如果选择HTTP代理连接，此处请填写封装HTTP代理服务后的地址。例：chainmaker.org.com/v1/rpc/public</p>
+    
   </div>,
   '用户所在组织ID': '请正确填写所要订阅的链的组织id，并确保下方上传的用户证书和节点证书属于该组织。',
   '待上链信息': '待上链信息由Dapp传递给web插件，请检查是否有误，若有问题，可从Dapp重新发起上链。',

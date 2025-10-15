@@ -827,6 +827,7 @@ export const protocolOptions = [
   {
     value: 'GRPC',
     text: 'gRPC连接',
+    disabled: true,
   },
   {
     value: 'HTTP',

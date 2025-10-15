@@ -35,7 +35,7 @@ function ChainUpdatePage() {
     mode: 'onBlur',
     defaultValues: {
       tlsEnable: chain.tlsEnable || false,
-      protocol: chain.protocol || 'GRPC',
+      protocol: chain.protocol || 'HTTP',
       hostName: chain.hostName,
       browserLink: chain.browserLink,
       chainName: chain.chainName,
@@ -179,7 +179,7 @@ function ChainUpdatePage() {
                 isSubmitted,
               })}
               message={fieldState.error?.message}
-              label={<GlossaryGuide title={'节点RPC服务地址'} />}
+              label={<GlossaryGuide title={'节点地址'} />}
             >
               <Input size={'full'} placeholder={'127.0.0.1:8080'} {...field} />
             </Form.Item>
