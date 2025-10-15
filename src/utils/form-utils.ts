@@ -1,3 +1,4 @@
+/* eslint-disable no-useless-escape */
 /*
  *
  *  Copyright (C) THL A29 Limited, a Tencent company. All rights reserved.
@@ -36,7 +37,7 @@ export function getHostName(string) {
 
 export class Validator {
   static validateName(name: string): string | undefined {
-    if (!name || !name.length) {
+    if (!name?.length) {
       return '请输入姓名';
     }
     if (name.length > 10) {
@@ -51,7 +52,7 @@ export class Validator {
   }
 
   static validateChainId(chainId: string): string | undefined {
-    if (!chainId || !chainId.length) {
+    if (!chainId?.length) {
       return '请输入区块链ID';
     }
     const exp = /^[\w\-.]{1,30}$/;
@@ -62,7 +63,7 @@ export class Validator {
   }
 
   static validateOrgId(orgId: string): string | undefined {
-    if (!orgId || !orgId.length) {
+    if (!orgId?.length) {
       return '请输入组织ID';
     }
     const exp = /^[\w\-.]{1,100}$/;
@@ -73,19 +74,19 @@ export class Validator {
   }
 
   static validateNodeIP(nodeIP: string): string | undefined {
-    if (!nodeIP || !nodeIP.length) {
-      return '请输入节点RPC服务地址';
+    if (!nodeIP?.length) {
+      return '请输入节点地址';
     }
     // 字母:/_数字.-
     const exp = /^[\w\.\-\/:]+$/;
     if (!exp.test(nodeIP)) {
-      return '请输入正确的节点RPC服务地址';
+      return '请输入正确的节点地址';
     }
     return undefined;
   }
 
   static validateHostname = (url: string): string | undefined => {
-    if (!url || !url.length) {
+    if (!url?.length) {
       return '请输入地址';
     }
     if (!getHostName(url)) {

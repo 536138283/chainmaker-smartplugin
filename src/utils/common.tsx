@@ -32,6 +32,7 @@ const disableChangeChainList = [
   '/subscribe-contract/contract-detail',
   '/subscribe-contract/transaction-detail',
   '/accounts/import-by-mnemonic',
+  '/chains/:id',
 ];
 
 /**
@@ -139,7 +140,21 @@ export function ChainPage({ ...props }: Page) {
   }, []);
 
   const location = useLocation();
-  const disableChangeChain = useMemo(() => disableChangeChainList.includes(location.pathname), [location.pathname]);
+
+  const disableChangeChain = useMemo(
+    () =>
+      disableChangeChainList.some((ele) => {
+        if (ele === location.pathname) return true;
+        const configPaths = ele.split('/');
+        const pathnames = location.pathname.split('/');
+        return configPaths.every((str, index) => {
+          if (str === pathnames[index]) return true;
+          if (str[0] === ':' && pathnames[index]) return true;
+          return false;
+        });
+      }),
+    [location.pathname],
+  );
   if (!props.isLoggedIn) {
     return <>{props.children}</>;
   }

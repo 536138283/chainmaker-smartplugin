@@ -15,7 +15,7 @@ import { DetailPage } from '../utils/common';
 import { isSupportHTTP, pick } from '../utils/utils';
 import { useChainStore } from './popup';
 import { TextInfo, TextInfoItem } from '../components/text-info';
-import { chainFieldsLableMap } from '../config/chain';
+import { chainFieldsLabelMap } from '../config/chain';
 import { SendRequestImportChainConfig } from '../event-page';
 
 const chainValidateFieldMap = {
@@ -27,10 +27,17 @@ const chainValidateFieldMap = {
     required: true,
     validator: Validator.validateNodeIP,
   },
+  protocol: {
+    validator(value: string) {
+      if (value && value !== 'HTTP') {
+        return `不支持protocol:${value}`;
+      }
+    },
+  },
 };
 const validateChainConfig = (
   config: Chain,
-  fieldMap: Record<string, { required: boolean; validator: (any) => string | undefined }> = chainValidateFieldMap,
+  fieldMap: Record<string, { required?: boolean; validator: (any) => string | undefined }> = chainValidateFieldMap,
 ) => {
   const fields = Object.keys(fieldMap);
   const len = fields.length;
@@ -97,7 +104,7 @@ function ChainImportPage() {
     }
     // 设置默认值
     if (!chainConfig.protocol) {
-      chainConfig.protocol = 'GRPC';
+      chainConfig.protocol = 'HTTP';
     }
     if (!chainConfig.hostName) {
       chainConfig.hostName = 'chainmaker.org';
@@ -125,8 +132,8 @@ function ChainImportPage() {
   }, [chainConfig]);
 
   const chainConfigList: TextInfoItem[] = [];
-  Object.keys(chainFieldsLableMap).forEach((key) => {
-    const label = chainFieldsLableMap[key];
+  Object.keys(chainFieldsLabelMap).forEach((key) => {
+    const label = chainFieldsLabelMap[key];
     const value = values[key];
     if (value || value === false) chainConfigList.push({ label, value: String(value) });
   });

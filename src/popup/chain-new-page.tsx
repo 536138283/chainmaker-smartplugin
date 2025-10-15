@@ -28,7 +28,7 @@ import {
 } from '../utils/utils';
 import { useChainStore } from './popup';
 import GlossaryGuide from '../utils/glossary-guide';
-import { DEFAULT_HOSTNAME } from '../config/chain';
+import { DEFAULT_HOSTNAME, DOC_LINK_236 } from '../config/chain';
 import { initChainSubscribe } from '../services/chain';
 import { BEACON_EVENTS, beacon } from '../beacon';
 
@@ -39,33 +39,13 @@ export async function createCrtName(values: AccountForm, mode: Chain['accountMod
   return null;
 }
 export const protocolExtraMap = {
-  GRPC: (
+  HTTP: (
     <ul className="tips-list">
       <li>
-        默认通信方式，需要配合
-        <a
-          target="_blank"
-          href="https://docs.chainmaker.org.cn/dev/%E9%95%BF%E5%AE%89%E9%93%BEWeb3%E6%8F%92%E4%BB%B6.html#id29"
-          rel="noreferrer"
-        >
-          代理服务
+        插件1.11.0版本后，添加区块链网络不再支持gRPC，如需要使用请参考
+        <a target="_blank" href={DOC_LINK_236} rel="noreferrer">
+          历史版本文档
         </a>
-        使用
-      </li>
-    </ul>
-  ),
-  HTTP: (
-    <ul>
-      <li>
-        chainmaker2.3.0及以上支持，需通过
-        <a
-          target="_blank"
-          href="https://docs.chainmaker.org.cn/dev/%E9%95%BF%E5%AE%89%E9%93%BEWeb3%E6%8F%92%E4%BB%B6.html#id26"
-          rel="noreferrer"
-        >
-          链配置
-        </a>
-        开启
       </li>
     </ul>
   ),
@@ -82,7 +62,7 @@ function ChainNewPage() {
     mode: 'onBlur',
     defaultValues: {
       tlsEnable: true,
-      protocol: 'GRPC',
+      protocol: 'HTTP',
       hostName: DEFAULT_HOSTNAME,
       accountMode: 'permissionedWithCert',
     } as any,
@@ -309,7 +289,7 @@ function ChainNewPage() {
                   isSubmitted,
                 })}
                 message={fieldState.error?.message}
-                label={<GlossaryGuide title={'节点RPC服务地址'} />}
+                label={<GlossaryGuide title={'节点地址'} />}
               >
                 <Input size={'full'} placeholder={'127.0.0.1:8080'} {...field} />
               </Form.Item>
@@ -321,6 +301,7 @@ function ChainNewPage() {
             render={({ field }) => (
               <Form.Item label={<GlossaryGuide title={'网络通讯方式'} />} extra={protocolExtraMap[protocol]}>
                 <Select
+                  disabled
                   size={'full'}
                   matchButtonWidth
                   appearance="button"
@@ -486,15 +467,15 @@ function ChainNewPage() {
               )}
             />
           )}
-            <Controller
-              control={control}
-              name="tlsEnable"
-              render={({ field }) => (
-                <Form.Item label={protocol === 'GRPC' ? '是否开启TLS' : <GlossaryGuide title={'是否开启TLS'} />}>
-                  <Switch {...field} />
-                </Form.Item>
-              )}
-            />
+          <Controller
+            control={control}
+            name="tlsEnable"
+            render={({ field }) => (
+              <Form.Item label={protocol === 'GRPC' ? '是否开启TLS' : <GlossaryGuide title={'是否开启TLS'} />}>
+                <Switch {...field} />
+              </Form.Item>
+            )}
+          />
           {tlsEnable && protocol === 'GRPC' && (
             <>
               <Controller

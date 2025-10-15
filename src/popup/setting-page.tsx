@@ -68,60 +68,8 @@ function SettingPage(props: { onReset: () => void }) {
 
   return (
     <DetailPage title={'系统设置'} backUrl={'/'} className={'pb-0'}>
-      <h3>设置网络转发代理</h3>
-      <div className={'tea-mt-2n'}>
-        该代理负责将HTTP请求转化为gRPC请求，默认由长安链官方提供代理，您可查看
-        <a href={CHAIN_MAKER.proxyRepoURL} target={'_blank'} rel="noreferrer">
-          官方代理源码
-        </a>
-        。如需自行部署可查看
-        <a href={CHAIN_MAKER.helpMeURL} target={'_blank'} rel="noreferrer">
-          帮助文档
-        </a>
-        。
-      </div>
       <div className={'flex-grow mt-2n'}>
         <Form layout={'vertical'}>
-          <Controller
-            control={control}
-            rules={{
-              validate: Validator.validateHostname,
-            }}
-            name="proxyHostname"
-            render={({ field, fieldState }) => (
-              <Form.Item
-                status={formUtils.getStatus({
-                  fieldState,
-                  isValidating,
-                  isSubmitted,
-                })}
-                message={fieldState.error?.message}
-                label="代理地址"
-              >
-                <Input size={'full'} {...field} />
-              </Form.Item>
-            )}
-          />
-          <Controller
-            control={control}
-            rules={{
-              validate: Validator.validateHostname,
-            }}
-            name="proxyHostnameTls"
-            render={({ field, fieldState }) => (
-              <Form.Item
-                status={formUtils.getStatus({
-                  fieldState,
-                  isValidating,
-                  isSubmitted,
-                })}
-                message={fieldState.error?.message}
-                label="代理地址TLS"
-              >
-                <Input size={'full'} {...field} />
-              </Form.Item>
-            )}
-          />
           <h3>设置免输密码时间</h3>
           <div className={'tea-mt-2n'}>
             该设置用于控制，多长时间内发送交易可以免输交易密码以及多久未操作，就将插件锁屏。
@@ -139,7 +87,7 @@ function SettingPage(props: { onReset: () => void }) {
             保存
           </Button>
         </Form>
-        <h3 className={'mt-xn'}>重置插件</h3>
+        <h3 className={'mt-8n'}>重置插件</h3>
         <div className={'tea-mt-2n'}>重置后，将复位到初始化状态，并清空已连接的区块链网络，以及链账户信息。</div>
         <Button type={'primary'} onClick={resetClick} className={'btn-lg mt-8n'}>
           重置插件
